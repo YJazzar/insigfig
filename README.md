@@ -7,3 +7,4 @@ docker run --name tnydrm-postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD
 
 ## TODO: 
 - Code coverage using tarpaulin
+- page 67
