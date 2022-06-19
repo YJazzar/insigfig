@@ -1,9 +1,11 @@
 -- Your SQL goes here
 
-CREATE TABLE posts
+CREATE TABLE users
 (
-    id        SERIAL PRIMARY KEY,
-    title     VARCHAR NOT NULL,
-    body      TEXT    NOT NULL,
-    published BOOLEAN NOT NULL DEFAULT 'f'
+    id         uuid        NOT NULL PRIMARY KEY,
+    username   TEXT        NOT NULL UNIQUE,
+    name       TEXT        NOT NULL,
+    password   TEXT        NOT NULL,
+    created_at timestamptz NOT NULL,
+    updated_at timestamptz NOT NULL
 )
