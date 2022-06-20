@@ -1,5 +1,7 @@
 #[macro_use]
 extern crate diesel;
+#[macro_use]
+extern crate diesel_migrations;
 
 use actix_web::{get, middleware, post, web, App, Error, HttpResponse, HttpServer};
 use diesel::prelude::*;
@@ -7,10 +9,13 @@ use diesel::r2d2::{self, ConnectionManager};
 use uuid::Uuid;
 use diesel::pg::PgConnection;
 use actix_web::middleware::Logger;
+use diesel_migrations::embed_migrations;
+use crate::configuration::get_configuration;
 
 mod actions;
 mod models;
 mod schema;
+mod configuration;
 
 type DbPool = r2d2::Pool<ConnectionManager<PgConnection>>;
 
@@ -38,22 +43,32 @@ async fn get_user(
     }
 }
 
+embed_migrations!();
+
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    dotenv::dotenv().ok();
     env_logger::init_from_env(env_logger::Env::new().default_filter_or("info"));
 
-    println!("okay");
+    let config_settings = get_configuration().expect("Could not parse the configuration information");
 
-    // set up database connection pool
-    let database_url = "postgresql://postgres:postgres@localhost/postgres";//std::env::var("DATABASE_URL").expect("DATABASE_URL");
+    log::info!("Configuration read in: {:#?}", config_settings);
+    log::info!("Database URL: {:#?}", config_settings.database.connection_string());
 
-    let manager = ConnectionManager::<PgConnection>::new(database_url);
-    println!("made manager");
-    let pool = r2d2::Pool::new(manager).expect("Failed to create pool.");
+    let manager = ConnectionManager::<PgConnection>::new(config_settings.database.connection_string());
 
-    println!("made pool");
-    log::info!("starting HTTP server at http://localhost:8080");
+    // https://github.com/diesel-rs/diesel/discussions/2947 to track why max_size is small
+    let pool = r2d2::Pool::builder()
+        .max_size(3)
+        .build(manager)
+        .expect("Failed to create pool.");
+
+    log::info!("Created database connection pool");
+    {
+        log::info!("Running database migrations");
+        embedded_migrations::run_with_output(&pool.get().unwrap(), &mut std::io::stdout());
+    }
+
+    log::info!("starting HTTP server at http://localhost:{}", config_settings.application_port);
 
     // Start HTTP server
     HttpServer::new(move || {
@@ -62,9 +77,9 @@ async fn main() -> std::io::Result<()> {
             .app_data(web::Data::new(pool.clone()))
             .wrap(middleware::Logger::default())
             .service(get_user)
-            // .service(add_user)
+        // .service(add_user)
     })
-        .bind(("127.0.0.1", 8080))?
+        .bind(("127.0.0.1", config_settings.application_port))?
         .run()
         .await
 }
