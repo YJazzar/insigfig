@@ -2,7 +2,9 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/tnydrm.iml" filepath="$PROJECT_DIR$/.idea/tnydrm.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/A tuiny dream - Suite.iml" filepath="$PROJECT_DIR$/.idea/A tuiny dream - Suite.iml" />
+      <module fileurl="file://$PROJECT_DIR$/tnydrm-lib/tnydrm-lib.iml" filepath="$PROJECT_DIR$/tnydrm-lib/tnydrm-lib.iml" />
+      <module fileurl="file://$PROJECT_DIR$/tnydrm-sandbox/tnydrm-sandbox.iml" filepath="$PROJECT_DIR$/tnydrm-sandbox/tnydrm-sandbox.iml" />
     </modules>
   </component>
 </project>
