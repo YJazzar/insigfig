@@ -3,14 +3,17 @@ extern crate diesel;
 #[macro_use]
 extern crate diesel_migrations;
 
+use std::net::TcpListener;
 use actix_web::{get, middleware, post, web, App, Error, HttpResponse, HttpServer};
+use actix_web::dev::Server;
 use diesel::prelude::*;
-use diesel::r2d2::{self, ConnectionManager};
+use diesel::r2d2::{self, ConnectionManager, Pool};
 use uuid::Uuid;
 use diesel::pg::PgConnection;
 use actix_web::middleware::Logger;
 use diesel_migrations::embed_migrations;
 use crate::configuration::get_configuration;
+use tracing::Instrument;
 
 mod actions;
 mod models;
@@ -51,37 +54,47 @@ async fn main() -> std::io::Result<()> {
 
     let config_settings = get_configuration().expect("Could not parse the configuration information");
 
-    log::info!("Configuration read in: {:#?}", config_settings);
-    log::info!("Database URL: {:#?}", config_settings.database.connection_string());
+    tracing::info!("Configuration read in: {:#?}", config_settings);
+    tracing::info!("Database URL: {:#?}", config_settings.database.connection_string());
 
     let manager = ConnectionManager::<PgConnection>::new(config_settings.database.connection_string());
 
     // https://github.com/diesel-rs/diesel/discussions/2947 to track why max_size is small
     let pool = r2d2::Pool::builder()
-        .max_size(3)
+        .max_size(1)
         .build(manager)
         .expect("Failed to create pool.");
 
-    log::info!("Created database connection pool");
+    tracing::info!("Created database connection pool");
     {
-        log::info!("Running database migrations");
+        tracing::info!("Running database migrations");
         embedded_migrations::run_with_output(&pool.get().unwrap(), &mut std::io::stdout());
     }
 
-    log::info!("starting HTTP server at http://localhost:{}", config_settings.application_port);
+    tracing::info!("starting HTTP server at http://localhost:{}", config_settings.application_port);
 
-    // Start HTTP server
-    HttpServer::new(move || {
+    let address = format!("127.0.0.1:{}", config_settings.application_port);
+    let listener = TcpListener::bind(address)?;
+
+   run(listener, pool)?.await
+}
+
+pub fn run(
+    listener: TcpListener,
+    pool: DbPool
+) -> Result<Server, std::io::Error> {
+    // Capture `connection` from the surrounding environment
+    let server = HttpServer::new(move || {
         App::new()
             // set up DB pool to be used with web::Data<Pool> extractor
             .app_data(web::Data::new(pool.clone()))
             .wrap(middleware::Logger::default())
             .service(get_user)
-        // .service(add_user)
     })
-        .bind(("127.0.0.1", config_settings.application_port))?
-        .run()
-        .await
+        .listen(listener)?
+        .run();
+
+   Ok(server)
 }
 
 #[cfg(test)]
