@@ -1,3 +1,5 @@
+use tnydrm_lib::*;
+
 use std::net::TcpListener;
 use uuid::Uuid;
 
@@ -59,7 +61,7 @@ async fn main() -> std::io::Result<()> {
     tracing::info!("Created database connection pool");
     {
         tracing::info!("Running database migrations");
-        embedded_migrations::run_with_output(&pool.get().unwrap(), &mut std::io::stdout());
+        // embedded_migrations::run_with_output(&pool.get().unwrap(), &mut std::io::stdout());
     }
 
     tracing::info!("starting HTTP test-server-impl at http://localhost:{}", config_settings.application_port);

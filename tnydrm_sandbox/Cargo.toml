@@ -1,12 +1,12 @@
 [package]
-name = "A_tuiny_dream_-_Suite"
+name = "tnydrm_sandbox"
 version = "0.1.0"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-tnydrm_lib = { path="../tnydrm_lib" }
+tnydrm_lib = {path="../tnydrm_lib"}
 diesel = { version = "1.4.8", features = ["postgres", "r2d2"] }
 diesel_migrations = "1.4.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
