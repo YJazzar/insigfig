@@ -1,0 +1,26 @@
+[package]
+name = "A_tuiny_dream_-_Suite"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+tnydrm_lib = { path="../tnydrm_lib" }
+diesel = { version = "1.4.8", features = ["postgres", "r2d2"] }
+diesel_migrations = "1.4.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+uuid = { version = "0.8", features = ["serde", "v4"] }
+serde = { version = "1", features = ["derive"]}
+serde_json = "1.0"
+dotenv = "0.15.0"
+actix-web = "4"
+config = "0.11"
+
+tracing = { version = "0.1", features = ["log"] }
+tracing-actix-web = "0.5"
+tracing-subscriber = { version = "0.3", features = ["registry", "env-filter"] }
+tracing-bunyan-formatter = "0.3" #thinking of removing
+tracing-log = "0.1"
+env_logger = "0.9.0"
+log = "0.4"
