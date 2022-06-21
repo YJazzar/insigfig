@@ -1,5 +1,5 @@
 #[derive(Debug, serde::Deserialize)]
-pub struct Settings {
+pub struct ApplicationConfiguration {
     pub database: DatabaseSettings,
     pub application_port: u16,
 }
@@ -23,7 +23,7 @@ impl DatabaseSettings {
 }
 
 
-pub fn get_configuration() -> Result<Settings, config::ConfigError> {
+pub fn get_configuration() -> Result<ApplicationConfiguration, config::ConfigError> {
     // Initialise our configuration reader
     let mut settings = config::Config::default();
 

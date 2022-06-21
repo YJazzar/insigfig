@@ -1300,29 +1300,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cda74da7e1a664f795bb1f8a87ec406fb89a02522cf6e50620d016add6dbbf5c"
 
 [[package]]
-name = "tnydrm_lib"
-version = "0.1.0"
-dependencies = [
- "actix-web",
- "config",
- "diesel",
- "diesel_migrations",
- "dotenv",
- "env_logger",
- "log",
- "serde 1.0.137",
- "serde_json",
- "tokio",
- "tracing",
- "tracing-actix-web",
- "tracing-bunyan-formatter",
- "tracing-log",
- "tracing-subscriber",
- "uuid",
-]
-
-[[package]]
-name = "tnydrm_sandbox"
+name = "tnydrm"
 version = "0.1.0"
 dependencies = [
  "actix-web",
@@ -1343,6 +1321,10 @@ dependencies = [
  "tracing-subscriber",
  "uuid",
 ]
+
+[[package]]
+name = "tnydrm_lib"
+version = "0.1.0"
 
 [[package]]
 name = "tokio"

@@ -1,76 +1,3 @@
-#[macro_use]
-extern crate diesel;
-#[macro_use]
-extern crate diesel_migrations;
-
-use std::net::TcpListener;
-use actix_web::{get, middleware, web, App, Error, HttpResponse, HttpServer};
-use actix_web::dev::Server;
-use diesel::prelude::*;
-use diesel::r2d2::{self, ConnectionManager, Pool};
-use uuid::Uuid;
-use diesel::pg::PgConnection;
-use actix_web::middleware::Logger;
-use diesel_migrations::embed_migrations;
-use crate::configuration::get_configuration;
-
-use tracing::Instrument;
-use tracing::subscriber::set_global_default;
-use tracing_actix_web::TracingLogger;
-use tracing_bunyan_formatter::{BunyanFormattingLayer, JsonStorageLayer};
-use tracing_subscriber::{layer::SubscriberExt, EnvFilter, Registry};
-use tracing_log::LogTracer;
-
-
-mod actions;
-mod models;
-mod schema;
-pub mod configuration;
-
-type DbPool = r2d2::Pool<ConnectionManager<PgConnection>>;
-
-/// Finds user by UID.
-#[get("/user/{user_id}")]
-async fn get_user(
-    pool: web::Data<DbPool>,
-    user_uid: web::Path<String>,
-) -> Result<HttpResponse, Error> {
-    let user_uid = user_uid.into_inner();
-    let copy = user_uid.clone();
-    // use web::block to offload blocking Diesel code without blocking test-server-impl thread
-    let user = web::block(move || {
-        let conn = pool.get()?;
-        actions::find_user_by_uid(user_uid.clone(), &conn)
-    })
-        .await?
-        .map_err(actix_web::error::ErrorInternalServerError)?;
-
-    if let Some(user) = user {
-        Ok(HttpResponse::Ok().json(user))
-    } else {
-        let res = HttpResponse::NotFound().body(format!("No user found with uid: {copy}"));
-        Ok(res)
-    }
-}
-
-// embed_migrations!();
-
-pub fn run(listener: TcpListener, pool: DbPool) -> Result<Server, std::io::Error> {
-    // Capture `connection` from the surrounding environment
-    let server = HttpServer::new(move || {
-        App::new()
-            .wrap(TracingLogger::default())
-
-            // set up DB pool to be used with web::Data<Pool> extractor
-            .app_data(web::Data::new(pool.clone()))
-            .wrap(middleware::Logger::default())
-            .service(get_user)
-    })
-        .listen(listener)?
-        .run();
-
-    Ok(server)
-}
 
 #[cfg(test)]
 mod tests {
@@ -82,12 +9,12 @@ mod tests {
 }
 
 
-// #[cfg(test)]
+// #[cfg(tests)]
 // mod tests {
 //     use super::*;
-//     use actix_web::test;
+//     use actix_web::tests;
 //
-//     #[actix_web::test]
+//     #[actix_web::tests]
 //     async fn user_routes() {
 //         std::env::set_var("RUST_LOG", "actix_web=debug");
 //         env_logger::init();
@@ -99,7 +26,7 @@ mod tests {
 //             .build(manager)
 //             .expect("Failed to create pool.");
 //
-//         let app = test::init_service(
+//         let app = tests::init_service(
 //             App::new()
 //                 .app_data(web::Data::new(pool.clone()))
 //                 .wrap(Logger::default())
@@ -108,23 +35,23 @@ mod tests {
 //             .await;
 //
 //         // Insert a user
-//         let req = test::TestRequest::post()
+//         let req = tests::TestRequest::post()
 //             .uri("/user")
 //             .set_json(&models::NewUser {
 //                 name: "Test user".to_owned(),
 //             })
 //             .to_request();
 //
-//         let resp: models::User = test::call_and_read_body_json(&app, req).await;
+//         let resp: models::User = tests::call_and_read_body_json(&app, req).await;
 //
 //         assert_eq!(resp.name, "Test user");
 //
 //         // Get a user
-//         let req = test::TestRequest::get()
+//         let req = tests::TestRequest::get()
 //             .uri(&format!("/user/{}", resp.id))
 //             .to_request();
 //
-//         let resp: models::User = test::call_and_read_body_json(&app, req).await;
+//         let resp: models::User = tests::call_and_read_body_json(&app, req).await;
 //
 //         assert_eq!(resp.name, "Test user");
 //
@@ -132,6 +59,6 @@ mod tests {
 //         use crate::schema::users::dsl::*;
 //         diesel::delete(users.filter(id.eq(resp.id)))
 //             .execute(&pool.get().expect("couldn't get db connection from pool"))
-//             .expect("couldn't delete test user from table");
+//             .expect("couldn't delete tests user from table");
 //     }
 // }
