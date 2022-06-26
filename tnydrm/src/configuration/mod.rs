@@ -15,11 +15,18 @@ pub struct DatabaseSettings {
 }
 
 impl DatabaseSettings {
-    pub fn connection_string(&self) -> String {
-        format!(
+    pub fn connection_string(&self, exclude_db_name: bool) -> String {
+        if exclude_db_name {
+            return format!(
+                "postgresql://{}:{}@{}:{}/",
+                self.username, self.password, self.host, self.port
+            )
+        }
+
+        return format!(
             "postgresql://{}:{}@{}:{}/{}",
             self.username, self.password, self.host, self.port, self.database_name
-        )
+        );
     }
 }
 

@@ -45,6 +45,10 @@ pub async fn get_user(
 }
 
 
+#[get("/health_check")]
+pub async fn health_check() -> impl Responder {
+    HttpResponse::Ok()
+}
 
 #[post("/echo")]
 pub async fn echo(req_body: String) -> impl Responder {

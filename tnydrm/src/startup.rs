@@ -18,13 +18,13 @@ use actix_web::dev::Server;
 // use sqlx::postgres::PgPoolOptions;
 // use sqlx::PgPool;
 use std::net::TcpListener;
-use actix_web::{App, HttpServer, middleware, web};
+use actix_web::{App, HttpResponse, HttpServer, middleware, Responder, web};
 use actix_web::web::Data;
 use diesel::{PgConnection, r2d2};
 use diesel::r2d2::{ConnectionManager, Pool};
 use tracing_actix_web::TracingLogger;
 use crate::configuration::{ApplicationConfiguration, DatabaseSettings};
-use crate::core::{echo, get_user};
+use crate::core::{echo, get_user, health_check};
 // use tracing_actix_web::TracingLogger;
 
 pub struct Application {
@@ -60,7 +60,7 @@ impl Application {
 pub type DbPoolConnections = Pool<ConnectionManager<PgConnection>>;
 
 pub fn get_connection_pool(db_config: &DatabaseSettings) -> DbPoolConnections {
-    let manager = ConnectionManager::<PgConnection>::new(db_config.connection_string());
+    let manager = ConnectionManager::<PgConnection>::new(db_config.connection_string(false));
 
     // https://github.com/diesel-rs/diesel/discussions/2947 to track why max_size is small
     let pool = r2d2::Pool::builder()
@@ -100,6 +100,7 @@ async fn create_server(
             .app_data(db_pool.clone())
             .app_data(base_url.clone())
             .service(echo)
+            .service(health_check)
             .service(get_user)
     })
         .listen(listener)?

@@ -69,7 +69,7 @@ async fn main() -> std::io::Result<()> {
     // set_global_default(subscriber).expect("Failed to set subscriber");
 
     tracing::info!("Configuration read in: {:#?}", config_settings);
-    tracing::info!("Database URL: {:#?}", config_settings.database.connection_string());
+    tracing::info!("Database URL: {:#?}", config_settings.database.connection_string(false));
 
     // Launch the application as a background task
     let application = Application::build(config_settings.clone())

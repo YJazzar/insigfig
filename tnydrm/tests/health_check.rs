@@ -1,10 +1,22 @@
 mod common;
 
-//
-//
-//
-//
-#[tokio::tests]
+use tnydrm::configuration;
+use crate::common::spawn_app;
+
+
+#[test]
+fn test_fn() {
+    assert_eq!(1,1);
+}
+
+#[test]
+fn test_config() {
+    configuration::get_configuration();
+
+    assert_eq!(1,1);
+}
+
+#[tokio::test]
 async fn health_check_works() {
     // Arrange
     let app = spawn_app().await;
@@ -18,21 +30,9 @@ async fn health_check_works() {
         .await
         .expect("Failed to execute request.");
 
+    // panic!("{}/health_check \n {:#?}", &app.address, response);
+
     // Assert
     assert!(response.status().is_success());
     assert_eq!(Some(0), response.content_length());
-}
-
-use tnydrm::configuration;
-
-#[test]
-fn test_fn() {
-    assert_eq!(1,1);
-}
-
-#[test]
-fn test_config() {
-    configuration::get_configuration();
-
-    assert_eq!(1,1);
 }

@@ -1,10 +1,11 @@
-use diesel::{PgConnection, r2d2};
+use diesel::{Connection, PgConnection, r2d2};
+use diesel::connection::SimpleConnection;
 use diesel::r2d2::{ConnectionManager, Pool};
 use diesel_migrations::embed_migrations;
 use uuid::Uuid;
 use tnydrm::configuration;
 use tnydrm::configuration::{ApplicationConfiguration, DatabaseSettings, get_configuration};
-use tnydrm::startup::{Application, get_connection_pool};
+use tnydrm::startup::{Application, DbPoolConnections, get_connection_pool};
 
 
 // // Ensure that the `tracing` stack is only initialised once using `once_cell`
@@ -23,7 +24,7 @@ use tnydrm::startup::{Application, get_connection_pool};
 pub struct TestApp {
     pub address: String,
     pub port: u16,
-    pub db_pool: PgPool,
+    pub db_pool: DbPoolConnections,
 }
 impl TestApp {
 
@@ -36,7 +37,7 @@ pub async fn spawn_app() -> TestApp {
     let configuration: ApplicationConfiguration = {
         let mut c = get_configuration().expect("Failed to read configuration.");
         c.database.database_name = Uuid::new_v4().to_string();  // Different database for each tests case
-        c.application.port = 0;                                 // Use a random OS port
+        c.application_port = 0;                                 // Use a random OS port
         c
     };
 
@@ -56,18 +57,14 @@ pub async fn spawn_app() -> TestApp {
         db_pool: get_connection_pool(&configuration.database),
     };
 
-    test_app.test_user.store(&test_app.db_pool).await;
-
     test_app
 }
 
 async fn create_database(config: &DatabaseSettings) {
     // Create database
-    let mut connection = PgConnection::connect_with(&config.without_db())
-        .await
-        .expect("Failed to connect to Postgres");
-    connection
-        .execute(&*format!(r#"CREATE DATABASE "{}";"#, config.database_name))
-        .await
-        .expect(format!("Failed to create database: {}", config.database_name));
+    let conn = PgConnection::establish(&config.connection_string(true)).expect("Failed to connect to Postgres");
+    conn.batch_execute(&format!(r#"CREATE DATABASE "{}";"#, config.database_name));
+
+    // Confirm that we can connect to the database
+    PgConnection::establish(&config.connection_string(false)).expect("Failed to connect to Postgres");
 }
