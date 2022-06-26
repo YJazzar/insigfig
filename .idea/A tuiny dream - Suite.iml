@@ -7,6 +7,7 @@
       <sourceFolder url="file://$MODULE_DIR$/tnydrm/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/ughhhh/tnydrm-lib/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/ughhhh/tnydrm-sandbox/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/tnydrm/tests" isTestSource="true" />
       <excludeFolder url="file://$MODULE_DIR$/ughhhh/tnydrm-sandbox/target" />
       <excludeFolder url="file://$MODULE_DIR$/ughhhh/tnydrm-lib/target" />
       <excludeFolder url="file://$MODULE_DIR$/tnydrm_lib/target" />

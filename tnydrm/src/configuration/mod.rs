@@ -1,10 +1,11 @@
-#[derive(Debug, serde::Deserialize)]
+#[derive(Debug, serde::Deserialize, Clone)]
 pub struct ApplicationConfiguration {
     pub database: DatabaseSettings,
     pub application_port: u16,
+    pub host: String,
 }
 
-#[derive(Debug, serde::Deserialize)]
+#[derive(Debug, serde::Deserialize, Clone)]
 pub struct DatabaseSettings {
     pub username: String,
     pub password: String,  // TODO: Turn this into a Secret object (dep: `secrecy = { version = "0.8", features = ["serde"] `)

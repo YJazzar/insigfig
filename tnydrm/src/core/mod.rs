@@ -19,27 +19,10 @@ use crate::actions;
 
 pub type DbPool = r2d2::Pool<ConnectionManager<PgConnection>>;
 
-pub fn run(listener: TcpListener, pool: DbPool) -> Result<Server, std::io::Error> {
-    // Capture `connection` from the surrounding environment
-    let server = HttpServer::new(move || {
-        App::new()
-            .wrap(TracingLogger::default())
-            // set up DB pool to be used with web::Data<Pool> extractor
-            .app_data(web::Data::new(pool.clone()))
-            .wrap(middleware::Logger::default())
-            .service(echo)
-            .service(get_user)
-    })
-        .listen(listener)?
-        .run();
-
-    Ok(server)
-}
-
 
 /// Finds user by UID.
 #[get("/user/{user_id}")]
-async fn get_user(
+pub async fn get_user(
     pool: web::Data<DbPool>,
     user_uid: web::Path<String>,
 ) -> Result<HttpResponse, Error> {

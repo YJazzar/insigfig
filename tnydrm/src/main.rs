@@ -19,10 +19,12 @@ use tracing_actix_web::TracingLogger;
 use tracing_bunyan_formatter::{BunyanFormattingLayer, JsonStorageLayer};
 use tracing_log::LogTracer;
 use tracing_subscriber::{EnvFilter, layer::SubscriberExt, Registry};
+use tracing_subscriber::fmt::format;
 use uuid::Uuid;
 use tnydrm::actions;
 use tnydrm::configuration::get_configuration;
-use tnydrm::core::{DbPool, run};
+use tnydrm::core::{DbPool};
+use tnydrm::startup::Application;
 
 use tnydrm_lib::*;
 
@@ -68,24 +70,12 @@ async fn main() -> std::io::Result<()> {
 
     tracing::info!("Configuration read in: {:#?}", config_settings);
     tracing::info!("Database URL: {:#?}", config_settings.database.connection_string());
-    let manager = ConnectionManager::<PgConnection>::new(config_settings.database.connection_string());
 
-    // https://github.com/diesel-rs/diesel/discussions/2947 to track why max_size is small
-    let pool = r2d2::Pool::builder()
-        .max_size(1)
-        .build(manager)
-        .expect("Failed to create pool.");
+    // Launch the application as a background task
+    let application = Application::build(config_settings.clone())
+        .await
+        .expect("Failed to build application.");
+    tracing::info!("Starting server at: http://localhost:{}", config_settings.application_port);
 
-    tracing::info!("Created database connection pool");
-    {
-        tracing::info!("Running database migrations");
-        embedded_migrations::run_with_output(&pool.get().unwrap(), &mut std::io::stdout());
-    }
-
-    tracing::info!("starting HTTP tests-server-impl at http://localhost:{}", config_settings.application_port);
-
-    let address = format!("127.0.0.1:{}", config_settings.application_port);
-    let listener = TcpListener::bind(address)?;
-
-    run(listener, pool)?.await
+    application.run_until_stopped().await
 }
