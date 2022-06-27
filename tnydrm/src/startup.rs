@@ -1,11 +1,11 @@
 use actix_web::dev::Server;
+use tnydrm_lib::configuration::{ApplicationConfiguration, DatabaseSettings};
 use std::net::TcpListener;
 use actix_web::{App, HttpServer};
 use actix_web::web::Data;
 use diesel::{PgConnection, r2d2};
 use diesel::r2d2::{ConnectionManager, Pool};
 use tracing_actix_web::TracingLogger;
-use crate::configuration::{ApplicationConfiguration, DatabaseSettings};
 use crate::core::{echo, get_user, health_check};
 
 pub struct Application {

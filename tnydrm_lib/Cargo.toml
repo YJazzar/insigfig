@@ -6,3 +6,15 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+tracing = { version = "0.1.13", default-features = false, features = ["log", "std"] }
+tracing-subscriber = { version = "0.3", features = ["registry", "env-filter", "fmt"] }
+tracing-log = { version = "0.1" }
+log = "0.4.8"
+serde_json = { version = "1.0.52" }
+serde = { version = "1", features = ["derive"] }
+gethostname = "0.2.1"
+tracing-core = "0.1.10"
+time = { version = "0.3", default-features = false, features = ["formatting"] }
+config = "0.11"
+env_logger = "0.9.0"
+

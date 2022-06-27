@@ -34,7 +34,7 @@ impl DatabaseSettings {
 
 
 pub fn get_configuration() -> Result<ApplicationConfiguration, config::ConfigError> {
-    // Initialise our configuration reader
+    // Initialize our configuration reader
     let mut settings = config::Config::default();
 
     // Add configuration values from a file named `configuration`.

@@ -1529,11 +1529,9 @@ version = "0.1.0"
 dependencies = [
  "actix-web",
  "anyhow",
- "config",
  "diesel",
  "diesel_migrations",
  "dotenv",
- "env_logger",
  "log",
  "reqwest",
  "serde 1.0.137",
@@ -1551,6 +1549,8 @@ dependencies = [
 name = "tnydrm_lib"
 version = "0.1.0"
 dependencies = [
+ "config",
+ "env_logger",
  "gethostname",
  "log",
  "serde 1.0.137",

@@ -1,6 +1,7 @@
 mod common;
 
-use tnydrm::configuration;
+use tnydrm_lib::configuration;
+
 use crate::common::spawn_app;
 
 
@@ -11,8 +12,8 @@ fn test_fn() {
 
 #[test]
 fn test_config() {
-    configuration::get_configuration();
-
+    let result = configuration::get_configuration();
+    assert!(result.is_ok());
     assert_eq!(1,1);
 }
 

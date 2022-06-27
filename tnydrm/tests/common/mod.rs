@@ -1,10 +1,7 @@
-use diesel::{Connection, PgConnection, r2d2};
+use diesel::{Connection, PgConnection};
 use diesel::connection::SimpleConnection;
-use diesel::r2d2::{ConnectionManager, Pool};
-use diesel_migrations::embed_migrations;
+use tnydrm_lib::configuration::{ApplicationConfiguration, get_configuration, DatabaseSettings};
 use uuid::Uuid;
-use tnydrm::configuration;
-use tnydrm::configuration::{ApplicationConfiguration, DatabaseSettings, get_configuration};
 use tnydrm::startup::{Application, DbPoolConnections, get_connection_pool};
 
 
@@ -33,7 +30,7 @@ impl TestApp {
 pub async fn spawn_app() -> TestApp {
     // Lazy::force(&TRACING);
 
-    // Randomise configuration to ensure tests isolation
+    // Randomize configuration to ensure tests isolation
     let configuration: ApplicationConfiguration = {
         let mut c = get_configuration().expect("Failed to read configuration.");
         c.database.database_name = Uuid::new_v4().to_string();  // Different database for each tests case
@@ -63,7 +60,8 @@ pub async fn spawn_app() -> TestApp {
 async fn create_database(config: &DatabaseSettings) {
     // Create database
     let conn = PgConnection::establish(&config.connection_string(true)).expect("Failed to connect to Postgres");
-    conn.batch_execute(&format!(r#"CREATE DATABASE "{}";"#, config.database_name));
+    let result = conn.batch_execute(&format!(r#"CREATE DATABASE "{}";"#, config.database_name));
+    result.unwrap_or_else(|err| panic!("{:#?}", err));
 
     // Confirm that we can connect to the database
     PgConnection::establish(&config.connection_string(false)).expect("Failed to connect to Postgres");
