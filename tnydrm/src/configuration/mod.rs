@@ -3,6 +3,7 @@ pub struct ApplicationConfiguration {
     pub database: DatabaseSettings,
     pub application_port: u16,
     pub host: String,
+    pub use_fancy_json_logging: bool,
 }
 
 #[derive(Debug, serde::Deserialize, Clone)]
@@ -12,6 +13,7 @@ pub struct DatabaseSettings {
     pub port: u16,
     pub host: String,
     pub database_name: String,
+    pub pool_size: u32,
 }
 
 impl DatabaseSettings {

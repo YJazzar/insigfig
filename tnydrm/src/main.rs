@@ -1,81 +1,53 @@
-#[macro_use]
-extern crate diesel;
-#[macro_use]
-extern crate diesel_migrations;
-
-use std::net::TcpListener;
-
-use actix_web::{App, Error, get, post, HttpResponse, HttpServer, middleware, Responder, web};
-use actix_web::dev::Server;
-use actix_web::middleware::Logger;
-use diesel::pg::PgConnection;
-use diesel::prelude::*;
-use diesel::r2d2::{self, ConnectionManager, Pool};
-use diesel_migrations::embed_migrations;
 use env_logger::Env;
-use tracing::Instrument;
-use tracing::subscriber::set_global_default;
-use tracing_actix_web::TracingLogger;
-use tracing_bunyan_formatter::{BunyanFormattingLayer, JsonStorageLayer};
-use tracing_log::LogTracer;
-use tracing_subscriber::{EnvFilter, layer::SubscriberExt, Registry};
-use tracing_subscriber::fmt::format;
-use uuid::Uuid;
-use tnydrm::actions;
 use tnydrm::configuration::get_configuration;
-use tnydrm::core::{DbPool};
 use tnydrm::startup::Application;
-
-use tnydrm_lib::*;
-
-
-// mod actions;
-// mod models;
-// mod configuration;
-// mod schema;
-// mod core;
-
-
-embed_migrations!();
-
+use tnydrm_lib::tracing::{BunyanFormattingLayer, JsonStorageLayer};
+use tracing::subscriber::set_global_default;
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::{EnvFilter, Registry};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    let config_settings = get_configuration().expect("Could not parse the configuration information");
+    let config_settings =
+        get_configuration().expect("Could not parse the configuration information");
 
-    env_logger::from_env(Env::default().default_filter_or("info")).init();
+    if config_settings.use_fancy_json_logging {
+        // Check RUST_LOG for min log level, or fall back to info
+        let env_filter =
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
 
-    // // Redirect all `log`'s events to our subscriber
-    // LogTracer::init().expect("Failed to set logger");
-    //
-    //
-    // // We are falling back to printing all spans at info-level or above
-    // // if the RUST_LOG environment variable has not been set.
-    // let env_filter = EnvFilter::try_from_default_env()
-    //     .unwrap_or_else(|_| EnvFilter::new("info"));
-    // let formatting_layer = BunyanFormattingLayer::new(
-    //     "tnydrm".into(),
-    //     // Output the formatted spans to stdout.
-    //     std::io::stdout,
-    // );
-    // // The `with` method is provided by `SubscriberExt`, an extension
-    // // trait for `Subscriber` exposed by `tracing_subscriber`
-    // let subscriber = Registry::default()
-    //     .with(env_filter)
-    //     .with(JsonStorageLayer)
-    //     .with(formatting_layer);
-    // // `set_global_default` can be used by applications to specify
-    // // what subscriber should be used to process spans.
-    // set_global_default(subscriber).expect("Failed to set subscriber");
+        let formatting_layer = BunyanFormattingLayer::new(
+            "zero2prod".into(),
+            // Output the formatted spans to stdout.
+            std::io::stdout,
+        );
+
+        let subscriber = Registry::default()
+            .with(env_filter)
+            .with(JsonStorageLayer)
+            .with(formatting_layer);
+
+        // `set_global_default` can be used by applications to specify
+        // what subscriber should be used to process spans.
+        set_global_default(subscriber).expect("Failed to set subscriber");
+    } else {
+        env_logger::Builder::from_env(Env::default().default_filter_or("info")).init();
+    }
 
     tracing::info!("Configuration read in: {:#?}", config_settings);
-    tracing::info!("Database URL: {:#?}", config_settings.database.connection_string(false));
+    tracing::info!(
+        "Database URL: {:#?}",
+        config_settings.database.connection_string(false)
+    );
 
     // Launch the application as a background task
     let application = Application::build(config_settings.clone())
         .await
         .expect("Failed to build application.");
-    tracing::info!("Starting server at: http://localhost:{}", config_settings.application_port);
+    tracing::info!(
+        "Starting server at: http://localhost:{}",
+        config_settings.application_port
+    );
 
     application.run_until_stopped().await
 }

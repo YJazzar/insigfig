@@ -1,29 +1,12 @@
-use std::net::TcpListener;
-
-use actix_web::{App, Error, get, HttpResponse, HttpServer, middleware, post, Responder, web};
-use actix_web::dev::Server;
-use actix_web::middleware::Logger;
-use diesel::pg::PgConnection;
-use diesel::prelude::*;
-use diesel::r2d2::{self, ConnectionManager, Pool};
-use diesel_migrations::embed_migrations;
-use env_logger::Env;
-use tracing::Instrument;
-use tracing::subscriber::set_global_default;
-use tracing_actix_web::TracingLogger;
-use tracing_bunyan_formatter::{BunyanFormattingLayer, JsonStorageLayer};
-use tracing_log::LogTracer;
-use tracing_subscriber::{EnvFilter, layer::SubscriberExt, Registry};
-use uuid::Uuid;
+use actix_web::{ Error, get, HttpResponse, post, Responder, web};
 use crate::actions;
-
-pub type DbPool = r2d2::Pool<ConnectionManager<PgConnection>>;
+use crate::startup::DbPoolConnections;
 
 
 /// Finds user by UID.
 #[get("/user/{user_id}")]
 pub async fn get_user(
-    pool: web::Data<DbPool>,
+    pool: web::Data<DbPoolConnections>,
     user_uid: web::Path<String>,
 ) -> Result<HttpResponse, Error> {
     let user_uid = user_uid.into_inner();

@@ -24,7 +24,6 @@ anyhow = "1.0.58"
 tracing = { version = "0.1", features = ["log"] }
 tracing-actix-web = "0.5"
 tracing-subscriber = { version = "0.3", features = ["registry", "env-filter"] }
-tracing-bunyan-formatter = "0.3" #thinking of removing
 tracing-log = "0.1"
 env_logger = "0.9.0"
 log = "0.4"
