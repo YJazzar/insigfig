@@ -1,40 +1,45 @@
-use actix_web::{ Error, get, HttpResponse, post, Responder, web};
-use crate::actions;
-use crate::startup::DbPoolConnections;
+use actix_web::dev::Server;
+use actix_web::web::Data;
+use actix_web::{App, HttpServer};
+use diesel::r2d2::{ConnectionManager, Pool};
+use diesel::PgConnection;
+use std::net::TcpListener;
+use tracing_actix_web::TracingLogger;
 
+use self::routes::{echo, get_user, health_check};
 
-/// Finds user by UID.
-#[get("/user/{user_id}")]
-pub async fn get_user(
-    pool: web::Data<DbPoolConnections>,
-    user_uid: web::Path<String>,
-) -> Result<HttpResponse, Error> {
-    let user_uid = user_uid.into_inner();
-    let copy = user_uid.clone();
-    // use web::block to offload blocking Diesel core without blocking tests-server-impl thread
-    let user = web::block(move || {
-        let conn = pool.get()?;
-        actions::find_user_by_uid(user_uid.clone(), &conn)
+pub type DbPoolConnections = Pool<ConnectionManager<PgConnection>>;
+
+pub mod application;
+pub mod database_helpers;
+mod routes;
+
+pub struct ApplicationBaseUrl(pub String);
+
+async fn create_server(
+    listener: TcpListener,
+    db_pool: DbPoolConnections,
+    base_url: String,
+) -> Result<Server, anyhow::Error> {
+    let db_pool = Data::new(db_pool);
+    let base_url = Data::new(ApplicationBaseUrl(base_url));
+
+    // let custom_middleware = TracingLogger::<DomainRootSpanBuilder>::new();
+
+    // Capture `connection` from the surrounding environment
+    let server = HttpServer::new(move || {
+        App::new()
+            .wrap(TracingLogger::default())
+            // .wrap(middleware::Logger::default())
+            // set up DB pool to be used with web::Data<Pool> extractor
+            .app_data(db_pool.clone())
+            .app_data(base_url.clone())
+            .service(echo)
+            .service(health_check)
+            .service(get_user)
     })
-        .await?
-        .map_err(actix_web::error::ErrorInternalServerError)?;
+    .listen(listener)?
+    .run();
 
-    if let Some(user) = user {
-        Ok(HttpResponse::Ok().json(user))
-    } else {
-        let res = HttpResponse::NotFound().body(format!("No user found with uid: {copy}"));
-        Ok(res)
-    }
-}
-
-
-#[get("/health_check")]
-pub async fn health_check() -> impl Responder {
-    HttpResponse::Ok()
-}
-
-#[post("/echo")]
-pub async fn echo(req_body: String) -> impl Responder {
-    tracing::info!("Inside echo here");
-    HttpResponse::Ok().body(req_body)
+    Ok(server)
 }

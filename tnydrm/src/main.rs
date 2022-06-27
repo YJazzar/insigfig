@@ -1,4 +1,4 @@
-use tnydrm::startup::Application;
+use tnydrm::core::application::Application;
 use tnydrm_lib::configuration::get_configuration;
 use tnydrm_lib::logging::setup_logger;
 
