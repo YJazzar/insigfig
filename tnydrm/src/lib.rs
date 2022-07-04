@@ -5,8 +5,8 @@ extern crate diesel_migrations;
 
 
 pub mod core;
-pub mod actions;
-pub mod models;
-pub mod schema;
+mod actions;
+mod models;
+mod schema;
 
 
