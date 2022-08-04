@@ -1,6 +1,13 @@
 {
     "cSpell.words": [
         "actix",
+        "Hmac",
+        "jsonwebtoken",
+        "reqwest",
         "tnydrm"
-    ]
+    ], 
+
+    "files.exclude": {
+        "**/target": true, 
+    }
 }
