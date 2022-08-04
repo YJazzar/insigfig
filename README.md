@@ -9,6 +9,8 @@ docker run --name tnydrm-postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD
 - Code coverage using tarpaulin
 - page 67
 
+`cargo watch -x 'run --bin app'`
+
 
 -----BEGIN CERTIFICATE-----
 MIIDHDCCAgSgAwIBAgIIcPL27Avho/UwDQYJKoZIhvcNAQEFBQAwMTEvMC0GA1UE

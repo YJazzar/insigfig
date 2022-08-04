@@ -28,8 +28,6 @@ pub fn verify(token: &String) -> bool {
         _ => return false
     };
 
-    println!("token header: {:#?}", token_header);
-
     match token_header.kid {
         Some(kid) => is_correct_key(kid), 
         None => return false
@@ -51,13 +49,12 @@ pub fn verify(token: &String) -> bool {
     let validation = Validation::new(Algorithm::RS256);
     let token_data = match decode::<Claims>(&token, &decode_key, &validation) {
         Ok(c) => c,
-        
-        Err(err) => match err.kind() {
-            ErrorKind::ExpiredSignature => return false,
-            _ => {println!("{:#?}", err); panic!("lol ofc")}
+        Err(err) =>  {
+            tracing::error!("Invalid login attempt detected with token: {:#?}",token);
+            tracing::error!("Error thrown: {:#?}",err);
+            return false;
         },
     };
-
 
     println!("token data: {:#?}", token_data);
     return true;

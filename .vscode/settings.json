@@ -3,6 +3,7 @@
         "actix",
         "Hmac",
         "jsonwebtoken",
+        "JWT's",
         "reqwest",
         "tnydrm"
     ], 

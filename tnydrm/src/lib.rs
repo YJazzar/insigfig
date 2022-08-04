@@ -8,5 +8,6 @@ pub mod core;
 mod actions;
 mod models;
 mod schema;
+mod authentication;
 
 

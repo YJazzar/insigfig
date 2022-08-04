@@ -6,6 +6,9 @@ use diesel::PgConnection;
 use std::net::TcpListener;
 use tracing_actix_web::TracingLogger;
 
+use crate::authentication::AuthenticatorMiddleware;
+use crate::authentication::Authenticator;
+
 use self::routes::{echo, get_user, health_check};
 
 pub type DbPoolConnections = Pool<ConnectionManager<PgConnection>>;
@@ -30,6 +33,7 @@ async fn create_server(
     let server = HttpServer::new(move || {
         App::new()
             .wrap(TracingLogger::default())
+            .wrap(Authenticator{})
             // .wrap(middleware::Logger::default())
             // set up DB pool to be used with web::Data<Pool> extractor
             .app_data(db_pool.clone())

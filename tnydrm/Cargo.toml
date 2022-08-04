@@ -19,6 +19,7 @@ serde_json = "1.0"
 dotenv = "0.15.0"
 actix-web = "4"
 anyhow = "1.0.58"
+futures-util = "0.3.21"
 
 tracing = { version = "0.1", features = ["log"] }
 tracing-actix-web = "0.5"
@@ -27,5 +28,9 @@ tracing-log = "0.1"
 log = "0.4"
 
 
+# Authentication stuffs
+jsonwebtoken = "8.1.1"
+rsa = "0.6.1"
+reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls", "blocking"] }
+
 [dev-dependencies]
-reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls", "cookies"] }
