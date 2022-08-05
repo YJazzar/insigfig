@@ -15,14 +15,28 @@ pub struct Claims {
     pub iat: i64,       // Issued at -- as epoch seconds
 }
 
-pub fn verify(token: &String) -> Result<(), AuthenticationError> {
+fn get_token_from_header(header: &str) -> Option<String> {
+    let prefix_len = "Bearer ".len();
 
-    tracing::info!("token: {:#?}", decode_header(token));
+    match header.len() {
+        l if l < prefix_len => None,
+        _ => Some(header[prefix_len..].to_string()),
+    }
+}
 
-    let token_header = decode_header(token).or(Err(AuthenticationError::NoKidFound))?;
+pub async fn verify(token: &String) -> Result<(), AuthenticationError> {
+    let token = get_token_from_header(token).unwrap_or("".to_owned());
+
+ 
+    let token_header = decode_header(&token).or(Err(AuthenticationError::NoKidFound))?;
+    tracing::info!("toke_header: {:#?}", token_header);
+ 
     let kid = token_header.kid.ok_or(AuthenticationError::NoKidFound)?;
-    let (n, e) = KeyManager::new().get_key_in_use(kid)?;
-
+    tracing::info!("kid: {:#?}", kid);
+ 
+    let (n, e) = KeyManager::new().get_key_in_use(kid).await?;
+    tracing::info!("n: {:#?}", n);
+    tracing::info!("e: {:#?}", e);
 
     if token_header.alg != Algorithm::RS256 {
         return Err(AuthenticationError::InvalidAlgorithmUsed);

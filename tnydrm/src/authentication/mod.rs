@@ -16,6 +16,7 @@ pub enum AuthenticationError {
     InvalidAlgorithmUsed,
     FailedRsaDecode,
     FailedAuthentication,
+    FailedToFetchRsaKeys,
 }
 
 
@@ -64,20 +65,21 @@ where
     fn call(&self, req: ServiceRequest) -> Self::Future {
         tracing::info!("Authenticating for the path: {}", req.path());
 
-        let bearer = req.headers().get("Authorization");
+        let bearer = &req.headers().get("Authorization").clone();
         let jwt = match bearer {
-            Some(header_value) => header_value.to_str().unwrap(), 
+            Some(header_value) => header_value.to_str().unwrap().clone(), 
             None => "No authorization key found",
-        }; 
-        tracing::info!("Found the JWT: {}", jwt);
-        
-        let result = verifier::verify(&jwt.to_owned());
-        tracing::info!("Authentication result: {:#?}", result);
-
+        }.to_owned(); 
 
         let fut = self.service.call(req);
 
         Box::pin(async move {
+            tracing::info!("Found the JWT: {}", jwt);
+        
+
+            let result = verifier:: verify(&jwt);
+            tracing::info!("Authentication result: {:#?}", result.await);
+
             let res = fut.await?;
 
             println!("Hi from response");
