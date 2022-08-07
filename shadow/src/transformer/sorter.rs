@@ -2,6 +2,7 @@ use crate::parser::parser_types::*;
 use crate::transformer::attribute_resolver::AttributeMetaData;
 use crate::transformer::Item;
 use crate::transformer::TSItem;
+use std::path::Path;
 use std::path::PathBuf;
 
 use crate::transformer::attribute_resolver::AttributeResolver;
@@ -32,28 +33,28 @@ impl Sorter {
         TSItem::new(item.rust_path);
     }
 
-    fn sort_function(&mut self, node: Function, default_path: &PathBuf) {
+    fn sort_function(&mut self, node: Function, default_path: &Path) {
         let metadata = AttributeResolver::get_meta_data(&node.attributes);
         log::trace!("node attr: {:?}", node.attributes);
 
         self.sort_node(AstNode::Function(node), metadata, default_path);
     }
 
-    fn sort_struct(&mut self, node: Struct, default_path: &PathBuf) {
+    fn sort_struct(&mut self, node: Struct, default_path: &Path) {
         let metadata = AttributeResolver::get_meta_data(&node.attributes);
         log::trace!("node attr: {:?}", node.attributes);
 
         self.sort_node(AstNode::Struct(node), metadata, default_path);
     }
 
-    fn sort_trait(&mut self, node: Trait, default_path: &PathBuf) {
+    fn sort_trait(&mut self, node: Trait, default_path: &Path) {
         let metadata = AttributeResolver::get_meta_data(&node.attributes);
         log::trace!("node attr: {:?}", node.attributes);
 
         self.sort_node(AstNode::Trait(node), metadata, default_path);
     }
 
-    fn sort_impl(&mut self, node: Impl, default_path: &PathBuf) {
+    fn sort_impl(&mut self, node: Impl, default_path: &Path) {
         let metadata = AttributeResolver::get_meta_data(&node.attributes);
         log::trace!("node attr: {:?}", node.attributes);
 
@@ -61,12 +62,12 @@ impl Sorter {
     }
 
     // Helper function... takes care of putting the node in the correct ts_item
-    fn sort_node(&mut self, node: AstNode, node_metadata: AttributeMetaData, default_path: &PathBuf) {
+    fn sort_node(&mut self, node: AstNode, node_metadata: AttributeMetaData, default_path: &Path) {
+        // Transform the partial path to a full qualified path
         let path: PathBuf = if node_metadata.output_path.is_some() {
-            // Transform the partial path to a full qualified path
             AttributeResolver::convert_relative_path(&node_metadata.output_path.unwrap(), &self.root_path)
         } else {
-            default_path.clone()
+            default_path.to_path_buf()
         };
 
         // Search all the current TSItems to see if they have a path similar to the computed one

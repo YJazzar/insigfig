@@ -38,7 +38,7 @@ where
     type Future = Ready<Result<Self::Transform, Self::InitError>>;
 
     fn new_transform(&self, service: S) -> Self::Future {
-        return ready(Ok(AuthenticatorMiddleware { service, verifier: VERIFIER.clone() }));
+        ready(Ok(AuthenticatorMiddleware { service, verifier: VERIFIER.clone() }))
     }
 }
 
@@ -52,6 +52,6 @@ impl AuthenticatorFactory {
         let mut bg_task = BACKGROUND_TASK.lock().unwrap();
         bg_task.start_periodic_key_update(VERIFIER.clone());
 
-        return AuthenticatorFactory();
+        AuthenticatorFactory()
     }
 }

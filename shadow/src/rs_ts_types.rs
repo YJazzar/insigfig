@@ -54,10 +54,5 @@ pub fn extract_full_ts_type(type_name: String) -> String {
 pub fn requires_import(type_name: &String) -> bool {
     let type_name = rs_to_ts_type(type_name.to_owned());
 
-    match &type_name[..] {
-        "string" => false,
-        "number" => false,
-        "boolean" => false,
-        _ => true,
-    }
+    !matches!(&type_name[..], "string" | "number" | "boolean")
 }

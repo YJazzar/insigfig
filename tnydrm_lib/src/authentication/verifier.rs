@@ -14,13 +14,19 @@ pub struct Verifier {
     keys: HashMap<String, Jwk>,
 }
 
+impl Default for Verifier {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Verifier {
     // Starts off with an empty set of keys, then set when the middleware is first created
     pub fn new() -> Verifier {
         Verifier { keys: HashMap::new() }
     }
 
-    pub fn verify(&self, token: &String) -> Result<TokenData<Claims>, AuthenticationError> {
+    pub fn verify(&self, token: &str) -> Result<TokenData<Claims>, AuthenticationError> {
         let token_kid = match decode_header(token).map(|header| header.kid) {
             Ok(Some(header)) => header,
             Ok(None) => {
@@ -38,10 +44,10 @@ impl Verifier {
             _ => return Err(AuthenticationError::InvalidKey),
         };
 
-        return self.decode_token_with_key(jwk_key, token);
+        self.decode_token_with_key(jwk_key, token)
     }
 
-    fn decode_token_with_key(&self, key: &Jwk, token: &String) -> Result<TokenData<Claims>, AuthenticationError> {
+    fn decode_token_with_key(&self, key: &Jwk, token: &str) -> Result<TokenData<Claims>, AuthenticationError> {
         // Check the algorithm used
         let algorithm = match Algorithm::from_str(&key.alg) {
             Ok(alg) => alg,
@@ -51,7 +57,7 @@ impl Verifier {
         // Construct the validation object that the JWT must conform to
         let mut validation = Validation::new(algorithm);
         validation.set_audience(&[JWK_CONFIGURATION.audience]);
-        validation.set_issuer(&[JWK_CONFIGURATION.issuer.clone()]);
+        validation.set_issuer(&[JWK_CONFIGURATION.issuer]);
 
         // Get the decoding key using the juicy secret values n and e
         let key = match DecodingKey::from_rsa_components(&key.n, &key.e) {
@@ -60,10 +66,10 @@ impl Verifier {
         };
 
         // Decode
-        return decode::<Claims>(token, &key, &validation).map_err(|error| {
+        decode::<Claims>(token, &key, &validation).map_err(|error| {
             tracing::error!("Error while decoding token and getting claims: {:?}", error);
-            return AuthenticationError::FailedAuthentication;
-        });
+            AuthenticationError::FailedAuthentication
+        })
     }
 
     pub fn get_key(&self, key_id: &str) -> Option<&Jwk> {
@@ -71,7 +77,7 @@ impl Verifier {
     }
 
     pub fn set_keys(&mut self, keys: &Vec<Jwk>) {
-        self.keys = Verifier::keys_to_map(&keys);
+        self.keys = Verifier::keys_to_map(keys);
     }
 
     fn keys_to_map(keys: &Vec<Jwk>) -> HashMap<String, Jwk> {

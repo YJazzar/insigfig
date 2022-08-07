@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 const ATTR_SHADOW_GEN: &str = "#[shadow_gen";
 
@@ -60,12 +60,12 @@ impl AttributeResolver {
         }
     }
 
-    pub fn convert_relative_path(relative_path: &String, root_path: &PathBuf) -> PathBuf {
-        let mut abs_path = root_path.clone();
+    pub fn convert_relative_path(relative_path: &String, root_path: &Path) -> PathBuf {
+        let mut abs_path = root_path.to_path_buf();
 
         // Check if the first character is a '/' (this makes PathBuf think it's an absolute path when pushing it)
-        if relative_path.starts_with('/') {
-            abs_path.push(&relative_path[1..]);
+        if let Some(stripped_path) = relative_path.strip_prefix('/') {
+            abs_path.push(stripped_path);
         } else {
             abs_path.push(relative_path);
         }

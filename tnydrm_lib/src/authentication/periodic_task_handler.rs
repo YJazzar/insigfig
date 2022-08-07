@@ -11,7 +11,7 @@ pub struct BackgroundTask {
 }
 impl BackgroundTask {
     pub fn new() -> BackgroundTask {
-        return BackgroundTask { started: false };
+        BackgroundTask { started: false }
     }
 
     pub fn start_periodic_key_update(&mut self, verifier: Arc<Mutex<Verifier>>) {

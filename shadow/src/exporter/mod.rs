@@ -19,6 +19,8 @@ mod export_struct;
 mod export_trait;
 mod export_ts_imports;
 
+type OldFileContents = (Option<Vec<String>>, Option<Vec<String>>, Option<Vec<String>>);
+
 pub struct Exporter;
 impl Exporter {
     pub fn export_all(ts_items: Vec<TSItem>) {
@@ -80,7 +82,7 @@ impl Exporter {
         Ok(())
     }
 
-    fn read_old_file(path: &PathBuf) -> (Option<Vec<String>>, Option<Vec<String>>, Option<Vec<String>>) {
+    fn read_old_file(path: &PathBuf) -> OldFileContents {
         // First, check if the file exists
         if !path.exists() {
             return (None, None, None);

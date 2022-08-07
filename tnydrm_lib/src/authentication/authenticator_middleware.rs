@@ -60,7 +60,7 @@ impl<S> AuthenticatorMiddleware<S> {
     pub fn verify(&self, req: &ServiceRequest) -> Result<TokenData<Claims>, AuthenticationError> {
         // get the JWT
         let bearer = match &req.headers().get("Authorization").clone() {
-            Some(header_value) => header_value.to_str().unwrap().clone(),
+            Some(header_value) => header_value.to_str().unwrap(),
             None => "No authorization key found",
         };
 
@@ -68,7 +68,7 @@ impl<S> AuthenticatorMiddleware<S> {
         tracing::info!("Found the JWT: {}", jwt);
 
         let verifier = self.verifier.lock().unwrap();
-        return verifier.verify(&jwt);
+        verifier.verify(&jwt)
     }
 }
 

@@ -14,8 +14,8 @@ mod tests {
 
 #[proc_macro_attribute]
 pub fn shadow_gen(_attr: TokenStream, item: TokenStream) -> TokenStream {
-    println!("attr: \"{}\"", _attr);
-    println!("item: \"{}\"", item);
+    // println!("attr: \"{}\"", _attr);
+    // println!("item: \"{}\"", item);
     item
 }
 

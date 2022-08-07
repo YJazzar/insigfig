@@ -3,7 +3,7 @@ use crate::files::path_relative_from;
 use crate::Exporter;
 use std::io::BufWriter;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::Path;
 
 impl Exporter {
     // Weird name, but basically translates ts_item imports into actual imports in typescript
@@ -15,8 +15,8 @@ impl Exporter {
         Ok(())
     }
 
-    fn get_relative_path(ts_path: &PathBuf, dest_path: &PathBuf) -> String {
-        let mut cloned_paths = (ts_path.clone(), dest_path.clone());
+    fn get_relative_path(ts_path: &Path, dest_path: &Path) -> String {
+        let mut cloned_paths = (ts_path.to_path_buf(), dest_path.to_path_buf());
         cloned_paths.0.pop();
         cloned_paths.1.pop();
 

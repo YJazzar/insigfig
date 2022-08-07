@@ -34,21 +34,21 @@ pub enum KeyFetchError {
 
 pub async fn fetch_keys() -> Result<Jwks, KeyFetchError> {
     // Request the google page that contains our precious key secrets
-    let response = reqwest::get(JWK_CONFIGURATION.jwk_url).await.map_err(|e| KeyFetchError::RequestError(e))?;
+    let response = reqwest::get(JWK_CONFIGURATION.jwk_url).await.map_err(KeyFetchError::RequestError)?;
 
     // Get the max age
     let max_age = get_max_age(&response).unwrap_or(JWK_CONFIGURATION.fallback_timeout);
 
-    let response_body = response.json::<KeyResponse>().await.map_err(|e| KeyFetchError::ResponseBodyError(e))?;
-    return Ok(Jwks {
+    let response_body = response.json::<KeyResponse>().await.map_err(KeyFetchError::ResponseBodyError)?;
+    Ok(Jwks {
         keys: response_body.keys,
         validity: max_age,
-    });
+    })
 }
 
 pub async fn fetch_keys_or_panic_on_err() -> Jwks {
     match fetch_keys().await {
-        Ok(jwks) => return jwks,
+        Ok(jwks) => jwks,
         Err(error) => panic!("Unable to fetch jwk keys! Address used: {}. Error outputted: {:#?}", JWK_CONFIGURATION.jwk_url, error),
-    };
+    }
 }

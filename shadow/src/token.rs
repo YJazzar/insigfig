@@ -1,5 +1,6 @@
 use regex::Regex;
 
+#[allow(clippy::upper_case_acronyms)]
 #[derive(Debug, PartialEq, Clone)]
 pub enum Keyword {
     AS,
@@ -102,11 +103,12 @@ impl Token {
         }
 
         let mut start_string = false;
-        lexeme.chars().next().map(|value| {
+        if let Some(value) = lexeme.chars().next() {
             if value == '"' {
                 start_string = true;
             }
-        });
+        }
+
         match lexeme.chars().last() {
             Some('"') if start_string => return TokenType::StringLiteral,
             _ => (),
@@ -132,14 +134,7 @@ impl Token {
     }
 
     pub fn is_expression_operator(lexeme: &str) -> bool {
-        match lexeme {
-            "+" => true,
-            "-" => true,
-            "/" => true,
-            "*" => true,
-            "%" => true,
-            _ => false,
-        }
+        matches!(lexeme, "+" | "-" | "/" | "*" | "%")
     }
 
     pub fn is_keyword(lexeme: &str) -> Option<Keyword> {
@@ -189,21 +184,23 @@ impl Token {
             return true;
         }
 
-        match character {
-            '=' => true,
-            '#' => true,
-            ',' => true,
-            ';' => true,
-            '(' => true,
-            ')' => true,
-            '{' => true,
-            '}' => true,
-            '[' => true,
-            ']' => true,
-            '.' => true,
-            '-' => true,
-            '&' => true,
-            _ => false,
-        }
+        matches!(character, '=' | '#' | ',' | ';' | '(' | ')' | '{' | '}' | '[' | ']' | '.' | '-' | '&')
+
+        // match character {
+        //     '=' => true,
+        //     '#' => true,
+        //     ',' => true,
+        //     ';' => true,
+        //     '(' => true,
+        //     ')' => true,
+        //     '{' => true,
+        //     '}' => true,
+        //     '[' => true,
+        //     ']' => true,
+        //     '.' => true,
+        //     '-' => true,
+        //     '&' => true,
+        //     _ => false,
+        // }
     }
 }

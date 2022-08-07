@@ -216,12 +216,8 @@ impl Parser {
         // All starting points when state is new
         if partial_node.is_none() {
             // Note: Put here anything you expect that doesn't depend on previous state (high level item components only)
-            match &token.token_type {
-                // Check any meaningful keywords, will be responsible for creating the partial node
-                TokenType::Keyword(k_type) => {
-                    partial_node = self.read_keyword(partial_node, state, k_type);
-                }
-                _ => (),
+            if let TokenType::Keyword(k_type) = &token.token_type {
+                partial_node = self.read_keyword(partial_node, state, k_type);
             };
 
             return partial_node;

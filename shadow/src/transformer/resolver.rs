@@ -38,7 +38,7 @@ impl Resolver {
         Resolver { export_index: HashMap::new() }
     }
 
-    pub fn resolve_all_items(&mut self, ts_items: &mut Vec<TSItem>) {
+    pub fn resolve_all_items(&mut self, ts_items: &mut [TSItem]) {
         // let mut ts_items = ts_items; // Shadow variable to let it be mutably borrowed later
 
         // Build the index for all types
