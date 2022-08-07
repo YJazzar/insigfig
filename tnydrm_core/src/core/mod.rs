@@ -20,11 +20,7 @@ mod routes;
 
 pub struct ApplicationBaseUrl(pub String);
 
-async fn create_server(
-    listener: TcpListener,
-    db_pool: DbPoolConnections,
-    base_url: String,
-) -> Result<Server, anyhow::Error> {
+async fn create_server(listener: TcpListener, db_pool: DbPoolConnections, base_url: String) -> Result<Server, anyhow::Error> {
     let db_pool = Data::new(db_pool);
     let base_url = Data::new(ApplicationBaseUrl(base_url));
 

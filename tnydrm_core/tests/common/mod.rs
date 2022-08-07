@@ -36,9 +36,7 @@ pub async fn spawn_app() -> TestApp {
     create_database(&configuration.database).await;
 
     // Launch the application as a background task
-    let application = Application::build(configuration.clone())
-        .await
-        .expect("Failed to build application.");
+    let application = Application::build(configuration.clone()).await.expect("Failed to build application.");
     let application_port = application.port();
     let _ = tokio::spawn(application.run_until_stopped());
 
@@ -60,12 +58,10 @@ fn get_config_and_randomize() -> ApplicationConfiguration {
 
 async fn create_database(config: &DatabaseSettings) {
     // Create database
-    let conn = PgConnection::establish(&config.connection_string(true))
-        .expect("Failed to connect to Postgres");
+    let conn = PgConnection::establish(&config.connection_string(true)).expect("Failed to connect to Postgres");
     let result = conn.batch_execute(&format!(r#"CREATE DATABASE "{}";"#, config.database_name));
     result.unwrap_or_else(|err| panic!("{:#?}", err));
 
     // Confirm that we can connect to the database
-    PgConnection::establish(&config.connection_string(false))
-        .expect("Failed to connect to Postgres");
+    PgConnection::establish(&config.connection_string(false)).expect("Failed to connect to Postgres");
 }
