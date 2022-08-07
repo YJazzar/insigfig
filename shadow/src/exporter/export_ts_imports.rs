@@ -1,9 +1,9 @@
-use std::path::PathBuf;
 use crate::exporter::TSItem;
 use crate::files::path_relative_from;
 use crate::Exporter;
 use std::io::BufWriter;
 use std::io::Write;
+use std::path::PathBuf;
 
 impl Exporter {
     // Weird name, but basically translates ts_item imports into actual imports in typescript
@@ -29,7 +29,7 @@ impl Exporter {
 
         // Append the file name (since they were stripped earlier with pop())
         let file_name = dest_path.file_name().unwrap().to_str().unwrap();
-        let file_name = &file_name[..file_name.len()-3]; // remove the ".ts"
+        let file_name = &file_name[..file_name.len() - 3]; // remove the ".ts"
 
         return format!("./{}/{}", rel_path, file_name).replace(r"//", "/");
     }

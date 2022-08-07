@@ -1,14 +1,14 @@
 use std::fs::DirEntry;
 
-use super::transformer::attribute_resolver::AttributeResolver;
 use super::token::Keyword;
 use super::token::Token;
 use super::token::TokenType;
+use super::transformer::attribute_resolver::AttributeResolver;
 use parser_types::*;
 
-pub mod parser_types;
 mod function_parser;
 mod impl_parser;
+pub mod parser_types;
 mod struct_parser;
 mod trait_parser;
 mod use_parser;
@@ -127,7 +127,10 @@ impl Parser {
         // log::debug!("attributes are: {:#?}", attrs);
 
         if partial_node.is_some() {
-            panic!("Finished tokenizing {:?}, but a partial_node was not accepted in the end: {:#?} \n\n {:#?}", new_item, partial_node, state);
+            panic!(
+                "Finished tokenizing {:?}, but a partial_node was not accepted in the end: {:#?} \n\n {:#?}",
+                new_item, partial_node, state
+            );
         }
 
         self.root_ast.push(new_item);
@@ -140,7 +143,10 @@ impl Parser {
         if state.skip_until_matching_token.is_some() {
             log::debug!("Skipping: {:?}", token);
             if state.skip_until_matching_token.as_ref().unwrap() != &TokenType::CloseCurlyBrace {
-                panic!("Cannot skip to matching token on anything other than TokenType::OpenCurlyBrace... Tried to skip until: {:?}", state.skip_until_matching_token);
+                panic!(
+                    "Cannot skip to matching token on anything other than TokenType::OpenCurlyBrace... Tried to skip until: {:?}",
+                    state.skip_until_matching_token
+                );
             } else if token.token_type == TokenType::OpenCurlyBrace && state.skip_first_curly {
                 state.skip_first_curly = false;
                 return partial_node;

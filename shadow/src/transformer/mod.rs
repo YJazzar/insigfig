@@ -1,13 +1,13 @@
-use crate::transformer::resolver::Resolver;
-use crate::transformer::sorter::Sorter;
 use crate::files::path_to_string;
 use crate::parser::parser_types::*;
+use crate::transformer::resolver::Resolver;
+use crate::transformer::sorter::Sorter;
 use crate::Config;
 use std::path::PathBuf;
 
 pub mod attribute_resolver;
-mod sorter;
 mod resolver;
+mod sorter;
 
 pub struct Transformer;
 impl Transformer {

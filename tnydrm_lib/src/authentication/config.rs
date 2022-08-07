@@ -14,4 +14,3 @@ pub const JWK_CONFIGURATION: JwkConfiguration = JwkConfiguration {
     issuer: "https://securetoken.google.com/botanicadash",
     fallback_timeout: Duration::from_secs(6),
 };
-

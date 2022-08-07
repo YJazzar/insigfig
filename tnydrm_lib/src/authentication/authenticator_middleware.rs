@@ -1,4 +1,4 @@
-use crate::authentication::{Claims, verifier::Verifier};
+use crate::authentication::{verifier::Verifier, Claims};
 
 use jsonwebtoken::TokenData;
 use std::sync::{Arc, Mutex};
@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex};
 use futures_util::future::LocalBoxFuture;
 
 use actix_web::{
-    dev::{forward_ready, Service, ServiceRequest, ServiceResponse,},
+    dev::{forward_ready, Service, ServiceRequest, ServiceResponse},
     Error, HttpMessage,
 };
 
@@ -41,7 +41,7 @@ where
             Ok(ar) => {
                 req.extensions_mut().insert::<Result<Claims, AuthenticationError>>(Ok(ar.claims));
                 req.extensions_mut().insert::<Result<jsonwebtoken::Header, AuthenticationError>>(Ok(ar.header));
-            }, 
+            }
             Err(error) => {
                 req.extensions_mut().insert::<Result<Claims, AuthenticationError>>(Err(error));
                 req.extensions_mut().insert::<Result<jsonwebtoken::Header, AuthenticationError>>(Err(error));
@@ -56,16 +56,15 @@ where
     }
 }
 
-
 impl<S> AuthenticatorMiddleware<S> {
     pub fn verify(&self, req: &ServiceRequest) -> Result<TokenData<Claims>, AuthenticationError> {
         // get the JWT
-        let bearer = match &req.headers().get("Authorization").clone()  {
+        let bearer = match &req.headers().get("Authorization").clone() {
             Some(header_value) => header_value.to_str().unwrap().clone(),
             None => "No authorization key found",
         };
 
-        let jwt =  get_token_from_header(bearer).ok_or(AuthenticationError::FailedHeaderDecode)?;
+        let jwt = get_token_from_header(bearer).ok_or(AuthenticationError::FailedHeaderDecode)?;
         tracing::info!("Found the JWT: {}", jwt);
 
         let verifier = self.verifier.lock().unwrap();

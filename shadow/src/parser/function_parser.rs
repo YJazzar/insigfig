@@ -131,9 +131,7 @@ impl Parser {
                 // Special case: we are parsing in a "self: Self"
                 if token.token_type == TokenType::Keyword(Keyword::SELFTYPE) {
                     // Remove the most recent parameter (though it should always be the first param too)
-                    node.parameters
-                        .pop()
-                        .expect("Detected a \"self: Self\" but there was no parameter instantiated for \"self\"!");
+                    node.parameters.pop().expect("Detected a \"self: Self\" but there was no parameter instantiated for \"self\"!");
                     node.is_static = false;
                     return;
                 }
@@ -141,10 +139,7 @@ impl Parser {
                 // Special case: we are parsing a scoped VariableType (ex: std::string::String)
                 if token.token_type == TokenType::DoubleColon || token.token_type == TokenType::Symbol {
                     // Set the type to the last param read in
-                    node.parameters
-                        .last_mut()
-                        .expect("Found type, but no variable name")
-                        .append_expected_type(token.raw_str.to_owned());
+                    node.parameters.last_mut().expect("Found type, but no variable name").append_expected_type(token.raw_str.to_owned());
 
                     state.set_expected(TokenType::CloseParenthesis); // Optimistically expect to close
                     return;
@@ -186,7 +181,10 @@ impl Parser {
 
             log::error!("Panicking! \n{:#?} \n------\n{:?}\n------\n{:#?}", state, token, node);
 
-            panic!("Something went wrong! Expected to read in parameters but didn't know what we are parsing at token: {:?} \n {:#?}", token, state);
+            panic!(
+                "Something went wrong! Expected to read in parameters but didn't know what we are parsing at token: {:?} \n {:#?}",
+                token, state
+            );
         }
         // Next, parsing the body of the function
         // Detect when a close parenthesis happens

@@ -7,7 +7,6 @@ use crate::token::Keyword;
 use crate::token::Token;
 use crate::token::TokenType;
 
-
 impl Parser {
     pub fn next_use(&self, node: &mut Use, state: &mut ParserState, token: &Token) {
         // If there is no expected type yet, that means the 'use' block just started
@@ -24,12 +23,12 @@ impl Parser {
                 return;
             }
 
-        log::debug!("checking if close paren {:#?}", state);
+            log::debug!("checking if close paren {:#?}", state);
             panic!("Tried to end use statement when TokenType::Symbol was expected: {:#?}", token);
         }
 
         // Check if we are reading a symbol next, or a "*", or a CRATE/SUPER token
-        if state.assert_token(TokenType::Symbol, &token.token_type) 
+        if state.assert_token(TokenType::Symbol, &token.token_type)
             || (state.matches_expected(&TokenType::Symbol) && token.token_type == TokenType::ExpressionOperator)
             || (state.matches_expected(&TokenType::Symbol) && token.token_type == TokenType::Keyword(Keyword::CRATE))
             || (state.matches_expected(&TokenType::Symbol) && token.token_type == TokenType::Keyword(Keyword::SUPER))
@@ -41,7 +40,7 @@ impl Parser {
         }
 
         // Check if we are reading a "{"
-        if state.matches_expected(&TokenType::Symbol) && token.token_type == TokenType::OpenCurlyBrace  {
+        if state.matches_expected(&TokenType::Symbol) && token.token_type == TokenType::OpenCurlyBrace {
             state.expected_token = Some(TokenType::CloseCurlyBrace);
             return;
         }
@@ -55,27 +54,31 @@ impl Parser {
             }
 
             // If the current token is a symbol, then accumulate the token
-            if token.token_type == TokenType::Symbol { 
+            if token.token_type == TokenType::Symbol {
                 state.use_accumulator.push(token.raw_str.to_owned());
-                return; 
+                return;
             }
-            
+
             if state.assert_token(TokenType::CloseCurlyBrace, &token.token_type) {
                 node.mod_path.push(PathPiece::Multi(take(&mut state.use_accumulator)));
                 state.expected_token = Some(TokenType::DoubleColon);
-                return; 
+                return;
             }
 
             return;
         }
-
 
         // Check if the last token was a symbol, and the next one should be a "::" (semicolon case was checked earlier)
         if state.assert_token(TokenType::DoubleColon, &token.token_type) {
             state.expected_token = Some(TokenType::Symbol);
             return;
         }
-        
-        panic!("Shadow was confused! \nAt token: {:#?} \nExpected token: {:#?}\n\nstate {:#?}", token, state.expected_token.as_ref().unwrap(), state);
+
+        panic!(
+            "Shadow was confused! \nAt token: {:#?} \nExpected token: {:#?}\n\nstate {:#?}",
+            token,
+            state.expected_token.as_ref().unwrap(),
+            state
+        );
     }
 }

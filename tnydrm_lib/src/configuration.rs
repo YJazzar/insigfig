@@ -9,7 +9,7 @@ pub struct ApplicationConfiguration {
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct DatabaseSettings {
     pub username: String,
-    pub password: String,  // TODO: Turn this into a Secret object (dep: `secrecy = { version = "0.8", features = ["serde"] `)
+    pub password: String, // TODO: Turn this into a Secret object (dep: `secrecy = { version = "0.8", features = ["serde"] `)
     pub port: u16,
     pub host: String,
     pub database_name: String,
@@ -19,19 +19,12 @@ pub struct DatabaseSettings {
 impl DatabaseSettings {
     pub fn connection_string(&self, exclude_db_name: bool) -> String {
         if exclude_db_name {
-            return format!(
-                "postgresql://{}:{}@{}:{}/",
-                self.username, self.password, self.host, self.port
-            )
+            return format!("postgresql://{}:{}@{}:{}/", self.username, self.password, self.host, self.port);
         }
 
-        return format!(
-            "postgresql://{}:{}@{}:{}/{}",
-            self.username, self.password, self.host, self.port, self.database_name
-        );
+        return format!("postgresql://{}:{}@{}:{}/{}", self.username, self.password, self.host, self.port, self.database_name);
     }
 }
-
 
 pub fn get_configuration() -> Result<ApplicationConfiguration, config::ConfigError> {
     // Initialize our configuration reader

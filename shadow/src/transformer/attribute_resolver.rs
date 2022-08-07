@@ -48,12 +48,12 @@ impl AttributeResolver {
         }
 
         let paren_indices = (attribute.chars().position(|c| c == '(').unwrap(), attribute.chars().position(|c| c == ')').unwrap());
-        let arguments: Vec<&str> = (&attribute[paren_indices.0+1 .. paren_indices.1]).split(",").collect();
+        let arguments: Vec<&str> = (&attribute[paren_indices.0 + 1..paren_indices.1]).split(",").collect();
         log::debug!("Arguments: {:?}", arguments);
 
         for arg in arguments {
             if arg.starts_with("Output=") {
-                metadata.output_path = Some(arg[8..arg.len()-1].to_owned()); // String the prefix and the quotes
+                metadata.output_path = Some(arg[8..arg.len() - 1].to_owned()); // String the prefix and the quotes
                 continue;
             }
             panic!("Unknown argument to the #[shadow_gen] attribute: {:?}", arg);

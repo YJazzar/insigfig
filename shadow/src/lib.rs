@@ -6,13 +6,13 @@ use std::fs::{self};
 use std::path::Path;
 use std::time::SystemTime;
 
+mod exporter;
 mod files;
 mod lexer;
 mod parser;
-mod token;
-mod exporter;
-mod transformer;
 mod rs_ts_types;
+mod token;
+mod transformer;
 
 // re-export the macro tag
 pub use shadow_gen::*;
@@ -21,7 +21,6 @@ use lexer::Lexer;
 use parser::Parser;
 use transformer::Transformer;
 // use exporter::Exporter;
-
 
 #[derive(Debug)]
 pub struct Config<'a> {
@@ -59,10 +58,7 @@ pub fn start(config: Config) {
         Err(err) => log::error!("Error: {:#?}", err),
     };
 
-
-
     log::info!("Starting resolver");
-
 
     log::info!("total number of files: {}", parser.root_ast.len());
     log::info!("");

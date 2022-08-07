@@ -35,13 +35,7 @@ fn _parse_cache_control_value(value: &str) -> Result<Duration, MaxAgeParseError>
         let value = kv.get(1);
         if String::from("max-age").eq(&key.to_lowercase()) {
             match value {
-                Some(value) => {
-                    return Ok(Duration::from_secs(
-                        value
-                            .parse()
-                            .map_err(|_| MaxAgeParseError::NotNumericValue)?,
-                    ))
-                }
+                Some(value) => return Ok(Duration::from_secs(value.parse().map_err(|_| MaxAgeParseError::NotNumericValue)?)),
                 None => {
                     unreachable!();
                 }

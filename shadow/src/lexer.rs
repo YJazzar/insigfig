@@ -71,10 +71,7 @@ impl Lexer {
         let mut filtered_line = &line[..];
         // If the line does contain the end tag
         if self.start_multi_comment {
-            let index = line
-                .chars()
-                .position(|c| c == '*')
-                .expect("Cant find '*' in string even though \"*/\" is contained in it??");
+            let index = line.chars().position(|c| c == '*').expect("Cant find '*' in string even though \"*/\" is contained in it??");
             self.accumulator.truncate(0);
             self.start_multi_comment = false;
             self.flush_accumulator(); // to reset state

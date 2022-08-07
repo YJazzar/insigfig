@@ -1,11 +1,11 @@
-use crate::rs_ts_types::extract_full_ts_type;
 use crate::parser::parser_types::*;
-use std::io::Write;
-use std::io::BufWriter;
+use crate::rs_ts_types::extract_full_ts_type;
 use crate::Exporter;
+use std::io::BufWriter;
+use std::io::Write;
 
 impl Exporter {
-    pub fn export_struct<T: Write>(node: &Struct, buf_writer: &mut BufWriter<T>)  -> Result<(), std::io::Error> {
+    pub fn export_struct<T: Write>(node: &Struct, buf_writer: &mut BufWriter<T>) -> Result<(), std::io::Error> {
         writeln!(buf_writer, "export interface {} {{", node.name)?;
 
         // Export all members

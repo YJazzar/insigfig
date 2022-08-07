@@ -1,6 +1,6 @@
+use crate::parser::parser_types::*;
 use crate::rs_ts_types::requires_import;
 use crate::rs_ts_types::rs_to_ts_type;
-use crate::parser::parser_types::*;
 use crate::transformer::TSItem;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -15,7 +15,7 @@ impl IndexType {
         // pre-process the name
         let name = rs_to_ts_type(name);
 
-        IndexType { name: name, node_type: node_type }
+        IndexType { name, node_type }
     }
 
     pub fn get_type(node: &AstNode) -> String {
@@ -101,7 +101,6 @@ impl Resolver {
             match self.export_index.get(&import) {
                 None => (),
                 Some(path) => {
-
                     // Avoid adding if it's from the local ts_item
                     if &ts_item.ts_path == path {
                         continue;
@@ -161,7 +160,7 @@ impl Resolver {
         return req_types;
     }
 
-      fn get_requested_types_impl(&mut self, node: &Impl) -> Vec<IndexType> {
+    fn get_requested_types_impl(&mut self, node: &Impl) -> Vec<IndexType> {
         let mut req_types = Vec::new();
 
         // Go through all the functions

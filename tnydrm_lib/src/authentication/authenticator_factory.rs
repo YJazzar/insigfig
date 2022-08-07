@@ -1,20 +1,19 @@
 use crate::authentication::authenticator_middleware::AuthenticatorMiddleware;
-use crate::authentication::verifier::Verifier;
 use crate::authentication::key_fetcher::Jwks;
 use crate::authentication::periodic_task_handler::BackgroundTask;
+use crate::authentication::verifier::Verifier;
 
-use std::sync::{Arc, Mutex};
-use std::future::{ready, Ready};
 use actix_web::{
     dev::{Service, ServiceRequest, ServiceResponse, Transform},
     Error,
 };
+use std::future::{ready, Ready};
+use std::sync::{Arc, Mutex};
 
 lazy_static! {
     static ref VERIFIER: Arc<Mutex<Verifier>> = Arc::new(Mutex::new(Verifier::new()));
     static ref BACKGROUND_TASK: Arc<Mutex<BackgroundTask>> = Arc::new(Mutex::new(BackgroundTask::new()));
 }
-
 
 // There are two steps in middleware processing.
 // 1. Middleware initialization, middleware factory gets called with
@@ -39,12 +38,8 @@ where
     type Future = Ready<Result<Self::Transform, Self::InitError>>;
 
     fn new_transform(&self, service: S) -> Self::Future {
-        return ready(Ok(AuthenticatorMiddleware {
-            service, 
-            verifier: VERIFIER.clone(),
-        }));
+        return ready(Ok(AuthenticatorMiddleware { service, verifier: VERIFIER.clone() }));
     }
-    
 }
 
 impl AuthenticatorFactory {
@@ -54,7 +49,7 @@ impl AuthenticatorFactory {
         VERIFIER.lock().unwrap().set_keys(&jwk_key_result.keys);
 
         // Start the background task if needed.
-        let mut bg_task = BACKGROUND_TASK.lock().unwrap(); 
+        let mut bg_task = BACKGROUND_TASK.lock().unwrap();
         bg_task.start_periodic_key_update(VERIFIER.clone());
 
         return AuthenticatorFactory();

@@ -40,9 +40,7 @@ impl<'a> JsonStorage<'a> {
 /// Get a new visitor, with an empty bag of key-value pairs.
 impl Default for JsonStorage<'_> {
     fn default() -> Self {
-        Self {
-            values: HashMap::new(),
-        }
+        Self { values: HashMap::new() }
     }
 }
 
@@ -50,32 +48,27 @@ impl Default for JsonStorage<'_> {
 impl Visit for JsonStorage<'_> {
     /// Visit a signed 64-bit integer value.
     fn record_i64(&mut self, field: &Field, value: i64) {
-        self.values
-            .insert(field.name(), serde_json::Value::from(value));
+        self.values.insert(field.name(), serde_json::Value::from(value));
     }
 
     /// Visit an unsigned 64-bit integer value.
     fn record_u64(&mut self, field: &Field, value: u64) {
-        self.values
-            .insert(field.name(), serde_json::Value::from(value));
+        self.values.insert(field.name(), serde_json::Value::from(value));
     }
 
     /// Visit a 64-bit floating point value.
     fn record_f64(&mut self, field: &Field, value: f64) {
-        self.values
-            .insert(field.name(), serde_json::Value::from(value));
+        self.values.insert(field.name(), serde_json::Value::from(value));
     }
 
     /// Visit a boolean value.
     fn record_bool(&mut self, field: &Field, value: bool) {
-        self.values
-            .insert(field.name(), serde_json::Value::from(value));
+        self.values.insert(field.name(), serde_json::Value::from(value));
     }
 
     /// Visit a string value.
     fn record_str(&mut self, field: &Field, value: &str) {
-        self.values
-            .insert(field.name(), serde_json::Value::from(value));
+        self.values.insert(field.name(), serde_json::Value::from(value));
     }
 
     fn record_debug(&mut self, field: &Field, value: &dyn fmt::Debug) {
@@ -83,20 +76,16 @@ impl Visit for JsonStorage<'_> {
             // Skip fields that are actually log metadata that have already been handled
             name if name.starts_with("log.") => (),
             name if name.starts_with("r#") => {
-                self.values
-                    .insert(&name[2..], serde_json::Value::from(format!("{:?}", value)));
+                self.values.insert(&name[2..], serde_json::Value::from(format!("{:?}", value)));
             }
             name => {
-                self.values
-                    .insert(name, serde_json::Value::from(format!("{:?}", value)));
+                self.values.insert(name, serde_json::Value::from(format!("{:?}", value)));
             }
         };
     }
 }
 
-impl<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>> Layer<S>
-for JsonStorageLayer
-{
+impl<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>> Layer<S> for JsonStorageLayer {
     /// Span creation.
     /// This is the only occasion we have to store the fields attached to the span
     /// given that they might have been borrowed from the surrounding context.
@@ -109,10 +98,7 @@ for JsonStorageLayer
             // We'll use it to store our representation of its fields.
             // We create a copy of the parent visitor!
             let mut extensions = parent_span.extensions_mut();
-            extensions
-                .get_mut::<JsonStorage>()
-                .map(|v| v.to_owned())
-                .unwrap_or_default()
+            extensions.get_mut::<JsonStorage>().map(|v| v.to_owned()).unwrap_or_default()
         } else {
             JsonStorage::default()
         };
@@ -133,9 +119,7 @@ for JsonStorageLayer
         // We can thus rely on the invariant that we always associate a JsonVisitor with a Span
         // on creation (`new_span` method), hence it's safe to unwrap the Option.
         let mut extensions = span.extensions_mut();
-        let visitor = extensions
-            .get_mut::<JsonStorage>()
-            .expect("Visitor not found on 'record', this is a bug");
+        let visitor = extensions.get_mut::<JsonStorage>().expect("Visitor not found on 'record', this is a bug");
         // Register all new fields
         values.record(visitor);
     }
@@ -168,14 +152,10 @@ for JsonStorageLayer
 
         // without the arbitrary_precision feature u128 values are not supported,
         // but u64 is still more than enough for our purposes
-        let elapsed_milliseconds: u64 = {
-            elapsed_milliseconds.try_into().unwrap_or_default()
-        };
+        let elapsed_milliseconds: u64 = { elapsed_milliseconds.try_into().unwrap_or_default() };
 
         let mut extensions_mut = span.extensions_mut();
-        let visitor = extensions_mut
-            .get_mut::<JsonStorage>()
-            .expect("Visitor not found on 'record', this is a bug");
+        let visitor = extensions_mut.get_mut::<JsonStorage>().expect("Visitor not found on 'record', this is a bug");
 
         if let Ok(elapsed) = serde_json::to_value(elapsed_milliseconds) {
             visitor.values.insert("elapsed_milliseconds", elapsed);

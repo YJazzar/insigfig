@@ -1,14 +1,14 @@
-use serde::{Serialize, Deserialize};
 use actix_web::web;
+use serde::{Deserialize, Serialize};
 
-mod header_parser;
-mod verifier;
-mod config;
 mod authenticator_middleware;
+mod config;
+mod header_parser;
 mod periodic_task_handler;
+mod verifier;
 
-pub mod key_fetcher;
 pub mod authenticator_factory;
+pub mod key_fetcher;
 
 #[derive(Debug, Copy, Clone)]
 pub enum AuthenticationError {
@@ -29,5 +29,5 @@ pub struct Claims {
     pub iat: i64,
 }
 
-pub type AuthClaims = Option<web::ReqData<Result<Claims,AuthenticationError>>>;
-pub type AuthHeader = Option<web::ReqData<Result<jsonwebtoken::Header,AuthenticationError>>>;
+pub type AuthClaims = Option<web::ReqData<Result<Claims, AuthenticationError>>>;
+pub type AuthHeader = Option<web::ReqData<Result<jsonwebtoken::Header, AuthenticationError>>>;

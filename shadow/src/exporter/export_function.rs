@@ -1,5 +1,5 @@
-use crate::rs_ts_types::extract_full_ts_type;
 use crate::parser::parser_types::*;
+use crate::rs_ts_types::extract_full_ts_type;
 use crate::Exporter;
 use std::io::BufWriter;
 use std::io::Write;

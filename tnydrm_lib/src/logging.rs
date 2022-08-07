@@ -7,8 +7,7 @@ use tracing_subscriber::{EnvFilter, Registry};
 pub fn setup_logger(use_fancy_json_logging: bool) {
     if use_fancy_json_logging {
         // Check RUST_LOG for min log level, or fall back to info
-        let env_filter =
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
+        let env_filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
 
         let formatting_layer = BunyanFormattingLayer::new(
             "zero2prod".into(),
@@ -16,10 +15,7 @@ pub fn setup_logger(use_fancy_json_logging: bool) {
             std::io::stdout,
         );
 
-        let subscriber = Registry::default()
-            .with(env_filter)
-            .with(JsonStorageLayer)
-            .with(formatting_layer);
+        let subscriber = Registry::default().with(env_filter).with(JsonStorageLayer).with(formatting_layer);
 
         // `set_global_default` can be used by applications to specify
         // what subscriber should be used to process spans.

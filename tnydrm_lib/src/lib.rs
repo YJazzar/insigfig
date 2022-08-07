@@ -2,9 +2,9 @@
 extern crate lazy_static;
 
 #[cfg(test)]
-mod tests { }
+mod tests {}
 
-pub mod tracing;
+pub mod authentication;
 pub mod configuration;
 pub mod logging;
-pub mod authentication;
+pub mod tracing;

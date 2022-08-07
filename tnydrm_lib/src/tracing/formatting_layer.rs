@@ -4,6 +4,7 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::fmt;
 use std::io::Write;
+use time::format_description::well_known::Rfc3339;
 use tracing::{Event, Id, Subscriber};
 use tracing_core::metadata::Level;
 use tracing_core::span::Attributes;
@@ -12,7 +13,6 @@ use tracing_subscriber::fmt::MakeWriter;
 use tracing_subscriber::layer::Context;
 use tracing_subscriber::registry::SpanRef;
 use tracing_subscriber::Layer;
-use time::format_description::well_known::Rfc3339;
 
 /// Keys for core fields of the Bunyan format (https://github.com/trentm/node-bunyan#core-fields)
 const BUNYAN_VERSION: &str = "version";
@@ -24,8 +24,7 @@ const TIME: &str = "time";
 const MESSAGE: &str = "msg";
 const _SOURCE: &str = "src";
 
-const BUNYAN_RESERVED_FIELDS: [&str; 7] =
-    [BUNYAN_VERSION, LEVEL, NAME, HOSTNAME, PID, TIME, MESSAGE];
+const BUNYAN_RESERVED_FIELDS: [&str; 7] = [BUNYAN_VERSION, LEVEL, NAME, HOSTNAME, PID, TIME, MESSAGE];
 
 /// Convert from log levels to Bunyan's levels.
 fn to_level_string(level: &Level) -> &str {
@@ -83,12 +82,7 @@ impl<W: for<'a> MakeWriter<'a> + 'static> BunyanFormattingLayer<W> {
         }
     }
 
-    fn serialize_bunyan_core_fields(
-        &self,
-        map_serializer: &mut impl SerializeMap<Error = serde_json::Error>,
-        message: &str,
-        level: &Level,
-    ) -> Result<(), std::io::Error> {
+    fn serialize_bunyan_core_fields(&self, map_serializer: &mut impl SerializeMap<Error = serde_json::Error>, message: &str, level: &Level) -> Result<(), std::io::Error> {
         map_serializer.serialize_entry(NAME, &self.name)?;
         map_serializer.serialize_entry(MESSAGE, &message)?;
         map_serializer.serialize_entry(LEVEL, &to_level_string(level))?;
@@ -101,11 +95,7 @@ impl<W: for<'a> MakeWriter<'a> + 'static> BunyanFormattingLayer<W> {
     }
 
     /// Given a span, it serialised it to a in-memory buffer (vector of bytes).
-    fn serialize_span<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(
-        &self,
-        span: &SpanRef<S>,
-        ty: Type,
-    ) -> Result<Vec<u8>, std::io::Error> {
+    fn serialize_span<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(&self, span: &SpanRef<S>, ty: Type) -> Result<Vec<u8>, std::io::Error> {
         let mut buffer = Vec::new();
         let mut serializer = serde_json::Serializer::new(&mut buffer);
         let mut map_serializer = serializer.serialize_map(None)?;
@@ -123,10 +113,7 @@ impl<W: for<'a> MakeWriter<'a> + 'static> BunyanFormattingLayer<W> {
             if !BUNYAN_RESERVED_FIELDS.contains(&key.as_str()) {
                 map_serializer.serialize_entry(key, value)?;
             } else {
-                tracing::debug!(
-                        "{} is a reserved field in the bunyan log format. Skipping it.",
-                        key
-                    );
+                tracing::debug!("{} is a reserved field in the bunyan log format. Skipping it.", key);
             }
         }
 
@@ -136,10 +123,7 @@ impl<W: for<'a> MakeWriter<'a> + 'static> BunyanFormattingLayer<W> {
                 if !BUNYAN_RESERVED_FIELDS.contains(key) {
                     map_serializer.serialize_entry(key, value)?;
                 } else {
-                    tracing::debug!(
-                        "{} is a reserved field in the bunyan log format. Skipping it.",
-                        key
-                    );
+                    tracing::debug!("{} is a reserved field in the bunyan log format. Skipping it.", key);
                 }
             }
         }
@@ -183,10 +167,7 @@ impl fmt::Display for Type {
 /// Ensure consistent formatting of the span context.
 ///
 /// Example: "[AN_INTERESTING_SPAN - START]"
-fn format_span_context<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(
-    span: &SpanRef<S>,
-    ty: Type,
-) -> String {
+fn format_span_context<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(span: &SpanRef<S>, ty: Type) -> String {
     format!("[{} - {}]", span.metadata().name().to_uppercase(), ty)
 }
 
@@ -195,11 +176,7 @@ fn format_span_context<S: Subscriber + for<'a> tracing_subscriber::registry::Loo
 /// Examples:
 /// - "[AN_INTERESTING_SPAN - EVENT] My event message" (for an event with a parent span)
 /// - "My event message" (for an event without a parent span)
-fn format_event_message<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(
-    current_span: &Option<SpanRef<S>>,
-    event: &Event,
-    event_visitor: &JsonStorage<'_>,
-) -> String {
+fn format_event_message<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(current_span: &Option<SpanRef<S>>, event: &Event, event_visitor: &JsonStorage<'_>) -> String {
     // Extract the "message" field, if provided. Fallback to the target, if missing.
     let mut message = event_visitor
         .values()
@@ -221,9 +198,9 @@ fn format_event_message<S: Subscriber + for<'a> tracing_subscriber::registry::Lo
 }
 
 impl<S, W> Layer<S> for BunyanFormattingLayer<W>
-    where
-        S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>,
-        W: for<'a> MakeWriter<'a> + 'static,
+where
+    S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>,
+    W: for<'a> MakeWriter<'a> + 'static,
 {
     fn on_event(&self, event: &Event<'_>, ctx: Context<'_, S>) {
         // Events do not necessarily happen in the context of a span, hence lookup_current
@@ -241,11 +218,7 @@ impl<S, W> Layer<S> for BunyanFormattingLayer<W>
             let mut map_serializer = serializer.serialize_map(None)?;
 
             let message = format_event_message(&current_span, event, &event_visitor);
-            self.serialize_bunyan_core_fields(
-                &mut map_serializer,
-                &message,
-                event.metadata().level(),
-            )?;
+            self.serialize_bunyan_core_fields(&mut map_serializer, &message, event.metadata().level())?;
             // Additional metadata useful for debugging
             // They should be nested under `src` (see https://github.com/trentm/node-bunyan#src )
             // but `tracing` does not support nested values yet
@@ -254,7 +227,8 @@ impl<S, W> Layer<S> for BunyanFormattingLayer<W>
             map_serializer.serialize_entry("file", &event.metadata().file())?;
 
             // Add all default fields
-            for (key, value) in self.default_fields
+            for (key, value) in self
+                .default_fields
                 .iter()
                 .filter(|(key, _)| key.as_str() != "message" && !BUNYAN_RESERVED_FIELDS.contains(&key.as_str()))
             {
@@ -262,11 +236,7 @@ impl<S, W> Layer<S> for BunyanFormattingLayer<W>
             }
 
             // Add all the other fields associated with the event, expect the message we already used.
-            for (key, value) in event_visitor
-                .values()
-                .iter()
-                .filter(|(&key, _)| key != "message" && !BUNYAN_RESERVED_FIELDS.contains(&key))
-            {
+            for (key, value) in event_visitor.values().iter().filter(|(&key, _)| key != "message" && !BUNYAN_RESERVED_FIELDS.contains(&key)) {
                 map_serializer.serialize_entry(key, value)?;
             }
 
@@ -278,10 +248,7 @@ impl<S, W> Layer<S> for BunyanFormattingLayer<W>
                         if !BUNYAN_RESERVED_FIELDS.contains(key) {
                             map_serializer.serialize_entry(key, value)?;
                         } else {
-                            tracing::debug!(
-                                "{} is a reserved field in the bunyan log format. Skipping it.",
-                                key
-                            );
+                            tracing::debug!("{} is a reserved field in the bunyan log format. Skipping it.", key);
                         }
                     }
                 }

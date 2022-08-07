@@ -20,7 +20,6 @@ pub fn shadow_gen(_attr: TokenStream, item: TokenStream) -> TokenStream {
     item
 }
 
-
 #[proc_macro_derive(rs_ts)]
 pub fn hello_macro_derive(input: TokenStream) -> TokenStream {
     // Construct a representation of Rust code as a syntax tree
@@ -51,5 +50,3 @@ fn impl_rs_ts(ast: &syn::DeriveInput) -> TokenStream {
     };
     gen.into()
 }
-
-

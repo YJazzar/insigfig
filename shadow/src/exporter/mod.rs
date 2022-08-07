@@ -27,7 +27,7 @@ impl Exporter {
             match Exporter::export_item(&item_ref.clone()) {
                 Ok(()) => {
                     log::info!("Successfully exported the item: {}", &item_ref.ts_path.to_str().unwrap())
-                }, 
+                }
                 Err(error) => {
                     log::error!("Error writing out the item: {:#?}", &item_ref);
                     log::error!("Error details: {:#?}", error);

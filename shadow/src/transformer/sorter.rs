@@ -12,10 +12,7 @@ pub struct Sorter {
 }
 impl Sorter {
     pub fn new(root_path: PathBuf) -> Sorter {
-        Sorter {
-            ts_items: Vec::new(),
-            root_path: root_path,
-        }
+        Sorter { ts_items: Vec::new(), root_path }
     }
 
     pub fn sort_item(&mut self, item: Item, default_ts_export_path: PathBuf) {

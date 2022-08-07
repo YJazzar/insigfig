@@ -9,9 +9,6 @@ use jsonwebtoken::{decode, Algorithm, DecodingKey, Validation};
 use std::collections::HashMap;
 use std::str::FromStr;
 
-
-
-
 #[derive(Debug, PartialEq)]
 pub struct Verifier {
     keys: HashMap<String, Jwk>,
@@ -20,9 +17,7 @@ pub struct Verifier {
 impl Verifier {
     // Starts off with an empty set of keys, then set when the middleware is first created
     pub fn new() -> Verifier {
-        Verifier {
-            keys: HashMap::new(),
-        }
+        Verifier { keys: HashMap::new() }
     }
 
     pub fn verify(&self, token: &String) -> Result<TokenData<Claims>, AuthenticationError> {
@@ -46,11 +41,7 @@ impl Verifier {
         return self.decode_token_with_key(jwk_key, token);
     }
 
-    fn decode_token_with_key(
-        &self,
-        key: &Jwk,
-        token: &String,
-    ) -> Result<TokenData<Claims>, AuthenticationError> {
+    fn decode_token_with_key(&self, key: &Jwk, token: &String) -> Result<TokenData<Claims>, AuthenticationError> {
         // Check the algorithm used
         let algorithm = match Algorithm::from_str(&key.alg) {
             Ok(alg) => alg,
@@ -70,10 +61,7 @@ impl Verifier {
 
         // Decode
         return decode::<Claims>(token, &key, &validation).map_err(|error| {
-            tracing::error!(
-                "Error while decoding token and getting claims: {:?}",
-                error
-            );
+            tracing::error!("Error while decoding token and getting claims: {:?}", error);
             return AuthenticationError::FailedAuthentication;
         });
     }
@@ -100,22 +88,24 @@ mod tests {
     use super::*;
 
     fn get_test_keys() -> Vec<Jwk> {
-        return vec![Jwk {
-            kid: "kid #1".to_string(),
-            r#use: "use string".to_string(),
-            kty: "RSA".to_string(),
-            e: "AQAB".to_string(),
-            alg: "RS256".to_string(),
-            n: "n exponent".to_string(),
-        }, 
-        Jwk {
-            kid: "kid #2".to_string(),
-            r#use: "use string".to_string(),
-            kty: "RSA".to_string(),
-            e: "AQAB".to_string(),
-            alg: "RS256".to_string(),
-            n: "n exponent".to_string(),
-        }];
+        return vec![
+            Jwk {
+                kid: "kid #1".to_string(),
+                r#use: "use string".to_string(),
+                kty: "RSA".to_string(),
+                e: "AQAB".to_string(),
+                alg: "RS256".to_string(),
+                n: "n exponent".to_string(),
+            },
+            Jwk {
+                kid: "kid #2".to_string(),
+                r#use: "use string".to_string(),
+                kty: "RSA".to_string(),
+                e: "AQAB".to_string(),
+                alg: "RS256".to_string(),
+                n: "n exponent".to_string(),
+            },
+        ];
     }
 
     #[test]

@@ -37,7 +37,7 @@ pub struct Variable {
 impl Variable {
     pub fn new(name: String) -> Variable {
         Variable {
-            name: name,
+            name,
             expected_type: VariableType::new(),
             is_public: false,
             requires_import: false,
@@ -68,7 +68,7 @@ impl Item {
 pub struct TSItem {
     pub ts_path: PathBuf,
     pub contents: Vec<AstNode>,
-    pub imports: Vec<(PathBuf, String)>,    // Tuple: [0] is the path, [1] is the thing being imported
+    pub imports: Vec<(PathBuf, String)>, // Tuple: [0] is the path, [1] is the thing being imported
     pub exported_types: Vec<String>,
 }
 impl TSItem {
@@ -100,7 +100,7 @@ impl Function {
             parameters: Vec::new(),
             attributes: Vec::new(),
             return_type: None,
-            is_public: is_public,
+            is_public,
             is_static: true,
             is_abstract: false, // Static until proven otherwise
         }
@@ -118,11 +118,10 @@ impl Function {
     }
 }
 
-
 #[derive(Debug)]
 pub enum PathPiece {
-    Single(String), 
-    Multi(Vec<String>)
+    Single(String),
+    Multi(Vec<String>),
 }
 #[derive(Debug)]
 pub struct Use {
@@ -167,7 +166,7 @@ impl Trait {
             name: "".to_owned(),
             functions: Vec::new(),
             attributes: Vec::new(),
-            is_public: is_public,
+            is_public,
         }
     }
 

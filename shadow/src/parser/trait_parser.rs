@@ -83,6 +83,9 @@ impl Parser {
             }
         }
 
-        panic!("Something went wrong! Expected to read in a function definition inside trait, but didn't know what we are parsing at token: {:?}", token);
+        panic!(
+            "Something went wrong! Expected to read in a function definition inside trait, but didn't know what we are parsing at token: {:?}",
+            token
+        );
     }
 }

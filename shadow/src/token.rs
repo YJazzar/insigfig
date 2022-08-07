@@ -82,7 +82,7 @@ impl Token {
         let re2 = Regex::new(r"<>").unwrap();
 
         let result = re.replace(lexeme, "<").to_string(); // Remove lifetimes
-        let result = re2.replace(&result, "");      // Remove empty brackets
+        let result = re2.replace(&result, ""); // Remove empty brackets
 
         result.to_string()
     }
