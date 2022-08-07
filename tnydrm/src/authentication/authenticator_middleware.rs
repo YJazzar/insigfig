@@ -1,4 +1,4 @@
-use crate::auth2::verifier::{Claims, Verifier};
+use crate::authentication::verifier::{Claims, Verifier};
 use jsonwebtoken::TokenData;
 use std::sync::{Arc, Mutex};
 

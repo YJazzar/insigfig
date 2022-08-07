@@ -1,110 +1,147 @@
-// pub mod jwk;
-use jsonwebtoken::{decode_header, decode, Algorithm, DecodingKey, Validation};
-use serde::Deserialize;
-use std::sync::{Arc, Mutex};
-use tokio::task::JoinHandle;
-
-use crate::authentication::key_manager::KeyManager;
+use crate::authentication::config::JWK_CONFIGURATION;
+use crate::authentication::key_fetcher::Jwk;
 use crate::authentication::AuthenticationError;
+use jsonwebtoken::decode_header;
+use jsonwebtoken::TokenData;
+use jsonwebtoken::{decode, Algorithm, DecodingKey, Validation};
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::str::FromStr;
 
-const ISSUER_URL: &'static str = "https://securetoken.google.com/";
-const DEFAULT_PUBLIC_KEY_URL: &'static str =
-    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
-
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, PartialEq)]
 pub struct Claims {
-    pub aud: String,    // The audience the token was issued for
-    pub exp: i64,       // The expiry date -- as epoch seconds
-    pub iss: String,    // The token issuer
-    pub sub: String,    // The subject the token refers to
-    pub iat: i64,       // Issued at -- as epoch seconds
+    pub aud: String,
+    pub exp: i64,
+    pub iss: String,
+    pub sub: String,
+    pub iat: i64,
 }
 
-fn get_token_from_header(header: &str) -> Option<String> {
-    let prefix_len = "Bearer ".len();
-
-    match header.len() {
-        l if l < prefix_len => None,
-        _ => Some(header[prefix_len..].to_string()),
-    }
+#[derive(Debug, PartialEq)]
+pub struct Verifier {
+    keys: HashMap<String, Jwk>,
 }
 
-pub async fn verify(key_manager: &KeyManager, token: &String) -> Result<(), AuthenticationError> {
- 
-    // String the "Bearer " prefix from the JWT 
-    let token = get_token_from_header(token).unwrap_or("".to_owned());
-
-    // Get the token header (which should contain the kid and the alogrithm used)
-    let token_header = decode_header(&token).or(Err(AuthenticationError::NoKidFound))?;
-    tracing::trace!("toke_header: {:#?}", token_header);
- 
-    let kid = token_header.kid.ok_or(AuthenticationError::NoKidFound)?;
-    tracing::info!("kid: {:#?}", kid);
- 
-    let (n, e) = key_manager.get_key_in_use(kid).await?;
-    tracing::info!("n: {:#?}", n);
-    tracing::info!("e: {:#?}", e);
-
-    if token_header.alg != Algorithm::RS256 {
-        return Err(AuthenticationError::InvalidAlgorithmUsed);
-    } 
-
-    let decode_key = match DecodingKey::from_rsa_components(n.as_str(), e.as_str()) {
-        Ok(res) => res, 
-        Err(_) => {
-            return Err(AuthenticationError::FailedRsaDecode)
-        }
-    };
-
-    let validation = Validation::new(Algorithm::RS256);
-    let token_data = match decode::<Claims>(&token, &decode_key, &validation) {
-        Ok(c) => c,
-        Err(err) =>  {
-            tracing::error!("Invalid login attempt detected with token: {:#?}",token);
-            tracing::error!("Error thrown: {:#?}",err);
-            return Err(AuthenticationError::FailedAuthentication);
-        },
-    };
-
-    //todo: check the audience, issuer, ext
-
-    println!("token data: {:#?}", token_data);
-    return Ok(());
-}
-
-
-struct Verifier {
-    verifier: Arc<Mutex<KeyManager>>,
-    fetcher: Arc<KeyManager>,
-    task_handler: Arc<Mutex<Box<JoinHandle<()>>>>,
-}
 impl Verifier {
-    pub async fn new(project_id: String) -> JwkAuth {
-        let public_key_url = DEFAULT_PUBLIC_KEY_URL.to_string();
-        Self::_new(project_id, public_key_url).await
+    // Starts off with an empty set of keys, then set when the middleware is first created
+    pub fn new() -> Verifier {
+        Verifier {
+            keys: HashMap::new(),
+        }
     }
 
-    pub async fn _new(project_id: String, public_key_url: String) -> JwkAuth {
-        let issuer = format!("{}{}", ISSUER_URL, project_id.clone());
-        let audience = project_id;
-        let fetcher = JwkFetcher::new(public_key_url);
-        let jwk_key_result = fetcher.fetch_keys().await;
-        let jwk_keys = match jwk_key_result {
-            Ok(keys) => keys,
-            Err(_) => {
-                panic!("Unable to fetch jwk keys!")
+    pub fn verify(&self, token: &String) -> Result<TokenData<Claims>, AuthenticationError> {
+        let token_kid = match decode_header(token).map(|header| header.kid) {
+            Ok(Some(header)) => header,
+            Ok(None) => {
+                tracing::error!("decode_header returned no data");
+                return Err(AuthenticationError::NoKidFound);
+            }
+            Err(error) => {
+                tracing::error!("decode_header error: {:#?}", error);
+                return Err(AuthenticationError::FailedHeaderDecode);
             }
         };
-        let mut instance = JwkAuth {
-            verifier: Arc::new(Mutex::new(JwkVerifier::new(
-                jwk_keys.keys,
-                audience,
-                issuer,
-            ))),
-            fetcher: Arc::new(fetcher),
-            task_handler: Arc::new(Mutex::new(Box::new(tokio::spawn(async {})))),
+
+        let jwk_key = match self.get_key(&token_kid) {
+            Some(key) => key,
+            _ => return Err(AuthenticationError::InvalidKey),
         };
-        instance.start_periodic_key_update();
-        instance
+
+        return self.decode_token_with_key(jwk_key, token);
+    }
+
+    fn decode_token_with_key(
+        &self,
+        key: &Jwk,
+        token: &String,
+    ) -> Result<TokenData<Claims>, AuthenticationError> {
+        // Check the algorithm used
+        let algorithm = match Algorithm::from_str(&key.alg) {
+            Ok(alg) => alg,
+            Err(_error) => return Err(AuthenticationError::InvalidAlgorithmUsed),
+        };
+
+        // Construct the validation object that the JWT must conform to
+        let mut validation = Validation::new(algorithm);
+        validation.set_audience(&[JWK_CONFIGURATION.audience]);
+        validation.set_issuer(&[JWK_CONFIGURATION.issuer.clone()]);
+
+        // Get the decoding key using the juicy secret values n and e
+        let key = match DecodingKey::from_rsa_components(&key.n, &key.e) {
+            Ok(res) => res,
+            Err(_) => return Err(AuthenticationError::FailedRsaDecode),
+        };
+
+        // Decode
+        return decode::<Claims>(token, &key, &validation).map_err(|error| {
+            tracing::error!(
+                "Error while decoding token and getting claims: {:#?}",
+                error
+            );
+            return AuthenticationError::FailedAuthentication;
+        });
+    }
+
+    pub fn get_key(&self, key_id: &str) -> Option<&Jwk> {
+        self.keys.get(key_id)
+    }
+
+    pub fn set_keys(&mut self, keys: &Vec<Jwk>) {
+        self.keys = Verifier::keys_to_map(&keys);
+    }
+
+    fn keys_to_map(keys: &Vec<Jwk>) -> HashMap<String, Jwk> {
+        let mut keys_as_map = HashMap::new();
+        for key in keys {
+            keys_as_map.insert(key.kid.clone(), key.clone());
+        }
+        keys_as_map
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn get_test_keys() -> Vec<Jwk> {
+        return vec![Jwk {
+            kid: "kid #1".to_string(),
+            r#use: "use string".to_string(),
+            kty: "RSA".to_string(),
+            e: "AQAB".to_string(),
+            alg: "RS256".to_string(),
+            n: "n exponent".to_string(),
+        }, 
+        Jwk {
+            kid: "kid #2".to_string(),
+            r#use: "use string".to_string(),
+            kty: "RSA".to_string(),
+            e: "AQAB".to_string(),
+            alg: "RS256".to_string(),
+            n: "n exponent".to_string(),
+        }];
+    }
+
+    #[test]
+    fn test_keys_to_map() {
+        let keys = get_test_keys();
+        let map = Verifier::keys_to_map(&keys.clone());
+        let mut expected = HashMap::new();
+
+        expected.insert(keys[0].kid.clone(), keys[0].clone());
+        expected.insert(keys[1].kid.clone(), keys[1].clone());
+
+        assert_eq!(expected, map);
+    }
+
+    #[test]
+    fn test_get_key() {
+        let mut verifier = Verifier::new();
+        let keys = get_test_keys();
+        verifier.set_keys(&keys);
+
+        assert_eq!(verifier.get_key("kid #1"), Some(&keys[0]));
+        assert_eq!(verifier.get_key("kid #2"), Some(&keys[1]));
     }
 }

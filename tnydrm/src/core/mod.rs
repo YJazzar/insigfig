@@ -9,7 +9,7 @@ use tracing_actix_web::TracingLogger;
 
 // use crate::authentication::AuthenticatorMiddleware;
 // use crate::authentication::Authenticator;
-use crate::auth2::{authenticator_factory::AuthenticatorFactory, key_fetcher};
+use crate::authentication::{authenticator_factory::AuthenticatorFactory, key_fetcher};
 
 use self::routes::{echo, get_user, health_check};
 
@@ -32,12 +32,14 @@ async fn create_server(
     // Create the fetcher and load the keys for the first time
     // Okay to panic on the first initialization to let us know early on server startup that something is wrong
     let jwk_key_result = key_fetcher::fetch_keys_or_panic_on_err().await;
-
+    let authenticator = AuthenticatorFactory::new(&jwk_key_result);
+    
     // Capture `connection` from the surrounding environment
     let server = HttpServer::new(move || {
+
         App::new()
             .wrap(TracingLogger::default())
-            .wrap(AuthenticatorFactory::new(&jwk_key_result))
+            .wrap(authenticator)
             // .wrap(middleware::Logger::default())
             // set up DB pool to be used with web::Data<Pool> extractor
             .app_data(db_pool.clone())

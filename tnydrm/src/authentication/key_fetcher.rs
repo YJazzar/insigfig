@@ -1,4 +1,4 @@
-use crate::auth2::header_parser::get_max_age;
+use crate::authentication::header_parser::get_max_age;
 use reqwest;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
@@ -60,50 +60,3 @@ pub async fn fetch_keys_or_panic_on_err() -> Jwks {
         ),
     };
 }
-
-// #[cfg(test)]
-// mod tests {
-//     use super::*;
-//     use crate::tests::*;
-
-//     #[tokio::test]
-//     async fn test_new_with_url() {
-//         let url = "http://example/test".to_string();
-//         let result = JwkFetcher::new(url.clone());
-//         assert_eq!(result.url, url);
-//     }
-
-//     #[tokio::test]
-//     async fn test_fetch_keys() {
-//         let mock_server = get_mock_server().await;
-//         let keys = get_test_keys();
-//         let result = JwkFetcher::new(get_mock_url(&mock_server))
-//             .fetch_keys()
-//             .await;
-//         assert!(result.is_ok());
-//         assert_eq!(
-//             result.unwrap(),
-//             Jwks {
-//                 keys: keys,
-//                 validity: Duration::from_secs(20045)
-//             }
-//         );
-//     }
-
-//     #[tokio::test]
-//     async fn test_fetch_keys_request_error() {
-//         let result = JwkFetcher::new("http://example/test".to_string())
-//             .fetch_keys()
-//             .await;
-//         assert!(result.is_err());
-//     }
-
-//     #[tokio::test]
-//     async fn test_fetch_keys_invalid_response() {
-//         let mock_server = get_mock_server_invalid_response().await;
-//         let result = JwkFetcher::new(get_mock_url(&mock_server))
-//             .fetch_keys()
-//             .await;
-//         assert!(result.is_err());
-//     }
-// }
