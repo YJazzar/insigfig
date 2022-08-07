@@ -1,0 +1,9 @@
+
+
+[workspace]
+members = [
+    "tnydrm_core",
+    "tnydrm_lib",
+    "shadow/shadow_gen",
+    "shadow",
+]
