@@ -7,10 +7,10 @@ use std::io::BufReader;
 use std::io::BufWriter;
 use std::path::PathBuf;
 
-pub const SECTION_ONE_START: &str = "/** AUTOGENMARKER - SECTION 1 START **/";
-pub const SECTION_ONE_END: &str = "/** AUTOGENMARKER - SECTION 1 END **/";
-pub const SECTION_TWO_START: &str = "/** AUTOGENMARKER - SECTION 2 START **/";
-pub const SECTION_TWO_END: &str = "/** AUTOGENMARKER - SECTION 2 END **/";
+pub const SECTION_IMPORT_START: &str = "/** AUTOGENMARKER - IMPORT SECTION START **/";
+pub const SECTION_IMPORT_END: &str = "/** AUTOGENMARKER - IMPORT SECTION END **/";
+pub const SECTION_TYPES_START: &str = "/** AUTOGENMARKER - TYPES SECTION START **/";
+pub const SECTION_TYPES_END: &str = "/** AUTOGENMARKER - TYPES SECTION END **/";
 
 mod export_function;
 mod export_impl;
@@ -44,13 +44,13 @@ impl Exporter {
         let mut buf_writer = BufWriter::new(file);
 
         Exporter::write_section(section1, &mut buf_writer);
-        writeln!(buf_writer, "{}", SECTION_ONE_START);
+        writeln!(buf_writer, "{}", SECTION_IMPORT_START);
         Exporter::export_imports(&ts_item, &mut buf_writer); // Write out all the imports
-        writeln!(buf_writer, "{}", SECTION_ONE_END);
+        writeln!(buf_writer, "{}", SECTION_IMPORT_END);
         Exporter::write_section(section2, &mut buf_writer);
-        writeln!(buf_writer, "{}", SECTION_TWO_START);
+        writeln!(buf_writer, "{}", SECTION_TYPES_START);
         Exporter::export_ts_contents(&ts_item, &mut buf_writer);
-        writeln!(buf_writer, "{}", SECTION_TWO_END);
+        writeln!(buf_writer, "{}", SECTION_TYPES_END);
         Exporter::write_section(section3, &mut buf_writer);
 
         log::error!("Exporting item {:#?}", ts_item);
@@ -85,17 +85,17 @@ impl Exporter {
         for line_result in buf_reader.lines() {
             line = line_result.unwrap();
 
-            if line.contains(SECTION_ONE_START) || line.contains(SECTION_TWO_START) {
+            if line.contains(SECTION_IMPORT_START) || line.contains(SECTION_TYPES_START) {
                 reading_section = 0;
                 continue;
             }
 
-            if line.contains(SECTION_ONE_END) {
+            if line.contains(SECTION_IMPORT_END) {
                 reading_section = 2;
                 continue;
             }
 
-            if line.contains(SECTION_TWO_END) {
+            if line.contains(SECTION_TYPES_END) {
                 reading_section = 3;
                 continue;
             }
