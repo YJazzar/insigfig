@@ -1,0 +1,361 @@
+[00:00:00.000] (4078) INFO   Starting shadow build (very sneaky ik)
+[00:00:00.000] (4078) INFO   Current time: 07/08/2022 11:52:07
+[00:00:00.000] (4078) INFO   Source folder: "C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\types"
+[00:00:00.000] (4078) INFO   Output folder: "C:\\dev\\A tiny dream - Suite\\tnydrm_core\\exports"
+[00:00:00.000] (4078) INFO   -------------------------------------------------------------
+[00:00:00.000] (4078) INFO   Received the filepath: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\types\\one.rs")
+[00:00:00.163] (4078) TRACE  Token { token_type: Keyword(USE), raw_str: "use" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Symbol, raw_str: "shadow" }
+[00:00:00.163] (4078) TRACE  Token { token_type: DoubleColon, raw_str: "::" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Symbol, raw_str: "create_shadow" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Semicolon, raw_str: ";" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Hashtag, raw_str: "#" }
+[00:00:00.163] (4078) TRACE  Token { token_type: OpenHardBracket, raw_str: "[" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Symbol, raw_str: "create_shadow" }
+[00:00:00.163] (4078) TRACE  Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Symbol, raw_str: "Output" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Equal, raw_str: "=" }
+[00:00:00.163] (4078) TRACE  Token { token_type: StringLiteral, raw_str: "\"test\"" }
+[00:00:00.163] (4078) TRACE  Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.163] (4078) TRACE  Token { token_type: CloseHardBracket, raw_str: "]" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Hashtag, raw_str: "#" }
+[00:00:00.163] (4078) TRACE  Token { token_type: OpenHardBracket, raw_str: "[" }
+[00:00:00.163] (4078) TRACE  Token { token_type: Symbol, raw_str: "allow" }
+[00:00:00.164] (4078) TRACE  Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Symbol, raw_str: "dead_code" }
+[00:00:00.164] (4078) TRACE  Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.164] (4078) TRACE  Token { token_type: CloseHardBracket, raw_str: "]" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Keyword(FN), raw_str: "fn" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Symbol, raw_str: "test_fn" }
+[00:00:00.164] (4078) TRACE  Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Symbol, raw_str: "t" }
+[00:00:00.164] (4078) TRACE  Token { token_type: SingleColon, raw_str: ":" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Ampersand, raw_str: "&" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Keyword(MUT), raw_str: "mut" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Symbol, raw_str: "String" }
+[00:00:00.164] (4078) TRACE  Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.164] (4078) TRACE  Token { token_type: OpenCurlyBrace, raw_str: "{" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Symbol, raw_str: "println!" }
+[00:00:00.164] (4078) TRACE  Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.164] (4078) TRACE  Token { token_type: StringLiteral, raw_str: "\"{}\"" }
+[00:00:00.164] (4078) TRACE  Token { token_type: Comma, raw_str: "," }
+[00:00:00.165] (4078) TRACE  Token { token_type: Symbol, raw_str: "t" }
+[00:00:00.165] (4078) TRACE  Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.165] (4078) TRACE  Token { token_type: Semicolon, raw_str: ";" }
+[00:00:00.165] (4078) TRACE  Token { token_type: CloseCurlyBrace, raw_str: "}" }
+[00:00:00.165] (4078) INFO   -------------------------------------------------------------
+[00:00:00.165] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: true, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.165] (4078) DEBUG  token: Token { token_type: Keyword(USE), raw_str: "use" }
+[00:00:00.165] (4078) DEBUG  partial is: Some(Use(Use { mod_path: [] }))
+[00:00:00.165] (4078) INFO   -------------------------------------------------------------
+[00:00:00.165] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: true, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(DoubleColon), expect_type: false, expect_trait_type: false }
+[00:00:00.165] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "shadow" }
+[00:00:00.165] (4078) DEBUG  partial is: Some(Use(Use { mod_path: [single("shadow")] }))
+[00:00:00.165] (4078) INFO   -------------------------------------------------------------
+[00:00:00.165] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: true, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(Symbol), expect_type: false, expect_trait_type: false }
+[00:00:00.166] (4078) DEBUG  token: Token { token_type: DoubleColon, raw_str: "::" }
+[00:00:00.166] (4078) DEBUG  partial is: Some(Use(Use { mod_path: [single("shadow")] }))
+[00:00:00.166] (4078) INFO   -------------------------------------------------------------
+[00:00:00.166] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: true, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(DoubleColon), expect_type: false, expect_trait_type: false }
+[00:00:00.166] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "create_shadow" }
+[00:00:00.166] (4078) DEBUG  partial is: Some(Use(Use { mod_path: [single("shadow"), single("create_shadow")] }))
+[00:00:00.166] (4078) INFO   -------------------------------------------------------------
+[00:00:00.166] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: true, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: true, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.166] (4078) DEBUG  token: Token { token_type: Semicolon, raw_str: ";" }
+[00:00:00.166] (4078) DEBUG  partial is: Some(Use(Use { mod_path: [single("shadow"), single("create_shadow")] }))
+[00:00:00.166] (4078) INFO   -------------------------------------------------------------
+[00:00:00.167] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.167] (4078) DEBUG  token: Token { token_type: Hashtag, raw_str: "#" }
+[00:00:00.167] (4078) DEBUG  partial is: None
+[00:00:00.167] (4078) INFO   -------------------------------------------------------------
+[00:00:00.167] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#["], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.167] (4078) DEBUG  token: Token { token_type: OpenHardBracket, raw_str: "[" }
+[00:00:00.167] (4078) DEBUG  partial is: None
+[00:00:00.167] (4078) INFO   -------------------------------------------------------------
+[00:00:00.167] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.167] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "create_shadow" }
+[00:00:00.167] (4078) DEBUG  partial is: None
+[00:00:00.167] (4078) INFO   -------------------------------------------------------------
+[00:00:00.168] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow("], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.168] (4078) DEBUG  token: Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.168] (4078) DEBUG  partial is: None
+[00:00:00.168] (4078) INFO   -------------------------------------------------------------
+[00:00:00.168] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.168] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "Output" }
+[00:00:00.168] (4078) DEBUG  partial is: None
+[00:00:00.168] (4078) INFO   -------------------------------------------------------------
+[00:00:00.168] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output="], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.168] (4078) DEBUG  token: Token { token_type: Equal, raw_str: "=" }
+[00:00:00.168] (4078) DEBUG  partial is: None
+[00:00:00.168] (4078) INFO   -------------------------------------------------------------
+[00:00:00.168] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\""], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.169] (4078) DEBUG  token: Token { token_type: StringLiteral, raw_str: "\"test\"" }
+[00:00:00.169] (4078) DEBUG  partial is: None
+[00:00:00.169] (4078) INFO   -------------------------------------------------------------
+[00:00:00.169] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.169] (4078) DEBUG  token: Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.169] (4078) DEBUG  partial is: None
+[00:00:00.169] (4078) INFO   -------------------------------------------------------------
+[00:00:00.169] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.169] (4078) DEBUG  token: Token { token_type: CloseHardBracket, raw_str: "]" }
+[00:00:00.169] (4078) DEBUG  partial is: None
+[00:00:00.169] (4078) INFO   -------------------------------------------------------------
+[00:00:00.169] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]", "#"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.170] (4078) DEBUG  token: Token { token_type: Hashtag, raw_str: "#" }
+[00:00:00.170] (4078) DEBUG  partial is: None
+[00:00:00.170] (4078) INFO   -------------------------------------------------------------
+[00:00:00.170] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]", "#["], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.170] (4078) DEBUG  token: Token { token_type: OpenHardBracket, raw_str: "[" }
+[00:00:00.170] (4078) DEBUG  partial is: None
+[00:00:00.170] (4078) INFO   -------------------------------------------------------------
+[00:00:00.170] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]", "#[allow"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.170] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "allow" }
+[00:00:00.170] (4078) DEBUG  partial is: None
+[00:00:00.170] (4078) INFO   -------------------------------------------------------------
+[00:00:00.170] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]", "#[allow("], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.171] (4078) DEBUG  token: Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.171] (4078) DEBUG  partial is: None
+[00:00:00.171] (4078) INFO   -------------------------------------------------------------
+[00:00:00.171] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.171] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "dead_code" }
+[00:00:00.171] (4078) DEBUG  partial is: None
+[00:00:00.171] (4078) INFO   -------------------------------------------------------------
+[00:00:00.171] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: true, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.171] (4078) DEBUG  token: Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.171] (4078) DEBUG  partial is: None
+[00:00:00.171] (4078) INFO   -------------------------------------------------------------
+[00:00:00.171] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.171] (4078) DEBUG  token: Token { token_type: CloseHardBracket, raw_str: "]" }
+[00:00:00.172] (4078) DEBUG  partial is: None
+[00:00:00.172] (4078) INFO   -------------------------------------------------------------
+[00:00:00.172] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], skip_node: false, token_accumulator: [], consumed_tokens: false, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: None, expect_type: false, expect_trait_type: false }
+[00:00:00.172] (4078) DEBUG  token: Token { token_type: Keyword(FN), raw_str: "fn" }
+[00:00:00.172] (4078) DEBUG  partial is: Some(Function(Function { name: "", parameters: [], attributes: [], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.172] (4078) INFO   -------------------------------------------------------------
+[00:00:00.172] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(OpenParenthesis), expect_type: false, expect_trait_type: false }
+[00:00:00.172] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "test_fn" }
+[00:00:00.172] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.172] (4078) INFO   -------------------------------------------------------------
+[00:00:00.172] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: true, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(CloseParenthesis), expect_type: false, expect_trait_type: false }
+[00:00:00.173] (4078) DEBUG  token: Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.173] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.173] (4078) INFO   -------------------------------------------------------------
+[00:00:00.173] (4078) TRACE  Some(CloseParenthesis)  ---- false
+[00:00:00.173] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: true, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(SingleColon), expect_type: false, expect_trait_type: false }
+[00:00:00.173] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "t" }
+[00:00:00.173] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.173] (4078) INFO   -------------------------------------------------------------
+[00:00:00.173] (4078) TRACE  Some(SingleColon)  ---- false
+[00:00:00.173] (4078) DEBUG  expecting type soon
+[00:00:00.173] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: true, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(Symbol), expect_type: true, expect_trait_type: false }
+[00:00:00.173] (4078) DEBUG  token: Token { token_type: SingleColon, raw_str: ":" }
+[00:00:00.174] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.174] (4078) INFO   -------------------------------------------------------------
+[00:00:00.174] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: true, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(Symbol), expect_type: true, expect_trait_type: false }
+[00:00:00.174] (4078) DEBUG  token: Token { token_type: Ampersand, raw_str: "&" }
+[00:00:00.174] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.174] (4078) INFO   -------------------------------------------------------------
+[00:00:00.174] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: true, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(Symbol), expect_type: true, expect_trait_type: false }
+[00:00:00.174] (4078) DEBUG  token: Token { token_type: Keyword(MUT), raw_str: "mut" }
+[00:00:00.174] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.175] (4078) INFO   -------------------------------------------------------------
+[00:00:00.175] (4078) TRACE  Some(Symbol)  ---- true
+[00:00:00.175] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: true, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(CloseParenthesis), expect_type: true, expect_trait_type: false }
+[00:00:00.175] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "String" }
+[00:00:00.175] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.175] (4078) INFO   -------------------------------------------------------------
+[00:00:00.175] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(OpenCurlyBrace), expect_type: true, expect_trait_type: false }
+[00:00:00.175] (4078) DEBUG  token: Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.175] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.175] (4078) INFO   -------------------------------------------------------------
+[00:00:00.176] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: Some(CloseCurlyBrace), skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.176] (4078) DEBUG  token: Token { token_type: OpenCurlyBrace, raw_str: "{" }
+[00:00:00.176] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.176] (4078) INFO   -------------------------------------------------------------
+[00:00:00.176] (4078) DEBUG  Skipping: Token { token_type: Symbol, raw_str: "println!" }
+[00:00:00.176] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: Some(CloseCurlyBrace), skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.176] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "println!" }
+[00:00:00.176] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.176] (4078) INFO   -------------------------------------------------------------
+[00:00:00.176] (4078) DEBUG  Skipping: Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.177] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: Some(CloseCurlyBrace), skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.177] (4078) DEBUG  token: Token { token_type: OpenParenthesis, raw_str: "(" }
+[00:00:00.177] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.177] (4078) INFO   -------------------------------------------------------------
+[00:00:00.177] (4078) DEBUG  Skipping: Token { token_type: StringLiteral, raw_str: "\"{}\"" }
+[00:00:00.177] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: Some(CloseCurlyBrace), skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.177] (4078) DEBUG  token: Token { token_type: StringLiteral, raw_str: "\"{}\"" }
+[00:00:00.177] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.177] (4078) INFO   -------------------------------------------------------------
+[00:00:00.177] (4078) DEBUG  Skipping: Token { token_type: Comma, raw_str: "," }
+[00:00:00.178] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: Some(CloseCurlyBrace), skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.178] (4078) DEBUG  token: Token { token_type: Comma, raw_str: "," }
+[00:00:00.178] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.178] (4078) INFO   -------------------------------------------------------------
+[00:00:00.178] (4078) DEBUG  Skipping: Token { token_type: Symbol, raw_str: "t" }
+[00:00:00.178] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: Some(CloseCurlyBrace), skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.178] (4078) DEBUG  token: Token { token_type: Symbol, raw_str: "t" }
+[00:00:00.178] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.178] (4078) INFO   -------------------------------------------------------------
+[00:00:00.178] (4078) DEBUG  Skipping: Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.179] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: Some(CloseCurlyBrace), skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.179] (4078) DEBUG  token: Token { token_type: CloseParenthesis, raw_str: ")" }
+[00:00:00.179] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.179] (4078) INFO   -------------------------------------------------------------
+[00:00:00.179] (4078) DEBUG  Skipping: Token { token_type: Semicolon, raw_str: ";" }
+[00:00:00.179] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: false, skip_until_matching_token: Some(CloseCurlyBrace), skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.179] (4078) DEBUG  token: Token { token_type: Semicolon, raw_str: ";" }
+[00:00:00.179] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.179] (4078) INFO   -------------------------------------------------------------
+[00:00:00.179] (4078) DEBUG  Skipping: Token { token_type: CloseCurlyBrace, raw_str: "}" }
+[00:00:00.179] (4078) DEBUG  state: ParserState { in_pub: false, in_param_list: false, in_attribute: false, in_curly_body: false, in_trait: false, in_impl: false, in_trait_fun: false, in_impl_fun: false, attribute_accumulator: [], skip_node: false, token_accumulator: [], consumed_tokens: true, use_accumulator: [], node_complete: true, skip_until_matching_token: None, skip_first_curly: false, expected_token: Some(CloseCurlyBrace), expect_type: false, expect_trait_type: false }
+[00:00:00.180] (4078) DEBUG  token: Token { token_type: CloseCurlyBrace, raw_str: "}" }
+[00:00:00.180] (4078) DEBUG  partial is: Some(Function(Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }))
+[00:00:00.180] (4078) INFO   value: ()
+[00:00:00.180] (4078) INFO   Starting resolver
+[00:00:00.180] (4078) INFO   total number of files: 1
+[00:00:00.180] (4078) INFO   
+[00:00:00.180] (4078) INFO   -------------------------------------------------------------
+[00:00:00.180] (4078) INFO   
+[00:00:00.180] (4078) INFO   Final AST: [
+    Item {
+        rust_path: "C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\types\\one.rs",
+        contents: [
+            Function(
+                Function {
+                    name: "test_fn",
+                    parameters: [
+                        Variable {
+                            name: "t",
+                            expected_type: VariableType {
+                                type_name: "String",
+                            },
+                            requires_import: false,
+                            is_public: false,
+                        },
+                    ],
+                    attributes: [
+                        "#[create_shadow(Output=\"test\")]",
+                        "#[allow(dead_code)]",
+                    ],
+                    return_type: None,
+                    is_public: false,
+                    is_static: true,
+                    is_abstract: false,
+                },
+            ),
+        ],
+    },
+]
+[00:00:00.181] (4078) DEBUG  Arguments: ["Output=\"test\""]
+[00:00:00.181] (4078) DEBUG  metadata: AttributeMetaData { output_path: Some("test") }
+[00:00:00.181] (4078) TRACE  node attr: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"]
+[00:00:00.181] (4078) INFO   Added new TSItem with path: "C:\\dev\\A tiny dream - Suite\\tnydrm_core\\exports\\test.ts"
+[00:00:00.181] (4078) TRACE  Done Item... current ts_items: [
+    TSItem {
+        ts_path: "C:\\dev\\A tiny dream - Suite\\tnydrm_core\\exports\\test.ts",
+        contents: [
+            Function(
+                Function {
+                    name: "test_fn",
+                    parameters: [
+                        Variable {
+                            name: "t",
+                            expected_type: VariableType {
+                                type_name: "String",
+                            },
+                            requires_import: false,
+                            is_public: false,
+                        },
+                    ],
+                    attributes: [
+                        "#[create_shadow(Output=\"test\")]",
+                        "#[allow(dead_code)]",
+                    ],
+                    return_type: None,
+                    is_public: false,
+                    is_static: true,
+                    is_abstract: false,
+                },
+            ),
+        ],
+        imports: [],
+        exported_types: [],
+    },
+] 
+
+
+[00:00:00.182] (4078) DEBUG  Requesting imports: [
+    IndexType {
+        name: "string",
+        node_type: "struct",
+    },
+]
+[00:00:00.182] (4078) DEBUG  current ts_item: TSItem {
+    ts_path: "C:\\dev\\A tiny dream - Suite\\tnydrm_core\\exports\\test.ts",
+    contents: [
+        Function(
+            Function {
+                name: "test_fn",
+                parameters: [
+                    Variable {
+                        name: "t",
+                        expected_type: VariableType {
+                            type_name: "String",
+                        },
+                        requires_import: false,
+                        is_public: false,
+                    },
+                ],
+                attributes: [
+                    "#[create_shadow(Output=\"test\")]",
+                    "#[allow(dead_code)]",
+                ],
+                return_type: None,
+                is_public: false,
+                is_static: true,
+                is_abstract: false,
+            },
+        ),
+    ],
+    imports: [],
+    exported_types: [],
+}
+[00:00:00.182] (4078) DEBUG  Imports needed: []
+[00:00:00.182] (4078) DEBUG  Index build: {
+    IndexType {
+        name: "test_fn",
+        node_type: "function",
+    }: "C:\\dev\\A tiny dream - Suite\\tnydrm_core\\exports\\test.ts",
+}
+[00:00:00.183] (4078) ERROR  Exporting function Function { name: "test_fn", parameters: [Variable { name: "t", expected_type: VariableType { type_name: "String" }, requires_import: false, is_public: false }], attributes: ["#[create_shadow(Output=\"test\")]", "#[allow(dead_code)]"], return_type: None, is_public: false, is_static: true, is_abstract: false }
+[00:00:00.183] (4078) ERROR  Exporting item TSItem {
+    ts_path: "C:\\dev\\A tiny dream - Suite\\tnydrm_core\\exports\\test.ts",
+    contents: [
+        Function(
+            Function {
+                name: "test_fn",
+                parameters: [
+                    Variable {
+                        name: "t",
+                        expected_type: VariableType {
+                            type_name: "String",
+                        },
+                        requires_import: false,
+                        is_public: false,
+                    },
+                ],
+                attributes: [
+                    "#[create_shadow(Output=\"test\")]",
+                    "#[allow(dead_code)]",
+                ],
+                return_type: None,
+                is_public: false,
+                is_static: true,
+                is_abstract: false,
+            },
+        ),
+    ],
+    imports: [],
+    exported_types: [],
+}
