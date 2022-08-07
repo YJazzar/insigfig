@@ -34,7 +34,7 @@ where
         tracing::info!("Authenticating for the path: {}", req.path());
 
         let auth_result = self.verify(&req);
-        tracing::info!("Authentication result: {:#?}", auth_result);
+        tracing::info!("Authentication result: {:?}", auth_result);
 
         // Add them so extractors can find them
         match auth_result {

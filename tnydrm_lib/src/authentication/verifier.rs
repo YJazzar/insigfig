@@ -33,7 +33,7 @@ impl Verifier {
                 return Err(AuthenticationError::NoKidFound);
             }
             Err(error) => {
-                tracing::error!("decode_header error: {:#?}", error);
+                tracing::error!("decode_header error: {:?}", error);
                 return Err(AuthenticationError::FailedHeaderDecode);
             }
         };
@@ -71,7 +71,7 @@ impl Verifier {
         // Decode
         return decode::<Claims>(token, &key, &validation).map_err(|error| {
             tracing::error!(
-                "Error while decoding token and getting claims: {:#?}",
+                "Error while decoding token and getting claims: {:?}",
                 error
             );
             return AuthenticationError::FailedAuthentication;

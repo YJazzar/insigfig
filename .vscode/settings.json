@@ -1,6 +1,7 @@
 {
     "cSpell.words": [
         "actix",
+        "AUTOGENMARKER",
         "Hmac",
         "jsonwebtoken",
         "jwks",

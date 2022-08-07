@@ -121,8 +121,8 @@ impl Function {
 
 #[derive(Debug)]
 pub enum PathPiece {
-    single(String), 
-    multi(Vec<String>)
+    Single(String), 
+    Multi(Vec<String>)
 }
 #[derive(Debug)]
 pub struct Use {

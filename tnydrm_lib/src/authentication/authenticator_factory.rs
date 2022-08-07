@@ -49,7 +49,7 @@ where
 
 impl AuthenticatorFactory {
     pub fn new(jwk_key_result: &Jwks) -> AuthenticatorFactory {
-        tracing::error!("JWK AUTH's new() is called");
+        tracing::info!("Creating a new instance of AuthenticatorFactory");
 
         VERIFIER.lock().unwrap().set_keys(&jwk_key_result.keys);
 

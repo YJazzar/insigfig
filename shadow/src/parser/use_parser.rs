@@ -35,7 +35,7 @@ impl Parser {
             || (state.matches_expected(&TokenType::Symbol) && token.token_type == TokenType::Keyword(Keyword::SUPER))
             || (state.matches_expected(&TokenType::Symbol) && token.token_type == TokenType::Keyword(Keyword::SELFVALUE))
         {
-            node.mod_path.push(PathPiece::single(token.raw_str.to_owned()));
+            node.mod_path.push(PathPiece::Single(token.raw_str.to_owned()));
             state.expected_token = Some(TokenType::DoubleColon);
             return;
         }
@@ -50,7 +50,7 @@ impl Parser {
         if state.matches_expected(&TokenType::CloseCurlyBrace) {
             // If we detect a comma or a "*", then flush all the imports from use_accumulator
             if token.token_type == TokenType::Comma || token.token_type == TokenType::ExpressionOperator {
-                node.mod_path.push(PathPiece::multi(take(&mut state.use_accumulator)));
+                node.mod_path.push(PathPiece::Multi(take(&mut state.use_accumulator)));
                 return;
             }
 
@@ -61,7 +61,7 @@ impl Parser {
             }
             
             if state.assert_token(TokenType::CloseCurlyBrace, &token.token_type) {
-                node.mod_path.push(PathPiece::multi(take(&mut state.use_accumulator)));
+                node.mod_path.push(PathPiece::Multi(take(&mut state.use_accumulator)));
                 state.expected_token = Some(TokenType::DoubleColon);
                 return; 
             }

@@ -7,11 +7,12 @@ use std::io::Write;
 
 impl Exporter {
     // Weird name, but basically translates ts_item imports into actual imports in typescript
-    pub fn export_imports<T: Write>(ts_item: &TSItem, buf_writer: &mut BufWriter<T>) {
+    pub fn export_imports<T: Write>(ts_item: &TSItem, buf_writer: &mut BufWriter<T>) -> Result<(), std::io::Error> {
         for import in &ts_item.imports {
             let relative_path = Exporter::get_relative_path(&ts_item.ts_path, &import.0);
-            writeln!(buf_writer, "import {{ {} }} from \"{}\";", import.1, relative_path);
+            writeln!(buf_writer, "import {{ {} }} from \"{}\";", import.1, relative_path)?;
         }
+        Ok(())
     }
 
     fn get_relative_path(ts_path: &PathBuf, dest_path: &PathBuf) -> String {
