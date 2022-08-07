@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-const ATTR_CREATE_SHADOW: &str = "#[create_shadow";
+const ATTR_SHADOW_GEN: &str = "#[shadow_gen";
 
 #[derive(Debug)]
 pub struct AttributeMetaData {
@@ -15,7 +15,7 @@ impl AttributeResolver {
         }
 
         for node_attribute in node_attributes {
-            if node_attribute.starts_with(ATTR_CREATE_SHADOW) {
+            if node_attribute.starts_with(ATTR_SHADOW_GEN) {
                 return true;
             }
         }
@@ -29,15 +29,15 @@ impl AttributeResolver {
         let mut metadata = AttributeMetaData { output_path: None };
 
         for attribute in node_attributes {
-            if attribute.starts_with(ATTR_CREATE_SHADOW) {
-                AttributeResolver::parse_create_shadow(attribute, &mut metadata);
+            if attribute.starts_with(ATTR_SHADOW_GEN) {
+                AttributeResolver::parse_shadow_gen(attribute, &mut metadata);
             }
         }
         log::debug!("metadata: {:?}", metadata);
         return metadata;
     }
 
-    fn parse_create_shadow(attribute: &String, metadata: &mut AttributeMetaData) {
+    fn parse_shadow_gen(attribute: &String, metadata: &mut AttributeMetaData) {
         if attribute.contains("()") || (!attribute.contains("(") && !attribute.contains(")")) {
             return;
         }
@@ -56,7 +56,7 @@ impl AttributeResolver {
                 metadata.output_path = Some(arg[8..arg.len()-1].to_owned()); // String the prefix and the quotes
                 continue;
             }
-            panic!("Unknown argument to the #[create_shadow] attribute: {:?}", arg);
+            panic!("Unknown argument to the #[shadow_gen] attribute: {:?}", arg);
         }
     }
 

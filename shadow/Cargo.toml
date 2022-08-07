@@ -5,9 +5,11 @@ edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+
 [dependencies]
 log = "0.4.14"
 simple-logging = "2.0.2"
 chrono = "0.4.19"
 regex = "1.5"
-rs-ts_derive = {path = "../rs-ts_derive"}
+shadow_gen = {path = "./shadow_gen"}
+

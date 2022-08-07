@@ -15,7 +15,7 @@ mod transformer;
 mod rs_ts_types;
 
 // re-export the macro tag
-pub use rs_ts_derive::create_shadow;
+pub use shadow_gen::*;
 
 use lexer::Lexer;
 use parser::Parser;

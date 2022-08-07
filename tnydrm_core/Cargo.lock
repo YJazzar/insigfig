@@ -1443,14 +1443,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rs-ts_derive"
-version = "0.1.0"
-dependencies = [
- "quote",
- "syn",
-]
-
-[[package]]
 name = "rsa"
 version = "0.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1622,8 +1614,16 @@ dependencies = [
  "chrono",
  "log",
  "regex",
- "rs-ts_derive",
+ "shadow_gen",
  "simple-logging",
+]
+
+[[package]]
+name = "shadow_gen"
+version = "0.1.0"
+dependencies = [
+ "quote",
+ "syn",
 ]
 
 [[package]]
