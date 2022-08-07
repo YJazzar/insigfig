@@ -3,10 +3,7 @@ extern crate diesel;
 #[macro_use]
 extern crate diesel_migrations;
 
-pub mod core;
 mod actions;
+pub mod core;
 mod models;
 mod schema;
-
-
-

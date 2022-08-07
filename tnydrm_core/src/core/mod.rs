@@ -32,10 +32,9 @@ async fn create_server(
     // Okay to panic on the first initialization to let us know early on server startup that something is wrong
     let jwk_key_result = key_fetcher::fetch_keys_or_panic_on_err().await;
     let authenticator = AuthenticatorFactory::new(&jwk_key_result);
-    
+
     // Capture `connection` from the surrounding environment
     let server = HttpServer::new(move || {
-
         App::new()
             .wrap(TracingLogger::default())
             .wrap(authenticator)

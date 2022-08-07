@@ -1,8 +1,8 @@
 use diesel::connection::SimpleConnection;
 use diesel::{Connection, PgConnection};
-use tnydrm::core::DbPoolConnections;
 use tnydrm::core::application::Application;
 use tnydrm::core::database_helpers::get_connection_pool;
+use tnydrm::core::DbPoolConnections;
 use tnydrm_lib::configuration::{get_configuration, ApplicationConfiguration, DatabaseSettings};
 use uuid::Uuid;
 

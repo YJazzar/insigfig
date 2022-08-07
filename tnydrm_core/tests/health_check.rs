@@ -4,17 +4,16 @@ use tnydrm_lib::configuration;
 
 use crate::common::spawn_app;
 
-
 #[test]
 fn test_fn() {
-    assert_eq!(1,1);
+    assert_eq!(1, 1);
 }
 
 #[test]
 fn test_config() {
     let result = configuration::get_configuration();
     assert!(result.is_ok());
-    assert_eq!(1,1);
+    assert_eq!(1, 1);
 }
 
 #[tokio::test]

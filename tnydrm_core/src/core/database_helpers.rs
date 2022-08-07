@@ -1,6 +1,6 @@
-use diesel::r2d2::{ConnectionManager};
+use diesel::r2d2::ConnectionManager;
 use diesel::{r2d2, PgConnection};
-use tnydrm_lib::configuration::{ DatabaseSettings};
+use tnydrm_lib::configuration::DatabaseSettings;
 
 use super::DbPoolConnections;
 

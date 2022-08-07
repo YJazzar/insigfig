@@ -1,13 +1,10 @@
-use diesel::prelude::*;
 use crate::models;
+use diesel::prelude::*;
 
 type DbError = Box<dyn std::error::Error + Send + Sync>;
 
 /// Run query using Diesel to find user by uid and return it.
-pub fn find_user_by_uid(
-    uid: String,
-    conn: &PgConnection,
-) -> Result<Option<models::User>, DbError> {
+pub fn find_user_by_uid(uid: String, conn: &PgConnection) -> Result<Option<models::User>, DbError> {
     use crate::schema::users::dsl::*;
 
     let user = users
