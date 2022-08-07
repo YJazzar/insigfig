@@ -1,4 +1,6 @@
 use std::future::{ready, Ready};
+use std::sync::Arc;
+use std::sync::Mutex;
 
 use actix_web::{
     dev::{forward_ready, Service, ServiceRequest, ServiceResponse, Transform},
@@ -6,19 +8,20 @@ use actix_web::{
 };
 use futures_util::future::LocalBoxFuture;
 
+use self::key_manager::KeyManager;
+
 pub mod key_manager;
 pub mod verifier;
 
 #[derive(Debug)]
 pub enum AuthenticationError {
     InvalidKey,
-    NoKidFound, 
+    NoKidFound,
     InvalidAlgorithmUsed,
     FailedRsaDecode,
     FailedAuthentication,
     FailedToFetchRsaKeys,
 }
-
 
 // There are two steps in middleware processing.
 // 1. Middleware initialization, middleware factory gets called with
@@ -42,12 +45,16 @@ where
     type Future = Ready<Result<Self::Transform, Self::InitError>>;
 
     fn new_transform(&self, service: S) -> Self::Future {
-        ready(Ok(AuthenticatorMiddleware { service }))
+        ready(Ok(AuthenticatorMiddleware {
+            service,
+            key_manager: Arc::new(KeyManager::new()),
+        }))
     }
 }
 
 pub struct AuthenticatorMiddleware<S> {
     service: S,
+    key_manager: Arc<KeyManager>,
 }
 
 impl<S, B> Service<ServiceRequest> for AuthenticatorMiddleware<S>
@@ -65,19 +72,20 @@ where
     fn call(&self, req: ServiceRequest) -> Self::Future {
         tracing::info!("Authenticating for the path: {}", req.path());
 
+        // get the JWT
         let bearer = &req.headers().get("Authorization").clone();
         let jwt = match bearer {
-            Some(header_value) => header_value.to_str().unwrap().clone(), 
+            Some(header_value) => header_value.to_str().unwrap().clone(),
             None => "No authorization key found",
-        }.to_owned(); 
+        }
+        .to_owned();
 
         let fut = self.service.call(req);
 
         Box::pin(async move {
             tracing::info!("Found the JWT: {}", jwt);
-        
 
-            let result = verifier:: verify(&jwt);
+            let result = verifier::verify(*self.key_manager, &jwt);
             tracing::info!("Authentication result: {:#?}", result.await);
 
             let res = fut.await?;

@@ -1,4 +1,5 @@
 use std::time::Duration;
+use std::sync::Mutex;
 
 use serde::Deserialize;
 use crate::authentication::AuthenticationError;
@@ -16,7 +17,7 @@ impl JwkConfiguration {
         JwkConfiguration {
             // jwk_url: "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com".to_owned(),
             jwk_url: "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com".to_owned(),
-            audience: "botanicadash".to_owned(),
+            audience: "botanicadas".to_owned(),
             issuer: "https://securetoken.google.com/botanicadash".to_owned(),
         }
     }
@@ -38,26 +39,26 @@ struct JwkKeyResponse {
 
 pub struct KeyManager {
     jwk_config: JwkConfiguration,
-    keys: Vec<JwkKey>,
+    keys: Mutex<Vec<JwkKey>>,
     valid_until: Option<Duration>,
 }
 impl KeyManager {
     pub fn new() -> KeyManager {
         return KeyManager {
             jwk_config: JwkConfiguration::get(),
-            keys: vec![],
+            keys: Mutex::new(vec![]),
             valid_until: None,
         };
     }
 
     /// Given a key (from a JWT's kid), returns the n and e values that we expect to be used for authentication
-    pub async fn get_key_in_use(&mut self, key: String) -> Result<(String, String), AuthenticationError> {
+    pub async fn get_key_in_use(&self, key: String) -> Result<(String, String), AuthenticationError> {
         self.refresh_keys().await.unwrap(); //or(Err(AuthenticationError::FailedToFetchRsaKeys))
-        let jwk = self.keys.iter().find(|&x| x.kid == key).ok_or(AuthenticationError::InvalidKey)?;
+        let jwk = (*self.keys).iter().find(|&x| x.kid == key).ok_or(AuthenticationError::InvalidKey)?;
         return Ok((jwk.n.clone(), jwk.e.clone()));
     }
 
-    async fn refresh_keys(&mut self) -> Result<(), anyhow::Error> {
+    async fn refresh_keys(&self) -> Result<(), anyhow::Error> {
         // Get the max age and key objects
         let http_response = reqwest::get(&self.jwk_config.jwk_url).await?;
         tracing::info!("http_response: {:#?}", &http_response);
@@ -69,15 +70,15 @@ impl KeyManager {
         tracing::info!("result: {:#?}", result);
 
         // Store them
-        self.valid_until = Some(max_age);
-        self.keys = result.keys;
+        // self.valid_until = Some(max_age);
+        *self.keys.lock().unwrap() = result.keys;
 
         // Indicate that the operation was successful
         return Ok(());
     }
 
     // Determine valid_until for the set of keys being read in
-    fn get_max_age(&mut self, response: &reqwest::Response) -> Result<Duration, MaxAgeParseError> {
+    fn get_max_age(&self, response: &reqwest::Response) -> Result<Duration, MaxAgeParseError> {
         let headers = response.headers();
         let header = headers.get("Cache-Control");
 
@@ -117,44 +118,3 @@ pub enum MaxAgeParseError {
     MaxAgeValueEmpty,
     NonNumericMaxAge,
 }
-
-
-
-pub fn fetch_keys() -> Vec<String> {
-    return vec![
-        "063a7ca43c3c7603674eda4be97725b73d0dc01f".to_owned(),
-        "1af60c17e2d6f8ad534c400c5a16d676fad777e6".to_owned(),
-    ];
-}
-
-
-
-/////////
-
-// Handles the recurring task of refreshing keys: 
-// type Delay = Duration;
-// type Cancel = Box<dyn Fn() -> () + Send>;
-
-// // Runs a given closure as a repeating job until the cancel callback is invoked.
-// // The jobs are run with a delay returned by the closure execution.
-// pub fn use_repeating_job<F>(job: F) -> Cancel
-// where
-//     F: Fn() -> Delay,
-//     F: Send + 'static,
-// {
-//     let (shutdown_tx, shutdown_rx) = mpsc::channel();
-
-//     thread::spawn(move || loop {
-//         let delay = job();
-//         thread::sleep(delay);
-
-//         if let Ok(_) | Err(TryRecvError::Disconnected) = shutdown_rx.try_recv() {
-//             break;
-//         }
-//     });
-
-//     Box::new(move || {
-//         println!("Stopping...");
-//         let _ = shutdown_tx.send("stop");
-//     })
-// }

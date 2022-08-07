@@ -1,10 +1,15 @@
-
 // pub mod jwk;
 use jsonwebtoken::{decode_header, decode, Algorithm, DecodingKey, Validation};
 use serde::Deserialize;
+use std::sync::{Arc, Mutex};
+use tokio::task::JoinHandle;
 
 use crate::authentication::key_manager::KeyManager;
 use crate::authentication::AuthenticationError;
+
+const ISSUER_URL: &'static str = "https://securetoken.google.com/";
+const DEFAULT_PUBLIC_KEY_URL: &'static str =
+    "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 
 #[derive(Debug, Deserialize)]
 pub struct Claims {
@@ -24,17 +29,19 @@ fn get_token_from_header(header: &str) -> Option<String> {
     }
 }
 
-pub async fn verify(token: &String) -> Result<(), AuthenticationError> {
+pub async fn verify(key_manager: &KeyManager, token: &String) -> Result<(), AuthenticationError> {
+ 
+    // String the "Bearer " prefix from the JWT 
     let token = get_token_from_header(token).unwrap_or("".to_owned());
 
- 
+    // Get the token header (which should contain the kid and the alogrithm used)
     let token_header = decode_header(&token).or(Err(AuthenticationError::NoKidFound))?;
-    tracing::info!("toke_header: {:#?}", token_header);
+    tracing::trace!("toke_header: {:#?}", token_header);
  
     let kid = token_header.kid.ok_or(AuthenticationError::NoKidFound)?;
     tracing::info!("kid: {:#?}", kid);
  
-    let (n, e) = KeyManager::new().get_key_in_use(kid).await?;
+    let (n, e) = key_manager.get_key_in_use(kid).await?;
     tracing::info!("n: {:#?}", n);
     tracing::info!("e: {:#?}", e);
 
@@ -42,7 +49,6 @@ pub async fn verify(token: &String) -> Result<(), AuthenticationError> {
         return Err(AuthenticationError::InvalidAlgorithmUsed);
     } 
 
-    // let secret = b"MIIDHDCCAgSgAwIBAgIIcPL27Avho/UwDQYJKoZIhvcNAQEFBQAwMTEvMC0GA1UE\nAwwmc2VjdXJldG9rZW4uc3lzdGVtLmdzZXJ2aWNlYWNjb3VudC5jb20wHhcNMjIw\nNzIyMDkzODUyWhcNMjIwODA3MjE1MzUyWjAxMS8wLQYDVQQDDCZzZWN1cmV0b2tl\nbi5zeXN0ZW0uZ3NlcnZpY2VhY2NvdW50LmNvbTCCASIwDQYJKoZIhvcNAQEBBQAD\nggEPADCCAQoCggEBALTCwerRqaYnizaes+dFyrY8wfGajDCWgnuA4fF25blfCsco\nQF8wXo6WPdOLtyvm4sE0WPQeVZVlQUf1XU2NG60AEWKZ4JZ+tBQAYcFvelXyWCi4\n9RYFJd42ZNltqcKSG8A9/g5es+Eh31J7oMQiRaZKZUaX+o7ouy3V1zdqI6WrlJ6e\n0IDALDaSegqoAVyAsbO8wOINMZBFD1a20YZ7GMm2Jv7L6znJnDlBerBYdE4kqkyT\nhfCA3XZi5o7q7RPpKlKtJ1zMltLvYAyjTPezVRIR3mEOyCDFTAAh9AX4pGvw6HYB\nFvGbBWIHrg2zTcxqlCAbBdbFzvQyljtAIhAYPD8CAwEAAaM4MDYwDAYDVR0TAQH/\nBAIwADAOBgNVHQ8BAf8EBAMCB4AwFgYDVR0lAQH/BAwwCgYIKwYBBQUHAwIwDQYJ\nKoZIhvcNAQEFBQADggEBAARAM9TW+B99nmq9cKZtkkin/oc985vh6rz2Ur8OZcY0\nYCR8a6AyWBpNv7p9Hzq+Y3IbXgEnWeJuSC3qrCs9/Cg+Uctyfl/gjtor5TZrCzHK\nH/tAt/KJRP9icTV1+KF/CE9pHF1eVsucZltO/4pSb12SHqmVtq2/fMZJUR4JwIqt\n2of/Xvvs2Eu8TAOpBXMCEtk4nBpoXsZmbEaUj779+VSOPfuqyAGF6DGbAaBJp9QY\nDmnU+133eapztRt6df6AHPdVUEAdTZgaxpGnGSVPNXvl/e+HV7KdETHrEzRBrBCg\nNEAraaVQ4GbkIgjBJpwzJ0QgGeqDbIREXQX8HgOSiFw=";
     let decode_key = match DecodingKey::from_rsa_components(n.as_str(), e.as_str()) {
         Ok(res) => res, 
         Err(_) => {
@@ -60,8 +66,45 @@ pub async fn verify(token: &String) -> Result<(), AuthenticationError> {
         },
     };
 
+    //todo: check the audience, issuer, ext
+
     println!("token data: {:#?}", token_data);
     return Ok(());
 }
 
 
+struct Verifier {
+    verifier: Arc<Mutex<KeyManager>>,
+    fetcher: Arc<KeyManager>,
+    task_handler: Arc<Mutex<Box<JoinHandle<()>>>>,
+}
+impl Verifier {
+    pub async fn new(project_id: String) -> JwkAuth {
+        let public_key_url = DEFAULT_PUBLIC_KEY_URL.to_string();
+        Self::_new(project_id, public_key_url).await
+    }
+
+    pub async fn _new(project_id: String, public_key_url: String) -> JwkAuth {
+        let issuer = format!("{}{}", ISSUER_URL, project_id.clone());
+        let audience = project_id;
+        let fetcher = JwkFetcher::new(public_key_url);
+        let jwk_key_result = fetcher.fetch_keys().await;
+        let jwk_keys = match jwk_key_result {
+            Ok(keys) => keys,
+            Err(_) => {
+                panic!("Unable to fetch jwk keys!")
+            }
+        };
+        let mut instance = JwkAuth {
+            verifier: Arc::new(Mutex::new(JwkVerifier::new(
+                jwk_keys.keys,
+                audience,
+                issuer,
+            ))),
+            fetcher: Arc::new(fetcher),
+            task_handler: Arc::new(Mutex::new(Box::new(tokio::spawn(async {})))),
+        };
+        instance.start_periodic_key_update();
+        instance
+    }
+}

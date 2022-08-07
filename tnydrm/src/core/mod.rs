@@ -4,10 +4,12 @@ use actix_web::{App, HttpServer};
 use diesel::r2d2::{ConnectionManager, Pool};
 use diesel::PgConnection;
 use std::net::TcpListener;
+use tokio::runtime::Handle;
 use tracing_actix_web::TracingLogger;
 
-use crate::authentication::AuthenticatorMiddleware;
-use crate::authentication::Authenticator;
+// use crate::authentication::AuthenticatorMiddleware;
+// use crate::authentication::Authenticator;
+use crate::auth2::{authenticator_factory::AuthenticatorFactory, key_fetcher};
 
 use self::routes::{echo, get_user, health_check};
 
@@ -27,13 +29,15 @@ async fn create_server(
     let db_pool = Data::new(db_pool);
     let base_url = Data::new(ApplicationBaseUrl(base_url));
 
-    // let custom_middleware = TracingLogger::<DomainRootSpanBuilder>::new();
+    // Create the fetcher and load the keys for the first time
+    // Okay to panic on the first initialization to let us know early on server startup that something is wrong
+    let jwk_key_result = key_fetcher::fetch_keys_or_panic_on_err().await;
 
     // Capture `connection` from the surrounding environment
     let server = HttpServer::new(move || {
         App::new()
             .wrap(TracingLogger::default())
-            .wrap(Authenticator{})
+            .wrap(AuthenticatorFactory::new(&jwk_key_result))
             // .wrap(middleware::Logger::default())
             // set up DB pool to be used with web::Data<Pool> extractor
             .app_data(db_pool.clone())
