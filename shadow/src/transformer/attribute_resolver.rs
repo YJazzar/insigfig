@@ -10,7 +10,7 @@ pub struct AttributeMetaData {
 pub struct AttributeResolver;
 impl AttributeResolver {
     pub fn contains_allowed_attribute(node_attributes: &Vec<String>) -> bool {
-        if node_attributes.len() == 0 {
+        if node_attributes.is_empty() {
             return false;
         }
 
@@ -34,21 +34,21 @@ impl AttributeResolver {
             }
         }
         log::debug!("metadata: {:?}", metadata);
-        return metadata;
+        metadata
     }
 
     fn parse_shadow_gen(attribute: &String, metadata: &mut AttributeMetaData) {
-        if attribute.contains("()") || (!attribute.contains("(") && !attribute.contains(")")) {
+        if attribute.contains("()") || (!attribute.contains('(') && !attribute.contains(')')) {
             return;
         }
 
         // Error state: Have one parenthesis but not the other
-        if (attribute.contains("(") && !attribute.contains(")")) || (!attribute.contains("(") && attribute.contains(")")) {
+        if (attribute.contains('(') && !attribute.contains(')')) || (!attribute.contains('(') && attribute.contains(')')) {
             panic!("Incorrectly formatted attribute: {:?}", attribute);
         }
 
         let paren_indices = (attribute.chars().position(|c| c == '(').unwrap(), attribute.chars().position(|c| c == ')').unwrap());
-        let arguments: Vec<&str> = (&attribute[paren_indices.0 + 1..paren_indices.1]).split(",").collect();
+        let arguments: Vec<&str> = (&attribute[paren_indices.0 + 1..paren_indices.1]).split(',').collect();
         log::debug!("Arguments: {:?}", arguments);
 
         for arg in arguments {
@@ -64,7 +64,7 @@ impl AttributeResolver {
         let mut abs_path = root_path.clone();
 
         // Check if the first character is a '/' (this makes PathBuf think it's an absolute path when pushing it)
-        if relative_path.chars().next().unwrap() == '/' {
+        if relative_path.starts_with('/') {
             abs_path.push(&relative_path[1..]);
         } else {
             abs_path.push(relative_path);

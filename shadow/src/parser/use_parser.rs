@@ -17,7 +17,7 @@ impl Parser {
         // Check if semicolon first
         if token.token_type == TokenType::Semicolon {
             // Check if we can even end (expected type will be "::" if we can)
-            if state.matches_expected(&TokenType::DoubleColon) && state.use_accumulator.len() == 0 {
+            if state.matches_expected(&TokenType::DoubleColon) && state.use_accumulator.is_empty() {
                 state.node_complete = true;
                 state.expected_token = None;
                 return;

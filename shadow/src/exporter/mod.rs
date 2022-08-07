@@ -42,7 +42,7 @@ impl Exporter {
         // Create the directory
         let mut dir = ts_item.ts_path.clone();
         dir.pop();
-        create_dir_all(&dir).expect(&format!("Could not create the directory: {:?}", dir));
+        create_dir_all(&dir).unwrap_or_else(|_| panic!("Could not create the directory: {:?}", dir));
 
         // Print out the sections:
         let file = OpenOptions::new()
@@ -50,16 +50,16 @@ impl Exporter {
             .create(true)
             .truncate(true)
             .open(&ts_item.ts_path)
-            .expect(&format!("Could not open the file {:?}", &ts_item.ts_path));
+            .unwrap_or_else(|_| panic!("Could not open the file {:?}", &ts_item.ts_path));
         let mut buf_writer = BufWriter::new(file);
 
         Exporter::write_section(section1, &mut buf_writer)?;
         writeln!(buf_writer, "{}", SECTION_IMPORT_START)?;
-        Exporter::export_imports(&ts_item, &mut buf_writer)?; // Write out all the imports
+        Exporter::export_imports(ts_item, &mut buf_writer)?; // Write out all the imports
         writeln!(buf_writer, "{}", SECTION_IMPORT_END)?;
         Exporter::write_section(section2, &mut buf_writer)?;
         writeln!(buf_writer, "{}", SECTION_TYPES_START)?;
-        Exporter::export_ts_contents(&ts_item, &mut buf_writer)?;
+        Exporter::export_ts_contents(ts_item, &mut buf_writer)?;
         writeln!(buf_writer, "{}", SECTION_TYPES_END)?;
         Exporter::write_section(section3, &mut buf_writer)?;
 
@@ -91,7 +91,7 @@ impl Exporter {
         let mut section3 = Vec::new(); // Anything after SECTION_TWO_END
         let mut reading_section = 1;
 
-        let file = File::open(path).expect(&format!("Could not open the file {:?}", path));
+        let file = File::open(path).unwrap_or_else(|_| panic!("Could not open the file {:?}", path));
         let buf_reader = BufReader::new(file);
         let mut line;
         for line_result in buf_reader.lines() {
@@ -134,6 +134,6 @@ impl Exporter {
         for line in section {
             writeln!(buf_writer, "{}", line)?;
         }
-        return Ok(());
+        Ok(())
     }
 }

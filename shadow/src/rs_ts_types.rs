@@ -1,6 +1,6 @@
 // TODO: make sure to check for "Option<"
 pub fn rs_to_ts_type(type_name: String) -> String {
-    if type_name.contains("Vec<") && type_name.ends_with(">") {
+    if type_name.contains("Vec<") && type_name.ends_with('>') {
         let i = type_name.chars().position(|c| c == '<').unwrap() + 1;
         return String::from(&type_name[i..type_name.len() - 1]);
     }
@@ -34,21 +34,21 @@ pub fn extract_full_ts_type(type_name: String) -> String {
     let mut qualified_type = rs_to_ts_type(type_name.to_owned());
 
     // Check if array
-    if type_name.contains("Vec<") && type_name.ends_with(">") {
+    if type_name.contains("Vec<") && type_name.ends_with('>') {
         qualified_type.push_str("[]");
     }
 
     // Check if it's a pointer (might be null)
-    if type_name.contains("Box<") && type_name.ends_with(">") {
+    if type_name.contains("Box<") && type_name.ends_with('>') {
         qualified_type.push_str(" | undefined");
     }
 
     // Check if it's an option (might be null)
-    if type_name.contains("Option<") && type_name.ends_with(">") {
+    if type_name.contains("Option<") && type_name.ends_with('>') {
         qualified_type.push_str(" | undefined");
     }
 
-    return qualified_type;
+    qualified_type
 }
 
 pub fn requires_import(type_name: &String) -> bool {

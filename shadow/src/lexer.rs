@@ -194,7 +194,7 @@ impl Lexer {
     fn flush_accumulator(&mut self) {
         if !self.accumulator.is_empty() && !self.inside_comment && !self.start_multi_comment {
             self.accumulator = Token::filter_lifetime(&self.accumulator);
-            if self.accumulator.len() > 0 {
+            if !self.accumulator.is_empty() {
                 self.tokens.push(Token::new(&self.accumulator));
             }
         }

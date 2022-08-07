@@ -25,13 +25,13 @@ impl Parser {
             return;
         }
         // If there were some attributes found attached, then push them to the struct
-        if state.attribute_accumulator.len() > 0 && node.attributes.len() == 0 {
+        if !state.attribute_accumulator.is_empty() && node.attributes.is_empty() {
             node.attributes = take(&mut state.attribute_accumulator);
             state.consumed_tokens = true
         }
 
         // If nothing is expected, the the next token should be the name of the function (stored in TokenType::Symbol)
-        if node.name == "" {
+        if node.name.is_empty() {
             if token.token_type == TokenType::Symbol {
                 node.name = token.raw_str.to_owned();
                 state.expected_token = Some(TokenType::OpenCurlyBrace);

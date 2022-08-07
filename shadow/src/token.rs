@@ -102,7 +102,7 @@ impl Token {
         }
 
         let mut start_string = false;
-        lexeme.chars().nth(0).map(|value| {
+        lexeme.chars().next().map(|value| {
             if value == '"' {
                 start_string = true;
             }

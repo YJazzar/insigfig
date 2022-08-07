@@ -53,7 +53,7 @@ fn get_config_and_randomize() -> ApplicationConfiguration {
     let mut config = get_configuration().expect("Failed to read configuration.");
     config.database.database_name = Uuid::new_v4().to_string(); // Different database for each tests case
     config.application_port = 0; // Use a random OS port
-    return config;
+    config
 }
 
 async fn create_database(config: &DatabaseSettings) {

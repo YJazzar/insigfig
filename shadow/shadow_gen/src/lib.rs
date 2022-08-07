@@ -2,7 +2,6 @@ use proc_macro::TokenStream;
 use quote::quote;
 use std::fs::File;
 use std::io::Write;
-use syn;
 
 #[cfg(test)]
 mod tests {
@@ -15,8 +14,8 @@ mod tests {
 
 #[proc_macro_attribute]
 pub fn shadow_gen(_attr: TokenStream, item: TokenStream) -> TokenStream {
-    println!("attr: \"{}\"", _attr.to_string());
-    println!("item: \"{}\"", item.to_string());
+    println!("attr: \"{}\"", _attr);
+    println!("item: \"{}\"", item);
     item
 }
 

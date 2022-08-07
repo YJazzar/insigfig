@@ -13,7 +13,7 @@ pub fn get_connection_pool(db_config: &DatabaseSettings) -> DbPoolConnections {
 
     run_migrations(&pool.get().unwrap());
 
-    return pool;
+    pool
 }
 
 pub fn run_migrations(connection: &PgConnection) {

@@ -10,7 +10,7 @@ impl Exporter {
 
         writeln!(buf_writer, "export function {}({}) {{", node.name, Exporter::format_parameters(&node.parameters))?;
         writeln!(buf_writer, "}}")?;
-        return Ok(());
+        Ok(())
     }
 
     fn format_parameters(parameters: &Vec<Variable>) -> String {
@@ -20,6 +20,6 @@ impl Exporter {
             output.push(format!("{}: {}", param.name, extract_full_ts_type(param.expected_type.type_name.to_owned())));
         }
 
-        return output.join(", ");
+        output.join(", ")
     }
 }

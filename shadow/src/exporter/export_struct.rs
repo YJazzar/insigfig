@@ -10,17 +10,17 @@ impl Exporter {
 
         // Export all members
         for member in &node.members {
-            Exporter::export_struct_member(&member, buf_writer)?;
+            Exporter::export_struct_member(member, buf_writer)?;
         }
 
         writeln!(buf_writer, "}}")?;
-        return Ok(());
+        Ok(())
     }
 
     fn export_struct_member<T: Write>(node: &Variable, buf_writer: &mut BufWriter<T>) -> Result<(), std::io::Error> {
         let member_type = extract_full_ts_type(node.expected_type.type_name.to_owned());
 
         writeln!(buf_writer, "\t{}: {},", node.name, member_type)?;
-        return Ok(());
+        Ok(())
     }
 }

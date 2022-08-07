@@ -25,7 +25,7 @@ impl Parser {
         }
 
         // If there were some attributes found attached, then push them to the struct
-        if state.attribute_accumulator.len() > 0 {
+        if !state.attribute_accumulator.is_empty() {
             node.attributes = take(&mut state.attribute_accumulator);
             state.consumed_tokens = true
         }

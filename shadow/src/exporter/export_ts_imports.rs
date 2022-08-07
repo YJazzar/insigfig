@@ -20,12 +20,12 @@ impl Exporter {
         cloned_paths.0.pop();
         cloned_paths.1.pop();
 
-        let rel_path = path_relative_from(&cloned_paths.0, &cloned_paths.1).expect(&format!("Relative path returned was for the import {:?}", dest_path));
+        let rel_path = path_relative_from(&cloned_paths.0, &cloned_paths.1).unwrap_or_else(|| panic!("Relative path returned was for the import {:?}", dest_path));
         let rel_path = rel_path.into_os_string().into_string().unwrap();
 
         // Clean up bad slashes
         let rel_path = rel_path.replace(r"\\", "/");
-        let rel_path = rel_path.replace(r"\", "/");
+        let rel_path = rel_path.replace('\\', "/");
 
         // Append the file name (since they were stripped earlier with pop())
         let file_name = dest_path.file_name().unwrap().to_str().unwrap();

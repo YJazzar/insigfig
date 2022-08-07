@@ -143,13 +143,12 @@ pub struct Struct {
 }
 impl Struct {
     pub fn new(is_public: bool) -> Struct {
-        let new = Struct {
+        Struct {
             name: "".to_owned(),
             members: Vec::new(),
             attributes: Vec::new(),
-            is_public: is_public.clone(),
-        };
-        return new;
+            is_public,
+        }
     }
 }
 

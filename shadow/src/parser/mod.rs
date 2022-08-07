@@ -106,14 +106,14 @@ impl Parser {
         let mut partial_node: Option<AstNode> = None;
         for token in tokens.iter() {
             log::info!("-------------------------------------------------------------");
-            partial_node = self.next(partial_node, &mut state, &token);
+            partial_node = self.next(partial_node, &mut state, token);
             log::debug!("state: {:?}", state);
             log::debug!("token: {:?}", token);
             log::debug!("partial is: {:?}", partial_node);
             // log::info!("-------------------------------------------------------------");
 
             // Push new node if done:
-            if state.node_complete == true && partial_node.is_some() {
+            if state.node_complete && partial_node.is_some() {
                 if !state.skip_node {
                     new_item.contents.push(partial_node.unwrap());
                 }
@@ -153,10 +153,10 @@ impl Parser {
             } else if token.token_type == TokenType::OpenCurlyBrace && !state.skip_first_curly {
                 state.token_accumulator.push(token.token_type.clone());
                 return partial_node;
-            } else if token.token_type == TokenType::CloseCurlyBrace && state.token_accumulator.len() > 0 {
+            } else if token.token_type == TokenType::CloseCurlyBrace && !state.token_accumulator.is_empty() {
                 state.token_accumulator.pop();
                 return partial_node;
-            } else if token.token_type == TokenType::CloseCurlyBrace && state.token_accumulator.len() == 0 {
+            } else if token.token_type == TokenType::CloseCurlyBrace && state.token_accumulator.is_empty() {
                 state.skip_until_matching_token = None;
                 // Note: we don't return here to signify to whoever wanted to skip to matching token that we are done skipping
             }
@@ -204,7 +204,7 @@ impl Parser {
         }
 
         // Check simple things #2 - Check if a lifetime is being read in
-        if token.token_type == TokenType::Symbol && token.raw_str.chars().next().unwrap() == '\'' {
+        if token.token_type == TokenType::Symbol && token.raw_str.starts_with('\'') {
             return partial_node;
         }
 
@@ -236,7 +236,7 @@ impl Parser {
             AstNode::Impl(node) => self.next_impl(node, state, token),
         };
 
-        return partial_node;
+        partial_node
     }
 
     // fn next_impl(&mut self, node: &Impl, state: &mut ParserState, token: &Token) {}
@@ -250,31 +250,29 @@ impl Parser {
                     // Consume state.in_pub and return a Struct variant
                     let temp = Some(AstNode::Struct(Struct::new(state.in_pub)));
                     state.in_pub = false;
-                    return temp;
+                    temp
                 }
                 Keyword::TRAIT => {
                     // Consume state.in_pub and return a Struct variant
                     let temp = Some(AstNode::Trait(Trait::new(state.in_pub)));
                     state.in_pub = false;
-                    return temp;
+                    temp
                 }
-                Keyword::USE => return Some(AstNode::Use(Use::new())),
+                Keyword::USE => Some(AstNode::Use(Use::new())),
                 Keyword::FN => {
                     // Consume state.in_pub and return a Struct variant
                     let temp = Some(AstNode::Function(Function::new(state.in_pub)));
                     state.in_pub = false;
-                    return temp;
+                    temp
                 }
-                Keyword::IMPL => return Some(AstNode::Impl(Impl::new())),
+                Keyword::IMPL => Some(AstNode::Impl(Impl::new())),
                 // Keyword::ENUM => return None, // TODO: not currently supported
                 _ => None,
             },
 
             // Context dependant things
-            Some(node) => match node {
-                // Panic when we don't expect two keywords to follow each other
-                _ => panic!("Found 'use' inside node: {:?}", node),
-            },
+            // Panic when we don't expect two keywords to follow each other
+            Some(node) => panic!("Found 'use' inside node: {:?}", node),
         }
     }
 }

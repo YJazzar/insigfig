@@ -43,7 +43,7 @@ impl Resolver {
 
         // Build the index for all types
         for ts_item in ts_items.iter() {
-            self.build_index(&ts_item);
+            self.build_index(ts_item);
         }
 
         // Once the index is made, figure out what needs to import what
@@ -59,10 +59,10 @@ impl Resolver {
             // Figure out the exported type name
             let index_key = match node_temp {
                 AstNode::Use(_node) => None,
-                AstNode::Function(node) => Some(IndexType::new(node.name.to_owned(), IndexType::get_type(&node_temp))),
-                AstNode::Struct(node) => Some(IndexType::new(node.name.to_owned(), IndexType::get_type(&node_temp))),
-                AstNode::Trait(node) => Some(IndexType::new(node.name.to_owned(), IndexType::get_type(&node_temp))),
-                AstNode::Impl(node) => Some(IndexType::new(node.name.to_owned(), IndexType::get_type(&node_temp))),
+                AstNode::Function(node) => Some(IndexType::new(node.name.to_owned(), IndexType::get_type(node_temp))),
+                AstNode::Struct(node) => Some(IndexType::new(node.name.to_owned(), IndexType::get_type(node_temp))),
+                AstNode::Trait(node) => Some(IndexType::new(node.name.to_owned(), IndexType::get_type(node_temp))),
+                AstNode::Impl(node) => Some(IndexType::new(node.name.to_owned(), IndexType::get_type(node_temp))),
             };
 
             // Add the exported types to the index
@@ -82,10 +82,10 @@ impl Resolver {
         for node in &ts_item.contents {
             let mut requested_keys: Vec<IndexType> = match node {
                 AstNode::Use(_node) => Vec::new(),
-                AstNode::Function(node) => self.get_requested_types_function(&node),
-                AstNode::Struct(node) => self.get_requested_types_struct(&node),
-                AstNode::Trait(node) => self.get_requested_types_trait(&node),
-                AstNode::Impl(node) => self.get_requested_types_impl(&node),
+                AstNode::Function(node) => self.get_requested_types_function(node),
+                AstNode::Struct(node) => self.get_requested_types_struct(node),
+                AstNode::Trait(node) => self.get_requested_types_trait(node),
+                AstNode::Impl(node) => self.get_requested_types_impl(node),
             };
 
             requested_imports.append(&mut requested_keys);
@@ -135,7 +135,7 @@ impl Resolver {
             Some(value) => req_types.push(IndexType::new(value.type_name.to_owned(), String::from("struct"))),
         }
 
-        return req_types;
+        req_types
     }
 
     fn get_requested_types_struct(&mut self, node: &Struct) -> Vec<IndexType> {
@@ -146,7 +146,7 @@ impl Resolver {
             req_types.push(IndexType::new(param.expected_type.type_name.to_owned(), String::from("struct")))
         }
 
-        return req_types;
+        req_types
     }
 
     fn get_requested_types_trait(&mut self, node: &Trait) -> Vec<IndexType> {
@@ -157,7 +157,7 @@ impl Resolver {
             req_types.append(&mut self.get_requested_types_function(func));
         }
 
-        return req_types;
+        req_types
     }
 
     fn get_requested_types_impl(&mut self, node: &Impl) -> Vec<IndexType> {
@@ -168,6 +168,6 @@ impl Resolver {
             req_types.append(&mut self.get_requested_types_function(func));
         }
 
-        return req_types;
+        req_types
     }
 }

@@ -30,6 +30,6 @@ impl Transformer {
         let mut ts_items = sorter.ts_items;
         Resolver::new().resolve_all_items(&mut ts_items);
 
-        return ts_items;
+        ts_items
     }
 }

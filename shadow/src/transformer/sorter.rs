@@ -62,13 +62,12 @@ impl Sorter {
 
     // Helper function... takes care of putting the node in the correct ts_item
     fn sort_node(&mut self, node: AstNode, node_metadata: AttributeMetaData, default_path: &PathBuf) {
-        let path: PathBuf;
-        if node_metadata.output_path.is_some() {
+        let path: PathBuf = if node_metadata.output_path.is_some() {
             // Transform the partial path to a full qualified path
-            path = AttributeResolver::convert_relative_path(&node_metadata.output_path.unwrap(), &self.root_path);
+            AttributeResolver::convert_relative_path(&node_metadata.output_path.unwrap(), &self.root_path)
         } else {
-            path = default_path.clone();
-        }
+            default_path.clone()
+        };
 
         // Search all the current TSItems to see if they have a path similar to the computed one
         for ts_item in &mut self.ts_items {
