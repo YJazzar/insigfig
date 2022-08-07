@@ -4,7 +4,6 @@ use actix_web::{App, HttpServer};
 use diesel::r2d2::{ConnectionManager, Pool};
 use diesel::PgConnection;
 use std::net::TcpListener;
-use tokio::runtime::Handle;
 use tracing_actix_web::TracingLogger;
 
 // use crate::authentication::AuthenticatorMiddleware;

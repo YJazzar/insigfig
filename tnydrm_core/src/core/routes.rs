@@ -29,7 +29,7 @@ pub async fn get_user(
     }
 }
 
-
+ 
 #[get("/health_check")]
 pub async fn health_check() -> impl Responder {
     HttpResponse::Ok()
@@ -39,5 +39,5 @@ pub async fn health_check() -> impl Responder {
 #[post("/echo")]
 pub async fn echo(claims: AuthClaims, header: AuthHeader, req_body: String) -> impl Responder {
     tracing::info!("Inside echo here");
-    HttpResponse::Ok().body(format!("{:#?} \n ------ \n {:#?}", claims, header))
+    HttpResponse::Ok().body(format!("{:#?} \n ------ \n {:#?} \n -----\n{:#?}", claims, header, req_body))
 }
