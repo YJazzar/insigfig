@@ -27,3 +27,4 @@ pub fn setup_logger(use_fancy_json_logging: bool) {
         env_logger::Builder::from_env(Env::default().default_filter_or("info")).init();
     }
 }
+ 
