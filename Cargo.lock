@@ -1869,6 +1869,7 @@ dependencies = [
  "serde_json",
  "shadow",
  "tnydrm_lib",
+ "tnymem",
  "tokio",
  "tracing",
  "tracing-actix-web",
@@ -1901,6 +1902,14 @@ dependencies = [
  "tracing-core",
  "tracing-log",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "tnymem"
+version = "0.1.0"
+dependencies = [
+ "actix-web",
+ "tnydrm_lib",
 ]
 
 [[package]]

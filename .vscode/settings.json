@@ -10,7 +10,8 @@
         "reqwest",
         "rustfmt",
         "SELFVALUE",
-        "tnydrm"
+        "tnydrm",
+        "tnymem"
     ], 
 
     "files.exclude": {

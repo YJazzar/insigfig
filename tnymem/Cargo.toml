@@ -1,0 +1,10 @@
+[package]
+name = "tnymem"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+tnydrm_lib = {path = "../tnydrm_lib"}
+actix-web = "4"
