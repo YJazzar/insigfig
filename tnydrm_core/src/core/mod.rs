@@ -3,8 +3,8 @@ use actix_web::web::Data;
 use actix_web::{App, HttpServer};
 use diesel::r2d2::{ConnectionManager, Pool};
 use diesel::PgConnection;
-use tnydrm_lib::router::ApplicationRouter;
 use std::net::TcpListener;
+use tnydrm_lib::router::ApplicationRouter;
 use tracing_actix_web::TracingLogger;
 
 use tnydrm_lib::authentication::{authenticator_factory::AuthenticatorFactory, key_fetcher};
@@ -42,10 +42,8 @@ async fn create_server(
             .wrap(TracingLogger::default())
             .wrap(authenticator)
             // .wrap(middleware::Logger::default())
-
             // Register top level applications
             .configure(tnymem::app_router::AppRouter::configure)
-
             // Setup all the services
             .service(health_check)
             .service(get_user) // todo: remove when you know what you're doing

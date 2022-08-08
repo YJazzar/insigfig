@@ -1,7 +1,4 @@
-
-
 pub mod app_router;
-
 
 #[cfg(test)]
 mod tests {

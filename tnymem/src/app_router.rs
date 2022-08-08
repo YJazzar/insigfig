@@ -1,8 +1,7 @@
-
-use tnydrm_lib::router::ApplicationRouter;
 use actix_web::{get, web, HttpResponse, Responder};
+use tnydrm_lib::router::ApplicationRouter;
 
-pub struct AppRouter(); 
+pub struct AppRouter();
 impl ApplicationRouter for AppRouter {
     fn configure(configurator: &mut web::ServiceConfig) {
         configurator.service(custom);
@@ -11,5 +10,5 @@ impl ApplicationRouter for AppRouter {
 
 #[get("/custom")]
 pub async fn custom() -> impl Responder {
-    HttpResponse::Ok().body("this is from a custom endpoint")
+    return HttpResponse::Ok().body("this is from a custom endpoint");
 }
