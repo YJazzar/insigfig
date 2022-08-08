@@ -1,3 +1,5 @@
+use config::{Config, File, FileFormat};
+
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct ApplicationConfiguration {
     pub database: DatabaseSettings,
@@ -19,23 +21,32 @@ pub struct DatabaseSettings {
 impl DatabaseSettings {
     pub fn connection_string(&self, exclude_db_name: bool) -> String {
         if exclude_db_name {
-            return format!("postgresql://{}:{}@{}:{}/", self.username, self.password, self.host, self.port);
+            return format!(
+                "postgresql://{}:{}@{}:{}/",
+                self.username, self.password, self.host, self.port
+            );
         }
 
-        return format!("postgresql://{}:{}@{}:{}/{}", self.username, self.password, self.host, self.port, self.database_name);
+        return format!(
+            "postgresql://{}:{}@{}:{}/{}",
+            self.username, self.password, self.host, self.port, self.database_name
+        );
     }
 }
 
+pub fn get_configuration_test() -> Result<ApplicationConfiguration, config::ConfigError> {
+    let builder = Config::builder()
+        .set_default("default", "1")?
+        .add_source(File::new("../configuration", FileFormat::Yaml));
+    let config = builder.build()?;
+    config.try_deserialize()
+}
+
 pub fn get_configuration() -> Result<ApplicationConfiguration, config::ConfigError> {
-    // Initialize our configuration reader
-    let mut settings = config::Config::default();
+    let builder = Config::builder()
+        .set_default("default", "1")?
+        .add_source(File::new("configuration", FileFormat::Yaml));
+    let config = builder.build()?;
 
-    // Add configuration values from a file named `configuration`.
-    // It will look for any top-level file with an extension
-    // that `config` knows how to parse: yaml, json, etc.
-    settings.merge(config::File::with_name("configuration"))?;
-
-    // Try to convert the configuration values it read into
-    // our Settings type
-    settings.try_into()
+    config.try_deserialize()
 }

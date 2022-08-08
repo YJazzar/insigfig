@@ -35,7 +35,9 @@ pub struct Resolver {
 }
 impl Resolver {
     pub fn new() -> Resolver {
-        Resolver { export_index: HashMap::new() }
+        Resolver {
+            export_index: HashMap::new(),
+        }
     }
 
     pub fn resolve_all_items(&mut self, ts_items: &mut [TSItem]) {
@@ -126,7 +128,10 @@ impl Resolver {
 
         // Go through all the parameters
         for param in &node.parameters {
-            req_types.push(IndexType::new(param.expected_type.type_name.to_owned(), String::from("struct")))
+            req_types.push(IndexType::new(
+                param.expected_type.type_name.to_owned(),
+                String::from("struct"),
+            ))
         }
 
         // Do the same for return type
@@ -143,7 +148,10 @@ impl Resolver {
 
         // Go through all the struct members
         for param in &node.members {
-            req_types.push(IndexType::new(param.expected_type.type_name.to_owned(), String::from("struct")))
+            req_types.push(IndexType::new(
+                param.expected_type.type_name.to_owned(),
+                String::from("struct"),
+            ))
         }
 
         req_types

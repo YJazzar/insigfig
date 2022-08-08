@@ -20,7 +20,11 @@ mod routes;
 
 pub struct ApplicationBaseUrl(pub String);
 
-async fn create_server(listener: TcpListener, db_pool: DbPoolConnections, base_url: String) -> Result<Server, anyhow::Error> {
+async fn create_server(
+    listener: TcpListener,
+    db_pool: DbPoolConnections,
+    base_url: String,
+) -> Result<Server, anyhow::Error> {
     let db_pool = Data::new(db_pool);
     let base_url = Data::new(ApplicationBaseUrl(base_url));
 
@@ -32,12 +36,14 @@ async fn create_server(listener: TcpListener, db_pool: DbPoolConnections, base_u
     // Capture `connection` from the surrounding environment
     let server = HttpServer::new(move || {
         App::new()
-            .wrap(TracingLogger::default())
-            .wrap(authenticator)
-            // .wrap(middleware::Logger::default())
             // set up DB pool to be used with web::Data<Pool> extractor
             .app_data(db_pool.clone())
             .app_data(base_url.clone())
+            // Setup middleware layers
+            .wrap(TracingLogger::default())
+            .wrap(authenticator)
+            // .wrap(middleware::Logger::default())
+            // Setup all the services
             .service(echo)
             .service(health_check)
             .service(get_user)

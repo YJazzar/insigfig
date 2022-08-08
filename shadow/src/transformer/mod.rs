@@ -19,7 +19,11 @@ impl Transformer {
         // Basically flattens out the AST until each "ts_item" represents a file
         for item in root_ast {
             // Figure out a "default" path to export the TS nodes (used when the node doesn't have an attribute specifying where to place it)
-            let paths = (&path_to_string(&item.rust_path), &path_to_string(&config.src_dir), &path_to_string(&config.output_dir));
+            let paths = (
+                &path_to_string(&item.rust_path),
+                &path_to_string(&config.src_dir),
+                &path_to_string(&config.output_dir),
+            );
             default_ts_export_path = PathBuf::from(str::replace(paths.0, paths.1, paths.2));
             default_ts_export_path.set_extension("ts");
 

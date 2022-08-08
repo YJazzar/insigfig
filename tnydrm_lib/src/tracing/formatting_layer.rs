@@ -49,25 +49,6 @@ pub struct BunyanFormattingLayer<W: for<'a> MakeWriter<'a> + 'static> {
 }
 
 impl<W: for<'a> MakeWriter<'a> + 'static> BunyanFormattingLayer<W> {
-    /// Create a new `BunyanFormattingLayer`.
-    ///
-    /// You have to specify:
-    /// - a `name`, which will be attached to all formatted records according to the [Bunyan format](https://github.com/trentm/node-bunyan#log-record-fields);
-    /// - a `make_writer`, which will be used to get a `Write` instance to write formatted records to.
-    ///
-    /// ## Using stdout
-    /// ```rust
-    /// use tracing_bunyan_formatter::BunyanFormattingLayer;
-    ///
-    /// let formatting_layer = BunyanFormattingLayer::new("tracing_example".into(), std::io::stdout);
-    /// ```
-    ///
-    /// If you prefer, you can use closure syntax:
-    /// ```rust
-    /// use tracing_bunyan_formatter::BunyanFormattingLayer;
-    ///
-    /// let formatting_layer = BunyanFormattingLayer::new("tracing_example".into(), || std::io::stdout());
-    /// ```
     pub fn new(name: String, make_writer: W) -> Self {
         Self::with_default_fields(name, make_writer, HashMap::new())
     }
@@ -82,7 +63,12 @@ impl<W: for<'a> MakeWriter<'a> + 'static> BunyanFormattingLayer<W> {
         }
     }
 
-    fn serialize_bunyan_core_fields(&self, map_serializer: &mut impl SerializeMap<Error = serde_json::Error>, message: &str, level: &Level) -> Result<(), std::io::Error> {
+    fn serialize_bunyan_core_fields(
+        &self,
+        map_serializer: &mut impl SerializeMap<Error = serde_json::Error>,
+        message: &str,
+        level: &Level,
+    ) -> Result<(), std::io::Error> {
         map_serializer.serialize_entry(NAME, &self.name)?;
         map_serializer.serialize_entry(MESSAGE, &message)?;
         map_serializer.serialize_entry(LEVEL, &to_level_string(level))?;
@@ -95,7 +81,11 @@ impl<W: for<'a> MakeWriter<'a> + 'static> BunyanFormattingLayer<W> {
     }
 
     /// Given a span, it serialised it to a in-memory buffer (vector of bytes).
-    fn serialize_span<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(&self, span: &SpanRef<S>, ty: Type) -> Result<Vec<u8>, std::io::Error> {
+    fn serialize_span<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(
+        &self,
+        span: &SpanRef<S>,
+        ty: Type,
+    ) -> Result<Vec<u8>, std::io::Error> {
         let mut buffer = Vec::new();
         let mut serializer = serde_json::Serializer::new(&mut buffer);
         let mut map_serializer = serializer.serialize_map(None)?;
@@ -131,14 +121,6 @@ impl<W: for<'a> MakeWriter<'a> + 'static> BunyanFormattingLayer<W> {
         Ok(buffer)
     }
 
-    /// Given an in-memory buffer holding a complete serialised record, flush it to the writer
-    /// returned by self.make_writer.
-    ///
-    /// We add a trailing new-line at the end of the serialised record.
-    ///
-    /// If we write directly to the writer returned by self.make_writer in more than one go
-    /// we can end up with broken/incoherent bits and pieces of those records when
-    /// running multi-threaded/concurrent programs.
     fn emit(&self, mut buffer: Vec<u8>) -> Result<(), std::io::Error> {
         buffer.write_all(b"\n")?;
         self.make_writer.make_writer().write_all(&buffer)
@@ -167,7 +149,10 @@ impl fmt::Display for Type {
 /// Ensure consistent formatting of the span context.
 ///
 /// Example: "[AN_INTERESTING_SPAN - START]"
-fn format_span_context<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(span: &SpanRef<S>, ty: Type) -> String {
+fn format_span_context<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(
+    span: &SpanRef<S>,
+    ty: Type,
+) -> String {
     format!("[{} - {}]", span.metadata().name().to_uppercase(), ty)
 }
 
@@ -176,7 +161,11 @@ fn format_span_context<S: Subscriber + for<'a> tracing_subscriber::registry::Loo
 /// Examples:
 /// - "[AN_INTERESTING_SPAN - EVENT] My event message" (for an event with a parent span)
 /// - "My event message" (for an event without a parent span)
-fn format_event_message<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(current_span: &Option<SpanRef<S>>, event: &Event, event_visitor: &JsonStorage<'_>) -> String {
+fn format_event_message<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>>(
+    current_span: &Option<SpanRef<S>>,
+    event: &Event,
+    event_visitor: &JsonStorage<'_>,
+) -> String {
     // Extract the "message" field, if provided. Fallback to the target, if missing.
     let mut message = event_visitor
         .values()
@@ -235,7 +224,11 @@ where
             }
 
             // Add all the other fields associated with the event, expect the message we already used.
-            for (key, value) in event_visitor.values().iter().filter(|(&key, _)| key != "message" && !BUNYAN_RESERVED_FIELDS.contains(&key)) {
+            for (key, value) in event_visitor
+                .values()
+                .iter()
+                .filter(|(&key, _)| key != "message" && !BUNYAN_RESERVED_FIELDS.contains(&key))
+            {
                 map_serializer.serialize_entry(key, value)?;
             }
 

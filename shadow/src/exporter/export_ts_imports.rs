@@ -20,7 +20,8 @@ impl Exporter {
         cloned_paths.0.pop();
         cloned_paths.1.pop();
 
-        let rel_path = path_relative_from(&cloned_paths.0, &cloned_paths.1).unwrap_or_else(|| panic!("Relative path returned was for the import {:?}", dest_path));
+        let rel_path = path_relative_from(&cloned_paths.0, &cloned_paths.1)
+            .unwrap_or_else(|| panic!("Relative path returned was for the import {:?}", dest_path));
         let rel_path = rel_path.into_os_string().into_string().unwrap();
 
         // Clean up bad slashes

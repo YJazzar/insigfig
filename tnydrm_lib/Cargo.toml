@@ -15,7 +15,7 @@ serde = { version = "1", features = ["derive"] }
 gethostname = "0.2.1"
 tracing-core = "0.1.10"
 time = { version = "0.3", default-features = false, features = ["formatting"] }
-config = "0.11"
+config = "0.13.2"
 env_logger = "0.9.0"
 
 # Authentication stuffs

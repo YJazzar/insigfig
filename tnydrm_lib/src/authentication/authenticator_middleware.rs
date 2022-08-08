@@ -39,12 +39,15 @@ where
         // Add them so extractors can find them
         match auth_result {
             Ok(ar) => {
-                req.extensions_mut().insert::<Result<Claims, AuthenticationError>>(Ok(ar.claims));
-                req.extensions_mut().insert::<Result<jsonwebtoken::Header, AuthenticationError>>(Ok(ar.header));
+                req.extensions_mut()
+                    .insert::<Result<Claims, AuthenticationError>>(Ok(ar.claims));
+                req.extensions_mut()
+                    .insert::<Result<jsonwebtoken::Header, AuthenticationError>>(Ok(ar.header));
             }
             Err(error) => {
                 req.extensions_mut().insert::<Result<Claims, AuthenticationError>>(Err(error));
-                req.extensions_mut().insert::<Result<jsonwebtoken::Header, AuthenticationError>>(Err(error));
+                req.extensions_mut()
+                    .insert::<Result<jsonwebtoken::Header, AuthenticationError>>(Err(error));
             }
         };
 

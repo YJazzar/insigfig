@@ -184,7 +184,10 @@ impl Token {
             return true;
         }
 
-        matches!(character, '=' | '#' | ',' | ';' | '(' | ')' | '{' | '}' | '[' | ']' | '.' | '-' | '&')
+        matches!(
+            character,
+            '=' | '#' | ',' | ';' | '(' | ')' | '{' | '}' | '[' | ']' | '.' | '-' | '&'
+        )
 
         // match character {
         //     '=' => true,

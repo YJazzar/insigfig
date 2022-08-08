@@ -47,7 +47,10 @@ impl AttributeResolver {
             panic!("Incorrectly formatted attribute: {:?}", attribute);
         }
 
-        let paren_indices = (attribute.chars().position(|c| c == '(').unwrap(), attribute.chars().position(|c| c == ')').unwrap());
+        let paren_indices = (
+            attribute.chars().position(|c| c == '(').unwrap(),
+            attribute.chars().position(|c| c == ')').unwrap(),
+        );
         let arguments: Vec<&str> = (&attribute[paren_indices.0 + 1..paren_indices.1]).split(',').collect();
         log::debug!("Arguments: {:?}", arguments);
 

@@ -15,7 +15,10 @@ pub fn setup_logger(use_fancy_json_logging: bool) {
             std::io::stdout,
         );
 
-        let subscriber = Registry::default().with(env_filter).with(JsonStorageLayer).with(formatting_layer);
+        let subscriber = Registry::default()
+            .with(env_filter)
+            .with(JsonStorageLayer)
+            .with(formatting_layer);
 
         // `set_global_default` can be used by applications to specify
         // what subscriber should be used to process spans.

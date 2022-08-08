@@ -44,7 +44,9 @@ impl Parser {
         // Check for function return type
         if !state.in_curly_body && !state.in_param_list {
             // Check if a return type was specified right before a "{"
-            if state.matches_expected(&TokenType::OpenCurlyBrace) && token.token_type == TokenType::Keyword(Keyword::RETURNARROW) {
+            if state.matches_expected(&TokenType::OpenCurlyBrace)
+                && token.token_type == TokenType::Keyword(Keyword::RETURNARROW)
+            {
                 state.expect_type = true;
                 return;
             }
@@ -67,7 +69,11 @@ impl Parser {
         }
 
         // Check if we allow the function to be abstract
-        if allow_abstract && (state.matches_expected(&TokenType::OpenCurlyBrace) || state.expect_type) && !state.in_curly_body && !state.in_param_list {
+        if allow_abstract
+            && (state.matches_expected(&TokenType::OpenCurlyBrace) || state.expect_type)
+            && !state.in_curly_body
+            && !state.in_param_list
+        {
             // Allow the function definition to end on a semicolon
             if token.token_type == TokenType::Semicolon {
                 node.is_abstract = true;
@@ -98,7 +104,9 @@ impl Parser {
 
             // Case: We expect TokenType::CloseParenthesis, but get "self". This means the function is for an instance, and not static
             // This will only match the shorthand "self" as a value, and not "self: Self"
-            if state.matches_expected(&TokenType::CloseParenthesis) && token.token_type == TokenType::Keyword(Keyword::SELFVALUE) {
+            if state.matches_expected(&TokenType::CloseParenthesis)
+                && token.token_type == TokenType::Keyword(Keyword::SELFVALUE)
+            {
                 node.is_static = false;
                 return;
             }
@@ -126,12 +134,16 @@ impl Parser {
             }
 
             // Case: we expect a TokenType::Symbol and are reading in a type
-            if state.expect_type && (state.matches_expected(&TokenType::Symbol) || state.matches_expected(&TokenType::CloseParenthesis)) {
+            if state.expect_type
+                && (state.matches_expected(&TokenType::Symbol) || state.matches_expected(&TokenType::CloseParenthesis))
+            {
                 // If we are reading in a type
                 // Special case: we are parsing in a "self: Self"
                 if token.token_type == TokenType::Keyword(Keyword::SELFTYPE) {
                     // Remove the most recent parameter (though it should always be the first param too)
-                    node.parameters.pop().expect("Detected a \"self: Self\" but there was no parameter instantiated for \"self\"!");
+                    node.parameters
+                        .pop()
+                        .expect("Detected a \"self: Self\" but there was no parameter instantiated for \"self\"!");
                     node.is_static = false;
                     return;
                 }
@@ -139,7 +151,10 @@ impl Parser {
                 // Special case: we are parsing a scoped VariableType (ex: std::string::String)
                 if token.token_type == TokenType::DoubleColon || token.token_type == TokenType::Symbol {
                     // Set the type to the last param read in
-                    node.parameters.last_mut().expect("Found type, but no variable name").append_expected_type(token.raw_str.to_owned());
+                    node.parameters
+                        .last_mut()
+                        .expect("Found type, but no variable name")
+                        .append_expected_type(token.raw_str.to_owned());
 
                     state.set_expected(TokenType::CloseParenthesis); // Optimistically expect to close
                     return;

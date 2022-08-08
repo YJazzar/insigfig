@@ -3,7 +3,7 @@ use diesel::{Connection, PgConnection};
 use tnydrm::core::application::Application;
 use tnydrm::core::database_helpers::get_connection_pool;
 use tnydrm::core::DbPoolConnections;
-use tnydrm_lib::configuration::{get_configuration, ApplicationConfiguration, DatabaseSettings};
+use tnydrm_lib::configuration::{get_configuration_test, ApplicationConfiguration, DatabaseSettings};
 use uuid::Uuid;
 
 // // Ensure that the `tracing` stack is only initialised once using `once_cell`
@@ -36,7 +36,9 @@ pub async fn spawn_app() -> TestApp {
     create_database(&configuration.database).await;
 
     // Launch the application as a background task
-    let application = Application::build(configuration.clone()).await.expect("Failed to build application.");
+    let application = Application::build(configuration.clone())
+        .await
+        .expect("Failed to build application.");
     let application_port = application.port();
     let _ = tokio::spawn(application.run_until_stopped());
 
@@ -50,7 +52,7 @@ pub async fn spawn_app() -> TestApp {
 }
 
 fn get_config_and_randomize() -> ApplicationConfiguration {
-    let mut config = get_configuration().expect("Failed to read configuration.");
+    let mut config = get_configuration_test().unwrap(); //("Failed to read configuration.");
     config.database.database_name = Uuid::new_v4().to_string(); // Different database for each tests case
     config.application_port = 0; // Use a random OS port
     config

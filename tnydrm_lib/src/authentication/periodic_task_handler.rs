@@ -39,7 +39,10 @@ impl BackgroundTask {
                         jwk_keys.validity
                     }
                     Err(_) => {
-                        tracing::error!("Could not update JWK Keys. Retrying in {:?}", JWK_CONFIGURATION.fallback_timeout);
+                        tracing::error!(
+                            "Could not update JWK Keys. Retrying in {:?}",
+                            JWK_CONFIGURATION.fallback_timeout
+                        );
                         JWK_CONFIGURATION.fallback_timeout
                     }
                 };

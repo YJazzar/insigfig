@@ -2,11 +2,13 @@
     "cSpell.words": [
         "actix",
         "AUTOGENMARKER",
+        "Clippy",
         "Hmac",
         "jsonwebtoken",
         "jwks",
         "JWT's",
         "reqwest",
+        "rustfmt",
         "SELFVALUE",
         "tnydrm"
     ], 

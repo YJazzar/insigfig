@@ -1,18 +1,11 @@
 mod common;
 
-use tnydrm_lib::configuration;
+use tnydrm_lib::configuration::get_configuration_test;
 
 use crate::common::spawn_app;
 
 #[test]
 fn test_fn() {
-    assert_eq!(1, 1);
-}
-
-#[test]
-fn test_config() {
-    let result = configuration::get_configuration();
-    assert!(result.is_ok());
     assert_eq!(1, 1);
 }
 
@@ -35,4 +28,10 @@ async fn health_check_works() {
     // Assert
     assert!(response.status().is_success());
     assert_eq!(Some(0), response.content_length());
+}
+
+#[test]
+fn test_get_config() {
+    let result = get_configuration_test();
+    assert!(result.is_ok());
 }

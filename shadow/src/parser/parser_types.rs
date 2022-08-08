@@ -18,7 +18,9 @@ pub struct VariableType {
 impl VariableType {
     pub fn new() -> VariableType {
         // WARNING: figure out if it's generic or not at the resolver (we might still be appending to the type)
-        VariableType { type_name: "".to_owned() }
+        VariableType {
+            type_name: "".to_owned(),
+        }
     }
 
     // the type_name is gradually appended due to limitations with generics
@@ -31,8 +33,8 @@ impl VariableType {
 pub struct Variable {
     pub name: String,                // parameter name
     pub expected_type: VariableType, // The type annotation
-    pub requires_import: bool,       // Whether it can be handled by regular ts types or not (number, string, boolean, etc...)
-    pub is_public: bool,             // Useless for typescript, but helpful for debugging
+    pub requires_import: bool, // Whether it can be handled by regular ts types or not (number, string, boolean, etc...)
+    pub is_public: bool,       // Useless for typescript, but helpful for debugging
 }
 impl Variable {
     pub fn new(name: String) -> Variable {
@@ -171,9 +173,12 @@ impl Trait {
 
     pub fn get_last_fun(&mut self) -> &mut Function {
         // Note to future self. This will fail if self.functions.len() == 0 in a place where it shouldn't have been
-        self.functions
-            .last_mut()
-            .unwrap_or_else(|| panic!("Expected a function to be added into trait \"{:?}\", but there were no functions added to it", self.name))
+        self.functions.last_mut().unwrap_or_else(|| {
+            panic!(
+                "Expected a function to be added into trait \"{:?}\", but there were no functions added to it",
+                self.name
+            )
+        })
     }
 }
 
@@ -196,8 +201,11 @@ impl Impl {
 
     pub fn get_last_fun(&mut self) -> &mut Function {
         // Note to future self. This will fail if self.functions.len() == 0 in a place where it shouldn't have been
-        self.functions
-            .last_mut()
-            .unwrap_or_else(|| panic!("Expected a function to be added into trait \"{:?}\", but there were no functions added to it", self.name))
+        self.functions.last_mut().unwrap_or_else(|| {
+            panic!(
+                "Expected a function to be added into trait \"{:?}\", but there were no functions added to it",
+                self.name
+            )
+        })
     }
 }

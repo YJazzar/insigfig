@@ -76,7 +76,8 @@ impl Visit for JsonStorage<'_> {
             // Skip fields that are actually log metadata that have already been handled
             name if name.starts_with("log.") => (),
             name if name.starts_with("r#") => {
-                self.values.insert(&name[2..], serde_json::Value::from(format!("{:?}", value)));
+                self.values
+                    .insert(&name[2..], serde_json::Value::from(format!("{:?}", value)));
             }
             name => {
                 self.values.insert(name, serde_json::Value::from(format!("{:?}", value)));
@@ -119,7 +120,9 @@ impl<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>> Layer
         // We can thus rely on the invariant that we always associate a JsonVisitor with a Span
         // on creation (`new_span` method), hence it's safe to unwrap the Option.
         let mut extensions = span.extensions_mut();
-        let visitor = extensions.get_mut::<JsonStorage>().expect("Visitor not found on 'record', this is a bug");
+        let visitor = extensions
+            .get_mut::<JsonStorage>()
+            .expect("Visitor not found on 'record', this is a bug");
         // Register all new fields
         values.record(visitor);
     }
@@ -155,7 +158,9 @@ impl<S: Subscriber + for<'a> tracing_subscriber::registry::LookupSpan<'a>> Layer
         let elapsed_milliseconds: u64 = { elapsed_milliseconds.try_into().unwrap_or_default() };
 
         let mut extensions_mut = span.extensions_mut();
-        let visitor = extensions_mut.get_mut::<JsonStorage>().expect("Visitor not found on 'record', this is a bug");
+        let visitor = extensions_mut
+            .get_mut::<JsonStorage>()
+            .expect("Visitor not found on 'record', this is a bug");
 
         if let Ok(elapsed) = serde_json::to_value(elapsed_milliseconds) {
             visitor.values.insert("elapsed_milliseconds", elapsed);

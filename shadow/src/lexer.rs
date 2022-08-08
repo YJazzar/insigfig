@@ -31,7 +31,12 @@ impl Lexer {
         }
     }
 
-    pub fn process_file(&mut self, file_path: DirEntry, trace_tokens_print: bool, trace_formatted_print: bool) -> (DirEntry, Vec<Token>) {
+    pub fn process_file(
+        &mut self,
+        file_path: DirEntry,
+        trace_tokens_print: bool,
+        trace_formatted_print: bool,
+    ) -> (DirEntry, Vec<Token>) {
         log::info!("Received the filepath: {:?}", file_path);
 
         let input = File::open(file_path.path()).unwrap_or_else(|_| panic!("Could not open the file: {:?}", &file_path));
@@ -71,7 +76,10 @@ impl Lexer {
         let mut filtered_line = &line[..];
         // If the line does contain the end tag
         if self.start_multi_comment {
-            let index = line.chars().position(|c| c == '*').expect("Cant find '*' in string even though \"*/\" is contained in it??");
+            let index = line
+                .chars()
+                .position(|c| c == '*')
+                .expect("Cant find '*' in string even though \"*/\" is contained in it??");
             self.accumulator.truncate(0);
             self.start_multi_comment = false;
             self.flush_accumulator(); // to reset state

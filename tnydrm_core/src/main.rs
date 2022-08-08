@@ -20,7 +20,9 @@ async fn main() -> std::io::Result<()> {
     tracing::info!("Database URL: {:#?}", config_settings.database.connection_string(false));
 
     // Launch the application as a background task
-    let application = Application::build(config_settings.clone()).await.expect("Failed to build application.");
+    let application = Application::build(config_settings.clone())
+        .await
+        .expect("Failed to build application.");
     tracing::info!("Starting server at: http://localhost:{}", config_settings.application_port);
 
     application.run_until_stopped().await

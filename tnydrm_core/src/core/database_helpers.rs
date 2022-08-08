@@ -8,7 +8,10 @@ pub fn get_connection_pool(db_config: &DatabaseSettings) -> DbPoolConnections {
     let manager = ConnectionManager::<PgConnection>::new(db_config.connection_string(false));
 
     // https://github.com/diesel-rs/diesel/discussions/2947 to track why max_size is small
-    let pool = r2d2::Pool::builder().max_size(db_config.pool_size).build(manager).expect("Failed to create pool.");
+    let pool = r2d2::Pool::builder()
+        .max_size(db_config.pool_size)
+        .build(manager)
+        .expect("Failed to create pool.");
     tracing::info!("Created database connection pool");
 
     run_migrations(&pool.get().unwrap());
