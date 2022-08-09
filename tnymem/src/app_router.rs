@@ -10,5 +10,5 @@ impl ApplicationRouter for AppRouter {
 
 #[get("/custom")]
 pub async fn custom() -> impl Responder {
-    return HttpResponse::Ok().body("this is from a custom endpoint");
+    HttpResponse::Ok().body("this is from a custom endpoint")
 }

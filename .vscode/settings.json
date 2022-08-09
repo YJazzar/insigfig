@@ -4,6 +4,7 @@
         "AUTOGENMARKER",
         "Clippy",
         "Hmac",
+        "Insertable",
         "jsonwebtoken",
         "jwks",
         "JWT's",

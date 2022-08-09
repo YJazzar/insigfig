@@ -1,4 +1,6 @@
-pub mod app_router;
+mod app_router;
+
+pub use app_router::AppRouter;
 
 #[cfg(test)]
 mod tests {

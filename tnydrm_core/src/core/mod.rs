@@ -1,17 +1,14 @@
 use actix_web::dev::Server;
 use actix_web::web::Data;
 use actix_web::{App, HttpServer};
-use diesel::r2d2::{ConnectionManager, Pool};
-use diesel::PgConnection;
+use tnydrm_lib::database_setup::DbPoolConnections;
 use std::net::TcpListener;
 use tnydrm_lib::router::ApplicationRouter;
 use tracing_actix_web::TracingLogger;
 
 use tnydrm_lib::authentication::{authenticator_factory::AuthenticatorFactory, key_fetcher};
 
-use self::routes::{get_user, health_check};
-
-pub type DbPoolConnections = Pool<ConnectionManager<PgConnection>>;
+use self::routes::{health_check};
 
 pub mod application;
 pub mod database_helpers;
@@ -35,18 +32,22 @@ async fn create_server(
     // Capture `connection` from the surrounding environment
     let server = HttpServer::new(move || {
         App::new()
+            //
             // set up DB pool to be used with web::Data<Pool> extractor
             .app_data(db_pool.clone())
             .app_data(base_url.clone())
+            //
             // Setup middleware layers
             .wrap(TracingLogger::default())
             .wrap(authenticator)
             // .wrap(middleware::Logger::default())
+            //
             // Register top level applications
-            .configure(tnymem::app_router::AppRouter::configure)
+            .configure(tnymem::AppRouter::configure)
+            .configure(tnydrm_lib::registration::UserRegistrationRouter::configure)
+            //
             // Setup all the services
             .service(health_check)
-            .service(get_user) // todo: remove when you know what you're doing
     })
     .listen(listener)?
     .run();

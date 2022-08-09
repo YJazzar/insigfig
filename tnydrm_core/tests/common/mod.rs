@@ -1,9 +1,8 @@
 use diesel::connection::SimpleConnection;
 use diesel::{Connection, PgConnection};
 use tnydrm::core::application::Application;
-use tnydrm::core::database_helpers::get_connection_pool;
-use tnydrm::core::DbPoolConnections;
 use tnydrm_lib::configuration::{get_configuration_test, ApplicationConfiguration, DatabaseSettings};
+use tnydrm_lib::database_setup::{get_connection_pool, DbPoolConnections};
 use uuid::Uuid;
 
 // // Ensure that the `tracing` stack is only initialised once using `once_cell`
