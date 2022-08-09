@@ -99,7 +99,10 @@ impl Parser {
                 return;
             }
 
-            panic!("Something went wrong! Expected to read in struct members but didn't know what we are parsing at token: {:?}", token);
+            panic!(
+                "Something went wrong! Expected to read in struct members but didn't know what we are parsing at token: {:?}",
+                token
+            );
         }
     }
 }

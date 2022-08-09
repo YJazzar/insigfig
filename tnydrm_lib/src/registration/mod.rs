@@ -5,11 +5,13 @@ use diesel::PgConnection;
 use diesel::prelude::*;
 
 mod models;
+mod register_user;
 
 pub struct UserRegistrationRouter();
 impl ApplicationRouter for UserRegistrationRouter {
     fn configure(configurator: &mut web::ServiceConfig) {
         configurator.service(get_user);
+        configurator.service(register_user::post_user);
     }
 }
 

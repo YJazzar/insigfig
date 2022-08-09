@@ -33,8 +33,8 @@ impl VariableType {
 pub struct Variable {
     pub name: String,                // parameter name
     pub expected_type: VariableType, // The type annotation
-    pub requires_import: bool, // Whether it can be handled by regular ts types or not (number, string, boolean, etc...)
-    pub is_public: bool,       // Useless for typescript, but helpful for debugging
+    pub requires_import: bool,       // Whether it can be handled by regular ts types or not (number, string, boolean, etc...)
+    pub is_public: bool,             // Useless for typescript, but helpful for debugging
 }
 impl Variable {
     pub fn new(name: String) -> Variable {

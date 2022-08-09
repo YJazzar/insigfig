@@ -44,8 +44,7 @@ impl Parser {
         // Check for function return type
         if !state.in_curly_body && !state.in_param_list {
             // Check if a return type was specified right before a "{"
-            if state.matches_expected(&TokenType::OpenCurlyBrace)
-                && token.token_type == TokenType::Keyword(Keyword::RETURNARROW)
+            if state.matches_expected(&TokenType::OpenCurlyBrace) && token.token_type == TokenType::Keyword(Keyword::RETURNARROW)
             {
                 state.expect_type = true;
                 return;
@@ -104,8 +103,7 @@ impl Parser {
 
             // Case: We expect TokenType::CloseParenthesis, but get "self". This means the function is for an instance, and not static
             // This will only match the shorthand "self" as a value, and not "self: Self"
-            if state.matches_expected(&TokenType::CloseParenthesis)
-                && token.token_type == TokenType::Keyword(Keyword::SELFVALUE)
+            if state.matches_expected(&TokenType::CloseParenthesis) && token.token_type == TokenType::Keyword(Keyword::SELFVALUE)
             {
                 node.is_static = false;
                 return;
