@@ -10,9 +10,9 @@ mod tests {}
 
 pub mod authentication;
 pub mod configuration;
+pub mod database_setup;
 pub mod logging;
+pub mod registration;
 pub mod router;
 pub mod schema;
 pub mod tracing;
-pub mod registration;
-pub mod database_setup;

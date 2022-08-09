@@ -1,14 +1,14 @@
 use actix_web::dev::Server;
 use actix_web::web::Data;
 use actix_web::{App, HttpServer};
-use tnydrm_lib::database_setup::DbPoolConnections;
 use std::net::TcpListener;
+use tnydrm_lib::database_setup::DbPoolConnections;
 use tnydrm_lib::router::ApplicationRouter;
 use tracing_actix_web::TracingLogger;
 
 use tnydrm_lib::authentication::{authenticator_factory::AuthenticatorFactory, key_fetcher};
 
-use self::routes::{health_check};
+use self::routes::health_check;
 
 pub mod application;
 pub mod database_helpers;

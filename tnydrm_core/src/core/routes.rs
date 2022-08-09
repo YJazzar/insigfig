@@ -2,8 +2,6 @@ use actix_web::{get, post, HttpResponse, Responder};
 
 use tnydrm_lib::authentication::{AuthClaims, AuthHeader};
 
-
-
 #[get("/health_check")]
 pub async fn health_check() -> impl Responder {
     HttpResponse::Ok()

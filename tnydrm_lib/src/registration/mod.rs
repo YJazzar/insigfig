@@ -1,8 +1,6 @@
-
-
-use actix_web::{get, web, HttpResponse, Responder, Error};
+use crate::{database_setup::DbPoolConnections, router::ApplicationRouter};
+use actix_web::{get, web, Error, HttpResponse};
 use diesel::PgConnection;
-use crate::{router::ApplicationRouter, database_setup::DbPoolConnections};
 
 use diesel::prelude::*;
 
@@ -14,7 +12,6 @@ impl ApplicationRouter for UserRegistrationRouter {
         configurator.service(get_user);
     }
 }
-
 
 /// Finds user by UID.
 #[get("/user/{user_id}")]

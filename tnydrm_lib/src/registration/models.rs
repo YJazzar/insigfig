@@ -1,8 +1,6 @@
-
 use serde::{Deserialize, Serialize};
 
 use crate::schema::users;
-
 
 #[derive(Debug, Clone, Queryable, Serialize, Deserialize, Insertable)]
 pub struct User {
