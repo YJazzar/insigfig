@@ -1,3 +1,5 @@
+use crate::database_setup::DbError;
+use crate::errors::TnyError;
 use crate::{database_setup::DbPoolConnections, router::ApplicationRouter};
 use actix_web::{get, web, Error, HttpResponse};
 use diesel::PgConnection;
@@ -15,7 +17,7 @@ impl ApplicationRouter for UserRegistrationRouter {
     }
 }
 
-/// Finds user by UID.
+/// Finds user by UID and returns all info known about the user
 #[get("/user/{user_id}")]
 pub async fn get_user(pool: web::Data<DbPoolConnections>, user_uid: web::Path<String>) -> Result<HttpResponse, Error> {
     let user_uid = user_uid.into_inner();
@@ -26,17 +28,14 @@ pub async fn get_user(pool: web::Data<DbPoolConnections>, user_uid: web::Path<St
         find_user_by_uid(user_uid, &conn)
     })
     .await?
-    .map_err(actix_web::error::ErrorInternalServerError)?;
+    .map_err(TnyError::from_err)?;
 
     if let Some(user) = user {
         Ok(HttpResponse::Ok().json(user))
     } else {
-        let res = HttpResponse::NotFound().body(format!("No user found with uid: {copy}"));
-        Ok(res)
+        Err(TnyError::from_msg(format!("No user found with uid: {copy}")))?
     }
 }
-
-type DbError = Box<dyn std::error::Error + Send + Sync>;
 
 /// Run query using Diesel to find user by uid and return it.
 pub fn find_user_by_uid(user_id: String, conn: &PgConnection) -> Result<Option<models::User>, DbError> {

@@ -11,6 +11,7 @@ mod tests {}
 pub mod authentication;
 pub mod configuration;
 pub mod database_setup;
+pub mod errors;
 pub mod logging;
 pub mod registration;
 pub mod router;

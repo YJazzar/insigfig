@@ -5,7 +5,7 @@ use tnydrm_lib::configuration::{get_configuration_test, ApplicationConfiguration
 use tnydrm_lib::database_setup::{get_connection_pool, DbPoolConnections};
 use uuid::Uuid;
 
-// // Ensure that the `tracing` stack is only initialised once using `once_cell`
+// // Ensure that the `tracing` stack is only initialized once using `once_cell`
 // static TRACING: Lazy<()> = Lazy::new(|| {
 //     // let default_filter_level = "info".to_string();
 //     // let subscriber_name = "tests".to_string();
