@@ -2,7 +2,7 @@ use actix_web::dev::Server;
 use std::net::TcpListener;
 use tnydrm_lib::{configuration::ApplicationConfiguration, database_setup::get_connection_pool};
 
-use super::create_server;
+use super::server_startup::create_server;
 
 pub struct Application {
     port: u16,

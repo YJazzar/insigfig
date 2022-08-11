@@ -12,6 +12,10 @@ where
         for entry in fs::read_dir(dir)? {
             let entry = entry?;
             let path = entry.path();
+            if path.ends_with(".git") {
+                return Ok(());
+            }
+
             if path.is_dir() {
                 visit_dirs(&path, cb)?;
             } else {

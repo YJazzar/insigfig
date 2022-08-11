@@ -42,3 +42,19 @@ fn main() {
         .expect("oh no migrations couldn't be run");
 }
 ```
+
+# Things that fixed my diesel setup 
+
+## For errors relating to installing diesel_cli
+- added `C:\Program Files\PostgreSQL\14\lib` and `C:\Program Files\PostgreSQL\14\bin` to my PATH
+- (maybe optional) I had to move libpql.dll  and libpql.lib to some file path (i had to look at the stack trace of the error and find the correct path. Somewhere with 'rustup')
+
+## I kept getting exit code 3 from creating the db pools until i followed the solution: 
+
+
+https://github.com/diesel-rs/diesel/discussions/2947
+
+- Download gettext0.21-iconv1.16-shared-64 from http://mlocati.github.io/articles/gettext-iconv-windows.html
+- Extract the ZIP. It will contain, inter alia, libintl-8.dll which is newer than libintl-9.dll
+- Rename libintl-8.dll to libintl-9.dll
+- Place your new libintl-9.dll in the same directory as your executable (e.g., target\debug) to get the fixed libintl to link correctly. If you just copy it and don't rename it, it will link to the broken libintl-9.dll in the Postgres install directory.

@@ -21,8 +21,9 @@ diesel = { version = "1.4.8", features = ["postgres", "r2d2"] }
 diesel_migrations = "1.4.0"
 anyhow = "1.0.58"
 backtrace = "0.3.66"
+shadow = {path = "../shadow"}
 
-# Authentication stuffs
+# (mostly) Authentication stuffs
 jsonwebtoken = "8.1.1"
 lazy_static = "1.4.0"
 rsa = "0.6.1"
