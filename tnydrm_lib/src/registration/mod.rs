@@ -7,7 +7,7 @@ use diesel::PgConnection;
 
 use diesel::prelude::*;
 
-mod models; 
+mod models;
 mod register_user;
 
 pub struct UserRegistrationRouter();

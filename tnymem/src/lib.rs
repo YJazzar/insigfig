@@ -1,6 +1,5 @@
 mod app_router;
 
-
 pub use app_router::AppRouter;
 
 #[cfg(test)]
@@ -25,11 +24,11 @@ mod tests {
 //             None,
 //         ))
 //     }
-    // fn provide_credentials(&self) -> Result<Credentials, CredentialsError> {
-    //     Ok(Credentials::from_keys(
-    //         AWS_ACCESS_KEY_ID,
-    //         AWS_SECRET_ACCESS_KEY,
-    //         None,
-    //     ))
-    // }
+// fn provide_credentials(&self) -> Result<Credentials, CredentialsError> {
+//     Ok(Credentials::from_keys(
+//         AWS_ACCESS_KEY_ID,
+//         AWS_SECRET_ACCESS_KEY,
+//         None,
+//     ))
+// }
 // }

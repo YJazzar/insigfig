@@ -12,12 +12,12 @@ pub fn visit_dirs(dir: &Path, parser: &mut Parser) -> io::Result<()> {
             log::info!("found DirEntry: {:?}", entry);
             let entry = entry?;
             let path = entry.path();
-            
+
             if path.is_dir() && !should_ignore_dir(&path) {
                 visit_dirs(&path, parser)?;
                 continue;
-            } 
-            
+            }
+
             if should_read_file(&path) {
                 parser.next_file(entry);
                 continue;

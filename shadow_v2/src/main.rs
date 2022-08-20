@@ -1,18 +1,17 @@
 extern crate syn;
 
-use std::env;
-use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 use chrono::offset::Local;
 use chrono::DateTime;
 use log::LevelFilter;
+use std::env;
 use std::fs::{self};
+use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use crate::parser::Parser;
 
 mod files;
-mod parser; 
-
+mod parser;
 
 #[derive(Debug)]
 pub struct Config<'a> {
@@ -23,18 +22,14 @@ pub struct Config<'a> {
 fn main() {
     let config = Config {
         // src_dir: &[env::current_dir().unwrap().to_str().unwrap(), ]
-        src_dir: &[env::current_dir().unwrap().to_str().unwrap() ]
-            .iter()
-            .collect::<PathBuf>(),
+        src_dir: &[env::current_dir().unwrap().to_str().unwrap()].iter().collect::<PathBuf>(),
         output_dir: &[env::current_dir().unwrap().to_str().unwrap(), "exports"]
             .iter()
             .collect::<PathBuf>(),
     };
 
-
     start(config);
 }
-
 
 pub fn start(config: Config) {
     let system_time = SystemTime::now();
@@ -61,7 +56,6 @@ pub fn start(config: Config) {
         Err(err) => log::error!("Error: {:#?}", err),
     };
 
-
     log::info!("Starting resolver");
 
     // log::info!("total number of files: {}", parser.root_ast.len());
@@ -73,5 +67,3 @@ pub fn start(config: Config) {
     // let ts_items = Transformer::convert_to_ts_item(parser.root_ast, &config);
     // Exporter::export_all(ts_items);
 }
-
-
