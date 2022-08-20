@@ -27,7 +27,7 @@ pub fn visit_dirs(dir: &Path, parser: &mut Parser) -> io::Result<()> {
     Ok(())
 }
 
-fn should_ignore_dir(path: &PathBuf) -> bool {
+fn should_ignore_dir(path: &Path) -> bool {
     if path.ends_with(".git") {
         return true;
     }
@@ -39,7 +39,7 @@ fn should_ignore_dir(path: &PathBuf) -> bool {
     false
 }
 
-fn should_read_file(path: &PathBuf) -> bool {
+fn should_read_file(path: &Path) -> bool {
     match path.extension() {
         Some(extension) if extension == "rs" => true,
         _ => false,

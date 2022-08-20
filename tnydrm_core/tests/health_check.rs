@@ -33,5 +33,5 @@ async fn health_check_works() {
 #[test]
 fn test_get_config() {
     let result = get_configuration_test();
-    assert!(result.clone().database.connection_string(false).len() > 0);
+    assert!(!result.database.connection_string(false).is_empty());
 }

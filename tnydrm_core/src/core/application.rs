@@ -1,9 +1,6 @@
 use actix_web::dev::Server;
 use std::{net::TcpListener, sync::Arc};
-use tnydrm_lib::{
-    configuration::ApplicationConfiguration,
-    database_setup::{get_connection_pool, s3_setup::setup_min_io},
-};
+use tnydrm_lib::{configuration::ApplicationConfiguration, database_setup::get_connection_pool};
 
 use super::server_startup::create_server;
 

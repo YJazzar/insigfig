@@ -2,7 +2,7 @@ use actix_cors::Cors;
 use actix_web::dev::Server;
 use actix_web::web::Data;
 use actix_web::{http, App, HttpServer};
-use aws_sdk_s3::Client;
+
 use std::net::TcpListener;
 use tnydrm_lib::database_setup::DbPoolConnections;
 use tnydrm_lib::router::ApplicationRouter;

@@ -33,7 +33,7 @@ mod tests {
         "#;
 
         // Parse the file
-        let file_items = syn::parse_file(&test_enum).expect("Unable to parse text enum");
+        let file_items = syn::parse_file(test_enum).expect("Unable to parse text enum");
         assert_eq!(file_items.items.len(), 1);
 
         if let syn::Item::Enum(parsed_enum) = file_items.items.get(0).unwrap() {
@@ -44,7 +44,7 @@ mod tests {
                 attr
             )
         } else {
-            assert!(false, "Could not extract the enum");
+            unreachable!("Could not extract the enum");
         }
     }
 
@@ -58,7 +58,7 @@ mod tests {
         "#;
 
         // Parse the file
-        let file_items = syn::parse_file(&test_fn).expect("Unable to parse text enum");
+        let file_items = syn::parse_file(test_fn).expect("Unable to parse text enum");
         assert_eq!(file_items.items.len(), 1);
 
         if let syn::Item::Fn(parsed_fn) = file_items.items.get(0).unwrap() {
@@ -69,7 +69,7 @@ mod tests {
                 attr
             )
         } else {
-            assert!(false, "Could not extract the enum");
+            unreachable!("Could not extract the enum");
         }
     }
 }
