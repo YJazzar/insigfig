@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use config::{Config, File, FileFormat};
+use uuid::Uuid;
 
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct ApplicationConfiguration {
@@ -39,16 +40,32 @@ impl DatabaseSettings {
     }
 }
 
-pub fn get_configuration_test() -> Result<ApplicationConfiguration, config::ConfigError> {
-    let builder = Config::builder()
-        .set_default("default", "1")?
-        .add_source(File::new("../configuration", FileFormat::Yaml));
-    let config = builder.build()?;
-    config.try_deserialize()
-}
-
 lazy_static! {
     static ref CONFIGURATION: Arc<ApplicationConfiguration> = Arc::new(init_configuration());
+    static ref CONFIGURATION_TEST: Arc<ApplicationConfiguration> = Arc::new(init_configuration_test());
+}
+
+// Gets a reference to the global configuration
+pub fn get_configuration() -> Arc<ApplicationConfiguration> {
+    Arc::clone(&CONFIGURATION)
+}
+
+// Should only be used in integration tests. This is to randomize the application port and database name (and any future requirements)
+pub fn get_configuration_test() -> Arc<ApplicationConfiguration> {
+    Arc::clone(&CONFIGURATION_TEST)
+}
+
+// Reads in the configuration file and randomizes port stuffs
+fn init_configuration_test() -> ApplicationConfiguration {
+    let builder = Config::builder().add_source(File::new("../configuration", FileFormat::Yaml));
+    let config = builder
+        .build()
+        .expect("Could not create a configuration builder for some reason");
+
+    let mut config: ApplicationConfiguration = config.try_deserialize().expect("Count not deserialize the config file");
+    config.database.database_name = Uuid::new_v4().to_string(); // Different database for each tests case
+    config.application_port = 0; // Use a random OS port
+    config
 }
 
 fn init_configuration() -> ApplicationConfiguration {
@@ -59,14 +76,4 @@ fn init_configuration() -> ApplicationConfiguration {
 
     let config: Result<ApplicationConfiguration, config::ConfigError> = config.try_deserialize();
     config.expect("Could not parse the configuration information")
-}
-
-pub fn get_configuration() -> Arc<ApplicationConfiguration> {
-    // let builder = Config::builder()
-    //     .set_default("default", "1")?
-    //     .add_source(File::new("configuration", FileFormat::Yaml));
-    // let config = builder.build()?;
-
-    // config.try_deserialize()
-    Arc::clone(&CONFIGURATION)
 }

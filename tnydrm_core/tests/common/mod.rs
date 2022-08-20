@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use diesel::connection::SimpleConnection;
 use diesel::{Connection, PgConnection};
 use tnydrm::core::application::Application;
@@ -29,7 +31,7 @@ pub async fn spawn_app() -> TestApp {
     // Lazy::force(&TRACING);
 
     // Randomize configuration to ensure tests isolation
-    let configuration: ApplicationConfiguration = get_config_and_randomize();
+    let configuration = get_configuration_test().clone();
 
     // Create and migrate the database
     create_database(&configuration.database).await;
@@ -48,13 +50,6 @@ pub async fn spawn_app() -> TestApp {
     };
 
     test_app
-}
-
-fn get_config_and_randomize() -> ApplicationConfiguration {
-    let mut config = get_configuration_test().unwrap(); //("Failed to read configuration.");
-    config.database.database_name = Uuid::new_v4().to_string(); // Different database for each tests case
-    config.application_port = 0; // Use a random OS port
-    config
 }
 
 async fn create_database(config: &DatabaseSettings) {
