@@ -12,7 +12,7 @@ fn test_fn(t: &mut String) {
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    let config_settings = get_configuration().expect("Could not parse the configuration information");
+    let config_settings = get_configuration();
 
     setup_logger(config_settings.use_fancy_json_logging);
 

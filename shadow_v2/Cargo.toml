@@ -1,0 +1,13 @@
+[package]
+name = "shadow_v2"
+version = "0.1.0"
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+syn = {version="1.0.99", features=["full", "extra-traits"]}
+log = "0.4.14"
+simple-logging = "2.0.2"
+chrono = "0.4.19"
+regex = "1.5"

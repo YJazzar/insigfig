@@ -8,3 +8,6 @@ database:
   password: "postgres"
   database_name: "postgres"
   pool_size: 1
+s3_address: 'localhost:9000' # Assumed http
+s3_access_key_id: 'krxkzRIRo7QqVJPv'
+s3_secret_access_key: 'Zdwxo20XsdiDf01NhCaP9X2QKHStpazl'

@@ -6,6 +6,8 @@ use diesel::{r2d2, PgConnection};
 pub type DbPoolConnections = Pool<ConnectionManager<PgConnection>>;
 pub type DbError = Box<dyn std::error::Error + Send + Sync>;
 
+pub mod s3_setup;
+
 pub fn get_connection_pool(db_config: &DatabaseSettings) -> DbPoolConnections {
     let manager = ConnectionManager::<PgConnection>::new(db_config.connection_string(false));
 

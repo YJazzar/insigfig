@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use config::{Config, File, FileFormat};
 
 #[derive(Debug, serde::Deserialize, Clone)]
@@ -6,6 +8,9 @@ pub struct ApplicationConfiguration {
     pub application_port: u16,
     pub host: String,
     pub use_fancy_json_logging: bool,
+    pub s3_address: String,
+    pub s3_access_key_id: String,
+    pub s3_secret_access_key: String,
 }
 
 #[derive(Debug, serde::Deserialize, Clone)]
@@ -42,11 +47,26 @@ pub fn get_configuration_test() -> Result<ApplicationConfiguration, config::Conf
     config.try_deserialize()
 }
 
-pub fn get_configuration() -> Result<ApplicationConfiguration, config::ConfigError> {
-    let builder = Config::builder()
-        .set_default("default", "1")?
-        .add_source(File::new("configuration", FileFormat::Yaml));
-    let config = builder.build()?;
+lazy_static! {
+    static ref CONFIGURATION: Arc<ApplicationConfiguration> = Arc::new(init_configuration());
+}
 
-    config.try_deserialize()
+fn init_configuration() -> ApplicationConfiguration {
+    let builder = Config::builder()
+        .add_source(File::new("configuration", FileFormat::Yaml));
+    let config = builder.build().expect("Could not create a configuration builder for some reason");
+
+    let config: Result<ApplicationConfiguration, config::ConfigError> = config.try_deserialize(); 
+    config.expect("Could not parse the configuration information")
+}
+
+
+pub fn get_configuration() -> Arc<ApplicationConfiguration> {
+    // let builder = Config::builder()
+    //     .set_default("default", "1")?
+    //     .add_source(File::new("configuration", FileFormat::Yaml));
+    // let config = builder.build()?;
+
+    // config.try_deserialize()
+    Arc::clone(&CONFIGURATION)
 }

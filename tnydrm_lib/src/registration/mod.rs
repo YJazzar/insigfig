@@ -2,12 +2,12 @@ use crate::authentication::AuthClaims;
 use crate::database_setup::DbError;
 use crate::errors::TnyError;
 use crate::{database_setup::DbPoolConnections, router::ApplicationRouter};
-use actix_web::{get, post, web, Error, HttpResponse};
+use actix_web::{get, web, Error, HttpResponse};
 use diesel::PgConnection;
 
 use diesel::prelude::*;
 
-mod models;
+mod models; 
 mod register_user;
 
 pub struct UserRegistrationRouter();

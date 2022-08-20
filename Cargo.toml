@@ -7,4 +7,5 @@ members = [
     "tnymem",
     "shadow/shadow_gen",
     "shadow",
+    "shadow_v2",
 ]

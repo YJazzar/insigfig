@@ -17,6 +17,9 @@ Generate the schema:
 `diesel migration run --database-url="postgresql://postgres:postgres@127.0.0.1:5432/postgres"`
 
 
+Access key: 'krxkzRIRo7QqVJPv'
+Secret key: 'Zdwxo20XsdiDf01NhCaP9X2QKHStpazl'
+
 
 Maybe change migrations to only run on build: 
 ```rust

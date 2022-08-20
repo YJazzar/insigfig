@@ -6,5 +6,7 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
+tracing = { version = "0.1.13", default-features = false, features = ["log", "std"] }
 tnydrm_lib = {path = "../tnydrm_lib"}
 actix-web = "4"
+aws-sdk-s3 = "0.17.0"
