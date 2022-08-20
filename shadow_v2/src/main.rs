@@ -12,23 +12,27 @@ use crate::parser::Parser;
 
 mod files;
 mod parser;
+mod types;
 
 #[derive(Debug)]
-pub struct Config<'a> {
-    pub src_dir: &'a Path,
-    pub output_dir: &'a Path, // TODO: build.rs doesn't actually have a correct output_dir
+pub struct Config {
+    pub src_dir: PathBuf,
+    pub output_dir: PathBuf, // TODO: build.rs doesn't actually have a correct output_dir
 }
 
 fn main() {
-    let config = Config {
+    let config = get_config();
+    start(config);
+}
+
+pub fn get_config() -> Config {
+    Config {
         // src_dir: &[env::current_dir().unwrap().to_str().unwrap(), ]
-        src_dir: &[env::current_dir().unwrap().to_str().unwrap()].iter().collect::<PathBuf>(),
-        output_dir: &[env::current_dir().unwrap().to_str().unwrap(), "exports"]
+        src_dir: [env::current_dir().unwrap().to_str().unwrap()].iter().collect::<PathBuf>(),
+        output_dir: [env::current_dir().unwrap().to_str().unwrap(), "exports"]
             .iter()
             .collect::<PathBuf>(),
-    };
-
-    start(config);
+    }
 }
 
 pub fn start(config: Config) {

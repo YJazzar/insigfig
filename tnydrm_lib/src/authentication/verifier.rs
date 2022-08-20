@@ -117,7 +117,7 @@ mod tests {
     #[test]
     fn test_keys_to_map() {
         let keys = get_test_keys();
-        let map = Verifier::keys_to_map(&keys.clone());
+        let map = Verifier::keys_to_map(&keys);
         let mut expected = HashMap::new();
 
         expected.insert(keys[0].kid.clone(), keys[0].clone());

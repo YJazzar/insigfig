@@ -1,4 +1,3 @@
-use crate::authentication::AuthClaims;
 use crate::database_setup::DbError;
 use crate::errors::TnyError;
 use crate::{database_setup::DbPoolConnections, router::ApplicationRouter};

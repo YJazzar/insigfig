@@ -15,6 +15,6 @@ pub async fn setup_min_io(access_key: &str, secret_key: &str, s3_host_url: &str)
         .region(Region::new("us-east-1"))
         .endpoint_resolver(Endpoint::immutable(s3_uri))
         .build();
-    let client = Client::from_conf(config);
-    client
+
+    Client::from_conf(config)
 }

@@ -1,8 +1,6 @@
-use std::fmt::format;
-
 use actix_web::{get, post, web, Error, HttpResponse, Responder};
 use aws_sdk_s3::Client;
-use tnydrm_lib::{errors::TnyError, router::ApplicationRouter};
+use tnydrm_lib::router::ApplicationRouter;
 
 pub struct AppRouter();
 impl ApplicationRouter for AppRouter {

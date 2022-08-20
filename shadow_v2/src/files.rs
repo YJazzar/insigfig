@@ -36,13 +36,13 @@ fn should_ignore_dir(path: &PathBuf) -> bool {
         return true;
     }
 
-    return false;
+    false
 }
 
 fn should_read_file(path: &PathBuf) -> bool {
     match path.extension() {
-        Some(extension) if extension == "rs" => return true,
-        _ => return false,
+        Some(extension) if extension == "rs" => true,
+        _ => false,
     }
 
     // return path.extension().unwrap() == "rs";

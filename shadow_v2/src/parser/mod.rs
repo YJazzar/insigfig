@@ -5,21 +5,17 @@ use std::io::Read;
 use syn::Item;
 
 use crate::parser::helper::retrieve_shadow_gen;
+use crate::types::ShadowItem;
 
 mod helper;
 
-pub struct IntermediateItem {
-    pub rust_path: DirEntry,
-    pub contents: syn::Item,
-}
-
 pub struct Parser {
-    intermediate_items: Vec<IntermediateItem>,
+    shadow_items: Vec<ShadowItem>,
 }
 impl Parser {
     pub fn new() -> Parser {
         Parser {
-            intermediate_items: Vec::new(),
+            shadow_items: Vec::new(),
         }
     }
 
