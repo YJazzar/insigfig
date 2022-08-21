@@ -9,6 +9,7 @@ extern crate diesel_migrations;
 mod tests {}
 
 pub mod authentication;
+pub mod authorization;
 pub mod configuration;
 pub mod database_setup;
 pub mod errors;

@@ -35,16 +35,24 @@ impl TnyError {
         trace_vec
     }
 
+    /// Set a custom message (if you want a status code too, use TnyError::new())
     pub fn from_msg(msg: String) -> TnyError {
         TnyError::new(msg, StatusCode::INTERNAL_SERVER_ERROR)
     }
 
+    /// Convert a random error to an HTTP Error response
     pub fn from_err(error: Box<dyn Error + Sync + std::marker::Send>) -> TnyError {
         TnyError::new(error.to_string(), StatusCode::INTERNAL_SERVER_ERROR)
     }
 
+    /// Same as TnyError::from_err(), but exposes status code
     pub fn from_err_and_status(error: Box<dyn Error + Sync + std::marker::Send>, code: StatusCode) -> TnyError {
         TnyError::new(error.to_string(), code)
+    }
+
+    /// Convert anything that implements Display into an http response error
+    pub fn from_display(error: impl std::fmt::Display) -> TnyError {
+        TnyError::new(error.to_string(), StatusCode::INTERNAL_SERVER_ERROR)
     }
 }
 
