@@ -2,12 +2,14 @@ application_port: 8000
 host: "localhost"
 use_fancy_json_logging: false
 database:
-  host: "127.0.0.1"
-  port: 5432
+  host: "pinky.tny"
+  #host: "127.0.0.1"
+  port: 49153 #5432
   username: "postgres"
   password: "postgres"
   database_name: "postgres"
   pool_size: 1
-s3_address: 'localhost:9000' # Assumed http
-s3_access_key_id: 'krxkzRIRo7QqVJPv'
-s3_secret_access_key: 'Zdwxo20XsdiDf01NhCaP9X2QKHStpazl'
+blob_server:
+  address: 'pinky.tny:49155' # Assumed http
+  access_key: 'scc2070SJkgGWsxJ'
+  secret_key: 'dErtLT94YsxlxfY908Jw56NdYjLjycaq'

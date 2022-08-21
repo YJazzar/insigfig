@@ -9,9 +9,7 @@ pub struct ApplicationConfiguration {
     pub application_port: u16,
     pub host: String,
     pub use_fancy_json_logging: bool,
-    pub s3_address: String,
-    pub s3_access_key_id: String,
-    pub s3_secret_access_key: String,
+    pub blob_server: BlobServerSettings,
 }
 
 #[derive(Debug, serde::Deserialize, Clone)]
@@ -22,6 +20,13 @@ pub struct DatabaseSettings {
     pub host: String,
     pub database_name: String,
     pub pool_size: u32,
+}
+
+#[derive(Debug, serde::Deserialize, Clone)]
+pub struct BlobServerSettings {
+    pub address: String,
+    pub access_key: String,
+    pub secret_key: String, // TODO: Turn this into a Secret object (dep: `secrecy = { version = "0.8", features = ["serde"] `)
 }
 
 impl DatabaseSettings {

@@ -2,6 +2,7 @@ use actix_cors::Cors;
 use actix_web::dev::Server;
 use actix_web::web::Data;
 use actix_web::{http, App, HttpServer};
+use aws_sdk_s3::Client;
 
 use std::net::TcpListener;
 use tnydrm_lib::database_setup::DbPoolConnections;
@@ -16,11 +17,11 @@ pub async fn create_server(
     listener: TcpListener,
     db_pool: DbPoolConnections,
     base_url: String,
-    // s3_client: Client,
+    s3_client: Client,
 ) -> Result<Server, anyhow::Error> {
     let db_pool = Data::new(db_pool);
     let base_url = Data::new(ApplicationBaseUrl(base_url));
-    // let s3_client = Data::new(s3_client);
+    let s3_client = Data::new(s3_client);
 
     // Create the fetcher and load the keys for the first time
     // Okay to panic on the first initialization to let us know early on server startup that something is wrong
@@ -34,7 +35,7 @@ pub async fn create_server(
             // set up DB pool to be used with web::Data<Pool> extractor
             .app_data(db_pool.clone())
             .app_data(base_url.clone())
-            // .app_data(s3_client.clone())
+            .app_data(s3_client.clone())
             //
             // Setup middleware layers
             .wrap(TracingLogger::default())
