@@ -1,15 +1,15 @@
 application_port: 8000
-host: "localhost"
+host: "192.168.0.163"
 use_fancy_json_logging: false
 database:
   host: "pinky.tny"
-  #host: "127.0.0.1"
+  # host: "192.168.0.222"
   port: 49153 #5432
   username: "postgres"
   password: "postgres"
   database_name: "postgres"
   pool_size: 1
 blob_server:
-  address: 'pinky.tny:49155' # Assumed http
+  address: '192.168.0.222:49155' # Assumed http
   access_key: 'scc2070SJkgGWsxJ'
   secret_key: 'dErtLT94YsxlxfY908Jw56NdYjLjycaq'

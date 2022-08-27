@@ -26,6 +26,8 @@ pub struct UserLogin {
 pub async fn login(pool: web::Data<DbPoolConnections>, user: web::Json<UserLogin>) -> Result<HttpResponse, TnyError> {
     // First make sure the username and password pair exist
 
+    tracing::info!("passed thingies: {:#?}", user);
+
     let username_requested = user.password.to_owned();
     let users_found: Vec<UserLogin> = web::block(move || {
         let conn = pool.get()?;
@@ -44,9 +46,7 @@ pub async fn login(pool: web::Data<DbPoolConnections>, user: web::Json<UserLogin
         return Err(TnyError::from_msg("Incorrect username or password".to_owned()));
     }
 
-    let cookie = Cookie::build("tny_lil_secret", "asdsadasdasda").secure(true).finish();
-
-    Ok(HttpResponse::Ok().cookie(cookie).body("yay"))
+    Ok(HttpResponse::Ok().cookie(generate_new_session_cookie()).body("yay"))
 }
 
 /// Run query using Diesel to find user by uid and return it.
@@ -60,4 +60,11 @@ pub fn check_username_password3(conn: &PgConnection, username_lookup: String) ->
         .load::<UserLogin>(conn)?;
 
     Ok(users_found)
+}
+
+pub fn generate_new_session_cookie<'a>() -> Cookie<'a> {
+    Cookie::build("tny_lil_secret", "something here")
+        .secure(true)
+        .http_only(true)
+        .finish()
 }
