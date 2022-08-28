@@ -9,8 +9,6 @@ use tnydrm_lib::database_setup::DbPoolConnections;
 use tnydrm_lib::router::ApplicationRouter;
 use tracing_actix_web::TracingLogger;
 
-use tnydrm_lib::authentication::{authenticator_factory::AuthenticatorFactory, key_fetcher};
-
 pub struct ApplicationBaseUrl(pub String);
 
 pub async fn create_server(
@@ -23,11 +21,6 @@ pub async fn create_server(
     let base_url = Data::new(ApplicationBaseUrl(base_url));
     let s3_client = Data::new(s3_client);
 
-    // Create the fetcher and load the keys for the first time
-    // Okay to panic on the first initialization to let us know early on server startup that something is wrong
-    let jwk_key_result = key_fetcher::fetch_keys_or_panic_on_err().await;
-    let authenticator = AuthenticatorFactory::new(&jwk_key_result);
-
     // Capture `connection` from the surrounding environment
     let server = HttpServer::new(move || {
         App::new()
@@ -39,12 +32,11 @@ pub async fn create_server(
             //
             // Setup middleware layers
             .wrap(TracingLogger::default())
-            .wrap(authenticator)
             .wrap(get_cors_middleware())
             // .wrap(middleware::Logger::default())
             //
             // Register top level applications
-            .configure(tnymem::AppRouter::configure)
+            .configure(tnydrm_memories::AppRouter::configure)
             .configure(tnydrm_lib::registration::UserRegistrationRouter::configure)
             .configure(crate::core_router::CoreRouter::configure)
     })

@@ -2,6 +2,8 @@ use std::collections::HashMap;
 
 use syn::{Attribute, Error};
 
+use crate::shadow_types::{EndPoint, Interface, RequestType, ShadowGenAttr, ShadowType};
+
 // macro name
 const SHADOW_GEN: &str = "shadow_gen";
 
@@ -23,41 +25,8 @@ const REQ_TYPE_POST: &str = "Post";
 const BODY: &str = "Body";
 const RESPONSE: &str = "Response";
 
-// Options accepted for GEN_TYPE
-
-#[derive(Debug, PartialEq)]
-pub enum RequestType {
-    Post,
-    Get,
-}
-
-#[derive(Debug)]
-pub struct EndPoint {
-    req_type: RequestType,
-    body: Option<String>,
-    response: Option<String>,
-}
-
-#[derive(Debug)]
-pub struct Interface {}
-
-#[derive(Debug)]
-pub enum GenType {
-    ENDPOINT(EndPoint),
-    INTERFACE(Interface),
-}
-
-#[derive(Debug)]
-pub struct ShadowGenAttr {
-    // Defaults to INTERFACE type unless specified otherwise
-    pub gen_type: GenType,
-    pub output_file: Option<String>,
-    // Stores the raw input found while parsing the macro
-    pub raw_params: HashMap<String, String>,
-}
-
 // Only responsible for getting the attribute struct that shadow_gen lives in
-pub fn get_shadow_gen_attr(attributes: &Vec<syn::Attribute>) -> Option<ShadowGenAttr> {
+pub fn get_shadow_gen_attr(attributes: &Vec<syn::Attribute>) -> Option<(ShadowGenAttr, ShadowType)> {
     for attr in attributes {
         for path_segment in &attr.path.segments {
             let ident = path_segment.ident.to_string();
@@ -76,9 +45,9 @@ pub fn get_shadow_gen_attr(attributes: &Vec<syn::Attribute>) -> Option<ShadowGen
 }
 
 // Given a syn::Attribute, parse it into a ShadowGenAttr type
-fn parse_shadow_gen_attr(gen_attr: &Attribute) -> Result<ShadowGenAttr, Error> {
+fn parse_shadow_gen_attr(gen_attr: &Attribute) -> Result<(ShadowGenAttr, ShadowType), Error> {
     let mut output_file = None;
-    let mut gen_type = GenType::INTERFACE(Interface {});
+    let mut gen_type = ShadowType::INTERFACE(Interface {});
     let raw_params = get_raw_params(gen_attr)?;
 
     // Once all the parameters are added to the hashmap, then put them into the actual shadow gen struct
@@ -90,19 +59,19 @@ fn parse_shadow_gen_attr(gen_attr: &Attribute) -> Result<ShadowGenAttr, Error> {
 
         if name == GEN_TYPE {
             gen_type = match &value[..] {
-                GEN_TYPE_INTERFACE => GenType::INTERFACE(get_interface_info(&raw_params)),
-                GEN_TYPE_ENDPOINT => GenType::ENDPOINT(get_endpoint_info(&raw_params)),
+                GEN_TYPE_INTERFACE => ShadowType::INTERFACE(get_interface_info(&raw_params)),
+                GEN_TYPE_ENDPOINT => ShadowType::ENDPOINT(get_endpoint_info(&raw_params)),
                 _ => {
                     // Log an error, maybe I'll look at it in the future... or not
                     log::error!("(Thrown inside parser::parse_shadow_gen_attr) Expected either \"interface\" or \"endpoint\" type, but found this nonsense instead: {}", value);
-                    GenType::INTERFACE(get_interface_info(&raw_params))
+                    ShadowType::INTERFACE(get_interface_info(&raw_params))
                 }
             };
             continue;
         }
 
         if name == REQ_TYPE {
-            gen_type = GenType::ENDPOINT(get_endpoint_info(&raw_params));
+            gen_type = ShadowType::ENDPOINT(get_endpoint_info(&raw_params));
         }
 
         log::error!(
@@ -111,11 +80,7 @@ fn parse_shadow_gen_attr(gen_attr: &Attribute) -> Result<ShadowGenAttr, Error> {
         )
     }
 
-    return Ok(ShadowGenAttr {
-        gen_type,
-        output_file,
-        raw_params,
-    });
+    return Ok((ShadowGenAttr { output_file, raw_params }, gen_type));
 }
 
 // Created for later use (if the need arises)
@@ -245,11 +210,11 @@ mod tests {
                 attr
             );
             let attr = attr.unwrap();
-            if let GenType::INTERFACE(interface_type) = attr.gen_type {
+            if let ShadowType::INTERFACE(interface_type) = attr.1 {
             } else {
-                assert!(false, "Expected an interface type, found this instead: {:?}", attr.gen_type)
+                assert!(false, "Expected an interface type, found this instead: {:?}", attr.1)
             }
-            assert!(attr.output_file.is_none());
+            assert!(attr.0.output_file.is_none());
         } else {
             unreachable!("Could not extract the enum");
         }
@@ -283,14 +248,14 @@ mod tests {
             let attr = attr.unwrap();
 
             // Confirm that the parameters were successfully extracted
-            if let GenType::ENDPOINT(endpoint_type) = attr.gen_type {
+            if let ShadowType::ENDPOINT(endpoint_type) = attr.1 {
                 assert!(endpoint_type.req_type == RequestType::Get);
                 assert!(endpoint_type.response.is_none());
                 assert!(endpoint_type.body.is_none());
             } else {
-                assert!(false, "Expected an endpoint type, found this instead: {:?}", attr.gen_type)
+                assert!(false, "Expected an endpoint type, found this instead: {:?}", attr)
             }
-            assert!(attr.output_file == Some("test".to_owned()));
+            assert!(attr.0.output_file == Some("test".to_owned()));
         } else {
             unreachable!("Could not extract the enum");
         }

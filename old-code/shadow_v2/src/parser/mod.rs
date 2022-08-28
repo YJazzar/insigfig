@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::fs::DirEntry;
 use std::fs::File;
 use std::io::Read;
@@ -31,11 +30,11 @@ impl Parser {
         file.read_to_string(&mut src).expect("Unable to read file");
 
         let file_items = syn::parse_file(&src).expect("Unable to parse file");
-        self.extract_items(file_items)
+        self.extract_items(file_items, &file_path)
     }
 
     // Basically a match tree to call the correct parse function
-    fn extract_items(&mut self, file: syn::File) {
+    fn extract_items(&mut self, file: syn::File, file_path: &DirEntry) {
         log::info!("\t ==> syn successfully parsed the file");
         // log::info!("{:#?}", file);
 
@@ -45,7 +44,7 @@ impl Parser {
                 Item::Const(_) => (),
                 Item::Enum(enum_item) => self.parse_enum(enum_item),
                 Item::ExternCrate(_) => (),
-                Item::Fn(function) => self.parse_fn(function),
+                Item::Fn(function) => self.parse_fn(function, file_path),
                 Item::ForeignMod(_) => (),
                 Item::Impl(_) => (),
                 Item::Macro(_) => (),
@@ -66,20 +65,27 @@ impl Parser {
         // match syn::File { shebang: (), attrs: (), items: () }
     }
 
-    // Called for every function read in by syn
-    fn parse_fn(&self, function: syn::ItemFn) {
+    // Called for every function read in by syn. Pushes a new item if it's something we care about
+    fn parse_fn(&mut self, function: syn::ItemFn, file_path: &DirEntry) {
         // First get the shadow_gen marker, and exit if not found
         let gen_attr = get_shadow_gen_attr(&function.attrs);
         if gen_attr.is_none() {
             return;
         }
-        let gen_attr = gen_attr.unwrap();
+        log::info!("{:#?}", gen_attr);
+        let (shadow_gen_attr, shadow_type) = gen_attr.unwrap();
 
         // Get the name of the function
         let name = function.sig.ident.to_string();
-        log::info!("{:#?}", gen_attr);
         log::info!("{:#?}", function);
         // self.parse_fn_args(&function);
+
+        self.shadow_items.push(ShadowItem {
+            rust_path: file_path.path(),
+            name,
+            shadow_options: shadow_gen_attr,
+            inner_item: shadow_type,
+        })
     }
 
     // Called for every enum read in by syn

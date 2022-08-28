@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::schema::users;
 
-#[shadow_gen(Output = "./UserModel.d.ts")]
+// #[shadow_gen(Output = "./something lol")]
 #[derive(Debug, Clone, Queryable, Serialize, Deserialize, Insertable)]
 pub struct User {
     pub uid: String,

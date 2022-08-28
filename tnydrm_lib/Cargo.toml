@@ -25,7 +25,6 @@ aws-types = "0.47.0"
 aws-config = "0.47.0"
 aws-sdk-s3 = "0.17.0"
 
-shadow_gen = {path = "../shadow_gen"}
 
 # (mostly) Authentication stuffs
 jsonwebtoken = "8.1.1"
