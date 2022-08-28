@@ -12,7 +12,7 @@ use crate::parser::Parser;
 
 mod files;
 mod parser;
-mod types;
+mod shadow_types;
 
 #[derive(Debug)]
 pub struct Config {
@@ -59,15 +59,4 @@ pub fn start(config: Config) {
         Ok(value) => log::info!("value: {:?}", value),
         Err(err) => log::error!("Error: {:#?}", err),
     };
-
-    log::info!("Starting resolver");
-
-    // log::info!("total number of files: {}", parser.root_ast.len());
-    log::info!("");
-    log::info!("-------------------------------------------------------------");
-    log::info!("");
-    // log::info!("Final AST: {:#?}", parser.root_ast);
-
-    // let ts_items = Transformer::convert_to_ts_item(parser.root_ast, &config);
-    // Exporter::export_all(ts_items);
 }

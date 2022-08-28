@@ -9,6 +9,8 @@
         "jsonwebtoken",
         "jwks",
         "JWT's",
+        "punc",
+        "Punct",
         "reqwest",
         "rustfmt",
         "SELFVALUE",

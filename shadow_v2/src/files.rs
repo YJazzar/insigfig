@@ -1,7 +1,6 @@
 use std::fs::{self};
 use std::io;
 use std::path::Path;
-use std::path::PathBuf;
 
 use crate::parser::Parser;
 
@@ -44,8 +43,6 @@ fn should_read_file(path: &Path) -> bool {
         Some(extension) if extension == "rs" => true,
         _ => false,
     }
-
-    // return path.extension().unwrap() == "rs";
 }
 
 // pub fn direntry_to_string(path: &DirEntry) -> String {

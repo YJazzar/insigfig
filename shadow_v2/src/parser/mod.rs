@@ -4,8 +4,8 @@ use std::io::Read;
 
 use syn::Item;
 
-use crate::parser::helper::retrieve_shadow_gen;
-use crate::types::ShadowItem;
+use crate::parser::helper::get_shadow_gen_attr;
+use crate::shadow_types::ShadowItem;
 
 mod helper;
 
@@ -66,7 +66,7 @@ impl Parser {
 
     fn parse_fn(&self, function: syn::ItemFn) {
         // log::info!("{:#?}", function);
-        let attr = retrieve_shadow_gen(&function.attrs);
+        let attr = get_shadow_gen_attr(&function.attrs);
         if attr.is_some() {
             log::info!("{:#?}", attr);
             log::info!("{:#?}", function);
@@ -75,7 +75,7 @@ impl Parser {
 
     fn parse_enum(&self, enum_item: syn::ItemEnum) {
         // log::info!("{:#?}", enum_item);
-        let attr = retrieve_shadow_gen(&enum_item.attrs);
+        let attr = get_shadow_gen_attr(&enum_item.attrs);
         if attr.is_some() {
             log::info!("{:#?}", attr);
             log::info!("{:#?}", enum_item);
@@ -84,7 +84,7 @@ impl Parser {
 
     fn parse_struct(&self, struct_item: syn::ItemStruct) {
         // log::info!("{:#?}", struct_item);
-        let attr = retrieve_shadow_gen(&struct_item.attrs);
+        let attr = get_shadow_gen_attr(&struct_item.attrs);
         if attr.is_some() {
             log::info!("{:#?}", attr);
             log::info!("{:#?}", struct_item);
