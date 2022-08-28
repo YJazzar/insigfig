@@ -4,7 +4,6 @@ use tnydrm_lib::configuration::get_configuration_test;
 
 use crate::common::spawn_app;
 
-
 #[tokio::test]
 async fn health_check_works() {
     // Arrange

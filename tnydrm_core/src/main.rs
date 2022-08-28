@@ -4,12 +4,6 @@ use tnydrm_lib::configuration::get_configuration;
 use tnydrm_lib::logging::setup_logger;
 // use shadow::shadow_gen;
 
-#[shadow_gen(Output = "test", GenType = "sds")]
-#[allow(dead_code)]
-fn test_fn(t: &mut String) {
-    println!("{}", t);
-}
-
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
     let config_settings = get_configuration();

@@ -10,6 +10,18 @@ impl ApplicationRouter for CoreRouter {
     }
 }
 
+#[shadow_gen(ReqType = "Post", Body = "SomeStruct", response = "okay")]
+#[allow(dead_code)]
+#[post("/login")]
+pub async fn test_fn_login(
+    pool: web::Data<DbPoolConnections>,
+    user: web::Json<UserLogin>,
+    test_param: String,
+) -> Result<HttpResponse, TnyError> {
+    // First make sure the username and password pair exist
+}
+
+#[shadow_gen(Output = "test", GenType = "sdsasdsa")]
 #[get("/health_check")]
 pub async fn health_check() -> Result<HttpResponse, Error> {
     Err(TnyError::from_msg(format!("No user found with uid: jhgj")))?

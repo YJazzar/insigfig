@@ -17,10 +17,9 @@ mod shadow_types;
 #[derive(Debug)]
 pub struct Config {
     pub src_dir: PathBuf,
-    pub output_dir: PathBuf, 
-    pub docs_dir: PathBuf, 
+    pub output_dir: PathBuf,
+    pub docs_dir: PathBuf,
 }
-
 
 // To run:  cargo run --bin gen
 fn main() {
@@ -32,7 +31,7 @@ pub fn get_config() -> Config {
     Config {
         // Should be the root of the workspace folder
         src_dir: [env::current_dir().unwrap().to_str().unwrap()].iter().collect::<PathBuf>(),
-        
+
         // <workspace root>//exports
         output_dir: [env::current_dir().unwrap().to_str().unwrap(), "exports"]
             .iter()

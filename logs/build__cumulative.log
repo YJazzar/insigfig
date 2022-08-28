@@ -1,223 +1,631 @@
-[00:00:00.000] (2eb4) INFO   Starting shadow build (very sneaky ik)
-[00:00:00.000] (2eb4) INFO   Current time: 27/08/2022 23:00:45
-[00:00:00.000] (2eb4) INFO   Source directory: "C:\\dev\\A tiny dream - Suite"
-[00:00:00.000] (2eb4) INFO   Output directory: "C:\\dev\\A tiny dream - Suite\\exports"
-[00:00:00.000] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.000] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.git"))
-[00:00:00.000] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github"))
-[00:00:00.000] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github\\workflows"))
-[00:00:00.001] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github\\workflows\\audit-on-push.yml"))
-[00:00:00.001] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github\\workflows\\general.yml"))
-[00:00:00.001] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github\\workflows\\scheduled-audit.yml"))
-[00:00:00.001] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.gitignore"))
-[00:00:00.001] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.vscode"))
-[00:00:00.002] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.vscode\\settings.json"))
-[00:00:00.002] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\Cargo.lock"))
-[00:00:00.002] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\Cargo.toml"))
-[00:00:00.002] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\clippy.toml"))
-[00:00:00.002] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\configuration.yml"))
-[00:00:00.002] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\diesel.toml"))
-[00:00:00.003] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\docker-compose.yml"))
-[00:00:00.003] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\logs"))
-[00:00:00.003] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\logs\\build__cumulative.log"))
-[00:00:00.003] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations"))
-[00:00:00.004] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\.gitkeep"))
-[00:00:00.004] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\00000000000000_diesel_initial_setup"))
-[00:00:00.005] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\00000000000000_diesel_initial_setup\\down.sql"))
-[00:00:00.006] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\00000000000000_diesel_initial_setup\\up.sql"))
-[00:00:00.006] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\2022-06-21-025417_user"))
-[00:00:00.007] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\2022-06-21-025417_user\\down.sql"))
-[00:00:00.007] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\2022-06-21-025417_user\\up.sql"))
-[00:00:00.008] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\nginx.conf"))
-[00:00:00.008] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\README.md"))
-[00:00:00.009] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\rustfmt.toml"))
-[00:00:00.009] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow"))
-[00:00:00.009] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\Cargo.toml"))
-[00:00:00.010] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\README.md"))
-[00:00:00.010] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src"))
-[00:00:00.011] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter"))
-[00:00:00.011] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_function.rs"))
-[00:00:00.012] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.012] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_function.rs")
-[00:00:00.015] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.015] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_impl.rs"))
-[00:00:00.015] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.016] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_impl.rs")
-[00:00:00.017] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.017] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_struct.rs"))
-[00:00:00.017] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.017] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_struct.rs")
-[00:00:00.019] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.019] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_trait.rs"))
-[00:00:00.020] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.020] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_trait.rs")
-[00:00:00.021] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.022] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_ts_imports.rs"))
-[00:00:00.022] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.022] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_ts_imports.rs")
-[00:00:00.025] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.025] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\mod.rs"))
-[00:00:00.025] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.025] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\mod.rs")
-[00:00:00.032] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.032] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\files.rs"))
-[00:00:00.032] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.032] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\files.rs")
-[00:00:00.036] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.036] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\lexer.rs"))
-[00:00:00.036] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.036] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\lexer.rs")
-[00:00:00.044] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.044] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.044] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\lib.rs"))
-[00:00:00.044] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.044] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\lib.rs")
-[00:00:00.047] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.047] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.047] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser"))
-[00:00:00.047] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\function_parser.rs"))
-[00:00:00.048] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.048] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\function_parser.rs")
-[00:00:00.057] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.057] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\impl_parser.rs"))
-[00:00:00.057] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.057] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\impl_parser.rs")
-[00:00:00.062] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.062] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\mod.rs"))
-[00:00:00.062] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.062] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\mod.rs")
-[00:00:00.072] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.072] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.072] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\parser_types.rs"))
-[00:00:00.072] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.072] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\parser_types.rs")
-[00:00:00.078] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "allow"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.078] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\struct_parser.rs"))
-[00:00:00.079] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.079] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\struct_parser.rs")
-[00:00:00.083] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.083] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\trait_parser.rs"))
-[00:00:00.083] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.083] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\trait_parser.rs")
-[00:00:00.087] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.087] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\use_parser.rs"))
-[00:00:00.087] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.087] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\use_parser.rs")
-[00:00:00.091] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.092] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\rs_ts_types.rs"))
-[00:00:00.092] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.092] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\rs_ts_types.rs")
-[00:00:00.095] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.095] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\token.rs"))
-[00:00:00.095] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.095] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\token.rs")
-[00:00:00.102] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.102] (2eb4) INFO   macro extracted: "allow"
-[00:00:00.102] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.102] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.102] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.102] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer"))
-[00:00:00.103] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\attribute_resolver.rs"))
-[00:00:00.103] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.103] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\attribute_resolver.rs")
-[00:00:00.107] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.107] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.107] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\mod.rs"))
-[00:00:00.107] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.107] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\mod.rs")
-[00:00:00.109] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.109] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\resolver.rs"))
-[00:00:00.109] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.109] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\resolver.rs")
-[00:00:00.116] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.116] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.116] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\sorter.rs"))
-[00:00:00.117] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.117] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\sorter.rs")
-[00:00:00.121] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.121] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen"))
-[00:00:00.121] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\Cargo.lock"))
-[00:00:00.121] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\Cargo.toml"))
-[00:00:00.122] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\src"))
-[00:00:00.122] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\src\\lib.rs"))
-[00:00:00.122] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.122] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\src\\lib.rs")
-[00:00:00.123] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.123] (2eb4) INFO   macro extracted: "proc_macro_attribute"
-[00:00:00.123] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2"))
-[00:00:00.123] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\Cargo.toml"))
-[00:00:00.123] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src"))
-[00:00:00.123] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\files.rs"))
-[00:00:00.123] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.124] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\files.rs")
-[00:00:00.125] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.125] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\main.rs"))
-[00:00:00.126] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.126] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\main.rs")
-[00:00:00.128] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.128] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.128] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser"))
-[00:00:00.128] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser\\helper.rs"))
-[00:00:00.129] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.129] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser\\helper.rs")
-[00:00:00.136] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.136] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.136] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.136] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser\\mod.rs"))
-[00:00:00.137] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.137] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser\\mod.rs")
-[00:00:00.141] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.141] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\shadow_types"))
-[00:00:00.141] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\shadow_types\\mod.rs"))
-[00:00:00.141] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.141] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\shadow_types\\mod.rs")
-[00:00:00.142] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.142] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\target"))
-[00:00:00.142] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core"))
-[00:00:00.142] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\Cargo.toml"))
-[00:00:00.143] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\diesel.toml"))
-[00:00:00.143] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src"))
-[00:00:00.143] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core"))
-[00:00:00.144] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\application.rs"))
-[00:00:00.144] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.144] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\application.rs")
-[00:00:00.146] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.146] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\mod.rs"))
-[00:00:00.146] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.146] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\mod.rs")
-[00:00:00.147] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.147] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\server_startup.rs"))
-[00:00:00.147] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.147] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\server_startup.rs")
-[00:00:00.149] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.150] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core_router"))
-[00:00:00.150] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core_router\\mod.rs"))
-[00:00:00.150] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.150] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core_router\\mod.rs")
-[00:00:00.151] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.151] (2eb4) INFO   macro extracted: "get"
-[00:00:00.151] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\lib.rs"))
-[00:00:00.152] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.152] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\lib.rs")
-[00:00:00.152] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.152] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\main.rs"))
-[00:00:00.152] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.152] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\main.rs")
-[00:00:00.153] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.154] (2eb4) INFO   macro extracted: "shadow_gen"
-[00:00:00.154] (2eb4) INFO   ItemFn {
+[00:00:00.000] (1618) INFO   Starting shadow build (very sneaky ik)
+[00:00:00.000] (1618) INFO   Current time: 28/08/2022 15:00:34
+[00:00:00.000] (1618) INFO   Source directory: "C:\\dev\\A tiny dream - Suite"
+[00:00:00.000] (1618) INFO   Output directory: "C:\\dev\\A tiny dream - Suite\\exports"
+[00:00:00.000] (1618) INFO   -------------------------------------------------------------
+[00:00:00.001] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.git"))
+[00:00:00.001] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github"))
+[00:00:00.002] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github\\workflows"))
+[00:00:00.002] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github\\workflows\\audit-on-push.yml"))
+[00:00:00.003] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github\\workflows\\general.yml"))
+[00:00:00.003] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.github\\workflows\\scheduled-audit.yml"))
+[00:00:00.004] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.gitignore"))
+[00:00:00.004] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.vscode"))
+[00:00:00.005] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\.vscode\\settings.json"))
+[00:00:00.005] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\Cargo.lock"))
+[00:00:00.006] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\Cargo.toml"))
+[00:00:00.006] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\clippy.toml"))
+[00:00:00.006] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\configuration.yml"))
+[00:00:00.007] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\diesel.toml"))
+[00:00:00.007] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\docker-compose.yml"))
+[00:00:00.008] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\logs"))
+[00:00:00.008] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\logs\\build__cumulative.log"))
+[00:00:00.009] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations"))
+[00:00:00.009] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\.gitkeep"))
+[00:00:00.009] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\00000000000000_diesel_initial_setup"))
+[00:00:00.010] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\00000000000000_diesel_initial_setup\\down.sql"))
+[00:00:00.011] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\00000000000000_diesel_initial_setup\\up.sql"))
+[00:00:00.012] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\2022-06-21-025417_user"))
+[00:00:00.012] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\2022-06-21-025417_user\\down.sql"))
+[00:00:00.013] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\migrations\\2022-06-21-025417_user\\up.sql"))
+[00:00:00.013] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\nginx.conf"))
+[00:00:00.014] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\README.md"))
+[00:00:00.014] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\rustfmt.toml"))
+[00:00:00.015] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow"))
+[00:00:00.015] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\Cargo.toml"))
+[00:00:00.015] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\README.md"))
+[00:00:00.016] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src"))
+[00:00:00.016] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter"))
+[00:00:00.017] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_function.rs"))
+[00:00:00.017] (1618) INFO   -------------------------------------------------------------
+[00:00:00.018] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_function.rs")
+[00:00:00.020] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.020] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_impl.rs"))
+[00:00:00.020] (1618) INFO   -------------------------------------------------------------
+[00:00:00.021] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_impl.rs")
+[00:00:00.022] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.022] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_struct.rs"))
+[00:00:00.023] (1618) INFO   -------------------------------------------------------------
+[00:00:00.023] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_struct.rs")
+[00:00:00.024] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.025] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_trait.rs"))
+[00:00:00.025] (1618) INFO   -------------------------------------------------------------
+[00:00:00.025] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_trait.rs")
+[00:00:00.026] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.027] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_ts_imports.rs"))
+[00:00:00.027] (1618) INFO   -------------------------------------------------------------
+[00:00:00.027] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\export_ts_imports.rs")
+[00:00:00.030] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.030] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\mod.rs"))
+[00:00:00.030] (1618) INFO   -------------------------------------------------------------
+[00:00:00.031] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\exporter\\mod.rs")
+[00:00:00.037] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.038] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\files.rs"))
+[00:00:00.038] (1618) INFO   -------------------------------------------------------------
+[00:00:00.038] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\files.rs")
+[00:00:00.042] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.042] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\lexer.rs"))
+[00:00:00.042] (1618) INFO   -------------------------------------------------------------
+[00:00:00.042] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\lexer.rs")
+[00:00:00.050] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.050] (1618) INFO   macro extracted: "derive"
+[00:00:00.050] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\lib.rs"))
+[00:00:00.050] (1618) INFO   -------------------------------------------------------------
+[00:00:00.050] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\lib.rs")
+[00:00:00.053] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.053] (1618) INFO   macro extracted: "derive"
+[00:00:00.053] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser"))
+[00:00:00.053] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\function_parser.rs"))
+[00:00:00.053] (1618) INFO   -------------------------------------------------------------
+[00:00:00.053] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\function_parser.rs")
+[00:00:00.062] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.062] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\impl_parser.rs"))
+[00:00:00.062] (1618) INFO   -------------------------------------------------------------
+[00:00:00.062] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\impl_parser.rs")
+[00:00:00.066] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.066] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\mod.rs"))
+[00:00:00.067] (1618) INFO   -------------------------------------------------------------
+[00:00:00.067] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\mod.rs")
+[00:00:00.076] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.076] (1618) INFO   macro extracted: "derive"
+[00:00:00.076] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\parser_types.rs"))
+[00:00:00.076] (1618) INFO   -------------------------------------------------------------
+[00:00:00.076] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\parser_types.rs")
+[00:00:00.081] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "allow"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   macro extracted: "derive"
+[00:00:00.082] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\struct_parser.rs"))
+[00:00:00.082] (1618) INFO   -------------------------------------------------------------
+[00:00:00.082] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\struct_parser.rs")
+[00:00:00.086] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.086] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\trait_parser.rs"))
+[00:00:00.087] (1618) INFO   -------------------------------------------------------------
+[00:00:00.087] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\trait_parser.rs")
+[00:00:00.090] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.090] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\use_parser.rs"))
+[00:00:00.091] (1618) INFO   -------------------------------------------------------------
+[00:00:00.091] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\parser\\use_parser.rs")
+[00:00:00.094] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.095] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\rs_ts_types.rs"))
+[00:00:00.095] (1618) INFO   -------------------------------------------------------------
+[00:00:00.095] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\rs_ts_types.rs")
+[00:00:00.098] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.098] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\token.rs"))
+[00:00:00.098] (1618) INFO   -------------------------------------------------------------
+[00:00:00.098] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\token.rs")
+[00:00:00.104] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.104] (1618) INFO   macro extracted: "allow"
+[00:00:00.104] (1618) INFO   macro extracted: "derive"
+[00:00:00.104] (1618) INFO   macro extracted: "derive"
+[00:00:00.105] (1618) INFO   macro extracted: "derive"
+[00:00:00.105] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer"))
+[00:00:00.105] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\attribute_resolver.rs"))
+[00:00:00.105] (1618) INFO   -------------------------------------------------------------
+[00:00:00.105] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\attribute_resolver.rs")
+[00:00:00.109] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.110] (1618) INFO   macro extracted: "derive"
+[00:00:00.110] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\mod.rs"))
+[00:00:00.110] (1618) INFO   -------------------------------------------------------------
+[00:00:00.110] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\mod.rs")
+[00:00:00.112] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.112] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\resolver.rs"))
+[00:00:00.113] (1618) INFO   -------------------------------------------------------------
+[00:00:00.113] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\resolver.rs")
+[00:00:00.120] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.120] (1618) INFO   macro extracted: "derive"
+[00:00:00.120] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\sorter.rs"))
+[00:00:00.120] (1618) INFO   -------------------------------------------------------------
+[00:00:00.121] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow\\src\\transformer\\sorter.rs")
+[00:00:00.125] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.125] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen"))
+[00:00:00.125] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\Cargo.lock"))
+[00:00:00.125] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\Cargo.toml"))
+[00:00:00.126] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\src"))
+[00:00:00.126] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\src\\lib.rs"))
+[00:00:00.126] (1618) INFO   -------------------------------------------------------------
+[00:00:00.126] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_gen\\src\\lib.rs")
+[00:00:00.127] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.127] (1618) INFO   macro extracted: "proc_macro_attribute"
+[00:00:00.127] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2"))
+[00:00:00.127] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\Cargo.toml"))
+[00:00:00.127] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src"))
+[00:00:00.127] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\files.rs"))
+[00:00:00.127] (1618) INFO   -------------------------------------------------------------
+[00:00:00.127] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\files.rs")
+[00:00:00.129] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.129] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\main.rs"))
+[00:00:00.129] (1618) INFO   -------------------------------------------------------------
+[00:00:00.129] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\main.rs")
+[00:00:00.132] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.132] (1618) INFO   macro extracted: "derive"
+[00:00:00.132] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser"))
+[00:00:00.132] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser\\helper.rs"))
+[00:00:00.132] (1618) INFO   -------------------------------------------------------------
+[00:00:00.132] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser\\helper.rs")
+[00:00:00.142] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.142] (1618) INFO   macro extracted: "derive"
+[00:00:00.142] (1618) INFO   macro extracted: "derive"
+[00:00:00.143] (1618) INFO   macro extracted: "derive"
+[00:00:00.143] (1618) INFO   macro extracted: "derive"
+[00:00:00.143] (1618) INFO   macro extracted: "derive"
+[00:00:00.143] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser\\mod.rs"))
+[00:00:00.143] (1618) INFO   -------------------------------------------------------------
+[00:00:00.143] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\parser\\mod.rs")
+[00:00:00.147] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.147] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\shadow_types"))
+[00:00:00.147] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\shadow_types\\mod.rs"))
+[00:00:00.147] (1618) INFO   -------------------------------------------------------------
+[00:00:00.147] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\shadow_v2\\src\\shadow_types\\mod.rs")
+[00:00:00.148] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.148] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\target"))
+[00:00:00.148] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core"))
+[00:00:00.148] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\Cargo.toml"))
+[00:00:00.149] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\diesel.toml"))
+[00:00:00.149] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src"))
+[00:00:00.149] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core"))
+[00:00:00.149] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\application.rs"))
+[00:00:00.149] (1618) INFO   -------------------------------------------------------------
+[00:00:00.149] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\application.rs")
+[00:00:00.151] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.151] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\mod.rs"))
+[00:00:00.151] (1618) INFO   -------------------------------------------------------------
+[00:00:00.151] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\mod.rs")
+[00:00:00.152] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.152] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\server_startup.rs"))
+[00:00:00.152] (1618) INFO   -------------------------------------------------------------
+[00:00:00.152] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core\\server_startup.rs")
+[00:00:00.154] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.154] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core_router"))
+[00:00:00.154] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core_router\\mod.rs"))
+[00:00:00.155] (1618) INFO   -------------------------------------------------------------
+[00:00:00.155] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\core_router\\mod.rs")
+[00:00:00.156] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.156] (1618) INFO   macro extracted: "shadow_gen"
+[00:00:00.156] (1618) ERROR  (Thrown inside parser::parse_shadow_gen_attr) Did not recognize the parameter name: response
+[00:00:00.156] (1618) ERROR  (Thrown inside parser::parse_shadow_gen_attr) Did not recognize the parameter name: ReqType
+[00:00:00.156] (1618) ERROR  (Thrown inside parser::parse_shadow_gen_attr) Did not recognize the parameter name: Body
+[00:00:00.156] (1618) INFO   ShadowGenAttr {
+    gen_type: ENDPOINT(
+        EndPoint {
+            req_type: Post,
+            body: Some(
+                "SomeStruct",
+            ),
+            response: None,
+        },
+    ),
+    output_file: None,
+    raw_params: {
+        "response": "okay",
+        "ReqType": "Post",
+        "Body": "SomeStruct",
+    },
+}
+[00:00:00.157] (1618) INFO   ItemFn {
+    attrs: [
+        Attribute {
+            pound_token: Pound,
+            style: Outer,
+            bracket_token: Bracket,
+            path: Path {
+                leading_colon: None,
+                segments: [
+                    PathSegment {
+                        ident: Ident(
+                            shadow_gen,
+                        ),
+                        arguments: None,
+                    },
+                ],
+            },
+            tokens: TokenStream [
+                Group {
+                    delimiter: Parenthesis,
+                    stream: TokenStream [
+                        Ident {
+                            sym: ReqType,
+                        },
+                        Punct {
+                            char: '=',
+                            spacing: Alone,
+                        },
+                        Literal {
+                            lit: "Post",
+                        },
+                        Punct {
+                            char: ',',
+                            spacing: Alone,
+                        },
+                        Ident {
+                            sym: Body,
+                        },
+                        Punct {
+                            char: '=',
+                            spacing: Alone,
+                        },
+                        Literal {
+                            lit: "SomeStruct",
+                        },
+                        Punct {
+                            char: ',',
+                            spacing: Alone,
+                        },
+                        Ident {
+                            sym: response,
+                        },
+                        Punct {
+                            char: '=',
+                            spacing: Alone,
+                        },
+                        Literal {
+                            lit: "okay",
+                        },
+                    ],
+                },
+            ],
+        },
+        Attribute {
+            pound_token: Pound,
+            style: Outer,
+            bracket_token: Bracket,
+            path: Path {
+                leading_colon: None,
+                segments: [
+                    PathSegment {
+                        ident: Ident(
+                            allow,
+                        ),
+                        arguments: None,
+                    },
+                ],
+            },
+            tokens: TokenStream [
+                Group {
+                    delimiter: Parenthesis,
+                    stream: TokenStream [
+                        Ident {
+                            sym: dead_code,
+                        },
+                    ],
+                },
+            ],
+        },
+        Attribute {
+            pound_token: Pound,
+            style: Outer,
+            bracket_token: Bracket,
+            path: Path {
+                leading_colon: None,
+                segments: [
+                    PathSegment {
+                        ident: Ident(
+                            post,
+                        ),
+                        arguments: None,
+                    },
+                ],
+            },
+            tokens: TokenStream [
+                Group {
+                    delimiter: Parenthesis,
+                    stream: TokenStream [
+                        Literal {
+                            lit: "/login",
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+    vis: Public(
+        VisPublic {
+            pub_token: Pub,
+        },
+    ),
+    sig: Signature {
+        constness: None,
+        asyncness: Some(
+            Async,
+        ),
+        unsafety: None,
+        abi: None,
+        fn_token: Fn,
+        ident: Ident(
+            test_fn_login,
+        ),
+        generics: Generics {
+            lt_token: None,
+            params: [],
+            gt_token: None,
+            where_clause: None,
+        },
+        paren_token: Paren,
+        inputs: [
+            Typed(
+                PatType {
+                    attrs: [],
+                    pat: Ident(
+                        PatIdent {
+                            attrs: [],
+                            by_ref: None,
+                            mutability: None,
+                            ident: Ident(
+                                pool,
+                            ),
+                            subpat: None,
+                        },
+                    ),
+                    colon_token: Colon,
+                    ty: Path(
+                        TypePath {
+                            qself: None,
+                            path: Path {
+                                leading_colon: None,
+                                segments: [
+                                    PathSegment {
+                                        ident: Ident(
+                                            web,
+                                        ),
+                                        arguments: None,
+                                    },
+                                    Colon2,
+                                    PathSegment {
+                                        ident: Ident(
+                                            Data,
+                                        ),
+                                        arguments: AngleBracketed(
+                                            AngleBracketedGenericArguments {
+                                                colon2_token: None,
+                                                lt_token: Lt,
+                                                args: [
+                                                    Type(
+                                                        Path(
+                                                            TypePath {
+                                                                qself: None,
+                                                                path: Path {
+                                                                    leading_colon: None,
+                                                                    segments: [
+                                                                        PathSegment {
+                                                                            ident: Ident(
+                                                                                DbPoolConnections,
+                                                                            ),
+                                                                            arguments: None,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            },
+                                                        ),
+                                                    ),
+                                                ],
+                                                gt_token: Gt,
+                                            },
+                                        ),
+                                    },
+                                ],
+                            },
+                        },
+                    ),
+                },
+            ),
+            Comma,
+            Typed(
+                PatType {
+                    attrs: [],
+                    pat: Ident(
+                        PatIdent {
+                            attrs: [],
+                            by_ref: None,
+                            mutability: None,
+                            ident: Ident(
+                                user,
+                            ),
+                            subpat: None,
+                        },
+                    ),
+                    colon_token: Colon,
+                    ty: Path(
+                        TypePath {
+                            qself: None,
+                            path: Path {
+                                leading_colon: None,
+                                segments: [
+                                    PathSegment {
+                                        ident: Ident(
+                                            web,
+                                        ),
+                                        arguments: None,
+                                    },
+                                    Colon2,
+                                    PathSegment {
+                                        ident: Ident(
+                                            Json,
+                                        ),
+                                        arguments: AngleBracketed(
+                                            AngleBracketedGenericArguments {
+                                                colon2_token: None,
+                                                lt_token: Lt,
+                                                args: [
+                                                    Type(
+                                                        Path(
+                                                            TypePath {
+                                                                qself: None,
+                                                                path: Path {
+                                                                    leading_colon: None,
+                                                                    segments: [
+                                                                        PathSegment {
+                                                                            ident: Ident(
+                                                                                UserLogin,
+                                                                            ),
+                                                                            arguments: None,
+                                                                        },
+                                                                    ],
+                                                                },
+                                                            },
+                                                        ),
+                                                    ),
+                                                ],
+                                                gt_token: Gt,
+                                            },
+                                        ),
+                                    },
+                                ],
+                            },
+                        },
+                    ),
+                },
+            ),
+            Comma,
+            Typed(
+                PatType {
+                    attrs: [],
+                    pat: Ident(
+                        PatIdent {
+                            attrs: [],
+                            by_ref: None,
+                            mutability: None,
+                            ident: Ident(
+                                test_param,
+                            ),
+                            subpat: None,
+                        },
+                    ),
+                    colon_token: Colon,
+                    ty: Path(
+                        TypePath {
+                            qself: None,
+                            path: Path {
+                                leading_colon: None,
+                                segments: [
+                                    PathSegment {
+                                        ident: Ident(
+                                            String,
+                                        ),
+                                        arguments: None,
+                                    },
+                                ],
+                            },
+                        },
+                    ),
+                },
+            ),
+            Comma,
+        ],
+        variadic: None,
+        output: Type(
+            RArrow,
+            Path(
+                TypePath {
+                    qself: None,
+                    path: Path {
+                        leading_colon: None,
+                        segments: [
+                            PathSegment {
+                                ident: Ident(
+                                    Result,
+                                ),
+                                arguments: AngleBracketed(
+                                    AngleBracketedGenericArguments {
+                                        colon2_token: None,
+                                        lt_token: Lt,
+                                        args: [
+                                            Type(
+                                                Path(
+                                                    TypePath {
+                                                        qself: None,
+                                                        path: Path {
+                                                            leading_colon: None,
+                                                            segments: [
+                                                                PathSegment {
+                                                                    ident: Ident(
+                                                                        HttpResponse,
+                                                                    ),
+                                                                    arguments: None,
+                                                                },
+                                                            ],
+                                                        },
+                                                    },
+                                                ),
+                                            ),
+                                            Comma,
+                                            Type(
+                                                Path(
+                                                    TypePath {
+                                                        qself: None,
+                                                        path: Path {
+                                                            leading_colon: None,
+                                                            segments: [
+                                                                PathSegment {
+                                                                    ident: Ident(
+                                                                        TnyError,
+                                                                    ),
+                                                                    arguments: None,
+                                                                },
+                                                            ],
+                                                        },
+                                                    },
+                                                ),
+                                            ),
+                                        ],
+                                        gt_token: Gt,
+                                    },
+                                ),
+                            },
+                        ],
+                    },
+                },
+            ),
+        ),
+    },
+    block: Block {
+        brace_token: Brace,
+        stmts: [],
+    },
+}
+[00:00:00.164] (1618) INFO   macro extracted: "shadow_gen"
+[00:00:00.164] (1618) ERROR  (Thrown inside parser::parse_shadow_gen_attr) Expected either "interface" or "endpoint" type, but found this nonsense instead: sdsasdsa
+[00:00:00.164] (1618) INFO   ShadowGenAttr {
+    gen_type: INTERFACE(
+        Interface,
+    ),
+    output_file: Some(
+        "test",
+    ),
+    raw_params: {
+        "Output": "test",
+        "GenType": "sdsasdsa",
+    },
+}
+[00:00:00.164] (1618) INFO   ItemFn {
     attrs: [
         Attribute {
             pound_token: Pound,
@@ -260,7 +668,7 @@
                             spacing: Alone,
                         },
                         Literal {
-                            lit: "sds",
+                            lit: "sdsasdsa",
                         },
                     ],
                 },
@@ -275,7 +683,7 @@
                 segments: [
                     PathSegment {
                         ident: Ident(
-                            allow,
+                            get,
                         ),
                         arguments: None,
                     },
@@ -285,23 +693,29 @@
                 Group {
                     delimiter: Parenthesis,
                     stream: TokenStream [
-                        Ident {
-                            sym: dead_code,
+                        Literal {
+                            lit: "/health_check",
                         },
                     ],
                 },
             ],
         },
     ],
-    vis: Inherited,
+    vis: Public(
+        VisPublic {
+            pub_token: Pub,
+        },
+    ),
     sig: Signature {
         constness: None,
-        asyncness: None,
+        asyncness: Some(
+            Async,
+        ),
         unsafety: None,
         abi: None,
         fn_token: Fn,
         ident: Ident(
-            test_fn,
+            health_check,
         ),
         generics: Generics {
             lt_token: None,
@@ -310,241 +724,323 @@
             where_clause: None,
         },
         paren_token: Paren,
-        inputs: [
-            Typed(
-                PatType {
-                    attrs: [],
-                    pat: Ident(
-                        PatIdent {
-                            attrs: [],
-                            by_ref: None,
-                            mutability: None,
-                            ident: Ident(
-                                t,
-                            ),
-                            subpat: None,
-                        },
-                    ),
-                    colon_token: Colon,
-                    ty: Reference(
-                        TypeReference {
-                            and_token: And,
-                            lifetime: None,
-                            mutability: Some(
-                                Mut,
-                            ),
-                            elem: Path(
-                                TypePath {
-                                    qself: None,
-                                    path: Path {
-                                        leading_colon: None,
-                                        segments: [
-                                            PathSegment {
-                                                ident: Ident(
-                                                    String,
+        inputs: [],
+        variadic: None,
+        output: Type(
+            RArrow,
+            Path(
+                TypePath {
+                    qself: None,
+                    path: Path {
+                        leading_colon: None,
+                        segments: [
+                            PathSegment {
+                                ident: Ident(
+                                    Result,
+                                ),
+                                arguments: AngleBracketed(
+                                    AngleBracketedGenericArguments {
+                                        colon2_token: None,
+                                        lt_token: Lt,
+                                        args: [
+                                            Type(
+                                                Path(
+                                                    TypePath {
+                                                        qself: None,
+                                                        path: Path {
+                                                            leading_colon: None,
+                                                            segments: [
+                                                                PathSegment {
+                                                                    ident: Ident(
+                                                                        HttpResponse,
+                                                                    ),
+                                                                    arguments: None,
+                                                                },
+                                                            ],
+                                                        },
+                                                    },
                                                 ),
-                                                arguments: None,
-                                            },
+                                            ),
+                                            Comma,
+                                            Type(
+                                                Path(
+                                                    TypePath {
+                                                        qself: None,
+                                                        path: Path {
+                                                            leading_colon: None,
+                                                            segments: [
+                                                                PathSegment {
+                                                                    ident: Ident(
+                                                                        Error,
+                                                                    ),
+                                                                    arguments: None,
+                                                                },
+                                                            ],
+                                                        },
+                                                    },
+                                                ),
+                                            ),
                                         ],
+                                        gt_token: Gt,
                                     },
-                                },
-                            ),
-                        },
-                    ),
+                                ),
+                            },
+                        ],
+                    },
                 },
             ),
-        ],
-        variadic: None,
-        output: Default,
+        ),
     },
     block: Block {
         brace_token: Brace,
         stmts: [
-            Semi(
-                Macro(
-                    ExprMacro {
+            Expr(
+                Try(
+                    ExprTry {
                         attrs: [],
-                        mac: Macro {
-                            path: Path {
-                                leading_colon: None,
-                                segments: [
-                                    PathSegment {
-                                        ident: Ident(
-                                            println,
-                                        ),
-                                        arguments: None,
+                        expr: Call(
+                            ExprCall {
+                                attrs: [],
+                                func: Path(
+                                    ExprPath {
+                                        attrs: [],
+                                        qself: None,
+                                        path: Path {
+                                            leading_colon: None,
+                                            segments: [
+                                                PathSegment {
+                                                    ident: Ident(
+                                                        Err,
+                                                    ),
+                                                    arguments: None,
+                                                },
+                                            ],
+                                        },
                                     },
+                                ),
+                                paren_token: Paren,
+                                args: [
+                                    Call(
+                                        ExprCall {
+                                            attrs: [],
+                                            func: Path(
+                                                ExprPath {
+                                                    attrs: [],
+                                                    qself: None,
+                                                    path: Path {
+                                                        leading_colon: None,
+                                                        segments: [
+                                                            PathSegment {
+                                                                ident: Ident(
+                                                                    TnyError,
+                                                                ),
+                                                                arguments: None,
+                                                            },
+                                                            Colon2,
+                                                            PathSegment {
+                                                                ident: Ident(
+                                                                    from_msg,
+                                                                ),
+                                                                arguments: None,
+                                                            },
+                                                        ],
+                                                    },
+                                                },
+                                            ),
+                                            paren_token: Paren,
+                                            args: [
+                                                Macro(
+                                                    ExprMacro {
+                                                        attrs: [],
+                                                        mac: Macro {
+                                                            path: Path {
+                                                                leading_colon: None,
+                                                                segments: [
+                                                                    PathSegment {
+                                                                        ident: Ident(
+                                                                            format,
+                                                                        ),
+                                                                        arguments: None,
+                                                                    },
+                                                                ],
+                                                            },
+                                                            bang_token: Bang,
+                                                            delimiter: Paren(
+                                                                Paren,
+                                                            ),
+                                                            tokens: TokenStream [
+                                                                Literal {
+                                                                    lit: "No user found with uid: jhgj",
+                                                                },
+                                                            ],
+                                                        },
+                                                    },
+                                                ),
+                                            ],
+                                        },
+                                    ),
                                 ],
                             },
-                            bang_token: Bang,
-                            delimiter: Paren(
-                                Paren,
-                            ),
-                            tokens: TokenStream [
-                                Literal {
-                                    lit: "{}",
-                                },
-                                Punct {
-                                    char: ',',
-                                    spacing: Alone,
-                                },
-                                Ident {
-                                    sym: t,
-                                },
-                            ],
-                        },
+                        ),
+                        question_token: Question,
                     },
                 ),
-                Semi,
             ),
         ],
     },
 }
-[00:00:00.157] (2eb4) INFO   macro extracted: "actix_web"
-[00:00:00.157] (2eb4) INFO   macro extracted: "main"
-[00:00:00.157] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\models.rs"))
-[00:00:00.158] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.158] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\models.rs")
-[00:00:00.158] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.158] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.158] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.158] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests"))
-[00:00:00.159] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\common"))
-[00:00:00.159] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\common\\mod.rs"))
-[00:00:00.159] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.159] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\common\\mod.rs")
-[00:00:00.161] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.161] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\health_check.rs"))
-[00:00:00.161] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.161] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\health_check.rs")
-[00:00:00.162] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.162] (2eb4) INFO   macro extracted: "test"
-[00:00:00.162] (2eb4) INFO   macro extracted: "tokio"
-[00:00:00.162] (2eb4) INFO   macro extracted: "test"
-[00:00:00.162] (2eb4) INFO   macro extracted: "test"
-[00:00:00.162] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\type_gen.rs"))
-[00:00:00.163] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.163] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\type_gen.rs")
-[00:00:00.163] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.163] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib"))
-[00:00:00.163] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\Cargo.lock"))
-[00:00:00.163] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\Cargo.toml"))
-[00:00:00.163] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\diesel.toml"))
-[00:00:00.164] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src"))
-[00:00:00.164] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication"))
-[00:00:00.164] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\authenticator_factory.rs"))
-[00:00:00.164] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.164] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\authenticator_factory.rs")
-[00:00:00.166] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.167] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.167] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\authenticator_middleware.rs"))
-[00:00:00.167] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.167] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\authenticator_middleware.rs")
-[00:00:00.171] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.171] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\config.rs"))
-[00:00:00.171] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.171] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\config.rs")
-[00:00:00.172] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.172] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.172] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\header_parser.rs"))
-[00:00:00.172] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.172] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\header_parser.rs")
-[00:00:00.174] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.174] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.175] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\key_fetcher.rs"))
-[00:00:00.175] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.175] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\key_fetcher.rs")
-[00:00:00.177] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.177] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.177] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.177] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.177] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.177] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\mod.rs"))
-[00:00:00.177] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.177] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\mod.rs")
-[00:00:00.180] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.180] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.180] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.180] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\periodic_task_handler.rs"))
-[00:00:00.181] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.181] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\periodic_task_handler.rs")
-[00:00:00.183] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.183] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.183] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\verifier.rs"))
-[00:00:00.183] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.183] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\verifier.rs")
-[00:00:00.189] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.189] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.189] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authorization"))
-[00:00:00.189] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authorization\\mod.rs"))
-[00:00:00.189] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.189] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authorization\\mod.rs")
-[00:00:00.192] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.192] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.192] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.192] (2eb4) INFO   macro extracted: "post"
-[00:00:00.192] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.192] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\configuration.rs"))
-[00:00:00.193] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.193] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\configuration.rs")
-[00:00:00.195] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.195] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.195] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.195] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.195] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup"))
-[00:00:00.196] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup\\mod.rs"))
-[00:00:00.196] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.196] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup\\mod.rs")
-[00:00:00.197] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.198] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup\\s3_setup.rs"))
-[00:00:00.198] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.198] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup\\s3_setup.rs")
-[00:00:00.200] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.200] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\errors"))
-[00:00:00.200] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\errors\\mod.rs"))
-[00:00:00.201] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.201] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\errors\\mod.rs")
-[00:00:00.204] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.204] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.204] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\lib.rs"))
-[00:00:00.204] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.204] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\lib.rs")
-[00:00:00.204] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.205] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\logging.rs"))
-[00:00:00.205] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.205] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\logging.rs")
-[00:00:00.206] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.206] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration"))
-[00:00:00.206] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration\\mod.rs"))
-[00:00:00.206] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.206] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration\\mod.rs")
-[00:00:00.210] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.210] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.210] (2eb4) INFO   macro extracted: "get"
-[00:00:00.210] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.210] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.210] (2eb4) INFO   macro extracted: "post"
-[00:00:00.210] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.211] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration\\models.rs"))
-[00:00:00.211] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.211] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration\\models.rs")
-[00:00:00.211] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.211] (2eb4) INFO   macro extracted: "shadow_gen"
-[00:00:00.212] (2eb4) INFO   ItemStruct {
+[00:00:00.169] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\lib.rs"))
+[00:00:00.169] (1618) INFO   -------------------------------------------------------------
+[00:00:00.169] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\lib.rs")
+[00:00:00.170] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.170] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\main.rs"))
+[00:00:00.170] (1618) INFO   -------------------------------------------------------------
+[00:00:00.170] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\main.rs")
+[00:00:00.171] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.171] (1618) INFO   macro extracted: "actix_web"
+[00:00:00.171] (1618) INFO   macro extracted: "main"
+[00:00:00.171] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\models.rs"))
+[00:00:00.171] (1618) INFO   -------------------------------------------------------------
+[00:00:00.172] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\src\\models.rs")
+[00:00:00.172] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.172] (1618) INFO   macro extracted: "derive"
+[00:00:00.172] (1618) INFO   macro extracted: "derive"
+[00:00:00.172] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests"))
+[00:00:00.173] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\common"))
+[00:00:00.174] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\common\\mod.rs"))
+[00:00:00.174] (1618) INFO   -------------------------------------------------------------
+[00:00:00.174] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\common\\mod.rs")
+[00:00:00.176] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.177] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\health_check.rs"))
+[00:00:00.177] (1618) INFO   -------------------------------------------------------------
+[00:00:00.177] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\tests\\health_check.rs")
+[00:00:00.178] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.178] (1618) INFO   macro extracted: "tokio"
+[00:00:00.178] (1618) INFO   macro extracted: "test"
+[00:00:00.178] (1618) INFO   macro extracted: "test"
+[00:00:00.178] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\type_gen.rs"))
+[00:00:00.178] (1618) INFO   -------------------------------------------------------------
+[00:00:00.178] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_core\\type_gen.rs")
+[00:00:00.178] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.178] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib"))
+[00:00:00.179] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\Cargo.lock"))
+[00:00:00.179] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\Cargo.toml"))
+[00:00:00.179] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\diesel.toml"))
+[00:00:00.179] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src"))
+[00:00:00.179] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication"))
+[00:00:00.180] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\authenticator_factory.rs"))
+[00:00:00.180] (1618) INFO   -------------------------------------------------------------
+[00:00:00.180] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\authenticator_factory.rs")
+[00:00:00.182] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.182] (1618) INFO   macro extracted: "derive"
+[00:00:00.182] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\authenticator_middleware.rs"))
+[00:00:00.182] (1618) INFO   -------------------------------------------------------------
+[00:00:00.182] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\authenticator_middleware.rs")
+[00:00:00.186] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.186] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\config.rs"))
+[00:00:00.186] (1618) INFO   -------------------------------------------------------------
+[00:00:00.186] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\config.rs")
+[00:00:00.187] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.187] (1618) INFO   macro extracted: "derive"
+[00:00:00.187] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\header_parser.rs"))
+[00:00:00.187] (1618) INFO   -------------------------------------------------------------
+[00:00:00.187] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\header_parser.rs")
+[00:00:00.190] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.190] (1618) INFO   macro extracted: "derive"
+[00:00:00.190] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\key_fetcher.rs"))
+[00:00:00.190] (1618) INFO   -------------------------------------------------------------
+[00:00:00.190] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\key_fetcher.rs")
+[00:00:00.192] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.192] (1618) INFO   macro extracted: "derive"
+[00:00:00.192] (1618) INFO   macro extracted: "derive"
+[00:00:00.192] (1618) INFO   macro extracted: "derive"
+[00:00:00.192] (1618) INFO   macro extracted: "derive"
+[00:00:00.192] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\mod.rs"))
+[00:00:00.192] (1618) INFO   -------------------------------------------------------------
+[00:00:00.192] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\mod.rs")
+[00:00:00.195] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.195] (1618) INFO   macro extracted: "derive"
+[00:00:00.195] (1618) INFO   macro extracted: "derive"
+[00:00:00.195] (1618) INFO   macro extracted: "doc"
+[00:00:00.195] (1618) INFO   macro extracted: "doc"
+[00:00:00.195] (1618) INFO   macro extracted: "doc"
+[00:00:00.195] (1618) INFO   macro extracted: "doc"
+[00:00:00.196] (1618) INFO   macro extracted: "doc"
+[00:00:00.196] (1618) INFO   macro extracted: "doc"
+[00:00:00.196] (1618) INFO   macro extracted: "doc"
+[00:00:00.196] (1618) INFO   macro extracted: "doc"
+[00:00:00.196] (1618) INFO   macro extracted: "doc"
+[00:00:00.196] (1618) INFO   macro extracted: "doc"
+[00:00:00.196] (1618) INFO   macro extracted: "doc"
+[00:00:00.197] (1618) INFO   macro extracted: "doc"
+[00:00:00.197] (1618) INFO   macro extracted: "doc"
+[00:00:00.197] (1618) INFO   macro extracted: "doc"
+[00:00:00.197] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\periodic_task_handler.rs"))
+[00:00:00.198] (1618) INFO   -------------------------------------------------------------
+[00:00:00.198] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\periodic_task_handler.rs")
+[00:00:00.201] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.201] (1618) INFO   macro extracted: "derive"
+[00:00:00.201] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\verifier.rs"))
+[00:00:00.201] (1618) INFO   -------------------------------------------------------------
+[00:00:00.201] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authentication\\verifier.rs")
+[00:00:00.208] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.208] (1618) INFO   macro extracted: "derive"
+[00:00:00.209] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authorization"))
+[00:00:00.209] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authorization\\mod.rs"))
+[00:00:00.209] (1618) INFO   -------------------------------------------------------------
+[00:00:00.209] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\authorization\\mod.rs")
+[00:00:00.213] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.213] (1618) INFO   macro extracted: "derive"
+[00:00:00.213] (1618) INFO   macro extracted: "doc"
+[00:00:00.213] (1618) INFO   macro extracted: "post"
+[00:00:00.213] (1618) INFO   macro extracted: "doc"
+[00:00:00.213] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\configuration.rs"))
+[00:00:00.214] (1618) INFO   -------------------------------------------------------------
+[00:00:00.214] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\configuration.rs")
+[00:00:00.218] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.218] (1618) INFO   macro extracted: "derive"
+[00:00:00.218] (1618) INFO   macro extracted: "derive"
+[00:00:00.218] (1618) INFO   macro extracted: "derive"
+[00:00:00.218] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup"))
+[00:00:00.219] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup\\mod.rs"))
+[00:00:00.219] (1618) INFO   -------------------------------------------------------------
+[00:00:00.219] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup\\mod.rs")
+[00:00:00.221] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.222] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup\\s3_setup.rs"))
+[00:00:00.222] (1618) INFO   -------------------------------------------------------------
+[00:00:00.222] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\database_setup\\s3_setup.rs")
+[00:00:00.224] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.224] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\errors"))
+[00:00:00.224] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\errors\\mod.rs"))
+[00:00:00.224] (1618) INFO   -------------------------------------------------------------
+[00:00:00.224] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\errors\\mod.rs")
+[00:00:00.227] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.227] (1618) INFO   macro extracted: "derive"
+[00:00:00.228] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\lib.rs"))
+[00:00:00.228] (1618) INFO   -------------------------------------------------------------
+[00:00:00.228] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\lib.rs")
+[00:00:00.228] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.228] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\logging.rs"))
+[00:00:00.229] (1618) INFO   -------------------------------------------------------------
+[00:00:00.229] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\logging.rs")
+[00:00:00.230] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.230] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration"))
+[00:00:00.230] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration\\mod.rs"))
+[00:00:00.230] (1618) INFO   -------------------------------------------------------------
+[00:00:00.230] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration\\mod.rs")
+[00:00:00.235] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.235] (1618) INFO   macro extracted: "doc"
+[00:00:00.235] (1618) INFO   macro extracted: "get"
+[00:00:00.235] (1618) INFO   macro extracted: "doc"
+[00:00:00.235] (1618) INFO   macro extracted: "doc"
+[00:00:00.235] (1618) INFO   macro extracted: "post"
+[00:00:00.235] (1618) INFO   macro extracted: "doc"
+[00:00:00.235] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration\\models.rs"))
+[00:00:00.235] (1618) INFO   -------------------------------------------------------------
+[00:00:00.235] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\registration\\models.rs")
+[00:00:00.236] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.236] (1618) INFO   macro extracted: "shadow_gen"
+[00:00:00.236] (1618) INFO   ItemStruct {
     attrs: [
         Attribute {
             pound_token: Pound,
@@ -974,64 +1470,64 @@
     ),
     semi_token: None,
 }
-[00:00:00.219] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\router.rs"))
-[00:00:00.219] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.219] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\router.rs")
-[00:00:00.220] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.220] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\schema.rs"))
-[00:00:00.220] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.220] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\schema.rs")
-[00:00:00.220] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.220] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing"))
-[00:00:00.221] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\formatting_layer.rs"))
-[00:00:00.221] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.221] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\formatting_layer.rs")
-[00:00:00.233] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.233] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.233] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.233] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.233] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.234] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\mod.rs"))
-[00:00:00.235] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.235] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\mod.rs")
-[00:00:00.235] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.235] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\storage_layer.rs"))
-[00:00:00.235] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.235] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\storage_layer.rs")
-[00:00:00.242] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.242] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.243] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.243] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.243] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.243] (2eb4) INFO   macro extracted: "doc"
-[00:00:00.243] (2eb4) INFO   macro extracted: "derive"
-[00:00:00.243] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem"))
-[00:00:00.243] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem\\Cargo.toml"))
-[00:00:00.243] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem\\src"))
-[00:00:00.244] (2eb4) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem\\src\\lib.rs"))
-[00:00:00.244] (2eb4) INFO   -------------------------------------------------------------
-[00:00:00.244] (2eb4) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem\\src\\lib.rs")
-[00:00:00.245] (2eb4) INFO   	 ==> syn successfully parsed the file
-[00:00:00.245] (2eb4) INFO   macro extracted: "post"
-[00:00:00.245] (2eb4) INFO   value: ()
+[00:00:00.245] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\router.rs"))
+[00:00:00.245] (1618) INFO   -------------------------------------------------------------
+[00:00:00.246] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\router.rs")
+[00:00:00.246] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.246] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\schema.rs"))
+[00:00:00.246] (1618) INFO   -------------------------------------------------------------
+[00:00:00.246] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\schema.rs")
+[00:00:00.246] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.247] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing"))
+[00:00:00.247] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\formatting_layer.rs"))
+[00:00:00.247] (1618) INFO   -------------------------------------------------------------
+[00:00:00.247] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\formatting_layer.rs")
+[00:00:00.259] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "derive"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.259] (1618) INFO   macro extracted: "doc"
+[00:00:00.260] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\mod.rs"))
+[00:00:00.260] (1618) INFO   -------------------------------------------------------------
+[00:00:00.260] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\mod.rs")
+[00:00:00.260] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.260] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\storage_layer.rs"))
+[00:00:00.261] (1618) INFO   -------------------------------------------------------------
+[00:00:00.261] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnydrm_lib\\src\\tracing\\storage_layer.rs")
+[00:00:00.268] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.268] (1618) INFO   macro extracted: "doc"
+[00:00:00.268] (1618) INFO   macro extracted: "doc"
+[00:00:00.268] (1618) INFO   macro extracted: "doc"
+[00:00:00.268] (1618) INFO   macro extracted: "doc"
+[00:00:00.268] (1618) INFO   macro extracted: "doc"
+[00:00:00.268] (1618) INFO   macro extracted: "derive"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "doc"
+[00:00:00.269] (1618) INFO   macro extracted: "derive"
+[00:00:00.270] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem"))
+[00:00:00.270] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem\\Cargo.toml"))
+[00:00:00.270] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem\\src"))
+[00:00:00.270] (1618) INFO   found DirEntry: Ok(DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem\\src\\lib.rs"))
+[00:00:00.271] (1618) INFO   -------------------------------------------------------------
+[00:00:00.271] (1618) INFO   parsing the file: DirEntry("C:\\dev\\A tiny dream - Suite\\tnymem\\src\\lib.rs")
+[00:00:00.271] (1618) INFO   	 ==> syn successfully parsed the file
+[00:00:00.272] (1618) INFO   macro extracted: "post"
+[00:00:00.272] (1618) INFO   value: ()

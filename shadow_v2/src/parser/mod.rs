@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::fs::DirEntry;
 use std::fs::File;
 use std::io::Read;
@@ -65,6 +66,7 @@ impl Parser {
         // match syn::File { shebang: (), attrs: (), items: () }
     }
 
+    // Called for every function read in by syn
     fn parse_fn(&self, function: syn::ItemFn) {
         // First get the shadow_gen marker, and exit if not found
         let gen_attr = get_shadow_gen_attr(&function.attrs);
@@ -75,9 +77,12 @@ impl Parser {
 
         // Get the name of the function
         let name = function.sig.ident.to_string();
+        log::info!("{:#?}", gen_attr);
         log::info!("{:#?}", function);
+        // self.parse_fn_args(&function);
     }
 
+    // Called for every enum read in by syn
     fn parse_enum(&self, enum_item: syn::ItemEnum) {
         // log::info!("{:#?}", enum_item);
         let gen_attr = get_shadow_gen_attr(&enum_item.attrs);
@@ -89,6 +94,7 @@ impl Parser {
         log::info!("{:#?}", enum_item);
     }
 
+    // Called for every struct read in by syn
     fn parse_struct(&self, struct_item: syn::ItemStruct) {
         // log::info!("{:#?}", struct_item);
         let gen_attr = get_shadow_gen_attr(&struct_item.attrs);
@@ -99,4 +105,26 @@ impl Parser {
         let gen_attr = gen_attr.unwrap();
         log::info!("{:#?}", struct_item);
     }
+
+    // fn parse_fn_args(&self, function: &syn::ItemFn) {
+    //     let args = &function.sig.inputs;
+
+    //     let mut extracted_args = HashMap::new();
+
+    //     for arg in args {
+    //         match arg {
+    //             // Receiver type is only for self arguments, which we will ignore for now unless in the future we need to use them
+    //             syn::FnArg::Receiver(_) => {}
+    //             syn::FnArg::Typed(typed) => {
+    //                 if let syn::Pat::Ident(arg_name) = typed.pat.as_ref() {
+    //                     extracted_args.insert(arg_name.to_owned(), self.parse_type_path(typed.ty.as_ref()));
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
+
+    // fn parse_type_path(&self, type_path: &syn::TypePath) -> String {
+    //     String::from("sdsad")
+    // }
 }
