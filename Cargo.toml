@@ -5,7 +5,7 @@ members = [
     "tnydrm_core",
     "tnydrm_lib",
     "tnymem",
-    "shadow/shadow_gen",
+    "shadow_gen",
     "shadow",
     "shadow_v2",
 ]

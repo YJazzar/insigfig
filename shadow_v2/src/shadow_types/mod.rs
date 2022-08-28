@@ -12,8 +12,6 @@ pub struct ShadowEnum {
 
 pub struct ShadowFn {
     // pub parameters: Vec<Variable>,
-    pub is_public: bool,
-    pub is_static: bool,
 }
 
 pub struct ShadowStruct {

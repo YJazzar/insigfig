@@ -4,10 +4,6 @@ use tnydrm_lib::configuration::get_configuration_test;
 
 use crate::common::spawn_app;
 
-#[test]
-fn test_fn() {
-    assert_eq!(1, 1);
-}
 
 #[tokio::test]
 async fn health_check_works() {

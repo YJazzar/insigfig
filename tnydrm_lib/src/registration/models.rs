@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-use shadow::shadow_gen;
 
 use crate::schema::users;
 

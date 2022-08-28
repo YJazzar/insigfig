@@ -17,9 +17,12 @@ mod shadow_types;
 #[derive(Debug)]
 pub struct Config {
     pub src_dir: PathBuf,
-    pub output_dir: PathBuf, // TODO: build.rs doesn't actually have a correct output_dir
+    pub output_dir: PathBuf, 
+    pub docs_dir: PathBuf, 
 }
 
+
+// To run:  cargo run --bin gen
 fn main() {
     let config = get_config();
     start(config);
@@ -27,9 +30,16 @@ fn main() {
 
 pub fn get_config() -> Config {
     Config {
-        // src_dir: &[env::current_dir().unwrap().to_str().unwrap(), ]
+        // Should be the root of the workspace folder
         src_dir: [env::current_dir().unwrap().to_str().unwrap()].iter().collect::<PathBuf>(),
+        
+        // <workspace root>//exports
         output_dir: [env::current_dir().unwrap().to_str().unwrap(), "exports"]
+            .iter()
+            .collect::<PathBuf>(),
+
+        // <workspace root>//exports
+        docs_dir: [env::current_dir().unwrap().to_str().unwrap(), "docs"]
             .iter()
             .collect::<PathBuf>(),
     }

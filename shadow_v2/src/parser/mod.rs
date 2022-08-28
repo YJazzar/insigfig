@@ -33,6 +33,7 @@ impl Parser {
         self.extract_items(file_items)
     }
 
+    // Basically a match tree to call the correct parse function
     fn extract_items(&mut self, file: syn::File) {
         log::info!("\t ==> syn successfully parsed the file");
         // log::info!("{:#?}", file);
@@ -65,29 +66,37 @@ impl Parser {
     }
 
     fn parse_fn(&self, function: syn::ItemFn) {
-        // log::info!("{:#?}", function);
-        let attr = get_shadow_gen_attr(&function.attrs);
-        if attr.is_some() {
-            log::info!("{:#?}", attr);
-            log::info!("{:#?}", function);
+        // First get the shadow_gen marker, and exit if not found
+        let gen_attr = get_shadow_gen_attr(&function.attrs);
+        if gen_attr.is_none() {
+            return;
         }
+        let gen_attr = gen_attr.unwrap();
+
+        // Get the name of the function
+        let name = function.sig.ident.to_string();
+        log::info!("{:#?}", function);
     }
 
     fn parse_enum(&self, enum_item: syn::ItemEnum) {
         // log::info!("{:#?}", enum_item);
-        let attr = get_shadow_gen_attr(&enum_item.attrs);
-        if attr.is_some() {
-            log::info!("{:#?}", attr);
-            log::info!("{:#?}", enum_item);
+        let gen_attr = get_shadow_gen_attr(&enum_item.attrs);
+        if gen_attr.is_none() {
+            return;
         }
+
+        let gen_attr = gen_attr.unwrap();
+        log::info!("{:#?}", enum_item);
     }
 
     fn parse_struct(&self, struct_item: syn::ItemStruct) {
         // log::info!("{:#?}", struct_item);
-        let attr = get_shadow_gen_attr(&struct_item.attrs);
-        if attr.is_some() {
-            log::info!("{:#?}", attr);
-            log::info!("{:#?}", struct_item);
+        let gen_attr = get_shadow_gen_attr(&struct_item.attrs);
+        if gen_attr.is_none() {
+            return;
         }
+
+        let gen_attr = gen_attr.unwrap();
+        log::info!("{:#?}", struct_item);
     }
 }
