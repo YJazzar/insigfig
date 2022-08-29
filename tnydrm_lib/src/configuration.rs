@@ -10,6 +10,7 @@ pub struct ApplicationConfiguration {
     pub host: String,
     pub use_fancy_json_logging: bool,
     pub blob_server: BlobServerSettings,
+    pub redis_url: String,
 }
 
 #[derive(Debug, serde::Deserialize, Clone)]

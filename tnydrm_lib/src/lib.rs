@@ -12,7 +12,7 @@ pub mod configuration;
 pub mod database_setup;
 pub mod errors;
 pub mod logging;
-pub mod registration;
 pub mod router;
 pub mod schema;
+pub mod security;
 pub mod tracing;

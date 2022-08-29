@@ -1,4 +1,7 @@
 use actix_cors::Cors;
+use actix_session::storage::RedisSessionStore;
+use actix_session::SessionMiddleware;
+use actix_web::cookie::Key;
 use actix_web::dev::Server;
 use actix_web::web::Data;
 use actix_web::{http, App, HttpServer};
@@ -16,10 +19,17 @@ pub async fn create_server(
     db_pool: DbPoolConnections,
     base_url: String,
     s3_client: Client,
+    redis_url: String,
 ) -> Result<Server, anyhow::Error> {
     let db_pool = Data::new(db_pool);
     let base_url = Data::new(ApplicationBaseUrl(base_url));
     let s3_client = Data::new(s3_client);
+    let redis_store = RedisSessionStore::new(redis_url).await?;
+
+    // TODO: extract this to config
+    let secret_key =
+        Key::from("this is a big secret  super-long-and-secret-random-key-needed-to-verify-message-integrity".as_bytes());
+    // let message_store = CookieMessageStore::builder(secret_key.clone()).build();
 
     // Capture `connection` from the surrounding environment
     let server = HttpServer::new(move || {
@@ -32,13 +42,14 @@ pub async fn create_server(
             //
             // Setup middleware layers
             .wrap(TracingLogger::default())
+            .wrap(SessionMiddleware::new(redis_store.clone(), secret_key.clone()))
             .wrap(get_cors_middleware())
             // .wrap(middleware::Logger::default())
             //
             // Register top level applications
-            .configure(tnydrm_memories::AppRouter::configure)
-            .configure(tnydrm_lib::registration::UserRegistrationRouter::configure)
             .configure(crate::core_router::CoreRouter::configure)
+            .configure(tnydrm_lib::security::registration::UserRegistrationRouter::configure)
+            .configure(tnydrm_memories::AppRouter::configure)
     })
     .listen(listener)?
     .run();

@@ -13,3 +13,4 @@ blob_server:
   address: '192.168.0.222:49155' # Assumed http
   access_key: 'scc2070SJkgGWsxJ'
   secret_key: 'dErtLT94YsxlxfY908Jw56NdYjLjycaq'
+redis_url: "redis://pinky.tny:49156" 

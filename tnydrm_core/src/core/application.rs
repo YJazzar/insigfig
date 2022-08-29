@@ -17,7 +17,7 @@ impl Application {
         let connection_pool = get_connection_pool(&configuration.database);
 
         let s3_client = setup_min_io(
-            &configuration.blob_server.access_key.as_str(),
+            configuration.blob_server.access_key.as_str(),
             configuration.blob_server.secret_key.as_str(),
             configuration.blob_server.address.as_str(),
         )
@@ -26,7 +26,8 @@ impl Application {
         let address = Application::get_address(&configuration);
         let listener = TcpListener::bind(&address)?;
         let port = listener.local_addr().unwrap().port();
-        let server = create_server(listener, connection_pool, address, s3_client).await?;
+        let redis_url = configuration.redis_url.to_owned();
+        let server = create_server(listener, connection_pool, address, s3_client, redis_url).await?;
 
         Ok(Self { port, server })
     }

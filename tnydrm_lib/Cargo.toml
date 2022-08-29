@@ -27,6 +27,10 @@ aws-sdk-s3 = "0.17.0"
 
 
 # (mostly) Authentication stuffs
+argon2 = {version= "0.4.1", features = ["std"]}
+rand = "0.8.5"
+actix-session = { version = "0.7.1", features = ["redis-rs-tls-session"] }
+secrets = "1.2.0"
 jsonwebtoken = "8.1.1"
 lazy_static = "1.4.0"
 rsa = "0.6.1"

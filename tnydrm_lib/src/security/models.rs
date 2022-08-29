@@ -7,9 +7,8 @@ use crate::schema::users;
 pub struct User {
     pub uid: String,
     pub username: String,
-    pub password: String,
+    pub password_hash: String,
     pub email: String,
-    pub email_verified: Option<bool>,
     pub display_name: Option<String>,
     pub phone_number: Option<String>,
 }

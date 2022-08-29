@@ -1,4 +1,4 @@
-use actix_web::{get, web, Error, HttpResponse, Responder};
+use actix_web::{get, web, Error, HttpResponse};
 use tnydrm_lib::{errors::TnyError, router::ApplicationRouter};
 // use tnydrm_lib::authentication::{AuthClaims, AuthHeader};
 // use shadow_gen::ShadowType;
@@ -12,6 +12,6 @@ impl ApplicationRouter for CoreRouter {
 
 #[get("/health_check")]
 pub async fn health_check() -> Result<HttpResponse, Error> {
-    Err(TnyError::from_msg(format!("No user found with uid: jhgj")))?
+    Err(TnyError::from_msg("No user found with uid: jhgj".to_string()))?
     // HttpResponse::Ok()
 }
