@@ -5,7 +5,7 @@ use crate::{database_setup::DbPoolConnections, router::ApplicationRouter};
 
 use super::models::User;
 use actix_session::Session;
-use actix_web::{get, post, web, Error, HttpRequest, HttpResponse};
+use actix_web::{get, post, web, Error, HttpResponse};
 use aws_sdk_s3::Client;
 use diesel::{insert_into, PgConnection, RunQueryDsl};
 use serde::Deserialize;
@@ -28,9 +28,8 @@ pub async fn get_user(
     pool: web::Data<DbPoolConnections>,
     user_uid: web::Path<String>,
     session: Session,
-    req: HttpRequest,
 ) -> Result<HttpResponse, Error> {
-    Err(TnyError::from_display(format!("{:#?}", req.cookies())))?;
+    // Err(TnyError::from_display(format!("{:#?}", req.cookies())))?;
 
     let uid = if let Some(user_id_found) = session.get::<Uuid>("user_id").map_err(TnyError::from_display)? {
         user_id_found.to_string()
@@ -114,7 +113,7 @@ pub async fn user_signup(
     .map_err(TnyError::from_err)?;
 
     if !user {
-        return Ok(HttpResponse::Forbidden().body(format!("User will not be created")));
+        return Ok(HttpResponse::Forbidden().body(format!("{{ \"status\": false, \"reason\": \"User will not be created\" }}")));
     }
 
     // TODO: Run any hooks that need to run when a user is created here
@@ -128,7 +127,7 @@ pub async fn user_signup(
     //     let res = HttpResponse::NotFound().body(format!("No user found with uid: {copy_uid}"));
     //     Ok(res)
     // }
-    let res = HttpResponse::Ok().body(format!("User created"));
+    let res = HttpResponse::Ok().body(format!("{{ \"status\": true, \"reason\": \"User created!\" }}"));
     Ok(res)
 }
 
@@ -149,7 +148,11 @@ pub async fn user_login(
         .await
         .map_err(TnyError::from_display)?;
 
+    session.renew(); // TODO: test this line; logging in a second time doesn't invalidate the first login cookie
     session.insert("user_id", uid.clone()).map_err(TnyError::from_display)?;
-    let res = HttpResponse::Ok().body(format!("User {:#?} is logged in now", uid));
+    let res = HttpResponse::Ok().body(format!(
+        "{{ \"status\": true, \"reason\": \"User {:#?} is logged in now!\" }}",
+        uid
+    ));
     Ok(res)
 }
