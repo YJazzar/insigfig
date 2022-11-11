@@ -1,3 +1,6 @@
+# What is this branch?
+insigfig (formerly known as tnydrm) was too ambitious of a project. It aimed to create a full ecosystem for rust+react dev with automatic codegen for actix_web endpoints using rust syntax parsing and smart type generation. Ofc, that was too big of an idea and I was quickly humbled. So intead, this repo was renamed to "insignificant," because that's all this project will ever be.
+
 
 ## To run the docker image
 ```
