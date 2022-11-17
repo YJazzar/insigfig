@@ -1,5 +1,4 @@
-use actix_web::{web, HttpResponse, Error, get, HttpRequest};
-
+use actix_web::{get, web, Error, HttpResponse};
 
 pub fn base_router(configurator: &mut web::ServiceConfig) {
     configurator.service(health_check);
@@ -9,5 +8,3 @@ pub fn base_router(configurator: &mut web::ServiceConfig) {
 async fn health_check() -> Result<HttpResponse, Error> {
     Ok(HttpResponse::Ok().finish())
 }
-
-
