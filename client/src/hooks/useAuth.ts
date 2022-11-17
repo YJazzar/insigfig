@@ -1,79 +1,102 @@
-import {
-  createContext,
-  ReactElement,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-import { getCurrentSession } from "../Authentication/AuthHelper";
-import { KratosSession } from "../Authentication/AuthTypes";
-import create from "zustand";
+import { useEffect } from 'react';
+import { date } from 'zod';
+import create from 'zustand';
+import { GetCurrentSession } from '../Authentication/AuthHelper';
+import { KratosSession } from '../Authentication/AuthTypes';
 
+/** The session type stored in the zustand state */
 export interface AuthContextState {
-  expires_at?: string;
-  userId?: string;
-  isSignedIn: boolean;
-  logoutUrl?: string;
-  __rawSession?: KratosSession;
+    expires_at?: string;
+    userId?: string;
+    isSignedIn: boolean;
+    logoutUrl?: string;
+    __rawSession?: KratosSession;
 }
 
+/** Used to initialize the zustand store. Only contains an empty state, assumes no one is logged in */
 let defaultState: AuthContextState = {
-  expires_at: undefined,
-  userId: undefined,
-  isSignedIn: false,
-  logoutUrl: undefined,
-  __rawSession: undefined,
+    expires_at: undefined,
+    userId: undefined,
+    isSignedIn: false,
+    logoutUrl: undefined,
+    __rawSession: undefined,
 };
 
-export type AuthContextType = [
-  state: AuthContextState,
-  setState: (val: KratosSession) => void
-];
-
+/** zustand session store type */
 interface AuthStoreType {
-    state: AuthContextState, 
-    setRawState: (newState: AuthContextState) => void,
-    setKratosSession: (session: KratosSession) => void,
+    state: AuthContextState;
+    // setRawState: (newState: AuthContextState) => void;
+    setKratosSession: (session: KratosSession) => void;
 }
 
+/** The zustand store to hold session data */
 const useAuthStore = create<AuthStoreType>((set) => ({
-  state: defaultState,
-  setRawState: (newState) => set({ state: newState }),
-  setKratosSession: (session) => set({state: getStateFromSession(session)}),
+    state: defaultState,
+    // setRawState: (newState) => set({ state: newState }),
+    setKratosSession: (session) => set({ state: getStateFromSession(session) }),
 }));
 
+/** Helper function that transforms a KratosSession type to an AuthContextState type */
 function getStateFromSession(session: KratosSession): AuthContextState {
-  return {
-    expires_at: session.expires_at,
-    isSignedIn: session.active ?? false,
-    userId: session.id,
-    __rawSession: session,
-  };
+    return {
+        expires_at: session.expires_at,
+        isSignedIn: session.active ?? false,
+        userId: session.id,
+        __rawSession: session,
+    };
 }
 
-export function useAuthContext(skipCheckCurrentSession?: boolean): AuthContextType {
-  const [authState, setSession] = useAuthStore((store) => [store.state, store.setKratosSession]);
+// Global state (ik ik this is bad) used to throttle how many time the whoami endpoint
+// is called when components are being mounted
+let lastWhoAmICheck: number | undefined;
 
-  useEffect(() => {
-    if (!skipCheckCurrentSession && !isSessionActive(authState)) {
-      getCurrentSession(setSession, () => {
-        console.log("No user is logged in");
-      });
-    }
-  }, []);
+export type AuthContextType = [state: AuthContextState, setState: (val: KratosSession) => void];
 
-  return [authState, setSession];
+/**
+ * A hook that returns the session info, and a way to set the session from a KratosSession object
+ * @returns [session: AuthContextState, setSession: (val: KratosSession) => void];
+ */
+export function useAuthContext(): AuthContextType {
+    const [authState, setSession] = useAuthStore((store) => [store.state, store.setKratosSession]);
+
+    useEffect(() => {
+        console.log('last recorded val: ' + lastWhoAmICheck);
+        if (!isSessionActive(authState) && shouldCallWhoAmI(lastWhoAmICheck)) {
+            GetCurrentSession(setSession, () => {
+                console.log('No user is logged in');
+            });
+            console.log('date recorded: ' + Date.now());
+            lastWhoAmICheck = Date.now();
+        }
+    }, []);
+
+    return [authState, setSession];
 }
 
+/** Helper function to check if the current session (passed in the from the zustand store) is active */
 function isSessionActive(session: AuthContextState) {
-  if (!session.expires_at || !session.isSignedIn) {
-    return false;
-  }
+    if (!session.expires_at || !session.isSignedIn) {
+        return false;
+    }
 
-  if (Date.parse(session.expires_at) > Date.now()) {
-    return false;
-  }
+    if (Date.parse(session.expires_at) > Date.now()) {
+        return false;
+    }
 
-  return true;
+    return true;
+}
+
+// Helper function. Checks if lastWhoAmICheck is within 5 seconds.
+//  If yes, then it'll return false to indicate that we probably don't need to check it again.
+function shouldCallWhoAmI(lastWhoAmICheck?: number) {
+    if (!lastWhoAmICheck) {
+        return true;
+    }
+
+    const fiveSecondsInThePast = Date.now() - 5000; // time - 5000ms
+    if (fiveSecondsInThePast < lastWhoAmICheck) {
+        return false;
+    }
+
+    return true;
 }

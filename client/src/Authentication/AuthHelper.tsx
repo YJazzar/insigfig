@@ -1,5 +1,5 @@
 import Config from '../config';
-import { SignUpForm, KratosGenericError, FlowResponse, FlowSuccessComplete, KratosSession, LoginFormData, KratosUiText } from './AuthTypes';
+import { RegisterFormData, KratosGenericError, FlowResponse, FlowSuccessComplete, KratosSession, LoginFormData, KratosUiText } from './AuthTypes';
 
 // Step 0: Confirm you don't have a flow already. If you do, make sure it's valid and not expired yet
 export function ShouldGetNewFlow(currFlow?: FlowResponse): boolean {
@@ -92,7 +92,7 @@ export async function SubmitLogin(
 
 export async function SubmitRegistration(
     flowContext: FlowResponse,
-    user: SignUpForm
+    user: RegisterFormData
 ): Promise<{ ok?: FlowSuccessComplete; genericErr?: KratosGenericError; flowErr?: FlowResponse }> {
     const csrf_token = getCRSFToken(flowContext);
     if (!csrf_token) {
@@ -161,7 +161,7 @@ export function ParseKratosFlowError(flowError: FlowResponse): string[] {
     return arr;
 }
 
-export async function getCurrentSession(onSuccess: (_: KratosSession) => void, onFailure: (_: KratosGenericError) => void) {
+export async function GetCurrentSession(onSuccess: (_: KratosSession) => void, onFailure: (_: KratosGenericError) => void) {
     const url = Config.Kratos.authBaseAddress + Config.Kratos.whoAmIEP;
     let response = await fetch(url, {
         method: 'GET',

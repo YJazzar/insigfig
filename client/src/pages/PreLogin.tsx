@@ -12,12 +12,16 @@ import {
     SubmitLogin,
     SubmitRegistration,
 } from '../Authentication/AuthHelper';
-import { FlowResponse, LoginFormData } from '../Authentication/AuthTypes';
+import { FlowResponse, LoginFormData, RegisterFormData } from '../Authentication/AuthTypes';
 import { toast } from 'react-toastify';
 import { useAuthContext } from '../hooks/useAuth';
 
 type FormMode = 'login' | 'register';
 
+/**
+ * If there is no user logged in, this component will be rendered instead
+ * It's purpose is to render the Login or Sign Up/Register page appropriately
+ */
 export function PreLogin() {
     const [mode, setMode] = useState<FormMode>('login');
 
@@ -50,6 +54,7 @@ const LoginSchemaData = z.object({
     password: z.string().min(8),
 });
 
+/** The login form component. Contains all logic needed to actually login */
 function LoginForm() {
     const {
         register,
@@ -121,18 +126,13 @@ function LoginForm() {
     );
 }
 
-type RegisterFormData = {
-    email: string;
-    username: string;
-    password: string;
-};
-
 const RegisterSchemaData = z.object({
     email: z.string().email().min(5),
     username: z.string().min(5),
     password: z.string().min(8),
 });
 
+/** The Register form component. Contains all the logic needed to actually register a new account */
 function RegisterForm() {
     const {
         register,
