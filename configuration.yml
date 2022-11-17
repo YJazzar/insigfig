@@ -1,0 +1,24 @@
+
+use_fancy_json_logging: false # not implemented yet?? look for bunyun trace formatter or something
+dev_mode: true
+
+react_server: 
+  host: "127.0.0.1"
+  application_port: 3000
+
+rust_server: 
+  host: "127.0.0.1"
+  application_port: 5678
+
+database:
+  host: "127.0.0.1"
+  port: 49153 #5432
+  username: "postgres"
+  password: "postgres"
+  database_name: "postgres"
+  pool_size: 1
+
+blob_server:
+  address: '192.168.0.222:49155' # Assumed http
+  access_key: 'scc2070SJkgGWsxJ'
+  secret_key: 'dErtLT94YsxlxfY908Jw56NdYjLjycaq'
