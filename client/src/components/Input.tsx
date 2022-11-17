@@ -5,7 +5,7 @@ export interface InputProps extends React.DetailedHTMLProps<React.InputHTMLAttri
 }
 
 /**
- * Recommended to pass in the error object defined by react-hook-form
+ * A stylized version of the <input/> html component
  */
 const Input = React.forwardRef((props: InputProps, ref: ForwardedRef<HTMLInputElement>) => {
     const {children, className: passedClassNames, error, ...restProps } = props;

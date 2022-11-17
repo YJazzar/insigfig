@@ -36,7 +36,11 @@ const useAuthStore = create<AuthStoreType>((set) => ({
     setKratosSession: (session) => set({ state: getStateFromSession(session) }),
 }));
 
-/** Helper function that transforms a KratosSession type to an AuthContextState type */
+/**
+ * Helper function that transforms a KratosSession type to an AuthContextState type 
+ * @param session The Kratos Session we just got access to
+ * @returns the transformed auth context state
+ */
 function getStateFromSession(session: KratosSession): AuthContextState {
     return {
         expires_at: session.expires_at,
@@ -46,8 +50,10 @@ function getStateFromSession(session: KratosSession): AuthContextState {
     };
 }
 
-// Global state (ik ik this is bad) used to throttle how many time the whoami endpoint
-// is called when components are being mounted
+/**
+ * Global state (ik ik this is bad) used to throttle how many time the whoami endpoint
+ * is called when components are being mounted
+ */
 let lastWhoAmICheck: number | undefined;
 
 export type AuthContextType = [state: AuthContextState, setState: (val: KratosSession) => void];
@@ -73,8 +79,12 @@ export function useAuthContext(): AuthContextType {
     return [authState, setSession];
 }
 
-/** Helper function to check if the current session (passed in the from the zustand store) is active */
-function isSessionActive(session: AuthContextState) {
+/**
+ * Helper function to check if the current session (passed in the from the zustand store) is active
+ * @param session The current session stored in the zustand auth state
+ * @returns true/false 
+ */
+function isSessionActive(session: AuthContextState): boolean {
     if (!session.expires_at || !session.isSignedIn) {
         return false;
     }
@@ -86,8 +96,13 @@ function isSessionActive(session: AuthContextState) {
     return true;
 }
 
-// Helper function. Checks if lastWhoAmICheck is within 5 seconds.
-//  If yes, then it'll return false to indicate that we probably don't need to check it again.
+
+/**  
+ * Helper function. Checks if lastWhoAmICheck is within 5 seconds.
+ * If yes, then it'll return false to indicate that we probably don't need to check it again
+ * @param lastWhoAmICheck 
+ * @returns 
+ */
 function shouldCallWhoAmI(lastWhoAmICheck?: number) {
     if (!lastWhoAmICheck) {
         return true;
