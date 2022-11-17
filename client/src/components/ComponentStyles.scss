@@ -7,6 +7,7 @@
     color: $primary-text-color;
     border: none;
     padding: 0.5em;
+    margin: 0.5em;
     text-align: center;
     text-decoration: none;
     border-radius: $default-border-radius;
@@ -30,14 +31,16 @@
 
 // (Text) Input style
 .c_input {
-    border-radius: 0.5em;
+    border-radius: $default-border-radius;
     padding: 0.5em;
     margin: 0.5em;
     text-decoration: none;
     border: none;
+    color: $primary-color;
 }
 
 .c_input:active {
     border-color: $primary-color;
 
 }
+

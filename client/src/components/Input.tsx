@@ -38,7 +38,7 @@ const InputError = React.forwardRef((props: InputErrorProps, ref: ForwardedRef<H
 
     return (
         <span
-            className='primary-error transform transition-all duration-150 ease-out'
+            className='primary-error px-2'
             ref={ref}
             {...restProps}
         >

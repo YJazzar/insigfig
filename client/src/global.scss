@@ -1,9 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 @import './Theme.scss';
 
 html,
 body {
     padding: 0;
     margin: 0;
+    width: 100%;
+    height: 100%;
     font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans,
         Helvetica Neue, sans-serif;
     background: $primary-background-color;
@@ -24,6 +29,10 @@ span,
 code,
 label, div{
     color: $primary-text-color;
+}
+
+a {
+    color: $primary-color;
 }
 
 .primary-text {
