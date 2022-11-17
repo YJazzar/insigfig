@@ -1,4 +1,4 @@
-use rs_server::core::{config::{read_configuration, ApplicationConfig}, application::Application};
+use insigfig::core::{config::{read_configuration, ApplicationConfig}, application::Application};
 
 
 pub struct TestApp {

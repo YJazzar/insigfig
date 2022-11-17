@@ -7,11 +7,14 @@
 		"**/.svelte-kit": true
 	},
 	"cSpell.words": [
+		"actix",
 		"CRSF",
 		"Formik",
 		"hookform",
+		"insigfig",
 		"kratos",
 		"oryd",
+		"reqwest",
 		"toastify"
 	],
 

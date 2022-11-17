@@ -1,12 +1,9 @@
+use crate::core::config::{ApplicationConfig, ServerConfig};
+use crate::routers;
 use actix_cors::Cors;
-use actix_web::{
-    dev::{Server},
-    http, App, HttpServer,
-};
+use actix_web::{dev::Server, http, App, HttpServer};
 use std::net::TcpListener;
 use tracing_actix_web::TracingLogger;
-use crate::routers;
-use crate::{core::config::{ApplicationConfig, ServerConfig}};
 
 pub struct Application {
     _port: u16, // Stored here for the actual port the server gets bound to (should only be used for unit tests)
@@ -62,10 +59,10 @@ impl Application {
 
             // Setup middleware layers
             let mut app_factory = app_factory
-                .wrap(TracingLogger::default())
-                .wrap(Application::get_cors_middleware(&config.react_server));
+                .wrap(Application::get_cors_middleware(&config.react_server))
+                .wrap(TracingLogger::default());
             // .wrap(middleware::Logger::default())
-            
+
             // Register all our lovely routes
             let routers: Vec<routers::FunctionRouter> = routers::get_all_routes();
             for router in routers {
@@ -80,17 +77,16 @@ impl Application {
         Ok(server)
     }
 
-    /// Setups up the CORS policy 
+    /// Setups up the CORS policy
     fn get_cors_middleware(react_server: &ServerConfig) -> Cors {
         Cors::default()
             .allowed_origin(&Application::get_address(&react_server))
-            .allowed_methods(vec!["GET", "POST"])
+            .allowed_methods(vec!["GET", "POST", "PUT"])
             .allowed_headers(vec![http::header::AUTHORIZATION, http::header::ACCEPT])
             .allowed_header(http::header::CONTENT_TYPE)
+            .supports_credentials()
             .max_age(3600)
+        // Cors::permissive() // Use this if cors becomes a problem again
     }
 }
 
-/// TODO: include in the Application impl block:
-///
-pub struct ApplicationBaseUrl(pub String);

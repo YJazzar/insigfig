@@ -66,12 +66,10 @@ export function useAuthContext(): AuthContextType {
     const [authState, setSession] = useAuthStore((store) => [store.state, store.setKratosSession]);
 
     useEffect(() => {
-        console.log('last recorded val: ' + lastWhoAmICheck);
         if (!isSessionActive(authState) && shouldCallWhoAmI(lastWhoAmICheck)) {
             GetCurrentSession(setSession, () => {
                 console.log('No user is logged in');
             });
-            console.log('date recorded: ' + Date.now());
             lastWhoAmICheck = Date.now();
         }
     }, []);

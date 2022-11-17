@@ -1,5 +1,5 @@
 
-use rs_server::core::{config, application::Application, logger};
+use insigfig::core::{config, application::Application, logger};
 
 
 #[actix_web::main]

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuthContext } from './hooks/useAuth';
+import { Home } from './pages/home/Home';
 import { PreLogin } from './pages/PreLogin';
 
 function App() {
@@ -10,12 +11,7 @@ function App() {
   }
 
   return <>
-    Hello World;
-    <code style={{
-      whiteSpace: 'pre-wrap'
-    }}>
-      {JSON.stringify(session, null, 3)}
-    </code>
+    <Home/>
   </>
 }
 

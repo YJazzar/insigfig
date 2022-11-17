@@ -3,8 +3,8 @@ use_fancy_json_logging: false # not implemented yet?? look for bunyun trace form
 dev_mode: true
 
 react_server: 
-  host: "127.0.0.1"
-  application_port: 3000
+  host: "http://127.0.0.1"
+  application_port: 5173
 
 rust_server: 
   host: "127.0.0.1"

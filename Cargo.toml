@@ -1,5 +1,5 @@
 [package]
-name = "rs_server"
+name = "insigfig"
 version = "0.1.0"
 edition = "2021"
 
@@ -23,7 +23,7 @@ tracing-actix-web = "0.6"
 tracing-subscriber = { version = "0.3", features = ["registry", "env-filter"] }
 tracing-log = "0.1"
 log = "0.4"
-reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls", "blocking"] }
+reqwest = { version = "0.11", default-features = false, features = ["json", "rustls-tls", "blocking", "cookies"] }
 lazy_static = "1.4.0"
 config = "0.13.2"
 anyhow = "1.0.66"
