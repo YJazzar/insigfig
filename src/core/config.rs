@@ -77,7 +77,8 @@ fn read_configuration(randomize: bool) -> ApplicationConfig {
         .expect("Could not create a configuration builder for some reason");
 
     let config: Result<ApplicationConfig, config::ConfigError> = config.try_deserialize();
-    let mut config: ApplicationConfig = config.expect("Could not parse the configuration information");
+    let mut config: ApplicationConfig =
+        config.expect("Could not parse the configuration information");
 
     if randomize {
         config.database.database_name = Uuid::new_v4().to_string(); // Different database for each tests case

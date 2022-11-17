@@ -1,5 +1,7 @@
-use insigfig::core::{config::{get_configuration, ApplicationConfig}, application::Application};
-
+use insigfig::core::{
+    application::Application,
+    config::{get_configuration, ApplicationConfig},
+};
 
 pub struct TestApp {
     pub address: String,

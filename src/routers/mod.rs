@@ -1,4 +1,4 @@
-use actix_web::{web};
+use actix_web::web;
 
 mod base;
 mod user;
@@ -8,9 +8,5 @@ pub type FunctionRouter = fn(&mut web::ServiceConfig);
 
 // Plug all of our top level routers here.
 pub fn get_all_routes() -> Vec<FunctionRouter> {
-    vec![
-        base::base_router,
-        user::user_router
-    ]
+    vec![base::base_router, user::user_router]
 }
-

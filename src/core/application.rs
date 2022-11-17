@@ -1,9 +1,10 @@
+use crate::blob_server::BlobServer;
 use crate::core::config::{ApplicationConfig, ServerConfig};
 use crate::routers;
 use actix_cors::Cors;
 use actix_web::web::Data;
 use actix_web::{dev::Server, http, App, HttpServer};
-use aws_sdk_s3::{Client, Credentials, Config, Region, Endpoint};
+use aws_sdk_s3::{Client, Config, Credentials, Endpoint, Region};
 use std::net::TcpListener;
 use tracing_actix_web::TracingLogger;
 
@@ -55,9 +56,8 @@ impl Application {
         listener: TcpListener,
         config: ApplicationConfig,
     ) -> Result<Server, anyhow::Error> {
-
         // Create the connection to any databases needed
-        let minio_client = Data::new(Application::setup_min_io(config.blob_server.clone()).await);
+        let minio_client = Data::new(BlobServer::setup(config.blob_server.clone()).await);
 
         // Capture `connection` from the surrounding environment
         let server = HttpServer::new(move || {
@@ -99,25 +99,4 @@ impl Application {
             .max_age(3600)
         // Cors::permissive() // Use this if cors becomes a problem again
     }
-
-    /// Starts a connection to minio connection
-    /// 'access_key': 
-    async fn setup_min_io(settings: BlobServerSettings) -> Client {
-        let s3_uri = http::Uri::builder()
-            .scheme("http")
-            .authority(settings.address)
-            .path_and_query("/")
-            .build()
-            .expect("Could not construct the URL to S3/Minio");
-
-        let credentials = Credentials::new(settings.access_key, settings.secret_key, None, None, "");
-        let config = Config::builder()
-            .credentials_provider(credentials)
-            .region(Region::new("us-east-1"))
-            .endpoint_resolver(Endpoint::immutable(s3_uri))
-            .build();
-
-        Client::from_conf(config)
-    }
 }
-

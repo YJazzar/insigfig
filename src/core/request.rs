@@ -1,4 +1,7 @@
-use reqwest::{header::{self, HeaderMap}, Body, Client, Response, Error};
+use reqwest::{
+    header::{self, HeaderMap},
+    Body, Client, Error, Response,
+};
 
 lazy_static::lazy_static! {
     static ref REQ_CLIENT: Client = reqwest::Client::new();
@@ -17,10 +20,9 @@ pub async fn make_post_request<T: Into<Body>>(url: String, body: T) -> Result<Re
 }
 
 pub async fn make_get_request(url: String, headers: Option<HeaderMap>) -> Result<Response, Error> {
-
     let resolved_headers;
     if let Some(headers) = headers {
-        resolved_headers = headers; 
+        resolved_headers = headers;
     } else {
         resolved_headers = HeaderMap::new();
     }

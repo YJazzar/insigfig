@@ -3,15 +3,19 @@ use actix_web::{
     web::{self, Data},
     Error, HttpRequest, HttpResponse,
 };
-use aws_sdk_s3::Client;
 use serde_json::json;
 
-use crate::core::{
-    authentication::{self, KratosAdminMetadata, KratosIdentity},
-    config::get_configuration,
-    insigerror::InSigError,
-    insigsuccess::InSigSuccess,
-    request::{make_get_request, make_post_request},
+use crate::{
+    authentication::{
+        auth_types::{KratosAdminMetadata, KratosIdentity},
+        authenticator,
+    },
+    blob_server::BlobServer,
+    core::{
+        config::get_configuration,
+        request::{make_get_request, make_post_request},
+    },
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 
 pub fn user_router(configurator: &mut web::ServiceConfig) {
@@ -21,7 +25,7 @@ pub fn user_router(configurator: &mut web::ServiceConfig) {
 
 #[get("/user/whoami_test")]
 async fn whoami_test(req: HttpRequest) -> Result<HttpResponse, Error> {
-    let user = authentication::get_user(req).await;
+    let user = authenticator::get_user(req).await;
 
     if let Some(body) = user {
         let hmm = serde_json::to_value(&body);
@@ -36,11 +40,11 @@ async fn whoami_test(req: HttpRequest) -> Result<HttpResponse, Error> {
 #[post("/user/after_registration")]
 async fn after_registration(
     req: HttpRequest,
-    blob: Data<Client>,
+    blob: Data<BlobServer>,
 ) -> Result<InSigSuccess, InSigError> {
     tracing::info!("New user registration was reported. Checking if any resources should be initialized for them");
 
-    let user_session = match authentication::get_user(req).await {
+    let user_session = match authenticator::get_user(req).await {
         Some(user_found) => user_found,
         None => Err(InSigError::from_str(
             "The request did not have a valid user session attached",
@@ -60,16 +64,7 @@ async fn after_registration(
     }
 
     // Create the minio bucket for the user
-    let result = blob
-        .create_bucket()
-        .bucket(user_id.clone())
-        .send()
-        .await
-        .or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
-
-    let bucket_location = result
-        .location()
-        .ok_or_else(|| InSigError::from_str("Could not create a user bucket"))?;
+    let bucket_location = blob.create_user_buckets(&user_id).await?;
 
     // Update resource flag and send to kratos
     admin_metadata.resources_initialized = Some(true);
@@ -137,12 +132,9 @@ async fn update_user_admin_metadata(
         user_id
     );
 
-    // let metadata_str = serde_json::to_string(&new_metadata)
-    //     .or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
-
     let body = json!({
         "schema_id": user_identity.schema_id,
-        "state": user_identity.state, 
+        "state": user_identity.state,
         "traits": user_identity.traits,
         "metadata_admin": new_metadata
     });
