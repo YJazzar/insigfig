@@ -1,0 +1,43 @@
+@import '../Theme.scss';
+
+
+// Button component styles
+.c_button {
+    background: $primary-color;
+    color: $primary-text-color;
+    border: none;
+    padding: 0.5em;
+    text-align: center;
+    text-decoration: none;
+    border-radius: $default-border-radius;
+    transition: 0.2s;
+    display: inline-block;
+    border-style: none;
+    box-shadow: none;
+}
+
+.c_button:hover:enabled {
+    filter: brightness(120%);
+}
+
+.c_button:active:enabled {
+    filter: brightness(80%);
+}
+
+.c_button:disabled {
+    opacity: 75%;
+}
+
+// (Text) Input style
+.c_input {
+    border-radius: 0.5em;
+    padding: 0.5em;
+    margin: 0.5em;
+    text-decoration: none;
+    border: none;
+}
+
+.c_input:active {
+    border-color: $primary-color;
+
+}

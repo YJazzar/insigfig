@@ -1,0 +1,23 @@
+{
+	"files.exclude": {
+		"**/node_modules/": true,
+		"**/yarn.lock": true,
+		"**/bin": true,
+		"**/obj": true,
+		"**/.svelte-kit": true
+	},
+	"cSpell.words": [
+		"CRSF",
+		"Formik",
+		"kratos",
+		"oryd",
+		"toastify"
+	],
+
+	// Set the default
+	"editor.formatOnSave": false,
+	// Enable per-language
+	"[csharp]": {
+		"editor.formatOnSave": true
+	}
+}
