@@ -11,8 +11,8 @@ import {
     StartFlow,
     SubmitLogin,
     SubmitRegistration,
-} from '../Authentication/AuthHelper';
-import { FlowResponse, LoginFormData, RegisterFormData } from '../Authentication/AuthTypes';
+} from '../authentication/AuthHelper';
+import { FlowResponse, LoginFormData, RegisterFormData } from '../authentication/AuthTypes';
 import { toast } from 'react-toastify';
 import { useAuthContext } from '../hooks/useAuth';
 

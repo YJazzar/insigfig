@@ -5,7 +5,6 @@ interface FlowSuccessComplete {
     session: KratosSession;
 }
 
-
 // Data we expect the react form to have filled out
 interface RegisterFormData {
     username: string;
@@ -14,19 +13,30 @@ interface RegisterFormData {
 }
 
 interface LoginFormData {
-    username: string; 
+    username: string;
     password: string;
 }
 
 type AssuranceLevel = 'aal0' | 'aal1' | 'aal2' | 'aal3';
 
+/** 
+ * The Kratos Session received once a user successfully logs in or signs up 
+ * We can assume the user is logged in if we can get this object.
+ * */
 interface KratosSession {
     active?: boolean;
     authenticated_at?: string; //date time
     authentication_methods?: {
         aal: AssuranceLevel;
         completed_at: string;
-        method: 'link_recovery' | 'password' | 'totp' | 'oidc' | 'webauthn' | 'lookup_secret' | 'v0.6_legacy_session';
+        method:
+            | 'link_recovery'
+            | 'password'
+            | 'totp'
+            | 'oidc'
+            | 'webauthn'
+            | 'lookup_secret'
+            | 'v0.6_legacy_session';
     }[];
     authenticator_assurance_level: AssuranceLevel;
     expires_at: string; // Date time
@@ -59,16 +69,15 @@ interface KratosIdentity {
     updated_at: string;
     verifiable_addresses: {
         created_at: string; // date time
-        id: string; 
-        status: string; 
-        updated_at: string; // date time 
+        id: string;
+        status: string;
+        updated_at: string; // date time
         value: string; // the actual email
         verified: boolean; // date time
-        via: string; 
+        via: string;
     }[];
     issued_at: string; // date time
 }
-
 
 // Returned on 200 response from login and registration flow setup. Also sometimes returned as an error payload
 interface FlowResponse {
@@ -106,7 +115,7 @@ interface KratosUINode {
 interface KratosUiText {
     text: string; // Actual text to display
     context?: {
-        reason?: string;    
+        reason?: string;
     };
     id: number;
     type: string;
@@ -125,6 +134,4 @@ interface KratosGenericError {
     };
 }
 
-interface StartLogout {
-    
-}
+interface StartLogout {}

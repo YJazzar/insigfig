@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { date } from 'zod';
 import create from 'zustand';
-import { GetCurrentSession } from '../Authentication/AuthHelper';
-import { KratosSession } from '../Authentication/AuthTypes';
+import { GetCurrentSession } from '../authentication/AuthHelper';
+import { KratosSession } from '../authentication/AuthTypes';
 
 /** The session type stored in the zustand state */
 export interface AuthContextState {
