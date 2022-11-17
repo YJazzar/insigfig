@@ -1,9 +1,13 @@
 use crate::core::config::{ApplicationConfig, ServerConfig};
 use crate::routers;
 use actix_cors::Cors;
+use actix_web::web::Data;
 use actix_web::{dev::Server, http, App, HttpServer};
+use aws_sdk_s3::{Client, Credentials, Config, Region, Endpoint};
 use std::net::TcpListener;
 use tracing_actix_web::TracingLogger;
+
+use super::config::BlobServerSettings;
 
 pub struct Application {
     _port: u16, // Stored here for the actual port the server gets bound to (should only be used for unit tests)
@@ -51,11 +55,16 @@ impl Application {
         listener: TcpListener,
         config: ApplicationConfig,
     ) -> Result<Server, anyhow::Error> {
+
+        // Create the connection to any databases needed
+        let minio_client = Data::new(Application::setup_min_io(config.blob_server.clone()).await);
+
         // Capture `connection` from the surrounding environment
         let server = HttpServer::new(move || {
             let app_factory = App::new();
 
-            // TODO: set up DB pool to be used with web::Data<Pool> extractor
+            // Set up DB pool to be used with web::Data<Pool> extractor
+            let app_factory = app_factory.app_data(minio_client.clone());
 
             // Setup middleware layers
             let mut app_factory = app_factory
@@ -77,7 +86,9 @@ impl Application {
         Ok(server)
     }
 
-    /// Setups up the CORS policy
+    /**
+     * Sets up the CORS policy
+     */
     fn get_cors_middleware(react_server: &ServerConfig) -> Cors {
         Cors::default()
             .allowed_origin(&Application::get_address(&react_server))
@@ -87,6 +98,26 @@ impl Application {
             .supports_credentials()
             .max_age(3600)
         // Cors::permissive() // Use this if cors becomes a problem again
+    }
+
+    /// Starts a connection to minio connection
+    /// 'access_key': 
+    async fn setup_min_io(settings: BlobServerSettings) -> Client {
+        let s3_uri = http::Uri::builder()
+            .scheme("http")
+            .authority(settings.address)
+            .path_and_query("/")
+            .build()
+            .expect("Could not construct the URL to S3/Minio");
+
+        let credentials = Credentials::new(settings.access_key, settings.secret_key, None, None, "");
+        let config = Config::builder()
+            .credentials_provider(credentials)
+            .region(Region::new("us-east-1"))
+            .endpoint_resolver(Endpoint::immutable(s3_uri))
+            .build();
+
+        Client::from_conf(config)
     }
 }
 

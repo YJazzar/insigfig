@@ -21,5 +21,5 @@ pub fn setup_logger(use_fancy_json_logging: bool) {
         // set_global_default(subscriber).expect("Failed to set subscriber");
         println!("CAN'T USE FANCY JSON LOGGING YET. YOU NEED TO SET THAT UP FIRST.... Defaulting to env_logger instead.")
     }
-    env_logger::Builder::from_env(Env::default().default_filter_or("info")).init();
+    env_logger::Builder::from_env(Env::default().default_filter_or("debug")).init();
 }

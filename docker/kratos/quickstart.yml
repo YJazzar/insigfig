@@ -59,3 +59,6 @@ volumes:
   kratos-sqlite:
 
 # docker-compose -f quickstart.yml -f quickstart-standalone.yml up --build --force-recreate
+
+# apk add curl 
+# curl http://127.0.0.1:5678/health_check

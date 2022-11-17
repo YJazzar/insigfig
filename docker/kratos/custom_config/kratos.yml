@@ -63,19 +63,41 @@ selfservice:
     login:
       ui_url: http://127.0.0.1:4455/login
       lifespan: 10m
+      # after: 
+      #   hooks:
+      #     - hook: web_hook
+      #       config:
+      #         url: http://127.0.0.1:5678/user/after_registration
+      #         method: POST
+      #         body: file:///etc/config/kratos/after_reg_hook.jsonnet
+      #         auth:
+      #           type: api_key
+      #           config:
+      #             name: Authorization
+      #             value: "sdfsdfds"
+      #             in: header # alternatively "cookie"
+ 
 
     registration:
       lifespan: 10m
       ui_url: http://127.0.0.1:4455/registration
       after:
-        # hooks:
-        #   - hook: web_hook
-        #     config: 
-        #       url: http://127.0.0.1:5678/user/after_registration
-        #       method: POST
-        #       body: file:///etc/config/kratos/after_reg_hook.jsonnet
-        #       response: 
-        #         ignore: true
+      # Later, move the /after_registration request to actually be called through here rather then the client
+      # Right now, this hook isn't working because I can't figure out how to configure docker the right way
+      # As a future reminder, the error being thrown within the container is a 'connection refused' because the localhost 
+      # port isn't accessible from within the docker container
+      #   hooks:
+      #     - hook: web_hook
+      #       config:
+      #         url: http://127.0.0.1:5678/user/after_registration
+      #         method: POST
+      #         body: file:///etc/config/kratos/after_reg_hook.jsonnet
+      #         auth:
+      #           type: api_key
+      #           config:
+      #             name: Authorization
+      #             value: "sdfsdfds"
+      #             in: header # alternatively "cookie"
         password:
           hooks:
             - hook: session

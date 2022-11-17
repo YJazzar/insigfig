@@ -1,4 +1,5 @@
 import Config from '../config';
+import { useGetRequest, usePostRequest } from '../hooks/useEndpoint';
 import { RegisterFormData, KratosGenericError, FlowResponse, FlowSuccessComplete, KratosSession, LoginFormData, KratosUiText } from './AuthTypes';
 
 // Step 0: Confirm you don't have a flow already. If you do, make sure it's valid and not expired yet
@@ -144,6 +145,8 @@ export async function SubmitRegistration(
         });
 
         if (response.ok) {
+            // Run any post registration hooks here (TODO: move this to a kratos 'after' hook)
+            await runPostRegistrationHooks();
             return { ok: await response.json() };
         }
 
@@ -260,4 +263,10 @@ function getCRSFToken(flowContext: FlowResponse): string | undefined {
 // Helper function to translate a generic error to just a string
 function getKratosErrorMessage(error: KratosGenericError): string {
     return error.error.message;
+}
+
+async function runPostRegistrationHooks() {
+    console.log("running post registration hooks");
+    const request = await usePostRequest('/user/after_registration')();
+    console.log(request);
 }

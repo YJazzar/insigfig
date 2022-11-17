@@ -11,8 +11,11 @@
 		"CRSF",
 		"Formik",
 		"hookform",
+		"insigerror",
 		"insigfig",
+		"insigsuccess",
 		"kratos",
+		"minio",
 		"oryd",
 		"reqwest",
 		"toastify"

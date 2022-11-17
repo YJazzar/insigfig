@@ -19,9 +19,9 @@ database:
   pool_size: 1
 
 blob_server:
-  address: '192.168.0.222:49155' # Assumed http
-  access_key: 'scc2070SJkgGWsxJ'
-  secret_key: 'dErtLT94YsxlxfY908Jw56NdYjLjycaq'
+  address: '127.0.0.1:9000' # http is assumed
+  access_key: 'woTQPQUPS3CyMrUO'
+  secret_key: 'UlcQdg0Fzg2oGDqKIOm8v6dgyJkyPKfk'
 
 kratos: 
   admin_address: 'http://127.0.0.1:4434'
