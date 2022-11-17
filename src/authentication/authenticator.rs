@@ -1,7 +1,7 @@
 use actix_web::HttpRequest;
 use reqwest::header::{self};
 
-use crate::{core::config::get_configuration, utils::request::RequestHelper};
+use crate::{core::config::get_configuration, utils::request_helper::RequestHelper};
 
 use super::auth_types::WhoAmI;
 

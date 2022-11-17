@@ -3,7 +3,7 @@ use serde_json::json;
 use crate::{
     authentication::auth_types::KratosIdentity,
     core::config::get_configuration,
-    utils::{insigerror::InSigError, request::RequestHelper},
+    utils::{insigerror::InSigError, request_helper::RequestHelper},
 };
 
 use super::auth_types::KratosAdminMetadata;
