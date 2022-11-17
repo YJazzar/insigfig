@@ -4,7 +4,7 @@ use reqwest::header::{self};
 use crate::{core::config::get_configuration, utils::request::RequestHelper};
 
 use super::auth_types::WhoAmI;
-//yousufjazzar@Yousufs-MacBook-Pro.local
+
 const KRATOS_COOKIE: &'static str = "ory_kratos_session";
 
 pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
