@@ -7,6 +7,7 @@ pub struct ApplicationConfig {
     pub rust_server: ServerConfig,
     pub database: DatabaseSettings,
     pub blob_server: BlobServerSettings,
+    pub kratos: KratosSettings,
     pub use_fancy_json_logging: bool,
     pub dev_mode: Option<bool>,
 }
@@ -34,6 +35,12 @@ pub struct BlobServerSettings {
     pub secret_key: String, // TODO: Turn this into a Secret object (dep: `secrecy = { version = "0.8", features = ["serde"] `)
 }
 
+#[derive(Debug, serde::Deserialize, Clone)]
+pub struct KratosSettings {
+    pub public_address: String,
+    pub admin_address: String,
+}
+
 // Helper function to generate the database connection string.
 impl DatabaseSettings {
     pub fn get_connection_string(&self, exclude_db_name: bool) -> String {
@@ -51,9 +58,10 @@ impl DatabaseSettings {
     }
 }
 
-// lazy_static! {
-//     static ref CONFIGURATION: Arc<ApplicationConfig> = Arc::new(read_configuration(false));
-// }
+lazy_static::lazy_static! {
+    static ref CONFIGURATION: ApplicationConfig = read_configuration(false);
+    static ref CONFIGURATION_RAND: ApplicationConfig = read_configuration(true);
+}
 
 // // Gets a reference to the global configuration
 // pub fn get_configuration() -> Arc<ApplicationConfig> {
@@ -62,7 +70,7 @@ impl DatabaseSettings {
 
 /// Reads in the config file.
 /// * `randomize`: randomizes the SQL's db's name and the HTTP server's port (TODO: use this for unit tests)
-pub fn read_configuration(randomize: bool) -> ApplicationConfig {
+fn read_configuration(randomize: bool) -> ApplicationConfig {
     let builder = Config::builder().add_source(File::new("configuration", FileFormat::Yaml));
     let config = builder
         .build()
@@ -77,4 +85,12 @@ pub fn read_configuration(randomize: bool) -> ApplicationConfig {
     }
 
     config
+}
+
+pub fn get_configuration(randomize: bool) -> ApplicationConfig {
+    if randomize {
+        return CONFIGURATION_RAND.clone();
+    }
+
+    return CONFIGURATION.clone();
 }

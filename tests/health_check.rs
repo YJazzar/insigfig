@@ -51,7 +51,7 @@ async fn health_check_works() {
 
 #[test]
 fn test_get_config() {
-    let result = insigfig::core::config::read_configuration(true);
+    let result = insigfig::core::config::get_configuration(true);
     assert!(!result.database.get_connection_string(false).is_empty());
     assert_ne!(!result.rust_server.application_port, 0);
 }

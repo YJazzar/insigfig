@@ -22,3 +22,7 @@ blob_server:
   address: '192.168.0.222:49155' # Assumed http
   access_key: 'scc2070SJkgGWsxJ'
   secret_key: 'dErtLT94YsxlxfY908Jw56NdYjLjycaq'
+
+kratos: 
+  admin_address: 'http://127.0.0.1:4434'
+  public_address: 'http://127.0.0.1:4433'

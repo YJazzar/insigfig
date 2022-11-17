@@ -1,4 +1,4 @@
-use insigfig::core::{config::{read_configuration, ApplicationConfig}, application::Application};
+use insigfig::core::{config::{get_configuration, ApplicationConfig}, application::Application};
 
 
 pub struct TestApp {
@@ -11,7 +11,7 @@ impl TestApp {}
 
 pub async fn spawn_app() -> TestApp {
     // Randomize configuration to ensure tests isolation
-    let configuration = read_configuration(true).clone();
+    let configuration = get_configuration(true).clone();
 
     // Create and migrate the database
     // create_database(&configuration.database).await;

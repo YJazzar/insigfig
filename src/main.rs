@@ -5,7 +5,7 @@ use insigfig::core::{config, application::Application, logger};
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
 
-    let config_settings = config::read_configuration(false);
+    let config_settings = config::get_configuration(false);
 
     logger::setup_logger(config_settings.use_fancy_json_logging);
 
