@@ -1,5 +1,18 @@
 import Config from '../config';
-import { SignUpForm, KratosGenericError, FlowResponse, FlowSuccessComplete, KratosSession } from './AuthTypes';
+import { SignUpForm, KratosGenericError, FlowResponse, FlowSuccessComplete, KratosSession, LoginFormData, KratosUiText } from './AuthTypes';
+
+// Step 0: Confirm you don't have a flow already. If you do, make sure it's valid and not expired yet
+export function ShouldGetNewFlow(currFlow?: FlowResponse): boolean {
+    if (currFlow && currFlow.id) {
+        // If the flow is not expired, return false because there is no need to get a new flow
+        if (Date.now() < Date.parse(currFlow.expires_at)) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 
 // Step 1: Start the login flow
 export async function StartFlow(type: 'login' | 'registration'): Promise<FlowResponse> {
@@ -29,7 +42,7 @@ export async function StartFlow(type: 'login' | 'registration'): Promise<FlowRes
 // Step 2: Use the login flow to login
 export async function SubmitLogin(
     flowContext: FlowResponse,
-    user: SignUpForm
+    user: LoginFormData
 ): Promise<{ ok?: FlowSuccessComplete; genericErr?: KratosGenericError; flowErr?: FlowResponse }> {
     const csrf_token = getCRSFToken(flowContext);
     if (!csrf_token) {
@@ -136,6 +149,16 @@ function getCRSFToken(flowContext: FlowResponse): string | undefined {
 
 function getKratosErrorMessage(error: KratosGenericError) {
     return error.error.message;
+}
+
+function ParseMessageObj(messages: KratosUiText[]): string[] {
+    return messages.map(msg =>msg.context?.reason ?? msg.text);
+}
+
+export function ParseKratosFlowError(flowError: FlowResponse): string[] {
+    let arr = ParseMessageObj(flowError.ui.messages ?? []);
+    arr.push(...flowError.ui.nodes.flatMap((node) => ParseMessageObj(node.messages)))
+    return arr;
 }
 
 export async function getCurrentSession(onSuccess: (_: KratosSession) => void, onFailure: (_: KratosGenericError) => void) {

@@ -13,6 +13,11 @@ interface SignUpForm {
     email: string;
 }
 
+interface LoginFormData {
+    username: string; 
+    password: string;
+}
+
 type AssuranceLevel = 'aal0' | 'aal1' | 'aal2' | 'aal3';
 
 interface KratosSession {
@@ -86,7 +91,7 @@ interface KratosUIDef {
     action: string; // The URL to submit the form to
     method: 'POST'; // Maybe there are other methods, but this is what we'll be using it for
 
-    messages?: [];
+    messages?: KratosUiText[];
     nodes: KratosUINode[];
 }
 
