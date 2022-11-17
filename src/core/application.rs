@@ -4,11 +4,8 @@ use crate::routers;
 use actix_cors::Cors;
 use actix_web::web::Data;
 use actix_web::{dev::Server, http, App, HttpServer};
-use aws_sdk_s3::{Client, Config, Credentials, Endpoint, Region};
 use std::net::TcpListener;
 use tracing_actix_web::TracingLogger;
-
-use super::config::BlobServerSettings;
 
 pub struct Application {
     _port: u16, // Stored here for the actual port the server gets bound to (should only be used for unit tests)
@@ -18,9 +15,7 @@ pub struct Application {
 impl Application {
     /// Used to setup the actix web server based on the configuration options passed in
     pub async fn build(config: ApplicationConfig) -> Result<Self, anyhow::Error> {
-        // TODO: Create connections to databases here and pass them to create_server
-
-        // Setup the server's address and port by aquiring a port if needed
+        // Setup the server's address and port by acquiring a port if needed
         let address = Application::get_address(&config.rust_server);
         let listener = TcpListener::bind(&address)?;
         let port = listener.local_addr().unwrap().port();

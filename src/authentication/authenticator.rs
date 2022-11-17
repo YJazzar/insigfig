@@ -1,7 +1,7 @@
 use actix_web::HttpRequest;
 use reqwest::header::{self};
 
-use crate::core::{config::get_configuration, request::make_get_request};
+use crate::{core::config::get_configuration, utils::request::RequestHelper};
 
 use super::auth_types::WhoAmI;
 
@@ -30,7 +30,7 @@ pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
         "{:}/sessions/whoami",
         get_configuration(false).kratos.public_address
     );
-    let response = match make_get_request(kratos_url, Some(request_headers)).await {
+    let response = match RequestHelper::make_get_request(kratos_url, Some(request_headers)).await {
         Ok(res) => res,
         Err(_) => {
             tracing::error!("Could not request /sessions/whoami from Kratos");
