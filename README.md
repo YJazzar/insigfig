@@ -11,3 +11,7 @@
 # Starting dev processes: 
 - react:    cd client           ;   yarn dev
 - kratos:   cd docker/kratos    ;   docker compose -f quickstart.yml up --build --force-recreate
+
+
+# Helpful setup: 
+Auto-formatting xcode files: https://luisramos.dev/xcode-format-and-save

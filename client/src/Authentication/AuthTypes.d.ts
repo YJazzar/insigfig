@@ -7,7 +7,7 @@ interface FlowSuccessComplete {
 
 // Data we expect the react form to have filled out
 interface RegisterFormData {
-    username: string;
+    username: string; 
     password: string;
     email: string;
 }
