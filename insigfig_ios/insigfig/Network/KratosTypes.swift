@@ -86,7 +86,7 @@ struct KratosRegistrationRequestBody: Decodable, Encodable {
 struct KratosUIDef: Decodable {
     let action: String
     let method: String // = "POST"
-//    let messages: [KratosUiText]?
+    let messages: [KratosUiText]?
     let nodes: [KratosUINode]
 }
 

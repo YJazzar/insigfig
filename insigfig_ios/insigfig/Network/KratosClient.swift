@@ -68,11 +68,11 @@ class KratosClient: ObservableObject {
             let (data, _) = try await URLSession.shared.data(for: request)
             if let flowResponse = try? JSONDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow response: ")
-                print(flowResponse)
+//                print(flowResponse)
                 self.errorMessages = self.extractFlowErrors(response: flowResponse)
             } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received: ")
-                print(session)
+//                print(session)
                 KratosClient.session_token = session.session_token
                 KratosClient.identity = session.session.identity
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
@@ -82,7 +82,7 @@ class KratosClient: ObservableObject {
             } else {
                 NSLog("Invalid Response")
                 let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
-                print(outputStr)
+//                print(outputStr)
             }
         } catch {
             print("HTTP Request Failed \(error)")
@@ -98,6 +98,8 @@ class KratosClient: ObservableObject {
         if !self.shouldGetNewFlow(), let acft = self.activeFlowType, acft == flowType {
             return true
         }
+
+        NSLog("refreshing flow")
 
         var url = KratosClient.kratosUrl
         if flowType == .login {
@@ -116,12 +118,12 @@ class KratosClient: ObservableObject {
 
             NSLog("response object: ")
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "could not parse body") as String
-            print(outputStr)
-            print(response)
+//            print(outputStr)
+//            print(response)
 
             if let flowResponse = try? JSONDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow Response received: ")
-                print(flowResponse)
+//                print(flowResponse)
                 self.activeFlow = flowResponse
                 self.activeFlowType = flowType
                 return true
@@ -141,7 +143,7 @@ class KratosClient: ObservableObject {
     }
 
     private func extractFlowErrors(response: FlowResponse) -> [String] {
-        let r: [String] = response.ui.nodes.flatMap { node in
+        var errorMessages: [String] = response.ui.nodes.flatMap { node in
             if let messages = node.messages {
                 return messages.compactMap { msg in
                     msg.text
@@ -149,18 +151,28 @@ class KratosClient: ObservableObject {
             }
             return []
         }
-        print("Error messages: \(r)")
-        return r;
+//        response.ui.messages TODO: Get the ui.messages object, and format this as a popup. Format the node messages to be errors displayed under the entry fields
+        return errorMessages
     }
 
     private func shouldGetNewFlow() -> Bool {
-//        guard let flow = activeFlow else { return true }
-        return true
-//        if flow.id != "" {
-//            let dateFormatter = DateFormatter()
-//              dateFormatter.locale = Locale(identifier: "en_US_POSIX") // set locale to reliable US_POSIX
-//              dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ssZ"
-//              let date = dateFormatter.date(from:isoDate)!
-//        }
+        guard let flow = activeFlow else { return true }
+        guard flow.id != "" else { return true }
+
+        let flowDate = KratosClient.getDate(flow.expires_at)
+        let now = Date()
+        let n2 = now.timeIntervalSinceReferenceDate
+        let fd2 = flowDate.timeIntervalSinceReferenceDate
+        if now.timeIntervalSinceReferenceDate > flowDate.timeIntervalSinceReferenceDate { return true }
+
+        return false
+    }
+
+    private static func getDate(_ dateStr: String) -> Date {
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX") // set locale to reliable US_POSIX
+        dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSZ"
+        let date = dateFormatter.date(from: dateStr)!
+        return date
     }
 }
