@@ -12,6 +12,21 @@ enum WorkflowType: String {
     case login = "Login"
 }
 
+/**
+ * When an error is returned from kratos, it will be parsed into this enum where the calling view can use to display error messages
+ */
+enum FieldValidationErrorType: String {
+    case email = "traits.email"
+    case username = "traits.username"
+    case password
+    case root // Used for "general" errors that are generic to the view, and not to a specific field
+}
+
+struct FieldValidationErrors {
+    let type: FieldValidationErrorType
+    let errors: [String]
+}
+
 class KratosClient: ObservableObject {
     static let kratosUrl = "http://127.0.0.1:4433"
 
@@ -20,9 +35,9 @@ class KratosClient: ObservableObject {
 
     var activeFlow: FlowResponse?
     var activeFlowType: WorkflowType?
-    var errorString: String?
 
-    var errorMessages: [String]?
+    @Published
+    var errorMessages: [FieldValidationErrors] = []
 
     func signIn(_ username: String, _ password: String) async {
         guard let url = URL(string: KratosClient.kratosUrl + "/sessions/whoami") else { return }
@@ -37,10 +52,8 @@ class KratosClient: ObservableObject {
                 NSLog("Session received: ")
                 print(session)
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
-                NSLog("Kratos Error received: ")
-                print(sessionErr)
-                self.errorString = sessionErr.error.message
-
+                NSLog("Kratos Error received")
+                await self.extractKratosSessionError(response: sessionErr)
             } else {
                 NSLog("Invalid Response")
                 let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
@@ -48,7 +61,6 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
-            self.errorString = "could not fetch"
         }
     }
 
@@ -66,27 +78,26 @@ class KratosClient: ObservableObject {
             request.httpBody = try? JSONEncoder().encode(body)
 
             let (data, _) = try await URLSession.shared.data(for: request)
+            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
+            print(outputStr)
             if let flowResponse = try? JSONDecoder().decode(FlowResponse.self, from: data) {
-                NSLog("Flow response: ")
-//                print(flowResponse)
-                self.errorMessages = self.extractFlowErrors(response: flowResponse)
+                NSLog("Flow response")
+                await self.extractFlowErrors(response: flowResponse)
             } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
-                NSLog("Session received: ")
-//                print(session)
+                NSLog("Session received")
                 KratosClient.session_token = session.session_token
                 KratosClient.identity = session.session.identity
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
-                NSLog("Kratos Error received: ")
-                print(sessionErr)
-                self.errorString = sessionErr.error.message
+                NSLog("Kratos Error received")
+                await self.extractKratosSessionError(response: sessionErr)
             } else {
                 NSLog("Invalid Response")
-                let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
+//                let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
 //                print(outputStr)
             }
         } catch {
             print("HTTP Request Failed \(error)")
-            self.errorString = "could not fetch"
+//            self.errorString = "could not fetch"
         }
     }
 
@@ -114,23 +125,16 @@ class KratosClient: ObservableObject {
         request.httpMethod = "GET"
 
         do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-
-            NSLog("response object: ")
-            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "could not parse body") as String
-//            print(outputStr)
-//            print(response)
-
+            let (data, _) = try await URLSession.shared.data(from: url)
             if let flowResponse = try? JSONDecoder().decode(FlowResponse.self, from: data) {
-                NSLog("Flow Response received: ")
-//                print(flowResponse)
+                NSLog("Flow Response received")
                 self.activeFlow = flowResponse
                 self.activeFlowType = flowType
                 return true
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
-                NSLog("Kratos Error received: ")
+                NSLog("Kratos Error received")
                 print(sessionErr)
-
+                await self.extractKratosSessionError(response: sessionErr)
             } else {
                 NSLog("Invalid Response")
                 let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "could not parse body") as String
@@ -142,17 +146,41 @@ class KratosClient: ObservableObject {
         return false
     }
 
-    private func extractFlowErrors(response: FlowResponse) -> [String] {
-        var errorMessages: [String] = response.ui.nodes.flatMap { node in
-            if let messages = node.messages {
-                return messages.compactMap { msg in
-                    msg.text
+    private func extractFlowErrors(response: FlowResponse) async {
+        // Get all errors for the UI elements we're interested in
+        var errorMessages: [FieldValidationErrors] = response.ui.nodes.compactMap { node in
+            // Get the field that this node is referencing
+            if let type = FieldValidationErrorType(rawValue: node.attributes.name) {
+                // Extract all the messages attached
+                if let messages = node.messages {
+                    let errArr = messages.compactMap { msg in
+                        msg.text
+                    }
+                    return FieldValidationErrors(type: type, errors: errArr)
                 }
             }
-            return []
+
+            return nil
         }
-//        response.ui.messages TODO: Get the ui.messages object, and format this as a popup. Format the node messages to be errors displayed under the entry fields
-        return errorMessages
+
+        // Add the error message related to the overall UI
+        if let rootErrorMsgs = response.ui.messages?.compactMap({ msg in
+            msg.text
+        }) {
+            errorMessages.append(FieldValidationErrors(type: .root, errors: rootErrorMsgs))
+        }
+
+        await MainActor.run { [errorMessages] in
+            self.errorMessages = errorMessages
+        }
+    }
+
+    /** Parses a KratosSessionError and returns the validation struct */
+    private func extractKratosSessionError(response: KratosSessionError) async {
+        let errorMessage = FieldValidationErrors(type: .root, errors: [response.error.message])
+        await MainActor.run { [errorMessage] in
+            self.errorMessages = [errorMessage]
+        }
     }
 
     private func shouldGetNewFlow() -> Bool {

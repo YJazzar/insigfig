@@ -27,10 +27,13 @@ struct LoginView: View {
                 Section {
                     // Create the three textfields
                     if workflow == .register {
-                        createTextField("Email", $email)
+                        createTextField("Email", $email, .email)
                     }
-                    createTextField("Username", $username)
-                    createTextField("Password", $password)
+                    createTextField("Username", $username, .username)
+
+                    createTextField("Password", $password, .password)
+
+                    getTextError(.root)
 
                     VStack(spacing: 10) {
                         Button(action: formSubmit, label: {
@@ -51,14 +54,32 @@ struct LoginView: View {
         }
     }
 
-    func createTextField(_ ghostText: String, _ stateBinding: Binding<String>) -> some View {
-        return TextField(
-            ghostText,
-            text: stateBinding
-        )
-        .textInputAutocapitalization(.never)
-        .disableAutocorrection(true)
-        .border(.secondary)
+    func createTextField(_ ghostText: String, _ stateBinding: Binding<String>, _ type: FieldValidationErrorType) -> some View {
+        return VStack {
+            TextField(
+                ghostText,
+                text: stateBinding
+            )
+            .textInputAutocapitalization(.never)
+            .disableAutocorrection(true)
+            .border(.secondary)
+
+            getTextError(type)
+        }
+    }
+
+    func getTextError(_ type: FieldValidationErrorType) -> some View {
+        return Group {
+            if let errorMsg = self.kratosClient.errorMessages.first(where: { $0.type == type }) {
+                ForEach(errorMsg.errors, id: \.self) {
+                    msg in
+                    Text(msg).fontWeight(.light)
+                        .font(.footnote)
+                        .foregroundColor(Color.red)
+                        .listRowSeparator(.hidden)
+                }
+            }
+        }
     }
 
     func formSubmit() {
@@ -70,17 +91,17 @@ struct LoginView: View {
             if self.workflow == .register {
                 await self.kratosClient.register(self.email, self.username, self.password)
             }
-            await MainActor.run {
-                if let err = kratosClient.errorString {
-                    self.errorMsg = "Error: " + err
-                    NSLog("errorMsg set to \(errorMsg)")
-                } else if let err = kratosClient.errorMessages {
-                    self.errorMsg = "Error: \(err)"
-                    NSLog("errorMsg set to \(errorMsg)")
-                } else {
-                    self.errorMsg = KratosClient.session_token ?? "No token found"
-                }
-            }
+//            await MainActor.run {
+//                if let err = kratosClient.errorString {
+//                    self.errorMsg = "Error: " + err
+//                    NSLog("errorMsg set to \(errorMsg)")
+//                } else if let err = kratosClient.errorMessages {
+//                    self.errorMsg = "Error: \(err)"
+//                    NSLog("errorMsg set to \(errorMsg)")
+//                } else {
+//                    self.errorMsg = KratosClient.session_token ?? "No token found"
+//                }
+//            }
         }
     }
 
