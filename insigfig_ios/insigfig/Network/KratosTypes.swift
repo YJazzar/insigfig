@@ -83,6 +83,13 @@ struct KratosRegistrationRequestBody: Decodable, Encodable {
     let traits: KratosTraits
 }
 
+struct KratosLoginRequestBody: Decodable, Encodable {
+    let csrf_token: String
+    let method: AuthMethodTypes
+    let password: String
+    let identifier: String
+}
+
 struct KratosUIDef: Decodable {
     let action: String
     let method: String // = "POST"

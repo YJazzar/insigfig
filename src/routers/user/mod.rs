@@ -52,9 +52,9 @@ async fn after_registration(
     // Return early if resources have already been initialized for the user
     if let Some(resources_status) = admin_metadata.resources_initialized {
         if resources_status {
-            Err(InSigError::from_msg(
+            return Ok(InSigSuccess::new(
                 "User already has their resources initialized".to_string(),
-            ))?;
+            ));
         }
     }
 

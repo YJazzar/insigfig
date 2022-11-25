@@ -6,25 +6,34 @@ use crate::{core::config::get_configuration, utils::request_helper::RequestHelpe
 use super::auth_types::WhoAmI;
 
 const KRATOS_COOKIE: &'static str = "ory_kratos_session";
+const KRATOS_SESSION_TOKEN: &'static str = "x-session-token";
 
 pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
-    // Get the cookie as a string
-    let cookie = req.cookie(KRATOS_COOKIE);
-    if cookie.is_none() {
-        return None;
-    }
-    let cookie = cookie.unwrap(); // Safe because we checked it's not a None
-    let cookie = format!("{:}={:}", KRATOS_COOKIE, cookie.value());
-
-    // Construct the cookie header struct
-    let cookie_header = header::HeaderValue::from_str(&cookie);
-    if let Err(_e) = cookie_header {
-        return None;
-    }
-    let cookie_header = cookie_header.unwrap(); // Safe because we checked it's not a None
+    let (from_cookie, session_token) = get_session_token(&req);
+    let session_token = match session_token {
+        Some(val) => val,
+        None => return None,
+    };
+    let cookie_or_header_val = if from_cookie {
+        format!("{:}={:}", KRATOS_COOKIE, session_token)
+    } else {
+        String::from(session_token)
+    };
 
     let mut request_headers = header::HeaderMap::new();
-    request_headers.insert(header::COOKIE, cookie_header);
+
+    // Construct the cookie header struct
+    let header_val = header::HeaderValue::from_str(&cookie_or_header_val);
+    if let Err(_e) = header_val {
+        return None;
+    }
+    let header_val = header_val.unwrap(); // Safe because we checked it's not a None
+
+    if from_cookie {
+        request_headers.insert(header::COOKIE, header_val);
+    } else {
+        request_headers.insert(KRATOS_SESSION_TOKEN, header_val);
+    }
 
     let kratos_url = format!(
         "{:}/sessions/whoami",
@@ -42,6 +51,7 @@ pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
         Ok(contents) => contents,
         _ => return None,
     };
+    println!("{:#?}", body);
 
     let typed_body: Result<WhoAmI, serde_json::Error> = serde_json::from_str(&body);
     let user_info = match typed_body.ok() {
@@ -53,4 +63,23 @@ pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
     };
 
     Some(user_info)
+}
+
+/// Returns a tuple `(from_cookie, session_token)` 
+/// `from_cookie`: If the session token was extracted from the request's cookies. False if found in headers instead
+/// `session_token`: The Kratos token
+fn get_session_token(req: &HttpRequest) -> (bool, Option<String>) {
+    // Check if the session was passed in using a cookie
+    if let Some(found_cookie) = req.cookie(KRATOS_COOKIE) {
+        return (true, Some(found_cookie.value().to_owned()));
+    }
+
+    // Check if it was passed in a header instead
+    if let Some(found_header) = req.headers().get(KRATOS_SESSION_TOKEN) {
+        if let Some(token) = found_header.to_str().ok() {
+            return (false, Some(token.to_owned()));
+        }
+    }
+
+    return (false, None);
 }

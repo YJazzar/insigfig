@@ -17,9 +17,12 @@ struct LoginView: View {
     @State private var password: String = ""
     @State private var workflow: WorkflowType = .login
     @State private var errorMsg: String = ""
+    @State private var isLoading: Bool = false
 
     @StateObject
     var kratosClient: KratosClient = .init()
+
+    @Binding var isSignedIn: Bool
 
     var body: some View {
         NavigationView {
@@ -37,19 +40,23 @@ struct LoginView: View {
 
                     VStack(spacing: 10) {
                         Button(action: formSubmit, label: {
-                            Text(workflow.rawValue)
-                                .frame(maxWidth: .infinity)
+                            if isLoading {
+                                ProgressView().frame(maxWidth: .infinity)
+                            } else {
+                                Text(workflow.rawValue)
+                                    .frame(maxWidth: .infinity)
+                            }
                         })
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.borderedProminent).disabled(self.isLoading)
 
                         Button(action: switchWorkflow, label: {
                             Text(getOppositeWorkflow(workflow).rawValue + " instead").frame(maxWidth: .infinity)
-                        }).buttonStyle(.borderless)
+
+                        }).buttonStyle(.borderless).disabled(self.isLoading)
+
+                        getTextError(.root)
                     }
                 }
-
-                Text(errorMsg)
-                    .frame(maxWidth: .infinity)
             }
         }
     }
@@ -84,24 +91,24 @@ struct LoginView: View {
 
     func formSubmit() {
         NSLog("Submit pressed")
+        self.isLoading = true
         Task {
             if self.workflow == .login {
                 await self.kratosClient.signIn(self.username, self.password)
             }
+
             if self.workflow == .register {
-                await self.kratosClient.register(self.email, self.username, self.password)
+                // await self.kratosClient.register(self.email, self.username, self.password)
+                let data = await Server.sendPostReq(.afterRegistrationHook)
+                NSLog("post reg hook result: \(data)")
             }
-//            await MainActor.run {
-//                if let err = kratosClient.errorString {
-//                    self.errorMsg = "Error: " + err
-//                    NSLog("errorMsg set to \(errorMsg)")
-//                } else if let err = kratosClient.errorMessages {
-//                    self.errorMsg = "Error: \(err)"
-//                    NSLog("errorMsg set to \(errorMsg)")
-//                } else {
-//                    self.errorMsg = KratosClient.session_token ?? "No token found"
-//                }
-//            }
+
+            if KratosClient.session_token != "" {
+                await MainActor.run {
+                    self.isLoading = false
+                    self.isSignedIn = true
+                }
+            }
         }
     }
 
@@ -119,6 +126,6 @@ struct LoginView: View {
 
 struct LoginView_Previews: PreviewProvider {
     static var previews: some View {
-        LoginView()
+        LoginView(isSignedIn: .constant(false))
     }
 }

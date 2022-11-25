@@ -31,6 +31,7 @@ futures-util = "0.3.21"
 
 # For error logging
 backtrace = "0.3.66"
+chrono = "0.4.23"
 
 # To access minio
 aws-sdk-s3 = "0.17.0"

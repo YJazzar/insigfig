@@ -27,9 +27,21 @@ struct FieldValidationErrors {
     let errors: [String]
 }
 
-class KratosClient: ObservableObject {
-    static let kratosUrl = "http://127.0.0.1:4433"
+enum KratosUrl: String {
+    case whoami = "/sessions/whoami"
+    case loginFlowInit = "/self-service/login/api"
+    case registrationFlowInit = "/self-service/registration/api"
 
+    static func getAddr(_ type: KratosUrl) -> String {
+        return "http://127.0.0.1:4433" + type.rawValue
+    }
+}
+
+// username
+// thisisarandom
+
+class KratosClient: ObservableObject {
+    // Variables that will be defined once we have a session
     static var session_token: String?
     static var identity: KratosIdentity?
 
@@ -40,24 +52,34 @@ class KratosClient: ObservableObject {
     var errorMessages: [FieldValidationErrors] = []
 
     func signIn(_ username: String, _ password: String) async {
-        guard let url = URL(string: KratosClient.kratosUrl + "/sessions/whoami") else { return }
-
-        NSLog("Refreshing flow if needed")
         guard await self.refreshFlow(.login) else { return }
-        NSLog("Getting session")
+        guard let url = URL(string: self.activeFlow?.ui.action ?? "") else { return }
+
+        let body = KratosLoginRequestBody(csrf_token: "", method: .password, password: password, identifier: username)
 
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
-            if let session = try? JSONDecoder().decode(KratosSession.self, from: data) {
-                NSLog("Session received: ")
-                print(session)
+            var request = URLRequest(url: url)
+            request.httpMethod = self.activeFlow?.ui.method ?? "POST"
+            request.addValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.addValue("application/json", forHTTPHeaderField: "Accept")
+            request.httpBody = try? JSONEncoder().encode(body)
+
+            let (data, _) = try await URLSession.shared.data(for: request)
+            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
+            print(outputStr)
+            if let flowResponse = try? JSONDecoder().decode(FlowResponse.self, from: data) {
+                NSLog("Flow response")
+                await self.extractFlowErrors(response: flowResponse)
+            } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
+                NSLog("Session received")
+                KratosClient.session_token = session.session_token
+                KratosClient.identity = session.session.identity
+                await self.invalidateKratosErrors()
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
                 NSLog("Invalid Response")
-                let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
-                print(outputStr)
             }
         } catch {
             print("HTTP Request Failed \(error)")
@@ -66,7 +88,7 @@ class KratosClient: ObservableObject {
 
     func register(_ email: String, _ username: String, _ password: String) async {
         guard await self.refreshFlow(.register) else { return }
-        guard let url = URL(string: KratosClient.kratosUrl + "/self-service/registration?flow=\(self.activeFlow?.id ?? "")") else { return }
+        guard let url = URL(string: self.activeFlow?.ui.action ?? "") else { return }
 
         let body = KratosRegistrationRequestBody(csrf_token: "adas", method: .password, password: password, traits: .init(username: username, email: email))
 
@@ -87,18 +109,22 @@ class KratosClient: ObservableObject {
                 NSLog("Session received")
                 KratosClient.session_token = session.session_token
                 KratosClient.identity = session.session.identity
+                await self.invalidateKratosErrors()
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
                 NSLog("Invalid Response")
-//                let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
-//                print(outputStr)
             }
         } catch {
             print("HTTP Request Failed \(error)")
-//            self.errorString = "could not fetch"
         }
+    }
+
+    /** Given an Http request objects, adds the necessary headers to authenticate with the server */
+    static func addAuthHeaders(_ request: inout URLRequest) {
+        NSLog("Session: " + (KratosClient.session_token ?? ""))
+        request.addValue(KratosClient.session_token ?? "", forHTTPHeaderField: "X-Session-Token")
     }
 
     /**
@@ -112,12 +138,11 @@ class KratosClient: ObservableObject {
 
         NSLog("refreshing flow")
 
-        var url = KratosClient.kratosUrl
+        let url: String
         if flowType == .login {
-            url += "/self-service/login/api"
-        }
-        if flowType == .register {
-            url += "/self-service/registration/api"
+            url = KratosUrl.getAddr(.loginFlowInit)
+        } else {
+            url = KratosUrl.getAddr(.registrationFlowInit)
         }
 
         guard let url = URL(string: url) else { return false }
@@ -183,24 +208,24 @@ class KratosClient: ObservableObject {
         }
     }
 
+    /** If a flow was completed successfully, call this function to remove warnings from the UI */
+    private func invalidateKratosErrors() async {}
+
     private func shouldGetNewFlow() -> Bool {
         guard let flow = activeFlow else { return true }
         guard flow.id != "" else { return true }
 
-        let flowDate = KratosClient.getDate(flow.expires_at)
-        let now = Date()
-        let n2 = now.timeIntervalSinceReferenceDate
-        let fd2 = flowDate.timeIntervalSinceReferenceDate
-        if now.timeIntervalSinceReferenceDate > flowDate.timeIntervalSinceReferenceDate { return true }
+        // Parse the date. Refresh if we couldn't parse it for some reason (maybe there's no flow yet)
+        let flowDate = DateUtils.getDateFromStr(flow.expires_at)
+        if flowDate == nil {
+            return true
+        }
+
+        // If the expiration date is in the past, refresh
+        if Date.now.timeIntervalSinceReferenceDate > flowDate!.timeIntervalSinceReferenceDate {
+            return true
+        }
 
         return false
-    }
-
-    private static func getDate(_ dateStr: String) -> Date {
-        let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: "en_US_POSIX") // set locale to reliable US_POSIX
-        dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSZ"
-        let date = dateFormatter.date(from: dateStr)!
-        return date
     }
 }

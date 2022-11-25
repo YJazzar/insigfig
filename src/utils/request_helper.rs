@@ -4,7 +4,8 @@ use reqwest::{
 };
 
 lazy_static::lazy_static! {
-    static ref REQ_CLIENT: Client = reqwest::Client::new();
+    static ref REQ_CLIENT: Client = reqwest::Client::builder().build().unwrap();
+    // static ref REQ_CLIENT: Client = reqwest::Client::new();
 }
 
 pub struct RequestHelper;

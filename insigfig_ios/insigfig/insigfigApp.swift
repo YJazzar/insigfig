@@ -11,10 +11,17 @@ import SwiftUI
 struct insigfigApp: App {
     let persistenceController = PersistenceController.shared
 
+    @State private var isSignedIn = false
+
     var body: some Scene {
         WindowGroup {
-            LoginView()
-                .environment(\.managedObjectContext, persistenceController.container.viewContext)
+            if isSignedIn {
+                HomeView().environment(\.managedObjectContext, persistenceController.container.viewContext)
+            }
+            else {
+                LoginView(isSignedIn: $isSignedIn)
+                    .environment(\.managedObjectContext, persistenceController.container.viewContext)
+            }
         }
     }
 }
