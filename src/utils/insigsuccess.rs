@@ -1,6 +1,7 @@
 use actix_web::body::BoxBody;
 use actix_web::http::header::ContentType;
 use actix_web::{HttpResponse, Responder};
+use chrono::{DateTime, Utc};
 use serde::Serialize;
 use std::fmt;
 use std::time::SystemTime;
@@ -8,13 +9,18 @@ use std::time::SystemTime;
 #[derive(Serialize, Debug)]
 pub struct InSigSuccess {
     msg: String,
-    time: SystemTime,
+    time: String,
 }
 impl InSigSuccess {
     pub fn new(message: String) -> InSigSuccess {
+        let now = SystemTime::now();
+        let now: DateTime<Utc> = now.into();
+        let now = now.to_rfc3339();
+
+
         InSigSuccess {
             msg: message,
-            time: SystemTime::now(),
+            time: now,
         }
     }
 

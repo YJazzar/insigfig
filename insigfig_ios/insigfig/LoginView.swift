@@ -18,6 +18,8 @@ struct LoginView: View {
     @State private var workflow: WorkflowType = .login
     @State private var errorMsg: String = ""
     @State private var isLoading: Bool = false
+    @State private var showAlert: Bool = false
+    @State private var alertMessage: String = ""
 
     @StateObject
     var kratosClient: KratosClient = .init()
@@ -55,6 +57,12 @@ struct LoginView: View {
                         }).buttonStyle(.borderless).disabled(self.isLoading)
 
                         getTextError(.root)
+                    }.alert(isPresented: $showAlert) {
+                        Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
+                            Task {
+                                await self.runPostRegHook()
+                            }
+                        })
                     }
                 }
             }
@@ -98,16 +106,32 @@ struct LoginView: View {
             }
 
             if self.workflow == .register {
-                // await self.kratosClient.register(self.email, self.username, self.password)
-                let data = await Server.sendPostReq(.afterRegistrationHook)
-                NSLog("post reg hook result: \(data)")
-            }
-
-            if KratosClient.session_token != "" {
-                await MainActor.run {
-                    self.isLoading = false
-                    self.isSignedIn = true
+                await self.kratosClient.register(self.email, self.username, self.password)
+                if self.kratosClient.errorMessages.count == 0 {
+                    await self.runPostRegHook()
                 }
+            }
+            await self.switchViewIfSuccess()
+        }
+    }
+
+    func runPostRegHook() async {
+        switch await Server.sendPostReq(.afterRegistrationHook) {
+        case .success(let success):
+            self.showAlert = false
+            await self.switchViewIfSuccess()
+            print(success)
+        case .failure(let err):
+            self.showAlert = true
+            self.alertMessage = err.error_msg
+        }
+    }
+
+    func switchViewIfSuccess() async {
+        if KratosClient.session_token != "", !self.showAlert {
+            await MainActor.run {
+                self.isLoading = false
+                self.isSignedIn = true
             }
         }
     }

@@ -15,7 +15,7 @@ struct insigfigApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if isSignedIn {
+            if isSignedIn && KratosClient.session_token != nil {
                 HomeView().environment(\.managedObjectContext, persistenceController.container.viewContext)
             }
             else {

@@ -20,8 +20,8 @@ database:
 
 blob_server:
   address: '127.0.0.1:9000' # http is assumed
-  access_key: 'woTQPQUPS3CyMrUO'
-  secret_key: 'UlcQdg0Fzg2oGDqKIOm8v6dgyJkyPKfk'
+  access_key: 't8QT9yTZ6Jz4Ki22'
+  secret_key: 'qH9zsxywh49BCMZZF9JbxTPfNNTdSe7k'
 
 kratos: 
   admin_address: 'http://127.0.0.1:4434'
