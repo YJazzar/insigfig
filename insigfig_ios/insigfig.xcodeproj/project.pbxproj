@@ -43,6 +43,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		3B4F2A622932C85800B5211E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3B5D46A829299CB30012B3C8 /* KratosTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KratosTypes.swift; sourceTree = "<group>"; };
 		3B5D46AA2929A4950012B3C8 /* KratosClient.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KratosClient.swift; sourceTree = "<group>"; };
 		3B5D46AC2930267F0012B3C8 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -61,7 +62,7 @@
 		3BAEFBA8292700D30047CBD2 /* insigfigUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = insigfigUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BAEFBAC292700D30047CBD2 /* insigfigUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = insigfigUITests.swift; sourceTree = "<group>"; };
 		3BAEFBAE292700D30047CBD2 /* insigfigUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = insigfigUITestsLaunchTests.swift; sourceTree = "<group>"; };
-		3BEBBD9729271EDD008BC2CB /* LoginView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; };
+		3BEBBD9729271EDD008BC2CB /* LoginView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; usesTabs = 0; wrapsLines = 1; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -131,6 +132,7 @@
 		3BAEFB8B292700D20047CBD2 /* insigfig */ = {
 			isa = PBXGroup;
 			children = (
+				3B4F2A622932C85800B5211E /* Info.plist */,
 				3B5D46B229304C0A0012B3C8 /* Utils */,
 				3BEBBD9729271EDD008BC2CB /* LoginView.swift */,
 				3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */,
@@ -472,6 +474,8 @@
 				DEVELOPMENT_TEAM = 5F5KGV743K;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = insigfig/Info.plist;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "To authenticate user";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -501,6 +505,8 @@
 				DEVELOPMENT_TEAM = 5F5KGV743K;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = insigfig/Info.plist;
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "To authenticate user";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
