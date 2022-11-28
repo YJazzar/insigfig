@@ -24,7 +24,7 @@ enum FieldValidationErrorType: String {
 
 struct FieldValidationErrors {
     let type: FieldValidationErrorType
-    let errors: [String]
+    let errorMsg: String
 }
 
 enum KratosUrl: String {
@@ -44,7 +44,8 @@ class KratosClient: ObservableObject {
     // Variables that will be defined once we have a session
     static var session_token: String?
     static var identity: KratosIdentity?
-
+    static var isServerOffline: Bool = false; // set to true when we can't communicate to kratos for some reason
+    
     var activeFlow: FlowResponse?
     var activeFlowType: WorkflowType?
 
@@ -167,34 +168,36 @@ class KratosClient: ObservableObject {
             }
         } catch {
             NSLog("HTTP Request Failed \(error)")
+            KratosClient.isServerOffline = true;
         }
         return false
     }
 
     private func extractFlowErrors(response: FlowResponse) async {
         // Get all errors for the UI elements we're interested in
-        var errorMessages: [FieldValidationErrors] = response.ui.nodes.compactMap { node in
+        var errorMessages: [FieldValidationErrors] = response.ui.nodes.flatMap { node in
             // Get the field that this node is referencing
             if let type = FieldValidationErrorType(rawValue: node.attributes.name) {
                 // Extract all the messages attached
                 if let messages = node.messages {
-                    let errArr = messages.compactMap { msg in
-                        msg.text
+                    let temp: [FieldValidationErrors] = messages.compactMap { msg in
+                        FieldValidationErrors(type: type, errorMsg: msg.text)
                     }
-                    return FieldValidationErrors(type: type, errors: errArr)
+                    return temp
                 }
             }
 
-            return nil
+            return []
         }
 
         // Add the error message related to the overall UI
         if let rootErrorMsgs = response.ui.messages?.compactMap({ msg in
             msg.text
         }) {
-            errorMessages.append(FieldValidationErrors(type: .root, errors: rootErrorMsgs))
+            rootErrorMsgs.forEach { errorMessages.append(FieldValidationErrors(type: .root, errorMsg: $0)) }
         }
 
+        // Must update on the main thread
         await MainActor.run { [errorMessages] in
             self.errorMessages = errorMessages
         }
@@ -202,9 +205,9 @@ class KratosClient: ObservableObject {
 
     /** Parses a KratosSessionError and returns the validation struct */
     private func extractKratosSessionError(response: KratosSessionError) async {
-        let errorMessage = FieldValidationErrors(type: .root, errors: [response.error.message])
-        await MainActor.run { [errorMessage] in
-            self.errorMessages = [errorMessage]
+        let parsedRootError = FieldValidationErrors(type: .root, errorMsg: response.error.message)
+        await MainActor.run { [parsedRootError] in
+            self.errorMessages = [parsedRootError]
         }
     }
 

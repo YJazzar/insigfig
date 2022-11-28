@@ -22,5 +22,6 @@ Auto-formatting xcode files: https://luisramos.dev/xcode-format-and-save
 # Next steps: 
 - Store the session token in permanent storage and retrieve when the app is opened
     - Also store username in case user gets logged out
+    - Update: Figured out the code, now just need to make it more fleshed out (update creds when needed, auto login on start, etc.)
 - Figure out how to use UIKit
 - Follow the tutorial in https://developer.apple.com/documentation/photokit/browsing_and_modifying_photo_albums

@@ -7,7 +7,6 @@
 
 import CoreData
 import Foundation
-import LocalAuthentication // for Face ID
 import SwiftUI
 
 struct Credentials {
@@ -36,55 +35,68 @@ struct LoginView: View {
     @StateObject
     var kratosClient: KratosClient = .init()
 
-    @Binding var isSignedIn: Bool
+    @Binding var isSignedIn: SignInStatus
 
     var body: some View {
-        NavigationView {
-            Form {
-                Section {
-                    // Create the three textfields
-                    if workflow == .register {
-                        createTextField("Email", $email, .email)
-                    }
-                    createTextField("Username", $username, .username)
+        Form {
+            Section {
+                // Create the three textfields
+                if workflow == .register {
+                    createTextField("Email", $email, .email)
+                }
+                createTextField("Username", $username, .username)
 
-                    createTextField("Password", $password, .password, hideChars: true)
+                createTextField("Password", $password, .password, hideChars: true)
 
-                    VStack(spacing: 10) {
-                        Button(action: formSubmit, label: {
-                            if isLoading {
-                                ProgressView().frame(maxWidth: .infinity)
-                            } else {
-                                Text(workflow.rawValue)
-                                    .frame(maxWidth: .infinity)
-                            }
-                        })
-                        .buttonStyle(.borderedProminent).disabled(self.isLoading)
+                VStack(spacing: 10) {
+                    Button(action: formSubmit, label: {
+                        if isLoading {
+                            ProgressView().frame(maxWidth: .infinity)
+                        } else {
+                            Text(workflow.rawValue)
+                                .frame(maxWidth: .infinity)
+                        }
+                    })
+                    .buttonStyle(.borderedProminent).disabled(self.isLoading)
 
-                        Button(action: switchWorkflow, label: {
-                            Text(getOppositeWorkflow(workflow).rawValue + " instead").frame(maxWidth: .infinity)
+                    Button(action: switchWorkflow, label: {
+                        Text(getOppositeWorkflow(workflow).rawValue + " instead").frame(maxWidth: .infinity)
 
-                        }).buttonStyle(.borderless).disabled(self.isLoading)
+                    }).buttonStyle(.borderless).disabled(self.isLoading)
 
-                        getTextError(.root)
+                    getTextError(.root)
 
-                        Button(action: searchCredsInKeyChain, label: {
-                            Text("test search button").frame(maxWidth: .infinity)
+                    Button(action: {
+                        var u: String = "", p: String = ""
+                        let result = KeychainManager.searchCredsInKeyChain(&u, &p)
+                        if let err = result { kratosClient.errorMessages.append(err) }
+                        print("username: '\(u)', password: '\(p)'")
+                    }, label: {
+                        Text("test search button").frame(maxWidth: .infinity)
 
-                        }).buttonStyle(.borderless).disabled(self.isLoading)
+                    }).buttonStyle(.borderless).disabled(self.isLoading)
 
-                    }.alert(isPresented: $showAlert) {
-                        Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
-                            Task {
-                                await self.runPostRegHook()
-                            }
-                        })
-                    }
-                }.onAppear(perform: self.searchCredsInKeyChain)
-            }
+                    Button(action: { let result = KeychainManager.saveCredentialsToKeyChain(self.username, self.password)
+                        if let err = result { kratosClient.errorMessages.append(err) }
+                    }, label: {
+                        Text("test save button").frame(maxWidth: .infinity)
+
+                    }).buttonStyle(.borderless).disabled(self.isLoading)
+
+                    Text("status: \(self.isSignedIn.rawValue)")
+
+                }.alert(isPresented: $showAlert) {
+                    Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
+                        Task {
+                            await self.runPostRegHook()
+                        }
+                    })
+                }
+            }.onAppear { let _ = KeychainManager.searchCredsInKeyChain(&self.username, &self.password) }
         }
     }
 
+    /** Creates the actual text field (username/password/email  entry) and the accompanying text error message */
     func createTextField(_ ghostText: String, _ stateBinding: Binding<String>, _ type: FieldValidationErrorType, hideChars isPassword: Bool = false) -> some View {
         return VStack {
             if isPassword {
@@ -94,7 +106,6 @@ struct LoginView: View {
                 )
                 .textInputAutocapitalization(.never)
                 .disableAutocorrection(true)
-//                .border(.secondary)
             } else {
                 TextField(
                     ghostText,
@@ -110,33 +121,11 @@ struct LoginView: View {
 
     func getTextError(_ type: FieldValidationErrorType) -> some View {
         return Group {
-            /**
-             if let errorMsg = self.kratosClient.errorMessages.forEach { errorMsg in
-                 if errorMsg.type == type {
-                     ForEach(errorMsg.errors, id: \.self) {
-                         msg in
-                         Text(msg).fontWeight(.light)
-                             .font(.footnote)
-                             .foregroundColor(Color.red)
-                             .listRowSeparator(.hidden)
-                     }
-                 }
-             }
-             */
-            if let errorMsg = self.kratosClient.errorMessages.first(where: { $0.type == type }) {
-                ForEach(errorMsg.errors, id: \.self) {
-                    msg in
-                    Text(msg).fontWeight(.light)
-                        .font(.footnote)
-                        .foregroundColor(Color.red)
-                        .listRowSeparator(.hidden)
-                }
-            }
+            if let validationErrArr = self.kratosClient.errorMessages {
+                let errsToDisplay: [FieldValidationErrors] = validationErrArr.filter { $0.type == type }
 
-            if type == .root, let errorMsg = self.kratosClient.errorMessages.last(where: { $0.type == type }) {
-                ForEach(errorMsg.errors, id: \.self) {
-                    msg in
-                    Text(msg).fontWeight(.light)
+                ForEach(errsToDisplay, id: \.errorMsg) { msg in
+                    Text(msg.errorMsg).fontWeight(.light)
                         .font(.footnote)
                         .foregroundColor(Color.red)
                         .listRowSeparator(.hidden)
@@ -147,14 +136,13 @@ struct LoginView: View {
 
     func formSubmit() {
         NSLog("Submit pressed")
-//        self.isLoading = true
+        self.isLoading = true
         self.kratosClient.errorMessages = []
-        self.saveCredentialsToKeyChain(self.username, self.password)
-        return;
 
         Task {
             if self.workflow == .login {
                 await self.kratosClient.signIn(self.username, self.password)
+                await self.switchViewIfSuccess()
             }
 
             if self.workflow == .register {
@@ -163,10 +151,6 @@ struct LoginView: View {
                     await self.runPostRegHook()
                 }
             }
-
-            // TODO: uncomment self.saveCredentialsToKeyChain(self.username, self.password)
-
-            await self.switchViewIfSuccess()
         }
     }
 
@@ -178,16 +162,28 @@ struct LoginView: View {
             print(success)
         case .failure(let err):
             self.showAlert = true
+            self.isLoading = false
             self.alertMessage = err.error_msg
         }
     }
 
+    /**
+     * If a valid session was created, then we'll save the password to the keychain (if needed) and set the correct flags for the parent view to switch to the correct view
+     */
     func switchViewIfSuccess() async {
-        if KratosClient.session_token != "", !self.showAlert {
+        // If we had confirmation that the creds were correct authenticated
+        if KratosClient.session_token != nil, !self.showAlert {
+            let result = KeychainManager.saveCredentialsToKeyChain(self.username, self.password)
+            if let err = result {
+                self.kratosClient.errorMessages.append(err)
+                print("User was authenticated, but couldn't save their creds to Keychain: \(err.errorMsg)")
+            }
+
             await MainActor.run {
                 self.isLoading = false
-                self.isSignedIn = true
+                self.isSignedIn = .authenticated
             }
+            return
         }
     }
 
@@ -201,99 +197,10 @@ struct LoginView: View {
         }
         return .login
     }
-
-    func saveCredentialsToKeyChain(_ username: String, _ password: String) {
-        // Not to future me:
-        // If this starts failing because the username/password is invalid, look into workflows that update the keychain properly: https://developer.apple.com/documentation/security/keychain_services/keychain_items/updating_and_deleting_keychain_items
-        let account = username
-        let password = password.data(using: String.Encoding.utf8)!
-        let context = LAContext()
-        context.touchIDAuthenticationAllowableReuseDuration = 0
-
-//        let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
-//                                    kSecAttrAccount as String: account,
-//                                    kSecAttrServer as String: "www.tnymnt.com",
-//                                    kSecValueData as String: password,
-//                                    kSecAttrAccessControl as String: access as Any,
-//                                    kSecUseAuthenticationContext as String: context]
-
-        let access = SecAccessControlCreateWithFlags(nil, // Use the default allocator.
-                                                     kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
-                                                     .userPresence,
-                                                     nil) // Ignore any error.
-
-        let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
-                                    kSecAttrAccount as String: account,
-                                    kSecAttrServer as String: "www.tnymnt.com",
-                                    kSecAttrAccessControl as String: access as Any,
-                                    kSecUseAuthenticationContext as String: context,
-                                    kSecValueData as String: password]
-
-        let status = SecItemAdd(query as CFDictionary, nil)
-        guard status == errSecSuccess else { self.kratosClient.errorMessages.append(FieldValidationErrors(type: .root, errors: ["Keychain unhandled error: \(status)"])); return }
-    }
-
-    func searchCredsInKeyChain() {
-        var context = LAContext()
-        context.localizedCancelTitle = "Enter Username/Password"
-        var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            print(error?.localizedDescription ?? "Can't evaluate policy")
-
-            // Fall back to a asking for username and password.
-            return
-        }
-
-        Task {
-            do {
-                try await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Log in to your account")
-//        self.actuallySearchKeychain()
-            } catch {
-                print(error.localizedDescription)
-
-                // Fall back to a asking for username and password.
-            }
-        }
-    }
-
-    func actuallySearchKeychain() {
-        let access = SecAccessControlCreateWithFlags(nil, // Use the default allocator.
-                                                     kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
-                                                     .userPresence,
-                                                     nil) // Ignore any error.
-
-        let context = LAContext()
-        context.touchIDAuthenticationAllowableReuseDuration = 5
-
-        let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
-                                    kSecAttrServer as String: "www.tnymnt.com",
-                                    kSecMatchLimit as String: kSecMatchLimitOne,
-                                    kSecReturnAttributes as String: true,
-                                    kSecReturnData as String: true]
-
-        // Search the keychain
-        var item: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &item)
-        guard status != errSecItemNotFound else { self.kratosClient.errorMessages.append(FieldValidationErrors(type: .root, errors: ["No password found: \(status)"])); return }
-        guard status == errSecSuccess else { self.kratosClient.errorMessages.append(FieldValidationErrors(type: .root, errors: ["Keychain unhandled error: \(status)"])); return }
-
-        // Extract the data
-        guard let existingItem = item as? [String: Any],
-              let passwordData = existingItem[kSecValueData as String] as? Data,
-              let password = String(data: passwordData, encoding: String.Encoding.utf8),
-              let account = existingItem[kSecAttrAccount as String] as? String
-        else {
-            self.kratosClient.errorMessages.append(FieldValidationErrors(type: .root, errors: ["Keychain unexpected password data"])); return
-        }
-
-        print("Credentials found from keychain: username: \(account), password: \(password)")
-        self.username = account
-        self.password = password
-    }
 }
 
 struct LoginView_Previews: PreviewProvider {
     static var previews: some View {
-        LoginView(isSignedIn: .constant(false))
+        LoginView(isSignedIn: .constant(.notSignedIn))
     }
 }
