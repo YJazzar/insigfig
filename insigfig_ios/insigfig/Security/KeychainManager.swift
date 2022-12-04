@@ -121,4 +121,6 @@ struct KeychainManager {
         passwordOut = password
         return nil
     }
+
+//    static fun deleteCredentials
 }
