@@ -122,5 +122,46 @@ struct KeychainManager {
         return nil
     }
 
-//    static fun deleteCredentials
+    /**
+     * Small wrapper function to clear a user's password (also looks up the username before the update)
+     * Returns `true` on success, `false` otherwise
+     */
+    static func clearPassword() -> Bool {
+        var username = ""
+        var password = ""
+        if let result = KeychainManager.searchCredsInKeyChain(&username, &password) {
+            print("Keychain user credential lookup failed!: \(result)")
+            return false
+        }
+
+        let result = KeychainManager.tryUpdateKeychainCredentials(username, "")
+        if result != errSecSuccess {
+            print("Removing user password resulted in OSStatus of: \(result)")
+            return false
+        }
+        return true
+    }
+
+    /**
+     * Attempts to delete ALL credentials stored in the app. Returns `true` on success, `false` otherwise
+     * Note: Currently untested (opted to clear password only instead)
+     */
+    static func deleteCredentials() -> Bool {
+        // Always require some form of authentication when opening the app
+        let context = LAContext()
+        context.touchIDAuthenticationAllowableReuseDuration = 5
+        let access = SecAccessControlCreateWithFlags(nil, // Use the default allocator.
+                                                     kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
+                                                     .userPresence,
+                                                     nil) // Ignore any error.
+
+        // First search for any existing credentials
+        let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
+                                    kSecAttrServer as String: "www.tnymnt.com",
+                                    kSecAttrAccessControl as String: access as Any,
+                                    kSecUseAuthenticationContext as String: context]
+
+        let status = SecItemDelete(query as CFDictionary)
+        return status == errSecSuccess || status == errSecItemNotFound
+    }
 }

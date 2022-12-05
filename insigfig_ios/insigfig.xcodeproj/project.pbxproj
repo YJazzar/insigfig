@@ -7,7 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		3B3C2D14293D3B20001D2E62 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D13293D3B20001D2E62 /* MenuView.swift */; };
+		3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D17293D8550001D2E62 /* SettingsView.swift */; };
+		3B3C2D1A293D8563001D2E62 /* TnyDreamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D19293D8563001D2E62 /* TnyDreamView.swift */; };
+		3B3C2D1C293DBD0C001D2E62 /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D1B293DBD0C001D2E62 /* User.swift */; };
 		3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4F2A652933F8D600B5211E /* KeychainManager.swift */; };
 		3B4F2A6B2934348000B5211E /* PopupView in Frameworks */ = {isa = PBXBuildFile; productRef = 3B4F2A6A2934348000B5211E /* PopupView */; };
 		3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5D46A829299CB30012B3C8 /* KratosTypes.swift */; };
@@ -46,7 +48,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		3B3C2D13293D3B20001D2E62 /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuView.swift; sourceTree = "<group>"; };
+		3B3C2D17293D8550001D2E62 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		3B3C2D19293D8563001D2E62 /* TnyDreamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyDreamView.swift; sourceTree = "<group>"; };
+		3B3C2D1B293DBD0C001D2E62 /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
 		3B4F2A622932C85800B5211E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3B4F2A632933CA1400B5211E /* insigfig.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = insigfig.entitlements; sourceTree = "<group>"; };
 		3B4F2A652933F8D600B5211E /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
@@ -103,17 +107,10 @@
 				3BAEFB8E292700D20047CBD2 /* ContentView.swift */,
 				3B5D46AC2930267F0012B3C8 /* HomeView.swift */,
 				3BEBBD9729271EDD008BC2CB /* LoginView.swift */,
-				3B3C2D13293D3B20001D2E62 /* MenuView.swift */,
+				3B3C2D17293D8550001D2E62 /* SettingsView.swift */,
+				3B3C2D19293D8563001D2E62 /* TnyDreamView.swift */,
 			);
 			path = Views;
-			sourceTree = "<group>";
-		};
-		3B4F2A642933F89000B5211E /* Security */ = {
-			isa = PBXGroup;
-			children = (
-				3B4F2A652933F8D600B5211E /* KeychainManager.swift */,
-			);
-			path = Security;
 			sourceTree = "<group>";
 		};
 		3B5D46A729295C880012B3C8 /* Network */ = {
@@ -130,7 +127,9 @@
 		3B5D46B229304C0A0012B3C8 /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				3B4F2A652933F8D600B5211E /* KeychainManager.swift */,
 				3B5D46B329304C1C0012B3C8 /* DateUtils.swift */,
+				3B3C2D1B293DBD0C001D2E62 /* User.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -159,7 +158,6 @@
 			isa = PBXGroup;
 			children = (
 				3B3C2D12293D3ABC001D2E62 /* Views */,
-				3B4F2A642933F89000B5211E /* Security */,
 				3B4F2A632933CA1400B5211E /* insigfig.entitlements */,
 				3B4F2A622932C85800B5211E /* Info.plist */,
 				3B5D46B229304C0A0012B3C8 /* Utils */,
@@ -340,8 +338,10 @@
 				3B5D46B129304A690012B3C8 /* ServerTypes.swift in Sources */,
 				3BAEFB99292700D30047CBD2 /* insigfig.xcdatamodeld in Sources */,
 				3BAEFB8F292700D20047CBD2 /* ContentView.swift in Sources */,
+				3B3C2D1A293D8563001D2E62 /* TnyDreamView.swift in Sources */,
 				3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */,
-				3B3C2D14293D3B20001D2E62 /* MenuView.swift in Sources */,
+				3B3C2D1C293DBD0C001D2E62 /* User.swift in Sources */,
+				3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */,
 				3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */,
 				3B5D46AD2930267F0012B3C8 /* HomeView.swift in Sources */,
 				3BAEFB8D292700D20047CBD2 /* insigfigApp.swift in Sources */,

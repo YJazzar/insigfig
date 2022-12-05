@@ -35,7 +35,7 @@ struct LoginView: View {
     @StateObject
     var kratosClient: KratosClient = .init()
 
-    @Binding var isSignedIn: SignInStatus
+    @EnvironmentObject var userInfo: UserInfo
 
     var body: some View {
         Form {
@@ -83,7 +83,7 @@ struct LoginView: View {
 
                     }).buttonStyle(.borderless).disabled(self.isLoading)
 
-                    Text("status: \(self.isSignedIn.rawValue)")
+                    Text("status: \(self.userInfo.status.rawValue)")
 
                 }.alert(isPresented: $showAlert) {
                     Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
@@ -181,7 +181,7 @@ struct LoginView: View {
 
             await MainActor.run {
                 self.isLoading = false
-                self.isSignedIn = .authenticated
+                self.userInfo.status = .authenticated
             }
             return
         }
@@ -201,6 +201,6 @@ struct LoginView: View {
 
 struct LoginView_Previews: PreviewProvider {
     static var previews: some View {
-        LoginView(isSignedIn: .constant(.notSignedIn))
+        LoginView()
     }
 }
