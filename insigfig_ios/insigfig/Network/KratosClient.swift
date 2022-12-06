@@ -42,15 +42,22 @@ enum KratosUrl: String {
 
 class KratosClient: ObservableObject {
     // Variables that will be defined once we have a session
-    static var session_token: String?
-    static var identity: KratosIdentity?
-    static var isServerOffline: Bool = false; // set to true when we can't communicate to kratos for some reason
-    
+    @Published var session_token: String? {
+        didSet {
+            KratosClient.static_session_token = self.session_token
+        }
+    }
+
+    @Published var identity: KratosIdentity?
+    @Published var isServerOffline: Bool = false // set to true when we can't communicate to kratos for some reason
+    @Published var errorMessages: [FieldValidationErrors] = []
+
+    // Helper fields that outside consumers don't need to worry about
     var activeFlow: FlowResponse?
     var activeFlowType: WorkflowType?
 
-    @Published
-    var errorMessages: [FieldValidationErrors] = []
+    // A static version of the session token variable (avoids needing to pass around a reference of this class around)
+    private static var static_session_token: String?
 
     func signIn(_ username: String, _ password: String) async {
         guard await self.refreshFlow(.login) else { return }
@@ -73,8 +80,8 @@ class KratosClient: ObservableObject {
                 await self.extractFlowErrors(response: flowResponse)
             } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
-                KratosClient.session_token = session.session_token
-                KratosClient.identity = session.session.identity
+                self.session_token = session.session_token
+                self.identity = session.session.identity
                 await self.invalidateKratosErrors()
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
@@ -84,6 +91,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
+            await self.notifyOfflineServer()
         }
     }
 
@@ -108,8 +116,8 @@ class KratosClient: ObservableObject {
                 await self.extractFlowErrors(response: flowResponse)
             } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
-                KratosClient.session_token = session.session_token
-                KratosClient.identity = session.session.identity
+                self.session_token = session.session_token
+                self.identity = session.session.identity
                 await self.invalidateKratosErrors()
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
@@ -119,13 +127,14 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
+            await self.notifyOfflineServer()
         }
     }
 
     /** Given an Http request objects, adds the necessary headers to authenticate with the server */
     static func addAuthHeaders(_ request: inout URLRequest) {
-        NSLog("Session: " + (KratosClient.session_token ?? ""))
-        request.addValue(KratosClient.session_token ?? "", forHTTPHeaderField: "X-Session-Token")
+        NSLog("Session: " + (KratosClient.static_session_token ?? ""))
+        request.addValue(KratosClient.static_session_token ?? "", forHTTPHeaderField: "X-Session-Token")
     }
 
     /**
@@ -168,7 +177,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             NSLog("HTTP Request Failed \(error)")
-            KratosClient.isServerOffline = true;
+            await self.notifyOfflineServer()
         }
         return false
     }
@@ -212,7 +221,18 @@ class KratosClient: ObservableObject {
     }
 
     /** If a flow was completed successfully, call this function to remove warnings from the UI */
-    private func invalidateKratosErrors() async {}
+    private func invalidateKratosErrors() async {
+        await MainActor.run {
+            self.errorMessages = []
+        }
+    }
+
+    /** Updates the published variable on the main thread to inform consumers that the server is offline */
+    private func notifyOfflineServer() async {
+        await MainActor.run {
+            self.isServerOffline = true
+        }
+    }
 
     private func shouldGetNewFlow() -> Bool {
         guard let flow = activeFlow else { return true }

@@ -7,19 +7,104 @@
 
 import SwiftUI
 
+/** Stores all user settings
+
+ Steps when adding a new property:
+ 1. Add a key to the Keys enum. Don't forget to include it in getKeyPath()
+ 2. Add the published property to the class, set a default value there
+ 3. Include the new property in loadSettings()
+ */
+class SettingsData: ObservableObject {
+    // Default values should only apply if the user doesn't already have their defaults saved
+    @Published var enableAutoLogin: Bool = true { didSet { self.saveSetting(.enableAutoLogin) }}
+
+    let userDefaults = UserDefaults.standard
+
+    // Key used to inidicate if default values have already been saved to the device (ex: first startup)
+    let isSavedKey = "isSaved"
+
+    /** Defines all the 'keys' used to read from NSUserDefaults  */
+    private enum Keys: String, CaseIterable {
+        case enableAutoLogin
+
+        func getKeyPath() -> PartialKeyPath<SettingsData> {
+            switch self {
+            case .enableAutoLogin: return \.enableAutoLogin
+            }
+        }
+    }
+
+    init(skipLoad skipLoadSettingsFromDevice: Bool = false) {
+        // If this is just a temporary instantiation (ex: to lookup what the default setting would be), then no need to load things from the device's settings
+        if skipLoadSettingsFromDevice { return }
+
+        // Set the default values if this is the first app startup
+        if !self.userDefaults.bool(forKey: self.isSavedKey) {
+            self.saveDefaultSettings()
+        }
+
+        self.loadSettings()
+    }
+
+    /** Loads any settings that're saved onto the device */
+    func loadSettings() {
+        self.enableAutoLogin = self.userDefaults.bool(forKey: Keys.enableAutoLogin.rawValue)
+    }
+
+    /** Given that no user defaults are stored on this device, save the default values in */
+    func saveDefaultSettings() {
+        // Create a new object (to get default values), then iterate over all properties and save them to the user's default
+        let newSettings = SettingsData(skipLoad: true)
+        for key in Keys.allCases {
+            self.userDefaults.set(newSettings[keyPath: key.getKeyPath()], forKey: key.rawValue)
+        }
+
+        self.userDefaults.set(true, forKey: self.isSavedKey) // Set the saved flag
+        self.loadSettings() // Inefficient to loop again over everything, but it's the easier way
+    }
+
+    /** If a user wants to reset the default settings, this function will clear all their old settings */
+    func clearUserSettings() {
+        self.userDefaults.removeObject(forKey: self.isSavedKey)
+
+        // Clear out all the keys stored
+        for key in Keys.allCases {
+            self.userDefaults.removeObject(forKey: key.rawValue)
+        }
+
+        // Re-initialize all the default settings
+        self.saveDefaultSettings()
+    }
+
+    /** When a property changes, this function should be called to flush changes to the device
+
+     * @param 'key': The enum key representing the property that changed
+     */
+    private func saveSetting(_ key: Keys) {
+        self.userDefaults.set(self[keyPath: key.getKeyPath()], forKey: key.rawValue)
+    }
+}
+
 struct SettingsView: View {
     @State private var alertTitle: String = ""
     @State private var alertMessage: (() -> Text)? = nil
     @State private var showAlert: Bool = false
+
+    @ObservedObject private var settingsData: SettingsData = .init()
 
     @EnvironmentObject var userState: UserInfo
 
     var body: some View {
         NavigationView {
             Form {
-                Section("Keychain") {
-                    Button(action: logOutAndClearCredentials, label: getText("Logout and clear Credentials"))
-                    Text("\(self.userState.status.rawValue)")
+                Section("App Settings") {
+                    Toggle("Enable auto-login", isOn: self.$settingsData.enableAutoLogin)
+                }
+
+                Section("Account") {
+                    Button(action: self.settingsData.clearUserSettings, label: getText("Reset settings", .orange))
+                    Button(action: self.logOut, label: getText("Logout", .red))
+                    Button(action: self.logOutAndClearCredentials, label: getText("Logout permanently", .red))
                 }
             }
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))
@@ -28,7 +113,7 @@ struct SettingsView: View {
         }
     }
 
-    /** Clears credentials from Keychain. */
+    /** Clears credentials from Keychain then logs out. */
     func logOutAndClearCredentials() {
         print("Clicked")
         if !KeychainManager.clearPassword() {
@@ -40,10 +125,15 @@ struct SettingsView: View {
         }
     }
 
+    /** Logs user out */
+    func logOut() {
+        self.userState.status = .notSignedIn
+    }
+
     /** Creates a Text() View from a string */
-    func getText(_ content: String) -> () -> Text {
+    func getText(_ content: String, _ color: Color? = nil) -> () -> Text {
         func generator() -> Text {
-            Text(content)
+            Text(content).foregroundColor(color ?? .primary)
         }
         return generator
     }

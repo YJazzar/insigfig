@@ -32,9 +32,7 @@ struct LoginView: View {
     @State private var showAlert: Bool = false
     @State private var alertMessage: String = ""
 
-    @StateObject
-    var kratosClient: KratosClient = .init()
-
+    @EnvironmentObject var kratosClient: KratosClient
     @EnvironmentObject var userInfo: UserInfo
 
     var body: some View {
@@ -82,8 +80,6 @@ struct LoginView: View {
                         Text("test save button").frame(maxWidth: .infinity)
 
                     }).buttonStyle(.borderless).disabled(self.isLoading)
-
-                    Text("status: \(self.userInfo.status.rawValue)")
 
                 }.alert(isPresented: $showAlert) {
                     Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
@@ -172,7 +168,7 @@ struct LoginView: View {
      */
     func switchViewIfSuccess() async {
         // If we had confirmation that the creds were correct authenticated
-        if KratosClient.session_token != nil, !self.showAlert {
+        if self.kratosClient.session_token != nil, !self.showAlert {
             let result = KeychainManager.saveCredentialsToKeyChain(self.username, self.password)
             if let err = result {
                 self.kratosClient.errorMessages.append(err)

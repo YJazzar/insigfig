@@ -48,8 +48,8 @@ struct KeychainManager {
 
         // First search we need to update aany existing creds
         let updateStatus = self.tryUpdateKeychainCredentials(username, password)
+        
         // Could not save it for some reason
-        print("The error code we're looking for: ", errSecItemNotFound)
         guard updateStatus == errSecSuccess || updateStatus == errSecItemNotFound else {
             return FieldValidationErrors(type: .root, errorMsg: "Could not update user's credentials. Status: \(updateStatus)")
         }

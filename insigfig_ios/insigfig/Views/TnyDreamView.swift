@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct TnyDreamView: View {
+    @EnvironmentObject var kratosClient: KratosClient
+
     var body: some View {
         ZStack(alignment: .leading) {
             VStack {
@@ -17,7 +19,7 @@ struct TnyDreamView: View {
                     }
                 })
 
-                Text(KratosClient.identity?.id ?? "no identity")
+                Text(self.kratosClient.identity?.id ?? "no identity")
 
 //                Text("\(self.signInStatus.rawValue)")
             }
