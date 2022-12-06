@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI
 
 let ServerURL = "http://127.0.0.1"
 

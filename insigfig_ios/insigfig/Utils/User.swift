@@ -21,7 +21,6 @@ class UserInfo: ObservableObject {
 
     init() {
         self.status = .autoSignInNotStarted
-//        self.username = ""
         self.onStatusChange = {}
     }
 

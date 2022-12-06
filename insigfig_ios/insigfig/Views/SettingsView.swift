@@ -14,7 +14,7 @@ import SwiftUI
  2. Add the published property to the class, set a default value there
  3. Include the new property in loadSettings()
  */
-class SettingsData: ObservableObject {
+class UserSettings: ObservableObject {
     // Default values should only apply if the user doesn't already have their defaults saved
     @Published var enableAutoLogin: Bool = true { didSet { self.saveSetting(.enableAutoLogin) }}
 
@@ -22,12 +22,13 @@ class SettingsData: ObservableObject {
 
     // Key used to inidicate if default values have already been saved to the device (ex: first startup)
     let isSavedKey = "isSaved"
+    var isLoading = false // Prevents a recursive load/save when reading saved settings
 
     /** Defines all the 'keys' used to read from NSUserDefaults  */
     private enum Keys: String, CaseIterable {
         case enableAutoLogin
 
-        func getKeyPath() -> PartialKeyPath<SettingsData> {
+        func getKeyPath() -> PartialKeyPath<UserSettings> {
             switch self {
             case .enableAutoLogin: return \.enableAutoLogin
             }
@@ -48,13 +49,15 @@ class SettingsData: ObservableObject {
 
     /** Loads any settings that're saved onto the device */
     func loadSettings() {
+        self.isLoading = true
         self.enableAutoLogin = self.userDefaults.bool(forKey: Keys.enableAutoLogin.rawValue)
+        self.isLoading = false
     }
 
     /** Given that no user defaults are stored on this device, save the default values in */
     func saveDefaultSettings() {
         // Create a new object (to get default values), then iterate over all properties and save them to the user's default
-        let newSettings = SettingsData(skipLoad: true)
+        let newSettings = UserSettings(skipLoad: true)
         for key in Keys.allCases {
             self.userDefaults.set(newSettings[keyPath: key.getKeyPath()], forKey: key.rawValue)
         }
@@ -81,6 +84,7 @@ class SettingsData: ObservableObject {
      * @param 'key': The enum key representing the property that changed
      */
     private func saveSetting(_ key: Keys) {
+        if self.isLoading { return }
         self.userDefaults.set(self[keyPath: key.getKeyPath()], forKey: key.rawValue)
     }
 }
@@ -90,19 +94,18 @@ struct SettingsView: View {
     @State private var alertMessage: (() -> Text)? = nil
     @State private var showAlert: Bool = false
 
-    @ObservedObject private var settingsData: SettingsData = .init()
-
     @EnvironmentObject var userState: UserInfo
+    @EnvironmentObject var userSettings: UserSettings
 
     var body: some View {
         NavigationView {
             Form {
                 Section("App Settings") {
-                    Toggle("Enable auto-login", isOn: self.$settingsData.enableAutoLogin)
+                    Toggle("Enable auto-login", isOn: self.$userSettings.enableAutoLogin)
                 }
 
                 Section("Account") {
-                    Button(action: self.settingsData.clearUserSettings, label: getText("Reset settings", .orange))
+                    Button(action: self.userSettings.clearUserSettings, label: getText("Reset settings", .orange))
                     Button(action: self.logOut, label: getText("Logout", .red))
                     Button(action: self.logOutAndClearCredentials, label: getText("Logout permanently", .red))
                 }

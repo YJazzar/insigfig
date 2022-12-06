@@ -14,20 +14,28 @@ struct insigfigApp: App {
 
     @StateObject private var userState: UserInfo = .init()
     @StateObject private var kratosClient: KratosClient = .init()
+    @StateObject private var userSettings: UserSettings = .init()
     @State private var signInStatusToastShowing: Bool = false
 
     func checkAutoLogin() {
         // Must call it here (cannot call it in init() for some reason)
         self.userState.setOnStatusChange { self.signInStatusToastShowing = true }
 
-        // Only auto-login if we can
+        // Only auto-login if autoSignInNotStarted
         if self.userState.status != .autoSignInNotStarted {
             return
         }
 
+//        Test code to auto authenticate after a certain amount of time
 //        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
 //            self.userState.status = .authenticated
 //        }
+
+        // Double check user setting haven't disabled auto-login
+        if !self.userSettings.enableAutoLogin {
+            self.userState.status = .notSignedIn
+            return
+        }
 
         var username = "", password = ""
         _ = KeychainManager.searchCredsInKeyChain(&username, &password)
@@ -67,6 +75,7 @@ struct insigfigApp: App {
             }
             .environmentObject(self.userState)
             .environmentObject(self.kratosClient)
+            .environmentObject(self.userSettings)
             .onAppear(perform: self.checkAutoLogin)
             .popup(isPresented: $signInStatusToastShowing, type: .floater(verticalPadding: 70), position: .bottom, autohideIn: 2) {
                 Text(self.userState.status.getText())
