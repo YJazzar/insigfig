@@ -34,61 +34,105 @@ struct LoginView: View {
 
     @EnvironmentObject var kratosClient: KratosClient
     @EnvironmentObject var userInfo: UserInfo
+    @EnvironmentObject var userSettings: UserSettings
 
     var body: some View {
-        Form {
-            Section {
-                // Create the three textfields
-                if workflow == .register {
-                    createTextField("Email", $email, .email)
+        VStack(spacing: 0) {
+            Form {
+                Section {
+                    // Create the three textfields
+                    if workflow == .register {
+                        createTextField("Email", $email, .email)
+                    }
+                    createTextField("Username", $username, .username)
+
+                    createTextField("Password", $password, .password, hideChars: true)
+
+                    VStack(spacing: 10) {
+                        Button(action: formSubmit, label: {
+                            if isLoading {
+                                ProgressView().frame(maxWidth: .infinity)
+                            } else {
+                                Text(workflow.rawValue)
+                                    .frame(maxWidth: .infinity)
+                            }
+                        })
+                        .buttonStyle(.borderedProminent).disabled(self.isLoading)
+
+                        Button(action: switchWorkflow, label: {
+                            Text(getOppositeWorkflow(workflow).rawValue + " instead").frame(maxWidth: .infinity)
+
+                        }).buttonStyle(.borderless).disabled(self.isLoading)
+
+                        getTextError(.root)
+                    }
                 }
-                createTextField("Username", $username, .username)
 
-                createTextField("Password", $password, .password, hideChars: true)
+                if self.userInfo.status == .autoSignInDisabled {
+                    Section(footer:
+                        Button(action: {
+                            self.userInfo.status = .offlineOnly
+                        }, label: {
+                            Text("Trust me bro... I have a legit account").frame(maxWidth: .infinity)
+                        })
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
 
-                VStack(spacing: 10) {
-                    Button(action: formSubmit, label: {
-                        if isLoading {
-                            ProgressView().frame(maxWidth: .infinity)
-                        } else {
-                            Text(workflow.rawValue)
-                                .frame(maxWidth: .infinity)
-                        }
-                    })
-                    .buttonStyle(.borderedProminent).disabled(self.isLoading)
-
-                    Button(action: switchWorkflow, label: {
-                        Text(getOppositeWorkflow(workflow).rawValue + " instead").frame(maxWidth: .infinity)
-
-                    }).buttonStyle(.borderless).disabled(self.isLoading)
-
-                    getTextError(.root)
-
-                    Button(action: {
-                        var u: String = "", p: String = ""
-                        let result = KeychainManager.searchCredsInKeyChain(&u, &p)
-                        if let err = result { kratosClient.errorMessages.append(err) }
-                        print("username: '\(u)', password: '\(p)'")
-                    }, label: {
-                        Text("test search button").frame(maxWidth: .infinity)
-
-                    }).buttonStyle(.borderless).disabled(self.isLoading)
-
-                    Button(action: { let result = KeychainManager.saveCredentialsToKeyChain(self.username, self.password)
-                        if let err = result { kratosClient.errorMessages.append(err) }
-                    }, label: {
-                        Text("test save button").frame(maxWidth: .infinity)
-
-                    }).buttonStyle(.borderless).disabled(self.isLoading)
-
-                }.alert(isPresented: $showAlert) {
-                    Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
-                        Task {
-                            await self.runPostRegHook()
-                        }
-                    })
+                        .disabled(self.isLoading)
+                    ) {
+                        EmptyView()
+                    }.listRowInsets(EdgeInsets())
                 }
-            }.onAppear { let _ = KeychainManager.searchCredsInKeyChain(&self.username, &self.password) }
+            }
+
+        }.alert(isPresented: $showAlert) {
+            Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
+                Task {
+                    await self.runPostRegHook()
+                }
+            })
+        }
+        .onAppear { self.checkAutoLogin() }
+    }
+
+    func checkAutoLogin() {
+        _ = KeychainManager.searchCredsInKeyChain(&self.username, &self.password)
+
+        // Only auto-login if autoSignInNotStarted
+        if self.userInfo.status != .autoSignInNotStarted {
+            return
+        }
+
+        // Double check user setting haven't disabled auto-login
+        if !self.userSettings.enableAutoLogin {
+            self.userInfo.status = .autoSignInDisabled
+            return
+        }
+
+        // After 2 seconds, if we're still pending authentication, assume the server is offline
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+//            if self.userInfo.status == .pendingAutoSignIn {
+//                self.userInfo.status = .offlineOnly
+//            }
+//        }
+
+        if self.username != "", self.password != "" {
+            self.userInfo.status = .pendingAutoSignIn
+
+            let usernameClone = self.username, passwordClone = self.password
+            Task { [usernameClone, passwordClone] in
+                // Start the async authentication
+                await self.kratosClient.signIn(usernameClone, passwordClone)
+                if self.kratosClient.session_token != nil {
+                    await MainActor.run {
+                        self.userInfo.status = .authenticated
+                    }
+                } else if self.kratosClient.session_token == nil, self.kratosClient.isServerOffline {
+                    await MainActor.run {
+                        self.userInfo.status = .offlineOnly
+                    }
+                }
+            }
         }
     }
 
@@ -197,6 +241,7 @@ struct LoginView: View {
 
 struct LoginView_Previews: PreviewProvider {
     static var previews: some View {
-        LoginView()
+        LoginView().environmentObject(KratosClient()).environmentObject(UserSettings())
+            .environmentObject(UserInfo())
     }
 }

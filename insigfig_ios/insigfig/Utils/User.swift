@@ -45,6 +45,8 @@ enum SignInStatus: String {
     // Comes after autoSignInNotStarted (indicates a request is being sent to Kratos)
     case pendingAutoSignIn
 
+    case autoSignInDisabled // If autoSignIn was disabled in the device's settings
+
     func getText() -> String {
         switch self {
         case .authenticated:
@@ -57,6 +59,8 @@ enum SignInStatus: String {
             return "Auto sign in not started"
         case .pendingAutoSignIn:
             return "Attempting auto-login"
+        case .autoSignInDisabled:
+            return "Auto sign in not enabled"
         }
     }
 
@@ -72,6 +76,8 @@ enum SignInStatus: String {
             return .blue
         case .pendingAutoSignIn:
             return .blue
+        case .autoSignInDisabled:
+            return .yellow
         }
     }
 }

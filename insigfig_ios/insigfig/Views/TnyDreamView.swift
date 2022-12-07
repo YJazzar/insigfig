@@ -38,7 +38,7 @@ struct TnyDreamView: View {
             let PHmanager = PHImageManager.default()
             let fetchResult: PHFetchResult = PHAsset.fetchAssets(with: .image, options: self.getImageFetchOptions())
 
-            for index in 0 ... fetchResult.count - 1 {
+            for index in 0 ... min(fetchResult.count - 1, 15) {
                 PHmanager.requestImage(for: fetchResult.object(at: index), targetSize: CGSize(width: 647, height: 375), contentMode: .aspectFill, options: self.getImageRequestOptions()) { img, _ in
                     // 3
                     guard let img = img else { return }
@@ -49,9 +49,13 @@ struct TnyDreamView: View {
 
         return ScrollView {
             if self.shouldDisplayImage {
-                ForEach(images, id: \.self) { img in
-                    Image(uiImage: img).border(.red)
-                }
+                List {
+                    ForEach(images, id: \.self) { img in
+                        Image(uiImage: img).border(.red)
+                    }
+
+                }.frame(width: 400, height: 800)
+                    .listStyle(.inset)
 
             } else {
                 Text("No Auth collected (or denied)")
@@ -68,7 +72,7 @@ struct TnyDreamView: View {
     func getImageRequestOptions() -> PHImageRequestOptions {
         let requestOptions = PHImageRequestOptions()
         requestOptions.isSynchronous = true
-        requestOptions.deliveryMode = .highQualityFormat
+        requestOptions.deliveryMode = .fastFormat
         return requestOptions
     }
 
