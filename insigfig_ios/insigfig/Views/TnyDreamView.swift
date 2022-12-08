@@ -74,20 +74,26 @@ struct TnyDreamView: View {
                             ForEach(0 ..< 3) { column in
                                 self.getImageView(row, column)
                                     .onAppear(perform: {
-                                        Task {
-                                            //                                                print("about to call lazyEvaluate on image: \(row * 3 + column)")
-                                            self.lazyEvaluateImage(at: row * 3 + column)
+                                        DispatchQueue.global(qos: .background).asyncAfter(deadline: .now()) {
+                                            Task { @MainActor in
+                                                self.lazyEvaluateImage(at: row * 3 + column)
+                                            }
                                         }
                                     })
-                                    .id((row * 3 + column) as Int)
+                                    .onDisappear {
+                                        Task {
+                                            self.unloadImage(at: row * 3 + column)
+                                        }
+                                    }
                             }
                         }.listRowSeparator(.hidden)
+//                            .id(UUID())
                     }.listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
 
                 }.frame(width: 400, height: 800)
                     .listStyle(.inset)
                     .onAppear {
-                        self.switchColor.toggle()
+//                        self.loadAllHighQualityImages()
                     }
 
             } else {
@@ -107,12 +113,14 @@ struct TnyDreamView: View {
             if inBounds {
                 if let imgFound {
                     if let innerImg = imgFound.getImage() {
-                        Image(uiImage: innerImg)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: self.imgWidth, height: self.imgHeight)
-                            .clipped()
-
+                        ZStack {
+                            Image(uiImage: innerImg)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: self.imgWidth, height: self.imgHeight)
+                                .clipped()
+                            Text("\(innerImg.size.width) x \(innerImg.size.height)")
+                        }
                     } else {
                         Rectangle()
                             .fill(.gray)
@@ -127,6 +135,7 @@ struct TnyDreamView: View {
     }
 
     func getAllImages() {
+//        return;
         Task {
             guard self.shouldDisplayImage else { return }
 
@@ -139,17 +148,50 @@ struct TnyDreamView: View {
                 while newImgArr.count <= fetchResults.count {
                     newImgArr.append(InsigImage(newImgArr.count))
                 }
+                DispatchQueue.main.async {
+                    // Update UI
+                    self.insigImages.images = newImgArr
+                    self.imageFetchResults = fetchResults
 
-                // Update UI
-                self.insigImages.images = newImgArr
-                self.imageFetchResults = fetchResults
+                    // Load all low res images
+                    let targetSize = CGSize(width: self.imgWidth / 10, height: self.imgHeight / 10)
 
-                let imgTargetSize = CGSize(width: self.imgWidth, height: self.imgHeight)
-                // Early load the first screen of images
-                for index in 0 ..< fetchResults.count {
-                    self.loadSingleImage(index, fetchResults.object(at: index), self.getImageRequestOptions(.fastFormat), imgTargetSize)
+                    for index in 0 ..< fetchResults.count {
+                        PHImageManager
+                            .default()
+                            .requestImage(for: fetchResults.object(at: index), targetSize: targetSize, contentMode: .aspectFill, options: self.getImageRequestOptions(.fastFormat)) { img, _ in
+                                guard let img = img else { return }
+
+                                print("Loading low quality")
+                                self.insigImages.images[index] = InsigImage(index, fastImg: img)
+                            }
+                    }
+
+                    // Early load the first screen of images
+//                        for index in 0 ..< min(fetchResults.count, 1000) {
+//                            self.loadSingleImage(index, fetchResults.object(at: index),self.getImageRequestOptions(.fastFormat), imgTargetSize)
+//                        }
                 }
             }
+        }
+    }
+
+    func loadAllHighQualityImages() {
+//        guard let fetchResults = self.imageFetchResults else { return }
+//        let imgTargetSize = CGSize(width: self.imgWidth, height: self.imgHeight)
+//        // Early load the first screen of images
+//        for index in 0 ..< fetchResults.count {
+//            self.loadSingleImage(index, fetchResults.object(at: index), self.getImageRequestOptions(.highQualityFormat), imgTargetSize)
+//        }
+    }
+
+    func unloadImage(at index: Int) {
+        guard let fetchResults = self.imageFetchResults else { return }
+        guard index < fetchResults.count else { return }
+
+        if self.insigImages.images.count > index {
+            print("Unloading \(index)")
+            self.insigImages.images[index].fantasticInnerImg = nil
         }
     }
 
@@ -158,16 +200,18 @@ struct TnyDreamView: View {
         guard index < fetchResults.count else { return }
 //        return;
 
-        // Add the img object in the array if needed
-        while self.insigImages.images.count <= index {
-            self.insigImages.images.append(InsigImage(index))
-        }
+//        // Add the img object in the array if needed
+//        while self.insigImages.images.count <= index {
+//            self.insigImages.images.append(InsigImage(index))
+//        }
 
         let imgFound = self.insigImages.images[index]
-        let imgTargetSize = CGSize(width: self.imgWidth, height: self.imgHeight)
+        let imgTargetSize = CGSize(width: self.imgWidth * 2, height: self.imgHeight * 2)
         let imgLoadOptions = self.getImageRequestOptions(.highQualityFormat)
 
+        print("Checking if fantastic image exists for \(index)")
         if imgFound.fantasticInnerImg == nil {
+            print("Attempting to load fantastic image for \(index)")
             self.loadSingleImage(index, fetchResults.object(at: index), imgLoadOptions, imgTargetSize)
         }
 
@@ -189,17 +233,22 @@ struct TnyDreamView: View {
 
         if imgFound.isLoading == false {
             print("lazily loading \(index)")
-            self.insigImages.images[index].isLoading = true
+            DispatchQueue.main.async {
+                self.insigImages.images[index].isLoading = true
+            }
             PHImageManager
                 .default()
                 .requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: imgLoadOptions) { img, _ in
                     guard let img = img else { return }
-                    if imgLoadOptions.deliveryMode == .highQualityFormat {
-                        self.insigImages.images[index] = InsigImage(index, goodImg: img)
-                        print("Loading highquality")
-                    } else {
-                        print("Loading low quality")
-                        self.insigImages.images[index] = InsigImage(index, fastImg: img)
+
+                    DispatchQueue.main.async {
+                        if imgLoadOptions.deliveryMode == .highQualityFormat {
+                            self.insigImages.images[index] = InsigImage(index, goodImg: img)
+                            print("Loading highquality")
+                        } else {
+                            print("Loading low quality")
+                            self.insigImages.images[index] = InsigImage(index, fastImg: img)
+                        }
                     }
                 }
         }

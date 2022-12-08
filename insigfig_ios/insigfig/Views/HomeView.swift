@@ -18,6 +18,11 @@ struct HomeView: View {
 
     var body: some View {
         TabView {
+            GalleryView()
+                .tabItem {
+                    Image(systemName: "person.2.crop.square.stack")
+                    Text("Gallery")
+                }
             TnyDreamView()
                 .tabItem {
                     Image(systemName: "photo.on.rectangle.angled")
