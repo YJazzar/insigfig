@@ -136,7 +136,9 @@ extension GalleryViewController: UICollectionViewDelegate {
     /** When an image/cell is clicked, this method is executed */
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         self.viewData.selectNewImage(withAsset: self.photoFetchResults.object(at: indexPath.row))
-
+        print("PHAsset data: ")
+        print(self.photoFetchResults.object(at: indexPath.row))
+        print("--------\n\n\n")
 //        let cell = collectionView.cellForItem(at: indexPath) as! GalleryCell
 //        cell.animate()
 //        self.viewData.imageFrame = cell.frame

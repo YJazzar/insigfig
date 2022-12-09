@@ -33,8 +33,6 @@ class SelectedImageData: ObservableObject {
         self.showExpandedImage = img != nil
     }
 
-    func selectNewImage(_: PHAsset) {}
-
     func getImageLoadOptions() -> PHImageRequestOptions {
         let requestOptions = PHImageRequestOptions()
         requestOptions.isSynchronous = false
@@ -66,7 +64,7 @@ struct GalleryView: View {
                 }
 
                 // Show the selected image if it exists
-                NavigationLink(destination: DetailedImageView(selectedImage: self.$viewData.image), isActive: self.$viewData.showExpandedImage) { EmptyView() }
+                NavigationLink(destination: DetailedImageView(selectedImage: self.$viewData.image, selectedImageAsset: self.$viewData.imageAsset), isActive: self.$viewData.showExpandedImage) { EmptyView() }
             }
         }.onAppear(perform: self.onGalleryViewAppear)
     }
