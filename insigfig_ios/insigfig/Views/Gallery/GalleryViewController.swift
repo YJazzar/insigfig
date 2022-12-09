@@ -10,10 +10,17 @@ import SwiftUI
 
 /** A UIKit representable object to interface with SwiftUI part of the application */
 struct GalleryViewControllerRepresentable: UIViewControllerRepresentable {
+    let viewData: SelectedImageData
+
+//    init(_ viewData: GalleryViewData) {
+//        self.viewData = viewData
+//    }
+
     // Creates the view controller with any parameters needed
     // Called a single time by SwiftUI when the view is being created
     func makeUIViewController(context: Context) -> GalleryViewController {
         let galleryViewController = GalleryViewController()
+        galleryViewController.viewData = self.viewData
         return galleryViewController
     }
 
@@ -28,8 +35,11 @@ class GalleryViewController: UIViewController {
 
     // Date used by the UICollectionViewDataSource extension
     private var photoFetchResults: PHFetchResult<PHAsset>!
-    private var imgTargetSize: CGSize!
+    private var imgCellSize: CGSize!
+    private var imgResToLoad: CGSize!
     private var imgLoadOptions: PHImageRequestOptions!
+
+    var viewData: SelectedImageData!
 
     override func loadView() {
         super.loadView()
@@ -45,6 +55,10 @@ class GalleryViewController: UIViewController {
             collectionView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor),
         ])
+
+        collectionView.contentInsetAdjustmentBehavior = .never
+        collectionView.backgroundColor = .black
+        self.view.backgroundColor = .black
 
         // Store the reference for later use, init the data source
         self.collectionView = collectionView
@@ -74,11 +88,9 @@ extension GalleryViewController: UICollectionViewDataSource {
         self.photoFetchResults = PHAsset.fetchAssets(with: .image, options: fetchOptions)
 
         // Figure out the size of all images:
-//        let screenWidth = UIScreen.main.bounds.size.width
-//        let screenHeight = UIScreen.main.bounds.size.height
-//        self.imgTargetSize = CGSize(width: screenWidth/5 + 3, height: screenWidth/5 + 3)
-        let side = min(UIScreen.main.bounds.size.width / 3, UIScreen.main.bounds.size.height / 5)
-        self.imgTargetSize = CGSize(width: side + 3, height: side + 5)
+        let side = (UIScreen.main.bounds.size.width / 3) - 1.75
+        self.imgCellSize = CGSize(width: side, height: side)
+        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
         self.imgLoadOptions = self.getImageDataRequestOptions(.highQualityFormat)
     }
 
@@ -94,15 +106,19 @@ extension GalleryViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: GalleryCell.ReuseIdentifier, for: indexPath) as! GalleryCell
         let index = indexPath.row
+        let asset: PHAsset = self.photoFetchResults.object(at: index)
 
         // Load the actual image:
         PHImageManager
             .default()
-            .requestImage(for: self.photoFetchResults.object(at: index), targetSize: self.imgTargetSize, contentMode: .aspectFill, options: self.imgLoadOptions) { img, _ in
+            .requestImage(
+                for: asset,
+                targetSize: self.imgResToLoad,
+                contentMode: .aspectFill,
+                options: self.imgLoadOptions
+            ) { img, _ in
                 guard let img = img else { return }
-
-                cell.textLabel.text = "index: \(index)"
-                cell.setImageData(index, img)
+                cell.setImageData(index, img, self.imgCellSize)
             }
 
         return cell
@@ -110,15 +126,21 @@ extension GalleryViewController: UICollectionViewDataSource {
 
     private func getImageDataRequestOptions(_ quality: PHImageRequestOptionsDeliveryMode) -> PHImageRequestOptions {
         let requestOptions = PHImageRequestOptions()
-        requestOptions.isSynchronous = true
+        requestOptions.isSynchronous = false
         requestOptions.deliveryMode = .highQualityFormat
         return requestOptions
     }
 }
 
 extension GalleryViewController: UICollectionViewDelegate {
+    /** When an image/cell is clicked, this method is executed */
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        print(indexPath.row + 1)
+        self.viewData.selectNewImage(withAsset: self.photoFetchResults.object(at: indexPath.row))
+
+//        let cell = collectionView.cellForItem(at: indexPath) as! GalleryCell
+//        cell.animate()
+//        self.viewData.imageFrame = cell.frame
+//        print("\(cell.frame.)")
     }
 }
 
@@ -127,28 +149,29 @@ extension GalleryViewController: UICollectionViewDelegateFlowLayout {
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize
     {
-        return self.imgTargetSize
+        collectionView.backgroundColor = .clear
+        return self.imgCellSize
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         minimumLineSpacingForSectionAt section: Int) -> CGFloat
     {
-        return 8
+        return 3
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         minimumInteritemSpacingForSectionAt section: Int) -> CGFloat
     {
-        return 0
+        return 1
     }
 
     func collectionView(_ collectionView: UICollectionView,
                         layout collectionViewLayout: UICollectionViewLayout,
                         insetForSectionAt section: Int) -> UIEdgeInsets
     {
-        return UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
     }
 }
 

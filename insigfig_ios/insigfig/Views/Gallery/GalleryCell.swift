@@ -11,18 +11,11 @@ import SwiftUI
 class GalleryCell: UICollectionViewCell {
     static let ReuseIdentifier: String = "GalleryCell"
 
-    weak var textLabel: UILabel!
     weak var imageView: UIImageView!
-
-    private var index: Int = -1
-    private var image: UIImage?
+    private var index: Int?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-
-        let textLabel = UILabel(frame: .zero)
-        textLabel.translatesAutoresizingMaskIntoConstraints = false
-        self.contentView.addSubview(textLabel)
 
         let imageView = UIImageView(frame: .zero)
         imageView.translatesAutoresizingMaskIntoConstraints = false
@@ -34,24 +27,20 @@ class GalleryCell: UICollectionViewCell {
             imageView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor),
             imageView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
             imageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
-
-            textLabel.topAnchor.constraint(equalTo: self.contentView.topAnchor),
-            textLabel.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor),
-            textLabel.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
-            textLabel.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
         ])
-        self.imageView = imageView
-        self.textLabel = textLabel
-        self.textLabel.textAlignment = .center
 
-        self.contentView.backgroundColor = .lightGray
+        self.imageView = imageView
     }
 
-    func setImageData(_ index: Int, _ image: UIImage) {
+    func setImageData(_ index: Int, _ image: UIImage, _ targetSize: CGSize) {
         self.index = index
-        self.image = image
-        self.imageView.image = image
-        self.imageView.tintColor = .red
+        self.imageView.image = image.scale(targetSize, .aspectFill)
+    }
+
+    func animate() {
+        UIView.animate(withDuration: 0.75, animations: {
+            self.transform = CGAffineTransform(scaleX: 2, y: 2)
+        })
     }
 
     required init?(coder aDecoder: NSCoder) {
@@ -68,7 +57,37 @@ class GalleryCell: UICollectionViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
+        // Found out that it's less intrusive if we don't clear out the images
+        // Clearing them out causes the cell to turn black, which is a little unpleasant when scrolling quickly
+//        self.imageView.image = nil
+//        self.index = nil
+    }
+}
 
-        self.textLabel.text = nil
+extension UIImage {
+    enum ScaleMode {
+        case aspectFill
+        case aspectFit
+    }
+
+    func scale(_ size: CGSize, _ mode: ScaleMode) -> UIImage? {
+        var scaledImageRect = CGRect.zero
+
+        let aspectWidth: CGFloat = size.width / self.size.width
+        let aspectHeight: CGFloat = size.height / self.size.height
+
+        let aspectRatio: CGFloat = mode == .aspectFill ? max(aspectWidth, aspectHeight) : min(aspectWidth, aspectHeight)
+
+        scaledImageRect.size.width = self.size.width * aspectRatio
+        scaledImageRect.size.height = self.size.height * aspectRatio
+        scaledImageRect.origin.x = (size.width - scaledImageRect.size.width) / 2.0
+        scaledImageRect.origin.y = (size.height - scaledImageRect.size.height) / 2.0
+
+        UIGraphicsBeginImageContextWithOptions(size, false, 0)
+        self.draw(in: scaledImageRect)
+        let scaledImage = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+
+        return scaledImage
     }
 }

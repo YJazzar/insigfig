@@ -8,24 +8,65 @@
 import PhotosUI
 import SwiftUI
 
-struct GalleryView: View {
-    @State var images: [InsigImage] = []
+class SelectedImageData: ObservableObject {
+    @Published var showExpandedImage: Bool = false
+    @Published var imageAsset: PHAsset?
+    @Published var image: UIImage?
 
+    func selectNewImage(withAsset newAsset: PHAsset) {
+        self.imageAsset = newAsset
+
+        // Load the actual image:
+        PHImageManager
+            .default()
+            .requestImage(
+                for: newAsset,
+                targetSize: PHImageManagerMaximumSize,
+                contentMode: .aspectFill,
+                options: self.getImageLoadOptions(),
+                resultHandler: self.onNewImageLoaded
+            )
+    }
+
+    func onNewImageLoaded(_ img: UIImage?, _ _: [AnyHashable: Any]?) {
+        self.image = img
+        self.showExpandedImage = img != nil
+    }
+
+    func selectNewImage(_: PHAsset) {}
+
+    func getImageLoadOptions() -> PHImageRequestOptions {
+        let requestOptions = PHImageRequestOptions()
+        requestOptions.isSynchronous = false
+        requestOptions.deliveryMode = .opportunistic
+        return requestOptions
+    }
+}
+
+struct GalleryView: View {
     @State var photoAuthorizationStatus: PHAuthorizationStatus?
+    @StateObject var viewData: SelectedImageData = .init()
 
     var body: some View {
-        Group {
-            if self.photoAuthorizationStatus == .authorized {
-                GalleryViewControllerRepresentable()
-            }
+        NavigationView {
+            VStack {
+                if self.photoAuthorizationStatus == .authorized {
+                    GalleryViewControllerRepresentable(viewData: self.viewData)
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                        .edgesIgnoringSafeArea(.all)
+                }
 
-            if self.photoAuthorizationStatus == .notDetermined {
-                ProgressView()
-            }
+                if self.photoAuthorizationStatus == .notDetermined {
+                    ProgressView()
+                }
 
-            if self.photoAuthorizationStatus != .authorized && self.photoAuthorizationStatus != .notDetermined {
-                Text("Check your settings and make sure the app has access to all your photos")
-                    .padding(10)
+                if self.photoAuthorizationStatus != .authorized && self.photoAuthorizationStatus != .notDetermined {
+                    Text("Check your settings and make sure the app has access to all your photos")
+                        .padding(10)
+                }
+
+                // Show the selected image if it exists
+                NavigationLink(destination: DetailedImageView(selectedImage: self.$viewData.image), isActive: self.$viewData.showExpandedImage) { EmptyView() }
             }
         }.onAppear(perform: self.onGalleryViewAppear)
     }
@@ -67,6 +108,6 @@ extension GalleryView {
 
 struct GalleryView_Previews: PreviewProvider {
     static var previews: some View {
-        GalleryView(images: [])
+        GalleryView()
     }
 }
