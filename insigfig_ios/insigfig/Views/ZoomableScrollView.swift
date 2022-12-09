@@ -44,7 +44,6 @@ struct ZoomableScrollView<Content: View>: UIViewRepresentable {
     }
 
     // MARK: - Coordinator
-
     class Coordinator: NSObject, UIScrollViewDelegate {
         var hostingController: UIHostingController<Content>
 

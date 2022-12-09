@@ -44,14 +44,24 @@ class SelectedImageData: ObservableObject {
 struct GalleryView: View {
     @State var photoAuthorizationStatus: PHAuthorizationStatus?
     @StateObject var viewData: SelectedImageData = .init()
+    @State var photoFetchResults: PHFetchResult<PHAsset>?
 
     var body: some View {
         NavigationView {
             VStack {
                 if self.photoAuthorizationStatus == .authorized {
-                    GalleryViewControllerRepresentable(viewData: self.viewData)
+                    if self.photoFetchResults == nil {
+                        ProgressView()
+                    }
+
+                    if self.photoFetchResults != nil {
+                        GalleryViewControllerRepresentable(
+                            viewData: self.viewData,
+                            photoFetchResults: self.photoFetchResults
+                        )
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                         .edgesIgnoringSafeArea(.all)
+                    }
                 }
 
                 if self.photoAuthorizationStatus == .notDetermined {
@@ -64,7 +74,7 @@ struct GalleryView: View {
                 }
 
                 // Show the selected image if it exists
-                NavigationLink(destination: DetailedImageView(selectedImage: self.$viewData.image, selectedImageAsset: self.$viewData.imageAsset), isActive: self.$viewData.showExpandedImage) { EmptyView() }
+                NavigationLink(destination: DetailedImageView(viewData: self.viewData), isActive: self.$viewData.showExpandedImage) { EmptyView() }
             }
         }.onAppear(perform: self.onGalleryViewAppear)
     }
@@ -98,9 +108,21 @@ extension GalleryView {
 
     /** Sets the new authorization status (assumes the caller is running in a background thread, and dispatches the update to the main thread) */
     func setPhotoAuthorizationStatus(_ newStatus: PHAuthorizationStatus) {
+        if newStatus == .authorized {
+            self.fetchPhotos()
+        }
+
         DispatchQueue.main.asyncAfter(deadline: .now()) {
             self.photoAuthorizationStatus = newStatus
         }
+    }
+
+    /** Once we confirmed that we have permission to read user Photos, we'll fetch all the image assets on the device */
+    func fetchPhotos() {
+        // Get a list of all images
+        let fetchOptions = PHFetchOptions()
+        fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
+        self.photoFetchResults = PHAsset.fetchAssets(with: .image, options: fetchOptions)
     }
 }
 

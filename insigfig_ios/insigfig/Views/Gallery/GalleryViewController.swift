@@ -11,16 +11,14 @@ import SwiftUI
 /** A UIKit representable object to interface with SwiftUI part of the application */
 struct GalleryViewControllerRepresentable: UIViewControllerRepresentable {
     let viewData: SelectedImageData
-
-//    init(_ viewData: GalleryViewData) {
-//        self.viewData = viewData
-//    }
+    let photoFetchResults: PHFetchResult<PHAsset>?
 
     // Creates the view controller with any parameters needed
     // Called a single time by SwiftUI when the view is being created
     func makeUIViewController(context: Context) -> GalleryViewController {
         let galleryViewController = GalleryViewController()
         galleryViewController.viewData = self.viewData
+        galleryViewController.photoFetchResults = self.photoFetchResults
         return galleryViewController
     }
 
@@ -32,9 +30,10 @@ struct GalleryViewControllerRepresentable: UIViewControllerRepresentable {
 class GalleryViewController: UIViewController {
     // Holds a reference to the UI component
     weak var collectionView: UICollectionView!
+//    weak var navigation
 
     // Date used by the UICollectionViewDataSource extension
-    private var photoFetchResults: PHFetchResult<PHAsset>!
+    var photoFetchResults: PHFetchResult<PHAsset>!
     private var imgCellSize: CGSize!
     private var imgResToLoad: CGSize!
     private var imgLoadOptions: PHImageRequestOptions!
@@ -62,7 +61,12 @@ class GalleryViewController: UIViewController {
 
         // Store the reference for later use, init the data source
         self.collectionView = collectionView
-        self.initDataSource()
+
+        // Figure out the size of all images:
+        let side = (UIScreen.main.bounds.size.width / 3) - 1.75
+        self.imgCellSize = CGSize(width: side, height: side)
+        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
+        self.imgLoadOptions = self.getImageDataRequestOptions(.highQualityFormat)
     }
 
     override func viewDidLoad() {
@@ -74,6 +78,13 @@ class GalleryViewController: UIViewController {
 
         self.collectionView.register(GalleryCell.self, forCellWithReuseIdentifier: GalleryCell.ReuseIdentifier)
     }
+
+    private func getImageDataRequestOptions(_ quality: PHImageRequestOptionsDeliveryMode) -> PHImageRequestOptions {
+        let requestOptions = PHImageRequestOptions()
+        requestOptions.isSynchronous = false
+        requestOptions.deliveryMode = .highQualityFormat
+        return requestOptions
+    }
 }
 
 /** This will house all the data related functions, including most importantly:
@@ -81,19 +92,6 @@ class GalleryViewController: UIViewController {
     - Any loading code for each "cell" that our list will use to render
  */
 extension GalleryViewController: UICollectionViewDataSource {
-    func initDataSource() {
-        // Get a list of all images
-        let fetchOptions = PHFetchOptions()
-        fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        self.photoFetchResults = PHAsset.fetchAssets(with: .image, options: fetchOptions)
-
-        // Figure out the size of all images:
-        let side = (UIScreen.main.bounds.size.width / 3) - 1.75
-        self.imgCellSize = CGSize(width: side, height: side)
-        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
-        self.imgLoadOptions = self.getImageDataRequestOptions(.highQualityFormat)
-    }
-
     func numberOfSections(in collectionView: UICollectionView) -> Int {
         return 1
     }
@@ -123,18 +121,35 @@ extension GalleryViewController: UICollectionViewDataSource {
 
         return cell
     }
-
-    private func getImageDataRequestOptions(_ quality: PHImageRequestOptionsDeliveryMode) -> PHImageRequestOptions {
-        let requestOptions = PHImageRequestOptions()
-        requestOptions.isSynchronous = false
-        requestOptions.deliveryMode = .highQualityFormat
-        return requestOptions
-    }
 }
 
 extension GalleryViewController: UICollectionViewDelegate {
     /** When an image/cell is clicked, this method is executed */
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+//        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: GalleryCell.ReuseIdentifier, for: indexPath) as! GalleryCell
+//
+//        // Temporary. create a UIScrollView here
+//        let scrollView = UIScrollView()
+        ////        scrollView.delegate = context.coordinator // for viewForZooming(in:)
+//        scrollView.maximumZoomScale = 20
+//        scrollView.minimumZoomScale = 1
+//        scrollView.bouncesZoom = true
+//
+//        // create a UIHostingController to hold our SwiftUI content
+//        let hostedView = cell.imageView!
+//        hostedView.translatesAutoresizingMaskIntoConstraints = true
+//        hostedView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+//        hostedView.frame = scrollView.bounds
+//        scrollView.addSubview(hostedView)
+//
+//        // Testing a navigation controller from here:
+//        let transition = CATransition()
+//        transition.duration = 0.5
+//        transition.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+//        transition.type = CATransitionType.fade
+//        self.navigationController?.view.layer.add(transition, forKey: nil)
+//        _ = self.navigationController?.pushViewController(scrollView.inst, animated: false)
+
         self.viewData.selectNewImage(withAsset: self.photoFetchResults.object(at: indexPath.row))
         print("PHAsset data: ")
         print(self.photoFetchResults.object(at: indexPath.row))
