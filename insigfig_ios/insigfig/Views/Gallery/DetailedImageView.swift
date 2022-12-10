@@ -18,11 +18,22 @@ struct DetailedImageView: View {
             ZoomableScrollView {
                 self.FormattedImage()
             }
+            self.ImageToolbar()
         }
+
         .onSwipeGesture(handler: self.onSwipeGesture)
         .sheet(isPresented: self.$isMetaDataShowing) {
             self.MetaDataSheetView()
         }
+    }
+
+    func ImageToolbar() -> some View {
+        return HStack {
+            Button("Test Backup") {
+                print("Clicked")
+            }.foregroundColor(.green)
+        }
+        .padding(EdgeInsets(top: 0, leading: 0, bottom: 10, trailing: 0))
     }
 
     /** Contents of the sheet when a swipeUp gesture is detected */
