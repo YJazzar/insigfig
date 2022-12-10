@@ -1,0 +1,65 @@
+//
+//  ViewExtensions.swift
+//  insigfig
+//
+//  Created by Yousuf Jazzar on 12/9/22.
+//
+
+import Foundation
+import SwiftUI
+
+public enum SwipeType: String {
+    case leftSwipe
+    case rightSwipe
+    case downSwipe
+    case upSwipe
+}
+
+public extension View {
+    func onSwipeGesture(handler callback: @escaping (_ type: SwipeType) -> Void) -> some View {
+        return self.gesture(DragGesture(minimumDistance: 10, coordinateSpace: .local)
+            .onEnded { value in
+                print("\(value.translation.width) x \(value.translation.height)")
+
+                let horizontalAmount = value.translation.width
+                let verticalAmount = value.translation.height
+
+                let swipeType: SwipeType
+                if abs(horizontalAmount) > abs(verticalAmount) {
+                    swipeType = horizontalAmount < 0 ? .leftSwipe : .rightSwipe
+                } else {
+                    swipeType = verticalAmount < 0 ? .upSwipe : .downSwipe
+                }
+
+                callback(swipeType)
+            })
+    }
+}
+
+extension UIImage {
+    public enum ScaleMode {
+        case aspectFill
+        case aspectFit
+    }
+
+    func scale(_ size: CGSize, _ mode: ScaleMode) -> UIImage? {
+        var scaledImageRect = CGRect.zero
+
+        let aspectWidth: CGFloat = size.width / self.size.width
+        let aspectHeight: CGFloat = size.height / self.size.height
+
+        let aspectRatio: CGFloat = mode == .aspectFill ? max(aspectWidth, aspectHeight) : min(aspectWidth, aspectHeight)
+
+        scaledImageRect.size.width = self.size.width * aspectRatio
+        scaledImageRect.size.height = self.size.height * aspectRatio
+        scaledImageRect.origin.x = (size.width - scaledImageRect.size.width) / 2.0
+        scaledImageRect.origin.y = (size.height - scaledImageRect.size.height) / 2.0
+
+        UIGraphicsBeginImageContextWithOptions(size, false, 0)
+        self.draw(in: scaledImageRect)
+        let scaledImage = UIGraphicsGetImageFromCurrentImageContext()
+        UIGraphicsEndImageContext()
+
+        return scaledImage
+    }
+}

@@ -12,6 +12,7 @@ class SelectedImageData: ObservableObject {
     @Published var showExpandedImage: Bool = false
     @Published var imageAsset: PHAsset?
     @Published var image: UIImage?
+    @Published var metadata: [String: Any]?
 
     func selectNewImage(withAsset newAsset: PHAsset) {
         self.imageAsset = newAsset
@@ -31,13 +32,25 @@ class SelectedImageData: ObservableObject {
     func onNewImageLoaded(_ img: UIImage?, _ _: [AnyHashable: Any]?) {
         self.image = img
         self.showExpandedImage = img != nil
+        self.getMetaData()
     }
 
-    func getImageLoadOptions() -> PHImageRequestOptions {
+    private func getImageLoadOptions() -> PHImageRequestOptions {
         let requestOptions = PHImageRequestOptions()
         requestOptions.isSynchronous = false
         requestOptions.deliveryMode = .opportunistic
         return requestOptions
+    }
+
+    private func getMetaData() {
+        let options = PHContentEditingInputRequestOptions()
+        options.isNetworkAccessAllowed = true // download asset metadata from iCloud if needed
+
+        self.imageAsset?.requestContentEditingInput(with: options)
+            { (contentEditingInput: PHContentEditingInput?, _) in
+                let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
+                self.metadata = fullImage?.properties
+            }
     }
 }
 
@@ -74,7 +87,12 @@ struct GalleryView: View {
                 }
 
                 // Show the selected image if it exists
-                NavigationLink(destination: DetailedImageView(viewData: self.viewData), isActive: self.$viewData.showExpandedImage) { EmptyView() }
+                NavigationLink(
+                    destination: DetailedImageView(viewData: self.viewData),
+                    isActive: self.$viewData.showExpandedImage
+                ) {
+                    EmptyView()
+                }
             }
         }.onAppear(perform: self.onGalleryViewAppear)
     }
