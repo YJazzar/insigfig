@@ -13,13 +13,12 @@ pub struct InSigSuccess {
 }
 impl InSigSuccess {
     /// Creates a new success json payload
-    /// 
-    /// `message` The message to attach 
+    ///
+    /// `message` The message to attach
     pub fn new(message: String) -> InSigSuccess {
         let now = SystemTime::now();
         let now: DateTime<Utc> = now.into();
         let now = now.to_rfc3339();
-
 
         InSigSuccess {
             msg: message,

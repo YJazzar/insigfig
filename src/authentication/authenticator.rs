@@ -1,18 +1,21 @@
 use actix_web::HttpRequest;
 use reqwest::header::{self};
 
-use crate::{core::config::get_configuration, utils::request_helper::RequestHelper};
+use crate::{
+    core::config::get_configuration,
+    utils::{insigerror::InSigError, request_helper::RequestHelper},
+};
 
 use super::auth_types::WhoAmI;
 
 const KRATOS_COOKIE: &'static str = "ory_kratos_session";
 const KRATOS_SESSION_TOKEN: &'static str = "x-session-token";
 
-pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
-    let (from_cookie, session_token) = get_session_token(&req);
+pub async fn get_user(req: &HttpRequest) -> Result<WhoAmI, InSigError> {
+    let (from_cookie, session_token) = get_session_token(req);
     let session_token = match session_token {
         Some(val) => val,
-        None => return None,
+        None => return Err(get_no_user_error()),
     };
     let cookie_or_header_val = if from_cookie {
         format!("{:}={:}", KRATOS_COOKIE, session_token)
@@ -25,7 +28,7 @@ pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
     // Construct the cookie header struct
     let header_val = header::HeaderValue::from_str(&cookie_or_header_val);
     if let Err(_e) = header_val {
-        return None;
+        return Err(get_no_user_error());
     }
     let header_val = header_val.unwrap(); // Safe because we checked it's not a None
 
@@ -43,13 +46,13 @@ pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
         Ok(res) => res,
         Err(_) => {
             tracing::error!("Could not request /sessions/whoami from Kratos");
-            return None;
+            return Err(get_no_user_error());
         }
     };
 
     let body = match response.text().await {
         Ok(contents) => contents,
-        _ => return None,
+        _ => return Err(get_no_user_error()),
     };
     println!("{:#?}", body);
 
@@ -59,13 +62,13 @@ pub async fn get_user(req: HttpRequest) -> Option<WhoAmI> {
             user.raw_data = Some(body);
             user
         }
-        None => return None,
+        None => return Err(get_no_user_error()),
     };
 
-    Some(user_info)
+    Ok(user_info)
 }
 
-/// Returns a tuple `(from_cookie, session_token)` 
+/// Returns a tuple `(from_cookie, session_token)`
 /// `from_cookie`: If the session token was extracted from the request's cookies. False if found in headers instead
 /// `session_token`: The Kratos token
 fn get_session_token(req: &HttpRequest) -> (bool, Option<String>) {
@@ -82,4 +85,8 @@ fn get_session_token(req: &HttpRequest) -> (bool, Option<String>) {
     }
 
     return (false, None);
+}
+
+fn get_no_user_error() -> InSigError {
+    InSigError::build("No user found").msg("Try logging out then logging back in")
 }

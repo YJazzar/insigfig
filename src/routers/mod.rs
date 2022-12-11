@@ -1,8 +1,8 @@
 use actix_web::web;
 
 mod base;
-mod user;
 mod photos;
+mod user;
 
 /// The function definition for that functions that register routers must use.
 pub type FunctionRouter = fn(&mut web::ServiceConfig);

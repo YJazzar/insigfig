@@ -21,19 +21,29 @@ pub async fn get_user_admin_metadata(user_id: &String) -> Result<KratosAdminMeta
     // Make the request to kratos and parse the body
     let response = RequestHelper::make_get_request(kratos_url, None)
         .await
-        .or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
+        .or_else(|err| {
+            Err(InSigError::build("Couldn't send a GET request to Kratos")
+                .msg("Check if the service is offline right now")
+                .error_obj(Box::new(err)))
+        })?;
 
-    let body_text = response
-        .text()
-        .await
-        .or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
+    let body_text = response.text().await.or_else(|err| {
+        Err(
+            InSigError::build("Error while reading the response from Kratos")
+                .error_obj(Box::new(err)),
+        )
+    })?;
 
     // If no user_info was found in the request body (unlikely unless the request itself fails), early quit
     let user_info: KratosIdentity = match serde_json::from_str(&body_text) {
         Ok(user) => user,
         Err(err) => {
             tracing::error!("Could not parse kratos info about the user when retrieving admin metadata. Details: {:#?}", err);
-            return Err(InSigError::from_err(Box::new(err)));
+
+            return Err(InSigError::build(
+                "Could not parse kratos info about the user when retrieving admin metadata",
+            )
+            .error_obj(Box::new(err)));
         }
     };
 
@@ -76,7 +86,11 @@ pub async fn update_user_admin_metadata(
     // Make the request to kratos and parse the body
     let response = RequestHelper::make_post_request(kratos_url, body.to_string())
         .await
-        .or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
+        .or_else(|err| {
+            Err(InSigError::build("Could not send a POST request to Kratos")
+                .msg("Check if the service is offline")
+                .error_obj(Box::new(err)))
+        })?;
     if response.status().is_success() {
         return Ok(());
     }
@@ -84,8 +98,12 @@ pub async fn update_user_admin_metadata(
     let response_str = format!("{:#?}", response);
     let body = response.text().await;
 
-    return Err(InSigError::from_msg(format!(
-        "Something went wrong when updating user's admin metadata. response data {:} \n body: {:#?}",
-        response_str, body
-    )));
+    return Err(
+        InSigError::build("Something went wrong when updating user's admin metadata.").msg(
+            format!(
+                "Response data from Kratos after updated data was sent: {:} \n Kratos body: {:#?}",
+                response_str, body
+            ),
+        ),
+    );
 }

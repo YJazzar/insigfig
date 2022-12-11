@@ -10,7 +10,8 @@ use crate::{
         kratos_functions::{get_user_admin_metadata, update_user_admin_metadata},
     },
     blob_server::BlobServer,
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess}, file_server::FileServer,
+    file_server::FileServer,
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 
 pub fn user_router(configurator: &mut web::ServiceConfig) {
@@ -20,16 +21,15 @@ pub fn user_router(configurator: &mut web::ServiceConfig) {
 
 #[get("/user/whoami_test")]
 async fn whoami_test(req: HttpRequest) -> Result<HttpResponse, Error> {
-    let user = authenticator::get_user(req).await;
+    let user = authenticator::get_user(&req).await?;
 
-    if let Some(body) = user {
-        let hmm = serde_json::to_value(&body);
-        if let Ok(val) = hmm {
-            return Ok(HttpResponse::Ok().body(val.to_string()));
-        }
-    }
+    let parsed_body = serde_json::to_value(&user).or_else(|err| {
+        Err(InSigError::build("Could not parse Kratos' WhoAmI body.")
+            .msg("Something must've gone pretty wrong lol")
+            .error_obj(Box::new(err)))
+    })?;
 
-    Ok(HttpResponse::Ok().body("{'result': 'no user found'}"))
+    return Ok(HttpResponse::Ok().body(parsed_body.to_string()));
 }
 
 #[post("/user/after_registration")]
@@ -39,12 +39,7 @@ async fn after_registration(
 ) -> Result<InSigSuccess, InSigError> {
     tracing::info!("New user registration was reported. Checking if any resources should be initialized for them");
 
-    let user_session = match authenticator::get_user(req).await {
-        Some(user_found) => user_found,
-        None => Err(InSigError::from_str(
-            "The request did not have a valid user session attached",
-        ))?,
-    };
+    let user_session = authenticator::get_user(&req).await?;
     let user_id = user_session.identity.id.clone();
 
     let mut admin_metadata = get_user_admin_metadata(&user_id).await?;

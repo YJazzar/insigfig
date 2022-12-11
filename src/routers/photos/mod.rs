@@ -1,14 +1,14 @@
 use actix_web::{
     post,
-    web::{self, Data},
+    web::{self},
     HttpRequest,
 };
 use serde_json::Value;
 
 use crate::{
     authentication::authenticator,
-    blob_server::BlobServer,
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess}, file_server::FileServer,
+    file_server::FileServer,
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 
 pub fn photos_router(configurator: &mut web::ServiceConfig) {
@@ -19,30 +19,41 @@ pub fn photos_router(configurator: &mut web::ServiceConfig) {
 async fn upload_image(
     req: HttpRequest,
     body: web::Payload,
-    // blob: Data<BlobServer>,
 ) -> Result<InSigSuccess, InSigError> {
     println!("Headers: {:#?}", req.headers());
 
-    let t = req.headers().get("metadata").ok_or_else(|| InSigError::from_str("No metadata header found"))?;
-    let t = std::str::from_utf8( t.as_bytes()).or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
-    println!("String: {}", t);
-    let t = format!("{}",t);
-    let v: Value = serde_json::from_str(&t).or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
+    let t = req
+        .headers()
+        .get("metadata")
+        .ok_or_else(|| InSigError::build("No metadata header found"))?;
+    let t = std::str::from_utf8(t.as_bytes())
+        .or_else(|err| {
+            Err(InSigError::build("Failed to convert metadata to a string")
+                .error_obj(Box::new(err)))
+        })?
+        .to_string();
+
+    let v: Value = serde_json::from_str(&t).or_else(|err| {
+        Err(
+            InSigError::build("Failed to convert metadata into a json structure")
+                .error_obj(Box::new(err)),
+        )
+    })?;
     println!("metadata {:#?}", v);
 
-    // println!("Bytes from request: {:#?}", body);
-    // let user = authenticator::get_user(req)
-    //     .await
-    //     .ok_or_else(|| InSigError::from_str("No user attached"))?;
+    let user = authenticator::get_user(&req).await?;
 
-    // TODO: Figure out how to back it up to s3 (or if it's even necessary)
-    // blob.upload_blob(&user.get_id(), body).await?;
-
-    let image_name = req.headers().get("suggested_name").ok_or_else(|| InSigError::from_str("No name found"))?;
-    let image_name = image_name.to_str().or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
-    FileServer::store_photo(&String::from("no_user"), body, &String::from(image_name)).await?;
-    // FileServer::store_photo(&user.get_id(), body).await?;
-
+    let image_name = req
+        .headers()
+        .get("suggested_name")
+        .ok_or_else(|| InSigError::build("No suggested image name found"))?;
+    let image_name = image_name.to_str().or_else(|err| {
+        Err(
+            InSigError::build("Failed to convert image name to a valid string")
+                .error_obj(Box::new(err)),
+        )
+    })?;
+    FileServer::store_photo(&user.get_id(), body, &String::from(image_name)).await?;
 
     return Ok(InSigSuccess::new(format!("Good job")));
 }

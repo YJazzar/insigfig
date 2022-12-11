@@ -9,7 +9,7 @@ use futures_util::StreamExt;
 use crate::utils::insigerror::InSigError;
 
 enum PathType {
-    photos
+    photos,
 }
 impl PathType {
     fn get_value(&self) -> &str {
@@ -21,7 +21,6 @@ impl PathType {
 
 pub struct FileServer;
 impl FileServer {
-
     fn get_path(user_id: &String, path_type: &PathType) -> String {
         format!("./users/{}{}", user_id, path_type.get_value())
     }
@@ -31,27 +30,52 @@ impl FileServer {
         // Create the user folder and the photos folder all in one go
         let result = fs::create_dir_all(FileServer::get_path(&user_id, &PathType::photos));
         if let Err(error) = result {
-            Err(InSigError::from_err(Box::new(error)))?
+            Err(InSigError::build("Failed to create user resources")
+                .msg("Try again or debug why")
+                .error_obj(Box::new(error)))?
         }
 
         Ok(())
     }
 
-    // Stores payload data as a file
-    pub async fn store_photo(user_id: &String, mut photo_data: Payload, file_name: &String) -> Result<(), InSigError> {
-        
+    /// Stores payload data as a file
+    /// 
+    /// Parameters: \
+    /// `user_id: &String` will determine the user folder to save to \
+    /// `photo_data: Payload` should be the stream data containing the image file \
+    /// `file_name: &String` will be the photo's file name to be stored
+    pub async fn store_photo(
+        user_id: &String,
+        mut photo_data: Payload,
+        file_name: &String,
+    ) -> Result<(), InSigError> {
         // Write the modified data.
-        let path = format!("{}/{}", FileServer::get_path(&user_id, &PathType::photos), file_name);
-        let file_handle = File::create(path).or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
+        let path = format!(
+            "{}/{}",
+            FileServer::get_path(&user_id, &PathType::photos),
+            file_name
+        );
+        let file_handle = File::create(path).or_else(|err| {
+            Err(
+                InSigError::build("Could not get a file handle when saving new image")
+                    .msg("Check for any name conflicts and try again, or debug")
+                    .error_obj(Box::new(err)),
+            )
+        })?;
         let mut file_writer = BufWriter::new(file_handle);
 
         while let Some(line) = photo_data.next().await {
             match line {
                 Ok(bytes) => {
-                    file_writer.write(&bytes)
-                    .or_else(|error| Err(InSigError::from_err(Box::new(error))))?;
+                    file_writer.write(&bytes).or_else(|error| {
+                        Err(InSigError::build("Error while saving photo to disk")
+                            .error_obj(Box::new(error)))
+                    })?;
                 }
-                Err(error) => Err(InSigError::from_err(Box::new(error)))?,
+                Err(error) => Err(
+                    InSigError::build("Error while reading file from HTTP packet")
+                        .error_obj(Box::new(error)),
+                )?,
             }
         }
 

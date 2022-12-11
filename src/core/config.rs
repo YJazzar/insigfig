@@ -16,7 +16,6 @@ pub struct ApplicationConfig {
 pub struct ServerConfig {
     pub application_port: u16,
     pub host: String,
-    pub allow_no_user: bool,
 }
 
 #[derive(Debug, serde::Deserialize, Clone)]
