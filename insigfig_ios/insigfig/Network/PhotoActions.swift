@@ -34,7 +34,7 @@ class PhotoActions {
 
 //        let temp = try? JSONSerialization.data(withJSONObject: metaData)
         headers["metadata"] = "{}" // String(decoding: temp!, as: Unicode.UTF8.self)
-
+        headers["original_location_url"] = String(describing: imageUrl!)
         headers["suggested_name"] = imageUrl!.lastPathComponent
 
         let newData = try? Data(contentsOf: imageUrl!)

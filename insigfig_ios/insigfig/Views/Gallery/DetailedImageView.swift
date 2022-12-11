@@ -19,22 +19,27 @@ class SelectedImageData: ObservableObject {
     func selectNewImage(withAsset newAsset: PHAsset) {
         self.imageAsset = newAsset
 
-        // Load the actual image:
-        PHImageManager
-            .default()
-            .requestImage(
-                for: newAsset,
-                targetSize: PHImageManagerMaximumSize,
-                contentMode: .aspectFill,
-                options: self.getImageLoadOptions(),
-                resultHandler: self.onNewImageLoaded
-            )
+        // Reset all other variables
+        self.image = nil
+        self.metadata = nil
+        self.imageURL = nil
+
+        // Fetch metadata and URL
+        if newAsset.mediaType == .image {
+            self.loadImage()
+        }
+        else if newAsset.mediaType == .video {
+            self.loadVideo()
+        }
+        else {
+            print("Error! Could not load the asset. Most likely it's an unknown type. Debug for more")
+        }
     }
 
     func onNewImageLoaded(_ img: UIImage?, _ m: [AnyHashable: Any]?) {
         self.image = img
         self.showExpandedImage = true
-        self.getMetaDataAndUrl()
+        self.loadMetadata()
     }
 
     private func getImageLoadOptions() -> PHImageRequestOptions {
@@ -45,10 +50,52 @@ class SelectedImageData: ObservableObject {
         return requestOptions
     }
 
-    private func getMetaDataAndUrl() {
-        let options = PHContentEditingInputRequestOptions()
-        options.isNetworkAccessAllowed = true // download asset metadata from iCloud if needed
+    /** Once we have a new asset, loads whatever metadata we can find, and tries to locate the resource URL and the actual image */
+    private func loadImage() {
+        // Load the actual image. Note, this will run asynchronously
+        PHImageManager
+            .default()
+            .requestImage(
+                for: self.imageAsset!,
+                targetSize: PHImageManagerMaximumSize,
+                contentMode: .aspectFill,
+                options: self.getImageLoadOptions(),
+                resultHandler: self.onNewImageLoaded
+            )
+    }
 
+    /** If the current PHAsset is a video, load the URL associated with the video + metadata  */
+    private func loadVideo() {
+        // Load the video
+        let options = PHVideoRequestOptions()
+        options.version = .original
+        options.isNetworkAccessAllowed = true
+        options.deliveryMode = .highQualityFormat
+        PHImageManager
+            .default()
+            .requestAVAsset(
+                forVideo: self.imageAsset!,
+                options: options,
+                resultHandler: { (asset: AVAsset?, _: AVAudioMix?, _: [AnyHashable: Any]?) in
+                    Task { @MainActor in
+                        if let urlAsset = asset as? AVURLAsset {
+                            let localVideoUrl: URL = urlAsset.url as URL
+                            self.imageURL = localVideoUrl
+                            self.loadMetadata()
+                            self.showExpandedImage = true
+                        }
+                        else {
+                            self.imageURL = nil
+                        }
+                    }
+                }
+            )
+    }
+
+    private func loadMetadata() {
+        // Load metadata
+        let options = PHContentEditingInputRequestOptions()
+        options.isNetworkAccessAllowed = true
         self.imageAsset?.requestContentEditingInput(with: options)
             { (contentEditingInput: PHContentEditingInput?, _) in
 
@@ -56,35 +103,33 @@ class SelectedImageData: ObservableObject {
                     let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
                     self.metadata = fullImage?.properties
                     self.imageURL = contentEditingInput!.fullSizeImageURL
-//                } else if contentEditingInput?.mediaType == .video {
-//                    self.loadVidoeInstead()
                 }
                 else {
-                    self.image = nil
-                    self.imageAsset = nil
-                    self.metadata = nil
-                    self.imageURL = nil
+                    self.loadVideoMetadata(contentEditingInput)
                 }
-
-//                if contentEditingInput?.mediaType == .video {
-//                    Task {
-//                        do {
-//                            var finalMD: String = ""
-//                            for format in try await contentEditingInput!.audiovisualAsset!.load(.availableMetadataFormats) {
-//                                finalMD = finalMD + "\n---\n" + String(describing: try await contentEditingInput!.audiovisualAsset!.loadMetadata(for: format))
-//                                // Process the format-specific metadata collection.
-//                            }
-//                            self.metadata = ["video_md": finalMD]
-//                        } catch {
-//                            print("Error: \(error)")
-//                        }
-//                    }
-//                    return
-//                }
             }
     }
 
-    private func loadVidoeInstead() {}
+    private func loadVideoMetadata(_ contentEditingInput: PHContentEditingInput?) {
+        // Load metadata
+        Task {
+            do {
+                var videoMetadata: [String: Any] = [:]
+                var index = 0
+                for format in try await contentEditingInput!.audiovisualAsset!.load(.availableMetadataFormats) {
+                    videoMetadata[String(describing: index)] = String(describing: try await contentEditingInput!.audiovisualAsset!.loadMetadata(for: format))
+                    index = index + 1
+                }
+
+                Task { @MainActor [videoMetadata] in
+                    self.metadata = videoMetadata
+                }
+            }
+            catch {
+                print("Error occurred while retrieving video metadata and URL: \(error)")
+            }
+        }
+    }
 }
 
 struct DetailedImageView: View {
@@ -145,8 +190,6 @@ struct DetailedImageView: View {
             // We probably just don't have an image selected
             else {
                 Image(systemName: "questionmark.folder.fill")
-//                    .resizable()
-//                    .aspectRatio(contentMode: .fit)
             }
         }
     }
