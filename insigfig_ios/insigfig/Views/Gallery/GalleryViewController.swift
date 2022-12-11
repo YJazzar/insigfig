@@ -65,8 +65,9 @@ class GalleryViewController: UIViewController {
         // Figure out the size of all images:
         let side = (UIScreen.main.bounds.size.width / 3) - 1.75
         self.imgCellSize = CGSize(width: side, height: side)
-        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
-        self.imgLoadOptions = self.getImageDataRequestOptions(.highQualityFormat)
+        self.imgResToLoad = CGSize(width: side * 2, height: side * 2)
+//        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
+        self.imgLoadOptions = self.getImageDataRequestOptions(.opportunistic)
     }
 
     override func viewDidLoad() {
@@ -106,18 +107,36 @@ extension GalleryViewController: UICollectionViewDataSource {
         let index = indexPath.row
         let asset: PHAsset = self.photoFetchResults.object(at: index)
 
+//        if asset.mediaType == .video {
+//            let ro = PHVideoRequestOptions()
+//            ro.isNetworkAccessAllowed = true
+//            ro.deliveryMode = .mediumQualityFormat
+//
+//            // Load the actual image:
+//            let reqId = PHImageManager
+//                .default()
+//                .requestPlayerItem(forVideo: asset, options: ro) { img, _ in
+//                    guard let img = img else { return }
+//                    cell.setImageData(index, img, self.imgCellSize)
+//                }
+//
+//            cell.reqId = reqId
+//        }
+//        else {
         // Load the actual image:
-        PHImageManager
+        let reqId = PHImageManager
             .default()
             .requestImage(
                 for: asset,
                 targetSize: self.imgResToLoad,
                 contentMode: .aspectFill,
                 options: self.imgLoadOptions
-            ) { img, _ in
+            ) { img, metadata in
                 guard let img = img else { return }
                 cell.setImageData(index, img, self.imgCellSize)
             }
+        cell.reqId = reqId
+//        }
 
         return cell
     }
@@ -127,37 +146,12 @@ extension GalleryViewController: UICollectionViewDelegate {
     /** When an image/cell is clicked, this method is executed */
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
 //        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: GalleryCell.ReuseIdentifier, for: indexPath) as! GalleryCell
-//
-//        // Temporary. create a UIScrollView here
-//        let scrollView = UIScrollView()
-        ////        scrollView.delegate = context.coordinator // for viewForZooming(in:)
-//        scrollView.maximumZoomScale = 20
-//        scrollView.minimumZoomScale = 1
-//        scrollView.bouncesZoom = true
-//
-//        // create a UIHostingController to hold our SwiftUI content
-//        let hostedView = cell.imageView!
-//        hostedView.translatesAutoresizingMaskIntoConstraints = true
-//        hostedView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-//        hostedView.frame = scrollView.bounds
-//        scrollView.addSubview(hostedView)
-//
-//        // Testing a navigation controller from here:
-//        let transition = CATransition()
-//        transition.duration = 0.5
-//        transition.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-//        transition.type = CATransitionType.fade
-//        self.navigationController?.view.layer.add(transition, forKey: nil)
-//        _ = self.navigationController?.pushViewController(scrollView.inst, animated: false)
+
 
         self.viewData.selectNewImage(withAsset: self.photoFetchResults.object(at: indexPath.row))
         print("PHAsset data: ")
         print(self.photoFetchResults.object(at: indexPath.row))
         print("--------\n\n\n")
-//        let cell = collectionView.cellForItem(at: indexPath) as! GalleryCell
-//        cell.animate()
-//        self.viewData.imageFrame = cell.frame
-//        print("\(cell.frame.)")
     }
 }
 

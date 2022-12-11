@@ -13,9 +13,16 @@ class SelectedImageData: ObservableObject {
     @Published var imageAsset: PHAsset?
     @Published var image: UIImage?
     @Published var metadata: [String: Any]?
+    @Published var imageURL: URL?
 
     func selectNewImage(withAsset newAsset: PHAsset) {
         self.imageAsset = newAsset
+
+        print("test print-4: ", newAsset.hashValue)
+        print("test print-3: ", newAsset.mediaSubtypes)
+        print("test print-2: ", newAsset.location)
+        print("test print-1: ", newAsset.creationDate)
+        print("test print0: ", newAsset.adjustmentFormatIdentifier)
 
         // Load the actual image:
         PHImageManager
@@ -33,6 +40,11 @@ class SelectedImageData: ObservableObject {
         self.image = img
         self.showExpandedImage = img != nil
         self.getMetaData()
+
+        print("test print1: ", img?.accessibilityIdentifier)
+        print("test print2: ", img?.imageAsset.hashValue)
+        print("test print3: ", img?.hashValue)
+        print("test print4: ", img?.configuration?.description)
     }
 
     private func getImageLoadOptions() -> PHImageRequestOptions {
@@ -48,6 +60,23 @@ class SelectedImageData: ObservableObject {
 
         self.imageAsset?.requestContentEditingInput(with: options)
             { (contentEditingInput: PHContentEditingInput?, _) in
+                if contentEditingInput?.mediaType == .video {
+                    Task {
+                        do {
+                            var finalMD: String = ""
+                            for format in try await contentEditingInput!.audiovisualAsset!.load(.availableMetadataFormats) {
+                                finalMD = finalMD + "\n---\n" + String(describing: try await contentEditingInput!.audiovisualAsset!.loadMetadata(for: format))
+                                // Process the format-specific metadata collection.
+                            }
+                            self.metadata = ["video_md": finalMD]
+                        } catch {
+                            print("Error: \(error)")
+                        }
+                    }
+                    return
+                }
+                self.imageURL = contentEditingInput!.fullSizeImageURL
+                print("URL: ", self.imageURL)
                 let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
                 self.metadata = fullImage?.properties
             }
@@ -140,7 +169,8 @@ extension GalleryView {
         // Get a list of all images
         let fetchOptions = PHFetchOptions()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        self.photoFetchResults = PHAsset.fetchAssets(with: .image, options: fetchOptions)
+        fetchOptions.predicate = NSPredicate(format: "mediaType = %d || mediaType = %d", PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
+        self.photoFetchResults = PHAsset.fetchAssets(with: fetchOptions)
     }
 }
 

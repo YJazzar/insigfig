@@ -12,6 +12,9 @@ pub struct InSigSuccess {
     time: String,
 }
 impl InSigSuccess {
+    /// Creates a new success json payload
+    /// 
+    /// `message` The message to attach 
     pub fn new(message: String) -> InSigSuccess {
         let now = SystemTime::now();
         let now: DateTime<Utc> = now.into();

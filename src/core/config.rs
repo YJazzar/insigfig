@@ -16,6 +16,7 @@ pub struct ApplicationConfig {
 pub struct ServerConfig {
     pub application_port: u16,
     pub host: String,
+    pub allow_no_user: bool,
 }
 
 #[derive(Debug, serde::Deserialize, Clone)]
@@ -62,11 +63,6 @@ lazy_static::lazy_static! {
     static ref CONFIGURATION: ApplicationConfig = read_configuration(false);
     static ref CONFIGURATION_RAND: ApplicationConfig = read_configuration(true);
 }
-
-// // Gets a reference to the global configuration
-// pub fn get_configuration() -> Arc<ApplicationConfig> {
-//     Arc::clone(&CONFIGURATION)
-// }
 
 /// Reads in the config file.
 /// * `randomize`: randomizes the SQL's db's name and the HTTP server's port (TODO: use this for unit tests)

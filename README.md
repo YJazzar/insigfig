@@ -25,3 +25,10 @@ Auto-formatting xcode files: https://luisramos.dev/xcode-format-and-save
     - Update: Figured out the code, now just need to make it more fleshed out (update creds when needed, auto login on start, etc.)
 - Figure out how to use UIKit
 - Follow the tutorial in https://developer.apple.com/documentation/photokit/browsing_and_modifying_photo_albums
+
+  
+        // TODO: tmr:
+        /// 1. figure out how to fetch videos as videos (not as images)
+        /// 2. Figure out if it's possible to fetch the original data for the PHAsset
+        /// 3. figure out how to send an image and it's metadata to server
+        

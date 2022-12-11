@@ -131,6 +131,10 @@ struct LoginView: View {
                     await MainActor.run {
                         self.userInfo.status = .offlineOnly
                     }
+                } else { // Assume something went wrong with signing in
+                    await MainActor.run {
+                        self.userInfo.status = .notSignedIn
+                    }
                 }
             }
         }

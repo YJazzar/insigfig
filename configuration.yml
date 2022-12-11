@@ -7,8 +7,10 @@ react_server:
   application_port: 5173
 
 rust_server: 
-  host: "127.0.0.1"
+  host: "0.0.0.0"
+  # host: "127.0.0.1"
   application_port: 5678
+  allow_no_user: true
 
 database:
   host: "127.0.0.1"
@@ -20,8 +22,8 @@ database:
 
 blob_server:
   address: '127.0.0.1:9000' # http is assumed
-  access_key: 't8QT9yTZ6Jz4Ki22'
-  secret_key: 'qH9zsxywh49BCMZZF9JbxTPfNNTdSe7k'
+  access_key: '4I4NBYLONpxyeJr5'
+  secret_key: 'ACm0vgdkocMil5hapJK7OxWt78zsEoYd'
 
 kratos: 
   admin_address: 'http://127.0.0.1:4434'

@@ -80,9 +80,13 @@ class KratosClient: ObservableObject {
                 await self.extractFlowErrors(response: flowResponse)
             } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
-                self.session_token = session.session_token
-                self.identity = session.session.identity
-                await self.invalidateKratosErrors()
+
+                await MainActor.run {
+                    self.session_token = session.session_token
+                    self.identity = session.session.identity
+                    self.invalidateKratosErrors()
+                }
+
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 await self.extractKratosSessionError(response: sessionErr)
@@ -116,9 +120,11 @@ class KratosClient: ObservableObject {
                 await self.extractFlowErrors(response: flowResponse)
             } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
-                self.session_token = session.session_token
-                self.identity = session.session.identity
-                await self.invalidateKratosErrors()
+                await MainActor.run {
+                    self.session_token = session.session_token
+                    self.identity = session.session.identity
+                    self.invalidateKratosErrors()
+                }
             } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 await self.extractKratosSessionError(response: sessionErr)
@@ -221,10 +227,8 @@ class KratosClient: ObservableObject {
     }
 
     /** If a flow was completed successfully, call this function to remove warnings from the UI */
-    private func invalidateKratosErrors() async {
-        await MainActor.run {
-            self.errorMessages = []
-        }
+    private func invalidateKratosErrors() {
+        self.errorMessages = []
     }
 
     /** Updates the published variable on the main thread to inform consumers that the server is offline */

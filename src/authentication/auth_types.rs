@@ -15,6 +15,11 @@ pub struct WhoAmI {
     pub id: String,
     pub identity: KratosIdentity,
 }
+impl WhoAmI {
+    pub fn get_id(&self) -> String {
+        return self.identity.id.clone();
+    }
+}
 
 #[derive(Debug, serde::Deserialize, serde::Serialize, Clone)]
 pub struct KratosIdentity {

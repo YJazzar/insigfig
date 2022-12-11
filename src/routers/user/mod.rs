@@ -10,7 +10,7 @@ use crate::{
         kratos_functions::{get_user_admin_metadata, update_user_admin_metadata},
     },
     blob_server::BlobServer,
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess}, file_server::FileServer,
 };
 
 pub fn user_router(configurator: &mut web::ServiceConfig) {
@@ -60,6 +60,7 @@ async fn after_registration(
 
     // Create the minio bucket for the user
     let bucket_location = blob.create_user_buckets(&user_id).await?;
+    let _ = FileServer::create_user_folders(&user_id)?;
 
     // Update resource flag and send to kratos
     admin_metadata.resources_initialized = Some(true);

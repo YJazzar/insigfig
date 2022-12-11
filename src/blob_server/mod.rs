@@ -1,7 +1,12 @@
-use actix_web::http;
+use actix_web::{
+    http,
+    web::{self},
+};
 use aws_sdk_s3::{Client, Config, Credentials, Endpoint, Region};
+// use aws_smithy_http::body::{SdkBody, BoxBody};
 
 use crate::{core::config::BlobServerSettings, utils::insigerror::InSigError};
+// use aws_sdk_s3::body::SdkBody;
 
 #[derive(Clone)]
 pub struct BlobServer {
@@ -52,4 +57,74 @@ impl BlobServer {
 
         Ok(String::from(bucket_location))
     }
+
+    pub async fn upload_blob(
+        &self,
+        _user_id: &String,
+        mut _payload: web::Payload,
+    ) -> Result<(), InSigError> {
+        // let rp = Arc::new(payload);
+
+        // start: actix::web::Payload
+        //
+        // Finish (hopefully): aws_s3::SdkBody
+
+        // let stream: dyn futures_util::Stream = payload.into_inner().into();
+
+        // let body = hyper::Body::wrap_stream(rp);
+        // // convert hyper::Body into SdkBody
+        // let body = PayloadWrapper{ inner_payload: &mut payload };
+        // let box_body = BoxBody::from(body.into());
+        // let bpdy = SdkBody::from(payload.);
+        // let byte_stream = ByteStream::new();
+
+        // let bb: &[u8] = blob.borrow();
+        // println!("Bytes1: {:?}", bb);
+        // let frmt_bytes = Bytes::copy_from_slice(bb);
+        // println!("Bytes2: {:?}", frmt_bytes);
+        // let now = SystemTime::now();
+        // let now: DateTime<Utc> = now.into();
+        // let now = now.to_rfc3339();
+
+        // let translated_blob = ByteStream::from(frmt_bytes);
+        // println!("Bytes2: {:?}", translated_blob);
+        // let t = self.minio_client
+        //     .put_object()
+        //     .body(translated_blob)
+        //     .key(now)
+        //     .bucket(user_id)
+        //     .send()
+        //     .await
+        //     .or_else(|err| Err(InSigError::from_err(Box::new(err))))?;
+
+        return Ok(());
+    }
 }
+
+// struct PayloadWrapper<'a> {
+//     pub inner_payload: &'a mut web::Payload
+// }
+// impl<'a> http_body::Body for PayloadWrapper<'a> {
+//     type Data = actix_web::web::Bytes;
+
+//     type Error = PayloadError;
+
+//     // Attempt to pull out the next data buffer of this stream.
+//     fn poll_data(
+//         self: std::pin::Pin<&mut Self>,
+//         cx: &mut std::task::Context<'_>,
+//     ) -> std::task::Poll<Option<Result<Self::Data, Self::Error>>> {
+
+//         let ip = self.get_mut().inner_payload.poll_next_unpin(cx);
+
+//         // todo!()
+//         return ip;
+//     }
+
+//     fn poll_trailers(
+//         self: std::pin::Pin<&mut Self>,
+//         cx: &mut std::task::Context<'_>,
+//     ) -> std::task::Poll<Result<Option<reqwest::header::HeaderMap>, Self::Error>> {
+//         todo!()
+//     }
+// }

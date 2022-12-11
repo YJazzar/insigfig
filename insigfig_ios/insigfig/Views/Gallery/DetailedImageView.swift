@@ -29,9 +29,7 @@ struct DetailedImageView: View {
 
     func ImageToolbar() -> some View {
         return HStack {
-            Button("Test Backup") {
-                print("Clicked")
-            }.foregroundColor(.green)
+            Button("Test Backup", action: self.testUpload).foregroundColor(.green)
         }
         .padding(EdgeInsets(top: 0, leading: 0, bottom: 10, trailing: 0))
     }
@@ -74,6 +72,20 @@ struct DetailedImageView: View {
         if type == .upSwipe {
             self.isMetaDataShowing = true
         }
+    }
+
+    func testUpload() {
+        print("Testing upload")
+        TaskHelper.background(background: {
+            Task {
+                await PhotoActions.sendImage(
+                    asset: self.viewData.imageAsset!,
+                    image: self.viewData.image!,
+                    metaData: self.viewData.metadata!,
+                    imageUrl: self.viewData.imageURL
+                )
+            }
+        })
     }
 }
 
