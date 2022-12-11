@@ -1,19 +1,11 @@
-use std::time::SystemTime;
-
-use actix_web::web::Payload;
 use actix_web::{
     http,
     web::{self},
 };
-use aws_sdk_s3::types::ByteStream;
 use aws_sdk_s3::{Client, Config, Credentials, Endpoint, Region};
-use aws_smithy_http::body::SdkBody;
-use chrono::{DateTime, Utc};
-use futures_util::StreamExt;
-use http_body::combinators::BoxBody;
+// use futures_util::StreamExt;
 
 use crate::{core::config::BlobServerSettings, utils::insigerror::InSigError};
-// use aws_sdk_s3::body::SdkBody;
 
 #[derive(Clone)]
 pub struct BlobServer {
@@ -98,30 +90,30 @@ impl BlobServer {
     }
 }
 
-struct PayloadWrapper {
-    pub inner_payload: Payload,
-}
-impl http_body::Body for PayloadWrapper {
-    type Data = actix_web::web::Bytes;
+// struct PayloadWrapper {
+//     pub inner_payload: Payload,
+// }
+// impl http_body::Body for PayloadWrapper {
+//     type Data = actix_web::web::Bytes;
 
-    type Error = actix_web::error::PayloadError;
-    // type Error = Box<(dyn StdError + Send + Sync + 'static)>;
+//     type Error = actix_web::error::PayloadError;
+//     // type Error = Box<(dyn StdError + Send + Sync + 'static)>;
 
-    // Attempt to pull out the next data buffer of this stream.
-    fn poll_data(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Option<Result<Self::Data, Self::Error>>> {
-        let ip = self.get_mut().inner_payload.poll_next_unpin(cx);
-        // let next = ip.next().into();
-        // todo!()
-        return ip;
-    }
+//     // Attempt to pull out the next data buffer of this stream.
+//     fn poll_data(
+//         self: std::pin::Pin<&mut Self>,
+//         cx: &mut std::task::Context<'_>,
+//     ) -> std::task::Poll<Option<Result<Self::Data, Self::Error>>> {
+//         let ip = self.get_mut().inner_payload.poll_next_unpin(cx);
+//         // let next = ip.next().into();
+//         // todo!()
+//         return ip;
+//     }
 
-    fn poll_trailers(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Result<Option<reqwest::header::HeaderMap>, Self::Error>> {
-        std::task::Poll::Ready(Ok(None))
-    }
-}
+//     fn poll_trailers(
+//         self: std::pin::Pin<&mut Self>,
+//         cx: &mut std::task::Context<'_>,
+//     ) -> std::task::Poll<Result<Option<reqwest::header::HeaderMap>, Self::Error>> {
+//         std::task::Poll::Ready(Ok(None))
+//     }
+// }
