@@ -9,6 +9,84 @@ import PhotosUI
 import PopupView
 import SwiftUI
 
+class SelectedImageData: ObservableObject {
+    @Published var showExpandedImage: Bool = false
+    @Published var imageAsset: PHAsset?
+    @Published var image: UIImage?
+    @Published var metadata: [String: Any]?
+    @Published var imageURL: URL?
+
+    func selectNewImage(withAsset newAsset: PHAsset) {
+        self.imageAsset = newAsset
+
+        // Load the actual image:
+        PHImageManager
+            .default()
+            .requestImage(
+                for: newAsset,
+                targetSize: PHImageManagerMaximumSize,
+                contentMode: .aspectFill,
+                options: self.getImageLoadOptions(),
+                resultHandler: self.onNewImageLoaded
+            )
+    }
+
+    func onNewImageLoaded(_ img: UIImage?, _ m: [AnyHashable: Any]?) {
+        self.image = img
+        self.showExpandedImage = true
+        self.getMetaDataAndUrl()
+    }
+
+    private func getImageLoadOptions() -> PHImageRequestOptions {
+        let requestOptions = PHImageRequestOptions()
+        requestOptions.isSynchronous = false
+        requestOptions.isNetworkAccessAllowed = true
+        requestOptions.deliveryMode = .opportunistic
+        return requestOptions
+    }
+
+    private func getMetaDataAndUrl() {
+        let options = PHContentEditingInputRequestOptions()
+        options.isNetworkAccessAllowed = true // download asset metadata from iCloud if needed
+
+        self.imageAsset?.requestContentEditingInput(with: options)
+            { (contentEditingInput: PHContentEditingInput?, _) in
+
+                if contentEditingInput?.mediaType == .image {
+                    let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
+                    self.metadata = fullImage?.properties
+                    self.imageURL = contentEditingInput!.fullSizeImageURL
+//                } else if contentEditingInput?.mediaType == .video {
+//                    self.loadVidoeInstead()
+                }
+                else {
+                    self.image = nil
+                    self.imageAsset = nil
+                    self.metadata = nil
+                    self.imageURL = nil
+                }
+
+//                if contentEditingInput?.mediaType == .video {
+//                    Task {
+//                        do {
+//                            var finalMD: String = ""
+//                            for format in try await contentEditingInput!.audiovisualAsset!.load(.availableMetadataFormats) {
+//                                finalMD = finalMD + "\n---\n" + String(describing: try await contentEditingInput!.audiovisualAsset!.loadMetadata(for: format))
+//                                // Process the format-specific metadata collection.
+//                            }
+//                            self.metadata = ["video_md": finalMD]
+//                        } catch {
+//                            print("Error: \(error)")
+//                        }
+//                    }
+//                    return
+//                }
+            }
+    }
+
+    private func loadVidoeInstead() {}
+}
+
 struct DetailedImageView: View {
     @State var isMetaDataShowing: Bool = false
     @ObservedObject var viewData: SelectedImageData
@@ -59,9 +137,16 @@ struct DetailedImageView: View {
                     .aspectRatio(contentMode: .fit)
             }
 
-            // Fallback to a random string message
-            if self.viewData.image == nil {
-                Text("Error! No image was selected. You likely need to debug why").foregroundColor(.red)
+            // We could be loading
+            else if self.viewData.imageAsset != nil {
+                ProgressView()
+            }
+
+            // We probably just don't have an image selected
+            else {
+                Image(systemName: "questionmark.folder.fill")
+//                    .resizable()
+//                    .aspectRatio(contentMode: .fit)
             }
         }
     }
@@ -80,7 +165,6 @@ struct DetailedImageView: View {
             Task {
                 await PhotoActions.sendImage(
                     asset: self.viewData.imageAsset!,
-                    image: self.viewData.image!,
                     metaData: self.viewData.metadata!,
                     imageUrl: self.viewData.imageURL
                 )

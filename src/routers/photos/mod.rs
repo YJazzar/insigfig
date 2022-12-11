@@ -16,10 +16,7 @@ pub fn photos_router(configurator: &mut web::ServiceConfig) {
 }
 
 #[post("photos/upload_image")]
-async fn upload_image(
-    req: HttpRequest,
-    body: web::Payload,
-) -> Result<InSigSuccess, InSigError> {
+async fn upload_image(req: HttpRequest, body: web::Payload) -> Result<InSigSuccess, InSigError> {
     println!("Headers: {:#?}", req.headers());
 
     let t = req
@@ -41,7 +38,10 @@ async fn upload_image(
     })?;
     println!("metadata {:#?}", v);
 
-    let user = authenticator::get_user(&req).await?;
+    let user_id = match authenticator::get_user(&req).await {
+        Ok(user) => user.get_id(),
+        Err(_) => String::from("no_user"),
+    };
 
     let image_name = req
         .headers()
@@ -53,7 +53,7 @@ async fn upload_image(
                 .error_obj(Box::new(err)),
         )
     })?;
-    FileServer::store_photo(&user.get_id(), body, &String::from(image_name)).await?;
+    FileServer::store_photo(&user_id, body, &String::from(image_name)).await?;
 
     return Ok(InSigSuccess::new(format!("Good job")));
 }

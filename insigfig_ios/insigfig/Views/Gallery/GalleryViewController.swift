@@ -131,7 +131,7 @@ extension GalleryViewController: UICollectionViewDataSource {
                 targetSize: self.imgResToLoad,
                 contentMode: .aspectFill,
                 options: self.imgLoadOptions
-            ) { img, metadata in
+            ) { img, _ in
                 guard let img = img else { return }
                 cell.setImageData(index, img, self.imgCellSize)
             }
@@ -147,7 +147,6 @@ extension GalleryViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
 //        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: GalleryCell.ReuseIdentifier, for: indexPath) as! GalleryCell
 
-
         self.viewData.selectNewImage(withAsset: self.photoFetchResults.object(at: indexPath.row))
         print("PHAsset data: ")
         print(self.photoFetchResults.object(at: indexPath.row))
@@ -162,6 +161,18 @@ extension GalleryViewController: UICollectionViewDelegateFlowLayout {
     {
         collectionView.backgroundColor = .clear
         return self.imgCellSize
+    }
+
+    func collectionView(_ collectionView: UICollectionView, shouldSpringLoadItemAt indexPath: IndexPath, with context: UISpringLoadedInteractionContext) -> Bool {
+        return true
+    }
+
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForFooterInSection section: Int) -> CGSize {
+        return self.imgCellSize
+    }
+
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
+        return CGSize(width: self.imgCellSize.width, height: self.imgCellSize.height / 2)
     }
 
     func collectionView(_ collectionView: UICollectionView,
