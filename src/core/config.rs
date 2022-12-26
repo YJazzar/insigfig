@@ -51,10 +51,10 @@ impl DatabaseSettings {
             );
         }
 
-        return format!(
+        format!(
             "postgresql://{}:{}@{}:{}/{}",
             self.username, self.password, self.host, self.port, self.database_name
-        );
+        )
     }
 }
 
@@ -88,5 +88,5 @@ pub fn get_configuration(randomize: bool) -> ApplicationConfig {
         return CONFIGURATION_RAND.clone();
     }
 
-    return CONFIGURATION.clone();
+    CONFIGURATION.clone()
 }

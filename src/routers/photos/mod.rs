@@ -49,10 +49,8 @@ async fn upload_image(
 
     // Download the asset, then retrieve the server path and the asset's size in bytes
     let (server_path, size) = FileServer::store_photo(&user_id, body, image_name).await?;
-    let size: i64 = size.try_into().or_else(|_| {
-        Err(InSigError::build(
-            "Image size is too large. (Couldn't safely cast a u64 -> i64).",
-        ))
+    let size: i64 = size.try_into().map_err(|_| {
+        InSigError::build("Image size is too large. (Couldn't safely cast a u64 -> i64).")
     })?;
 
     // Create the new asset record to store in the DB
@@ -66,9 +64,9 @@ async fn upload_image(
     };
 
     // Insert the new record into that assets table
-    let t = new_record.insert(db.as_ref()).await.or_else(|err| {
-        Err(InSigError::build("Failed to insert new photo into assets table").error_obj(err.into()))
+    let t = new_record.insert(db.as_ref()).await.map_err(|err| {
+        InSigError::build("Failed to insert new photo into assets table").error_obj(err.into())
     })?;
 
-    return Ok(InSigSuccess::new(serde_json::to_string_pretty(&t).unwrap()));
+    Ok(InSigSuccess::new(serde_json::to_string_pretty(&t).unwrap()))
 }

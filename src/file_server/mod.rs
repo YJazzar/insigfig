@@ -1,6 +1,6 @@
 use std::{
     fs::{self, File},
-    io::{BufReader, BufWriter, Read, Write},
+    io::{BufWriter, Write},
     path::Path,
 };
 
@@ -18,7 +18,7 @@ impl FileServer {
     pub fn create_user_folders(user_id: &String) -> Result<(), InSigError> {
         // Create the user folder and the photos folder all in one go
         let result = fs::create_dir_all(PathConstructor::get_user_folder_path(
-            &user_id,
+            user_id,
             &PathType::Photos,
         ));
         if let Err(error) = result {
@@ -43,22 +43,20 @@ impl FileServer {
         file_name: &str,
     ) -> Result<(String, u64), InSigError> {
         // Write the modified data.
-        let server_path = PathConstructor::get_asset_path(&user_id, &file_name.to_owned());
-        let file_handle = File::create(server_path.to_owned()).or_else(|error| {
-            Err(
-                InSigError::build("Could not get a file handle when saving new image")
-                    .msg("Check for any name conflicts and try again, or debug")
-                    .error_obj(error.into()),
-            )
+        let server_path = PathConstructor::get_asset_path(user_id, &file_name.to_owned());
+        let file_handle = File::create(&server_path).map_err(|error| {
+            InSigError::build("Could not get a file handle when saving new image")
+                .msg("Check for any name conflicts and try again, or debug")
+                .error_obj(error.into())
         })?;
         let mut file_writer = BufWriter::new(file_handle);
 
         while let Some(line) = photo_data.next().await {
             match line {
                 Ok(bytes) => {
-                    file_writer.write(&bytes).or_else(|error| {
-                        Err(InSigError::build("Error while saving photo to disk")
-                            .error_obj(error.into()))
+                    file_writer.write(&bytes).map_err(|error| {
+                        InSigError::build("Error while saving photo to disk")
+                            .error_obj(error.into())
                     })?;
                 }
                 Err(error) => Err(
@@ -69,27 +67,23 @@ impl FileServer {
         }
 
         // Flush all contents of the file
-        file_writer.flush().or_else(|error| {
-            Err(
-                InSigError::build("Couldn't retrieve file metadata after the photo was saved")
-                    .error_obj(error.into()),
-            )
+        file_writer.flush().map_err(|error| {
+            InSigError::build("Couldn't retrieve file metadata after the photo was saved")
+                .error_obj(error.into())
         })?;
 
-        let metadata = File::open(server_path.to_owned())
-            .or_else(|error| {
-                Err(InSigError::build(format!(
+        let metadata = File::open(&server_path)
+            .map_err(|error| {
+                InSigError::build(format!(
                     "Couldn't find the photo in the file server with the path: {}",
                     server_path
                 ))
-                .error_obj(error.into()))
+                .error_obj(error.into())
             })?
             .metadata()
-            .or_else(|error| {
-                Err(
-                    InSigError::build("Couldn't retrieve file metadata after the photo was saved")
-                        .error_obj(error.into()),
-                )
+            .map_err(|error| {
+                InSigError::build("Couldn't retrieve file metadata after the photo was saved")
+                    .error_obj(error.into())
             })?;
 
         Ok((server_path, metadata.len()))
@@ -98,6 +92,6 @@ impl FileServer {
     pub fn check_asset_exists(user_id: &String, file_name: &String) -> bool {
         let expected_server_path = PathConstructor::get_asset_path(user_id, file_name);
         let path_to_test = Path::new(expected_server_path.as_str());
-        return path_to_test.exists();
+        path_to_test.exists()
     }
 }

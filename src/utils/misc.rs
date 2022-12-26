@@ -15,13 +15,13 @@ pub fn get_packet_header<AnyString: AsRef<str>>(
     })?;
 
     // Parse it to a string
-    let header_value = header_value.to_str().or_else(|err| {
-        Err(InSigError::build(format!(
+    let header_value = header_value.to_str().map_err(|err| {
+        InSigError::build(format!(
             "Failed to convert the header `{}` to a valid string",
             key.as_ref()
         ))
-        .error_obj(err.into()))
+        .error_obj(err.into())
     })?;
 
-    return Ok(header_value);
+    Ok(header_value)
 }

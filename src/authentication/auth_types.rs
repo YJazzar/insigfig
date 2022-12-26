@@ -17,7 +17,7 @@ pub struct WhoAmI {
 }
 impl WhoAmI {
     pub fn get_id(&self) -> String {
-        return self.identity.id.clone();
+        self.identity.id.clone()
     }
 }
 

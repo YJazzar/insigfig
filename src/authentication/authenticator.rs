@@ -8,8 +8,8 @@ use crate::{
 
 use super::auth_types::WhoAmI;
 
-const KRATOS_COOKIE: &'static str = "ory_kratos_session";
-const KRATOS_SESSION_TOKEN: &'static str = "x-session-token";
+const KRATOS_COOKIE: &str = "ory_kratos_session";
+const KRATOS_SESSION_TOKEN: &str = "x-session-token";
 
 pub async fn get_user(req: &HttpRequest) -> Result<WhoAmI, InSigError> {
     let (from_cookie, session_token) = get_session_token(req);
@@ -20,7 +20,7 @@ pub async fn get_user(req: &HttpRequest) -> Result<WhoAmI, InSigError> {
     let cookie_or_header_val = if from_cookie {
         format!("{:}={:}", KRATOS_COOKIE, session_token)
     } else {
-        String::from(session_token)
+        session_token
     };
 
     let mut request_headers = header::HeaderMap::new();
@@ -79,12 +79,12 @@ fn get_session_token(req: &HttpRequest) -> (bool, Option<String>) {
 
     // Check if it was passed in a header instead
     if let Some(found_header) = req.headers().get(KRATOS_SESSION_TOKEN) {
-        if let Some(token) = found_header.to_str().ok() {
+        if let Ok(token) = found_header.to_str() {
             return (false, Some(token.to_owned()));
         }
     }
 
-    return (false, None);
+    (false, None)
 }
 
 fn get_no_user_error() -> InSigError {

@@ -2,13 +2,11 @@ use actix_web::http::{header::ContentType, StatusCode};
 use actix_web::{HttpResponse, ResponseError};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
-use std::error::Error;
+
 use std::fmt;
 use std::time::SystemTime;
 
 use backtrace::Backtrace;
-
-use super::insigsuccess::InSigSuccess;
 
 type WrappedError = anyhow::Error; //Box<dyn Error + Sync + std::marker::Send>;
 
@@ -37,10 +35,7 @@ impl InSigError {
         let now: DateTime<Utc> = now.into();
         let now = now.to_rfc3339();
 
-        let formatted_inner_err = match inner_err {
-            Some(error) => Some(error.to_string()),
-            None => None,
-        };
+        let formatted_inner_err = inner_err.map(|error| error.to_string());
 
         InSigError {
             title,
@@ -87,14 +82,14 @@ impl InSigError {
     pub fn OrElse<AnyString: AsRef<str>>(
         title: AnyString,
     ) -> impl FnOnce(WrappedError) -> Result<(), InSigError> {
-        return move |err| {
+        move |err| {
             Err(InSigError::new(
                 title.as_ref().to_string(),
                 None,
                 Some(err),
                 None,
             ))
-        };
+        }
 
         // let tt: Result<(), ()> =  Err(());
         // tt.or_else(op)
@@ -110,17 +105,17 @@ impl InSigError {
 
     pub fn msg<S: AsRef<str>>(mut self, message: S) -> InSigError {
         self.msg = Some(message.as_ref().to_string());
-        return self;
+        self
     }
 
     pub fn code(mut self, status_code: StatusCode) -> InSigError {
         self.code = status_code;
-        return self;
+        self
     }
 
     pub fn error_obj(mut self, error: WrappedError) -> InSigError {
         self.inner_err = Some(error.to_string());
-        return self;
+        self
     }
 
     // Convert anything that implements Display into an http response error

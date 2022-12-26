@@ -47,8 +47,7 @@ impl BlobServer {
             .create_bucket()
             .bucket(user_id.clone())
             .send()
-            .await
-            .or_else(|err| Err(InSigError::build("Could not create a user bucket").msg("Most likely there are some stale API keys, or the user ID was not retrieved correctly").error_obj(err.into())))?;
+            .await.map_err(|err| InSigError::build("Could not create a user bucket").msg("Most likely there are some stale API keys, or the user ID was not retrieved correctly").error_obj(err.into()))?;
 
         let bucket_location = result.location().ok_or_else(|| {
             InSigError::build("Could not get the location of the new bucket")
@@ -86,7 +85,7 @@ impl BlobServer {
         //     .await
         //     .or_else(|err| Err(InSigError::build("Error").error_obj(Box::new(err))))?;
 
-        return Ok(());
+        Ok(())
     }
 }
 

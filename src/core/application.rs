@@ -45,7 +45,7 @@ impl Application {
 
     /// helper function: Formats the server's address as a link
     fn get_address(config: &ServerConfig) -> String {
-        return format!("{}:{}", config.host, config.application_port);
+        format!("{}:{}", config.host, config.application_port)
     }
 
     /// Creates the actual actix server
@@ -116,7 +116,7 @@ impl Application {
      */
     fn get_cors_middleware(react_server: &ServerConfig) -> Cors {
         Cors::default()
-            .allowed_origin(&Application::get_address(&react_server))
+            .allowed_origin(&Application::get_address(react_server))
             .allowed_methods(vec!["GET", "POST", "PUT"])
             .allowed_headers(vec![http::header::AUTHORIZATION, http::header::ACCEPT])
             .allowed_header(http::header::CONTENT_TYPE)

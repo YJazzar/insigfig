@@ -17,9 +17,9 @@ impl PathConstructor {
 
     pub fn get_asset_path(user_id: &String, file_name: &String) -> String {
         // Finds the "/photos" folder for the user
-        let base_path = PathConstructor::get_user_folder_path(&user_id, &PathType::Photos);
+        let base_path = PathConstructor::get_user_folder_path(user_id, &PathType::Photos);
 
         // Appends the folder path and the file name
-        return format!("{}/{}", base_path, file_name);
+        format!("{}/{}", base_path, file_name)
     }
 }

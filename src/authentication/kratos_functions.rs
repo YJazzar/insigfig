@@ -21,14 +21,14 @@ pub async fn get_user_admin_metadata(user_id: &String) -> Result<KratosAdminMeta
     // Make the request to kratos and parse the body
     let response = RequestHelper::make_get_request(kratos_url, None)
         .await
-        .or_else(|err| {
-            Err(InSigError::build("Couldn't send a GET request to Kratos")
+        .map_err(|err| {
+            InSigError::build("Couldn't send a GET request to Kratos")
                 .msg("Check if the service is offline right now")
-                .error_obj(err.into()))
+                .error_obj(err.into())
         })?;
 
-    let body_text = response.text().await.or_else(|err| {
-        Err(InSigError::build("Error while reading the response from Kratos").error_obj(err.into()))
+    let body_text = response.text().await.map_err(|err| {
+        InSigError::build("Error while reading the response from Kratos").error_obj(err.into())
     })?;
 
     // If no user_info was found in the request body (unlikely unless the request itself fails), early quit
@@ -44,13 +44,12 @@ pub async fn get_user_admin_metadata(user_id: &String) -> Result<KratosAdminMeta
         }
     };
 
-    let metadata = match user_info.metadata_admin {
+    match user_info.metadata_admin {
         Some(data) => Ok(data),
         None => Ok(KratosAdminMetadata {
             resources_initialized: None,
         }),
-    };
-    return metadata;
+    }
 }
 
 pub async fn update_user_admin_metadata(
@@ -83,10 +82,10 @@ pub async fn update_user_admin_metadata(
     // Make the request to kratos and parse the body
     let response = RequestHelper::make_post_request(kratos_url, body.to_string())
         .await
-        .or_else(|err| {
-            Err(InSigError::build("Could not send a POST request to Kratos")
+        .map_err(|err| {
+            InSigError::build("Could not send a POST request to Kratos")
                 .msg("Check if the service is offline")
-                .error_obj(err.into()))
+                .error_obj(err.into())
         })?;
     if response.status().is_success() {
         return Ok(());

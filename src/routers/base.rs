@@ -1,12 +1,9 @@
 use actix_web::{
     get,
-    web::{self, Data},
+    web::{self},
     Error, HttpResponse,
 };
-use sea_orm::DatabaseConnection;
 
-use crate::schema::{asset, prelude::Asset};
-use crate::utils::{insigerror::InSigError, insigsuccess::InSigSuccess};
 use sea_orm::prelude::*;
 
 pub fn base_router(configurator: &mut web::ServiceConfig) {

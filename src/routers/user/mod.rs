@@ -23,13 +23,13 @@ pub fn user_router(configurator: &mut web::ServiceConfig) {
 async fn whoami_test(req: HttpRequest) -> Result<HttpResponse, Error> {
     let user = authenticator::get_user(&req).await?;
 
-    let parsed_body = serde_json::to_value(&user).or_else(|err| {
-        Err(InSigError::build("Could not parse Kratos' WhoAmI body.")
+    let parsed_body = serde_json::to_value(user).map_err(|err| {
+        InSigError::build("Could not parse Kratos' WhoAmI body.")
             .msg("Something must've gone pretty wrong lol")
-            .error_obj(err.into()))
+            .error_obj(err.into())
     })?;
 
-    return Ok(HttpResponse::Ok().body(parsed_body.to_string()));
+    Ok(HttpResponse::Ok().body(parsed_body.to_string()))
 }
 
 #[post("/user/after_registration")]
@@ -48,14 +48,14 @@ async fn after_registration(
     if let Some(resources_status) = admin_metadata.resources_initialized {
         if resources_status {
             return Ok(InSigSuccess::new(
-                "User already has their resources initialized".to_string(),
+                "User already has their resources initialized",
             ));
         }
     }
 
     // Create the minio bucket for the user
     let bucket_location = blob.create_user_buckets(&user_id).await?;
-    let _ = FileServer::create_user_folders(&user_id)?;
+    FileServer::create_user_folders(&user_id)?;
 
     // Update resource flag and send to kratos
     admin_metadata.resources_initialized = Some(true);
