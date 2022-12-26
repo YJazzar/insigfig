@@ -8,7 +8,9 @@ use std::time::SystemTime;
 
 use backtrace::Backtrace;
 
-type WrappedError = Box<dyn Error + Sync + std::marker::Send>;
+use super::insigsuccess::InSigSuccess;
+
+type WrappedError = anyhow::Error; //Box<dyn Error + Sync + std::marker::Send>;
 
 #[derive(Serialize, Debug)]
 pub struct InSigError {
@@ -79,6 +81,24 @@ impl InSigError {
             Some(error),
             None,
         )
+    }
+
+    // Helper function that creates a closure to pass to any .or_else function
+    pub fn OrElse<AnyString: AsRef<str>>(
+        title: AnyString,
+    ) -> impl FnOnce(WrappedError) -> Result<(), InSigError> {
+        return move |err| {
+            Err(InSigError::new(
+                title.as_ref().to_string(),
+                None,
+                Some(err),
+                None,
+            ))
+        };
+
+        // let tt: Result<(), ()> =  Err(());
+        // tt.or_else(op)
+        // return t;
     }
 
     // Builder notation functions:

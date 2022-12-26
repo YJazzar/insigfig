@@ -11,6 +11,7 @@ rust_server:
   # host: "127.0.0.1"
   application_port: 5678
 
+# Postgres db
 database:
   host: "127.0.0.1"
   port: 49153 #5432

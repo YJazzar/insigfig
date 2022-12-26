@@ -24,13 +24,13 @@ pub async fn get_user_admin_metadata(user_id: &String) -> Result<KratosAdminMeta
         .or_else(|err| {
             Err(InSigError::build("Couldn't send a GET request to Kratos")
                 .msg("Check if the service is offline right now")
-                .error_obj(Box::new(err)))
+                .error_obj(err.into()))
         })?;
 
     let body_text = response.text().await.or_else(|err| {
         Err(
             InSigError::build("Error while reading the response from Kratos")
-                .error_obj(Box::new(err)),
+                .error_obj(err.into()),
         )
     })?;
 
@@ -43,7 +43,7 @@ pub async fn get_user_admin_metadata(user_id: &String) -> Result<KratosAdminMeta
             return Err(InSigError::build(
                 "Could not parse kratos info about the user when retrieving admin metadata",
             )
-            .error_obj(Box::new(err)));
+            .error_obj(err.into()));
         }
     };
 
@@ -89,7 +89,7 @@ pub async fn update_user_admin_metadata(
         .or_else(|err| {
             Err(InSigError::build("Could not send a POST request to Kratos")
                 .msg("Check if the service is offline")
-                .error_obj(Box::new(err)))
+                .error_obj(err.into()))
         })?;
     if response.status().is_success() {
         return Ok(());

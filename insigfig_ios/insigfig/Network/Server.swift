@@ -16,7 +16,7 @@ enum ServerEP_GET: String {
     case whoamitest = "/user/whoami_test"
 
     static func getAddr(_ type: Self) -> String {
-        return Server.Url + type.rawValue
+        return EnvAddresses.ServerUrl + type.rawValue
     }
 }
 
@@ -25,13 +25,11 @@ enum ServerEP_POST: String {
     case uploadImage = "/photos/upload_image"
 
     static func getAddr(_ type: Self) -> String {
-        return Server.Url + type.rawValue
+        return EnvAddresses.ServerUrl + type.rawValue
     }
 }
 
 enum Server {
-    static let Url = "http://192.168.0.102:5678"
-
     static func sendGetReq(_ type: ServerEP_GET) async -> Result<InSigSuccess, InSigError> {
         guard let url = URL(string: ServerEP_GET.getAddr(type)) else {
             return .failure(InSigError("Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)"))

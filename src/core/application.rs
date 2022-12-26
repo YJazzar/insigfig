@@ -4,7 +4,9 @@ use crate::routers;
 use actix_cors::Cors;
 use actix_web::web::Data;
 use actix_web::{dev::Server, http, App, HttpServer};
+use sea_orm::{ConnectOptions, Database};
 use std::net::TcpListener;
+use std::time::Duration;
 use tracing_actix_web::TracingLogger;
 
 pub struct Application {
@@ -53,6 +55,9 @@ impl Application {
     ) -> Result<Server, anyhow::Error> {
         // Create the connection to any databases needed
         let minio_client = Data::new(BlobServer::setup(config.blob_server.clone()).await);
+        let postgres_client = Data::new(Application::get_database_connection(&config).await.expect(
+            "Something went wrong when trying to connect to the database. Check your configuration",
+        ));
 
         // Capture `connection` from the surrounding environment
         let server = HttpServer::new(move || {
@@ -60,6 +65,7 @@ impl Application {
 
             // Set up DB pool to be used with web::Data<Pool> extractor
             let app_factory = app_factory.app_data(minio_client.clone());
+            let app_factory = app_factory.app_data(postgres_client.clone());
 
             // Setup middleware layers
             let mut app_factory = app_factory
@@ -79,6 +85,30 @@ impl Application {
         .run();
 
         Ok(server)
+    }
+
+    async fn get_database_connection(
+        config: &ApplicationConfig,
+    ) -> Result<sea_orm::DatabaseConnection, sea_orm::DbErr> {
+        let db = &config.database;
+        let connection_string = format!(
+            "postgres://{}:{}@{}/{}",
+            db.username, db.password, db.host, db.database_name
+        );
+        tracing::info!("Database connection string: {}", connection_string);
+
+        let mut opt = ConnectOptions::new(connection_string);
+        opt.max_connections(100)
+            .min_connections(5)
+            .connect_timeout(Duration::from_secs(8))
+            .acquire_timeout(Duration::from_secs(8))
+            .idle_timeout(Duration::from_secs(8))
+            .max_lifetime(Duration::from_secs(8))
+            .sqlx_logging(true)
+            .sqlx_logging_level(log::LevelFilter::Info)
+            .set_schema_search_path("my_schema".into()); // Setting default PostgreSQL schema
+
+        return Database::connect(opt).await;
     }
 
     /**

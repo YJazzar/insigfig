@@ -26,7 +26,7 @@ async fn whoami_test(req: HttpRequest) -> Result<HttpResponse, Error> {
     let parsed_body = serde_json::to_value(&user).or_else(|err| {
         Err(InSigError::build("Could not parse Kratos' WhoAmI body.")
             .msg("Something must've gone pretty wrong lol")
-            .error_obj(Box::new(err)))
+            .error_obj(err.into()))
     })?;
 
     return Ok(HttpResponse::Ok().body(parsed_body.to_string()));

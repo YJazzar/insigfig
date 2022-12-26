@@ -40,5 +40,8 @@ aws-sdk-s3 = "0.21.0"
 # http-body = "0.4.5"
 # aws-smithy-http = "0.51.0"
 
+# For database ORM
+sea-orm = {version = "0.10.6", features=["sqlx-postgres", "runtime-actix-native-tls", "macros", "debug-print", "postgres-array"]}
+
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }
