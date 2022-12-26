@@ -72,6 +72,7 @@ impl FileServer {
                 .error_obj(error.into())
         })?;
 
+        // Get the metadata of the file (to extract the size)
         let metadata = File::open(&server_path)
             .map_err(|error| {
                 InSigError::build(format!(
@@ -86,6 +87,7 @@ impl FileServer {
                     .error_obj(error.into())
             })?;
 
+        // Extract file size and return the path and size
         Ok((server_path, metadata.len()))
     }
 
