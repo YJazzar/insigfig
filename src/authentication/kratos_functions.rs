@@ -28,10 +28,7 @@ pub async fn get_user_admin_metadata(user_id: &String) -> Result<KratosAdminMeta
         })?;
 
     let body_text = response.text().await.or_else(|err| {
-        Err(
-            InSigError::build("Error while reading the response from Kratos")
-                .error_obj(err.into()),
-        )
+        Err(InSigError::build("Error while reading the response from Kratos").error_obj(err.into()))
     })?;
 
     // If no user_info was found in the request body (unlikely unless the request itself fails), early quit

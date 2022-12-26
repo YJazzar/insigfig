@@ -1,6 +1,7 @@
 use std::{
     fs::{self, File},
-    io::{BufReader, BufWriter, Read, Write}, path::Path,
+    io::{BufReader, BufWriter, Read, Write},
+    path::Path,
 };
 
 use actix_web::web::Payload;
@@ -94,7 +95,7 @@ impl FileServer {
         Ok((server_path, metadata.len()))
     }
 
-    pub  fn check_asset_exists(user_id: &String, file_name: &String) -> bool {
+    pub fn check_asset_exists(user_id: &String, file_name: &String) -> bool {
         let expected_server_path = PathConstructor::get_asset_path(user_id, file_name);
         let path_to_test = Path::new(expected_server_path.as_str());
         return path_to_test.exists();

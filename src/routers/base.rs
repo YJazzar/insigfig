@@ -5,7 +5,7 @@ use actix_web::{
 };
 use sea_orm::DatabaseConnection;
 
-use crate::schema::{prelude::Asset, asset};
+use crate::schema::{asset, prelude::Asset};
 use crate::utils::{insigerror::InSigError, insigsuccess::InSigSuccess};
 use sea_orm::prelude::*;
 
