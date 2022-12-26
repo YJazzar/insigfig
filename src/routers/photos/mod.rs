@@ -5,7 +5,7 @@ use actix_web::{
 };
 use sea_orm::{ActiveValue, DatabaseConnection};
 
-use crate::schema::asset;
+use crate::{schema::asset, utils::misc::get_packet_header};
 use sea_orm::prelude::*;
 
 use crate::{
@@ -32,47 +32,40 @@ async fn upload_image(
     println!("Headers: {:#?}", req.headers());
 
     // Get the image name (ex: "IMG_7156.HEIC")
-    let image_name = req.headers().get("image_name").ok_or_else(|| {
-        InSigError::build(
-            "No suggested image name found (expected to find it in the header 'image_name')",
-        )
-    })?;
-    let image_name = image_name.to_str().or_else(|err| {
-        Err(
-            InSigError::build("Failed to convert image name to a valid string")
-                .error_obj(err.into()),
-        )
-    })?;
+    let image_name = get_packet_header(&req, "image_name")?;
+    // Get the full image path as reported by the device (ex: "file:///var/mobile/Media/DCIM/107APPLE/IMG_7138.HEIC")
+    let device_path = get_packet_header(&req, "device_path")?;
 
-     // Get the full image path as reported by the device (ex: "IMG_7156.HEIC")
-     let device_path = req.headers().get("device_path").ok_or_else(|| {
-        InSigError::build(
-            "No suggested image name found (expected to find it in the header 'image_name')",
-        )
-    })?;
-    let device_path = device_path.to_str().or_else(|err| {
-        Err(
-            InSigError::build("Failed to convert image name to a valid string")
-                .error_obj(err.into()),
-        )
-    })?;
+    // Simple check to see if an image with that name already exists or not
+    if FileServer::check_asset_exists(&user_id, &image_name.to_owned()) {
+        Err(InSigError::simple(
+            "A duplicate upload was detected.",
+            format!(
+                "The image '{}' already exists on the server. Are you uploading a duplicate image?",
+                image_name
+            ),
+        ))?
+    }
 
-    let (path, size) = FileServer::store_photo(&user_id, body, &String::from(image_name)).await?;
+    // Download the asset, then retrieve the server path and the asset's size in bytes
+    let (server_path, size) = FileServer::store_photo(&user_id, body, image_name).await?;
     let size: i64 = size.try_into().or_else(|_| {
         Err(InSigError::build(
             "Image size is too large. (Couldn't safely cast a u64 -> i64).",
         ))
     })?;
 
+    // Create the new asset record to store in the DB
     let new_record = asset::ActiveModel {
         file_size: ActiveValue::Set(size),
-        server_path: ActiveValue::Set(path),
+        server_path: ActiveValue::Set(server_path),
         device_path: ActiveValue::Set(device_path.to_owned()),
         device_file_name: ActiveValue::Set(image_name.to_owned()),
         user_id: ActiveValue::Set(user_id),
         ..Default::default()
     };
 
+    // Insert the new record into that assets table
     let t = new_record.insert(db.as_ref()).await.or_else(|err| {
         Err(InSigError::build("Failed to insert new photo into assets table").error_obj(err.into()))
     })?;

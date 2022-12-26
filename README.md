@@ -12,6 +12,8 @@
 - react:    cd client           ;   yarn dev
 - kratos:   cd docker/kratos    ;   docker compose -f quickstart.yml up --build --force-recreate
 - minio:    cd docker/minio     ;   docker compose up
+- sea-orm-cli generate entity -v -o ./src/schema --with-serde=both -s "tnydrms"
+
 
 # URls
 - minio's front end: http://127.0.0.1:9001/login

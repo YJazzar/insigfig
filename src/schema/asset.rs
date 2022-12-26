@@ -8,7 +8,9 @@ use serde::{Deserialize, Serialize};
 pub struct Model {
     #[sea_orm(primary_key)]
     pub server_asset_id: i32,
+    #[sea_orm(unique)]
     pub server_path: String,
+    #[sea_orm(unique)]
     pub device_path: String,
     pub device_file_name: String,
     pub time_created: DateTime,

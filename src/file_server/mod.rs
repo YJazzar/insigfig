@@ -1,6 +1,6 @@
 use std::{
     fs::{self, File},
-    io::{BufReader, BufWriter, Read, Write},
+    io::{BufReader, BufWriter, Read, Write}, path::Path,
 };
 
 use actix_web::web::Payload;
@@ -8,27 +8,18 @@ use futures_util::StreamExt;
 
 use crate::utils::insigerror::InSigError;
 
-enum PathType {
-    photos,
-}
-impl PathType {
-    fn get_value(&self) -> &str {
-        match self {
-            PathType::photos => "/photos",
-        }
-    }
-}
+mod paths;
+use paths::*;
 
 pub struct FileServer;
 impl FileServer {
-    fn get_path(user_id: &String, path_type: &PathType) -> String {
-        format!("./users/{}{}", user_id, path_type.get_value())
-    }
-
     /// Call this function when a new user is registered to create their own folders
     pub fn create_user_folders(user_id: &String) -> Result<(), InSigError> {
         // Create the user folder and the photos folder all in one go
-        let result = fs::create_dir_all(FileServer::get_path(&user_id, &PathType::photos));
+        let result = fs::create_dir_all(PathConstructor::get_user_folder_path(
+            &user_id,
+            &PathType::Photos,
+        ));
         if let Err(error) = result {
             Err(InSigError::build("Failed to create user resources")
                 .msg("Try again or debug why")
@@ -48,15 +39,11 @@ impl FileServer {
     pub async fn store_photo(
         user_id: &String,
         mut photo_data: Payload,
-        file_name: &String,
+        file_name: &str,
     ) -> Result<(String, u64), InSigError> {
         // Write the modified data.
-        let path = format!(
-            "{}/{}",
-            FileServer::get_path(&user_id, &PathType::photos),
-            file_name
-        );
-        let file_handle = File::create(path.to_owned()).or_else(|error| {
+        let server_path = PathConstructor::get_asset_path(&user_id, &file_name.to_owned());
+        let file_handle = File::create(server_path.to_owned()).or_else(|error| {
             Err(
                 InSigError::build("Could not get a file handle when saving new image")
                     .msg("Check for any name conflicts and try again, or debug")
@@ -70,7 +57,7 @@ impl FileServer {
                 Ok(bytes) => {
                     file_writer.write(&bytes).or_else(|error| {
                         Err(InSigError::build("Error while saving photo to disk")
-                        .error_obj(error.into()))
+                            .error_obj(error.into()))
                     })?;
                 }
                 Err(error) => Err(
@@ -88,11 +75,11 @@ impl FileServer {
             )
         })?;
 
-        let metadata = File::open(path.to_owned())
+        let metadata = File::open(server_path.to_owned())
             .or_else(|error| {
                 Err(InSigError::build(format!(
                     "Couldn't find the photo in the file server with the path: {}",
-                    path
+                    server_path
                 ))
                 .error_obj(error.into()))
             })?
@@ -104,6 +91,12 @@ impl FileServer {
                 )
             })?;
 
-        Ok((path, metadata.len()))
+        Ok((server_path, metadata.len()))
+    }
+
+    pub  fn check_asset_exists(user_id: &String, file_name: &String) -> bool {
+        let expected_server_path = PathConstructor::get_asset_path(user_id, file_name);
+        let path_to_test = Path::new(expected_server_path.as_str());
+        return path_to_test.exists();
     }
 }
