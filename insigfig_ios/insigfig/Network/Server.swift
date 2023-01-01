@@ -30,7 +30,7 @@ enum ServerEP_POST: String {
 }
 
 enum Server {
-    static func sendGetReq(_ type: ServerEP_GET) async -> Result<InSigSuccess, InSigError> {
+    static func sendGetReq(_ type: ServerEP_GET) async -> InSigResult {
         guard let url = URL(string: ServerEP_GET.getAddr(type)) else {
             return .failure(InSigError("Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", ""))
         }
@@ -59,7 +59,7 @@ enum Server {
         return .failure(InSigError("Failed to parse the HTTP response from \(type)", ""))
     }
 
-    static func sendPostReq(_ type: ServerEP_POST, headers: [String: String]? = nil, body bodyData: Data? = nil) async -> Result<InSigSuccess, InSigError> {
+    static func sendPostReq(_ type: ServerEP_POST, headers: [String: String]? = nil, body bodyData: Data? = nil) async -> InSigResult {
         guard let url = URL(string: ServerEP_POST.getAddr(type)) else {
             return .failure(InSigError("Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", ""))
         }

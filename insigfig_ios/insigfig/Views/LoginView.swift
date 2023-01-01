@@ -207,7 +207,7 @@ struct LoginView: View {
         case .failure(let err):
             self.showAlert = true
             self.isLoading = false
-            self.alertMessage = err.title
+            self.alertMessage = err.title ?? ""
         }
     }
 

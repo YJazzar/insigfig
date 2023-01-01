@@ -10,8 +10,7 @@ import SwiftUI
 
 @main
 struct insigfigApp: App {
-    let persistenceController = PersistenceController.shared
-
+    @StateObject private var persistenceController = PersistenceController.shared
     @StateObject private var userState: UserInfo = .init()
     @StateObject private var kratosClient: KratosClient = .init()
     @StateObject private var userSettings: UserSettings = .init()
@@ -28,15 +27,14 @@ struct insigfigApp: App {
                 // Show the Home view if a user was found, even if they weren't authenticated
                 if self.userState.status == .offlineOnly || self.userState.status == .authenticated || self.userState.status == .pendingAutoSignIn {
                     HomeView()
-                        .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 }
 
                 // Show the login view if no user is signed in yet
                 else {
                     LoginView()
-                        .environment(\.managedObjectContext, persistenceController.container.viewContext)
                 }
             }
+            .environment(\.managedObjectContext, self.persistenceController.container.viewContext)
             .environmentObject(self.userState)
             .environmentObject(self.kratosClient)
             .environmentObject(self.userSettings)

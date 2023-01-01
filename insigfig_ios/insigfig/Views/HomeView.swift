@@ -23,6 +23,11 @@ struct HomeView: View {
                     Image(systemName: "person.2.crop.square.stack")
                     Text("Gallery")
                 }
+            InSigErrorView()
+                .tabItem {
+                    Image(systemName: "doc.text")
+                    Text("Gallery")
+                }
             TnyDreamView()
                 .tabItem {
                     Image(systemName: "photo.on.rectangle.angled")
