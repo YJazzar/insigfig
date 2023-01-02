@@ -35,6 +35,8 @@ struct InSigErrorType: Error, Decodable {
 }
 
 class InSigError: NSManagedObject, Decodable {
+    static let persistenceContext = PersistenceController.shared.container.viewContext
+
     enum CodingKeys: String, CodingKey {
         case title
         case msg
@@ -44,7 +46,7 @@ class InSigError: NSManagedObject, Decodable {
     }
 
     required convenience init(from decoder: Decoder) throws {
-        guard let context = decoder.userInfo[CodingUserInfoKey.context!] as? NSManagedObjectContext else { fatalError("Couldn't get the decoding context. Idk what this means") }
+        let context = InSigError.persistenceContext // gaurd let context =  decoder.userInfo[CodingUserInfoKey.context!] as? NSManagedObjectContext else { fatalError("Couldn't get the decoding context. Idk what this means") }
         guard let entity = NSEntityDescription.entity(forEntityName: "InSigError", in: context) else { fatalError("Couldn't get the entity before decoding the object") }
 
         self.init(entity: entity, insertInto: context)
@@ -57,11 +59,12 @@ class InSigError: NSManagedObject, Decodable {
         self.call_stack = try container.decodeIfPresent([String].self, forKey: .call_stack)
 
         // make sure to save your data once decoding is complete
-        try context.save()
+        if context.hasChanges {
+            try context.save()
+        }
     }
 
-    required convenience init(_ title: String, _ msg: String) {
-        let context = PersistenceController.shared.container.viewContext
+    required convenience init(title: String, msg: String, inner_err: String = "", context: NSManagedObjectContext = InSigError.persistenceContext) {
         guard let entity = NSEntityDescription.entity(forEntityName: "InSigError", in: context) else { fatalError("Couldn't get the entity before decoding the object") }
 
         self.init(entity: entity, insertInto: context)
@@ -74,23 +77,13 @@ class InSigError: NSManagedObject, Decodable {
 
         // make sure to save your data once decoding is complete
         do {
-            try context.save()
+            if context.hasChanges {
+                try context.save()
+            }
         } catch {
             print("Couldn't save the InSigfigError object")
         }
     }
-
-//    static func decode(_ data: Data) throws {
-//        let context = PersistenceController.shared.container.newBackgroundContext()
-//        let decoder = JSONDecoder()
-//        decoder.userInfo[.context!] = context
-//
-//        // we'll get the value from another context using a fetch request later...
-//        _ = try decoder.decode(InSigError.self, from: data)
-//
-//        // make sure to save your data once decoding is complete
-//        try context.save()
-//    }
 }
 
 extension CodingUserInfoKey {

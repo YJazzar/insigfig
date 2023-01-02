@@ -56,6 +56,15 @@ class KratosClient: ObservableObject {
     var activeFlow: FlowResponse?
     var activeFlowType: WorkflowType?
 
+    /**
+     * Configures a JSONDecoder so that all dates are parsed using ISO 8601
+     */
+    var decoder: JSONDecoder {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        return d
+    }
+
     // A static version of the session token variable (avoids needing to pass around a reference of this class around)
     private static var static_session_token: String?
 
@@ -75,10 +84,10 @@ class KratosClient: ObservableObject {
             let (data, _) = try await URLSession.shared.data(for: request)
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
-            if let flowResponse = try? JSONDecoder().decode(FlowResponse.self, from: data) {
+            if let flowResponse = try? decoder.decode(FlowResponse.self, from: data) {
                 NSLog("Flow response")
                 await self.extractFlowErrors(response: flowResponse)
-            } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
+            } else if let session = try? decoder.decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
 
                 await MainActor.run {
@@ -87,7 +96,7 @@ class KratosClient: ObservableObject {
                     self.invalidateKratosErrors()
                 }
 
-            } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
+            } else if let sessionErr = try? decoder.decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
@@ -95,7 +104,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
-            let _ = InSigError("HTTP Request Failed", String(describing: error))
+            let _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
     }
@@ -116,17 +125,17 @@ class KratosClient: ObservableObject {
             let (data, _) = try await URLSession.shared.data(for: request)
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
-            if let flowResponse = try? JSONDecoder().decode(FlowResponse.self, from: data) {
+            if let flowResponse = try? decoder.decode(FlowResponse.self, from: data) {
                 NSLog("Flow response")
                 await self.extractFlowErrors(response: flowResponse)
-            } else if let session = try? JSONDecoder().decode(FlowSuccessComplete.self, from: data) {
+            } else if let session = try? decoder.decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
                 await MainActor.run {
                     self.session_token = session.session_token
                     self.identity = session.session.identity
                     self.invalidateKratosErrors()
                 }
-            } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
+            } else if let sessionErr = try? decoder.decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
@@ -134,7 +143,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
-            let _ = InSigError("HTTP Request Failed", String(describing: error))
+            let _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
     }
@@ -169,12 +178,12 @@ class KratosClient: ObservableObject {
 
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
-            if let flowResponse = try? JSONDecoder().decode(FlowResponse.self, from: data) {
+            if let flowResponse = try? decoder.decode(FlowResponse.self, from: data) {
                 NSLog("Flow Response received")
                 self.activeFlow = flowResponse
                 self.activeFlowType = flowType
                 return true
-            } else if let sessionErr = try? JSONDecoder().decode(KratosSessionError.self, from: data) {
+            } else if let sessionErr = try? decoder.decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 print(sessionErr)
                 await self.extractKratosSessionError(response: sessionErr)
@@ -185,7 +194,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             NSLog("HTTP Request Failed \(error)")
-            let _ = InSigError("HTTP Request Failed", String(describing: error))
+            let _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
         return false

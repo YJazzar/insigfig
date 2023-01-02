@@ -30,9 +30,18 @@ enum ServerEP_POST: String {
 }
 
 enum Server {
+    /**
+     * Configures a JSONDecoder so that all dates are parsed using  the correct server date format
+     */
+    static var decoder: JSONDecoder {
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .formatted(DateUtils.initDateFormatter())
+        return d
+    }
+
     static func sendGetReq(_ type: ServerEP_GET) async -> InSigResult {
         guard let url = URL(string: ServerEP_GET.getAddr(type)) else {
-            return .failure(InSigError("Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", ""))
+            return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: "Check if URL config is right"))
         }
 
         do {
@@ -44,24 +53,25 @@ enum Server {
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
 
-            if let inSigErr = try? JSONDecoder().decode(InSigError.self, from: data) {
+            if let inSigErr = try? Server.decoder.decode(InSigError.self, from: data) {
                 return .failure(inSigErr)
             }
 
-            if let inSigSuccess = try? JSONDecoder().decode(InSigSuccess.self, from: data) {
+            if let inSigSuccess = try? Server.decoder.decode(InSigSuccess.self, from: data) {
                 return .success(inSigSuccess)
             }
 
         } catch {
             print("HTTP Request Failed \(error)")
+            return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "", inner_err: String(describing: error)))
         }
 
-        return .failure(InSigError("Failed to parse the HTTP response from \(type)", ""))
+        return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: ""))
     }
 
     static func sendPostReq(_ type: ServerEP_POST, headers: [String: String]? = nil, body bodyData: Data? = nil) async -> InSigResult {
         guard let url = URL(string: ServerEP_POST.getAddr(type)) else {
-            return .failure(InSigError("Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", ""))
+            return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: ""))
         }
 
         do {
@@ -75,18 +85,19 @@ enum Server {
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
 
-            if let inSigErr = try? JSONDecoder().decode(InSigError.self, from: data) {
+            if let inSigErr = try? Server.decoder.decode(InSigError.self, from: data) {
                 return .failure(inSigErr)
             }
 
-            if let inSigSuccess = try? JSONDecoder().decode(InSigSuccess.self, from: data) {
+            if let inSigSuccess = try? Server.decoder.decode(InSigSuccess.self, from: data) {
                 return .success(inSigSuccess)
             }
         } catch {
             print("HTTP Request Failed \(error)")
+            return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is the main server running?", inner_err: String(describing: error)))
         }
 
-        return .failure(InSigError("Failed to parse the HTTP response from \(type)", ""))
+        return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is the main server running?"))
     }
 
     private static func addHeaderToRequest(request: inout URLRequest, headers: [String: String]?) {

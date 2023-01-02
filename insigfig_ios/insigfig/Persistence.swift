@@ -46,9 +46,9 @@ extension PersistenceController {
             newItem.timestamp = Date()
         }
 
-//        for _ in 0 ..< 10 {
-//            let newItem = InSigError("sds", "sdfsdf")
-//        }
+        for _ in 0 ..< 10 {
+            let newItem = InSigError(title: "sds", msg: "sdfsdf", context: viewContext)
+        }
 
         do {
             try viewContext.save()

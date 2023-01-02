@@ -22,7 +22,20 @@ class DateUtils {
         return DateUtils.dateFormatter.string(from: date)
     }
 
-    private static func initDateFormatter() -> DateFormatter {
+    /**
+     * Given a date, formats it like this:
+     * `December 25, 2019 at 7:00:00 AM`
+     */
+    static func prettyPrintDate(_ date: Date) -> String {
+        // DateFormatter Part
+        let formatter = DateFormatter()
+        formatter.dateStyle = .long
+        formatter.timeStyle = .long
+
+        return formatter.string(from: date)
+    }
+
+    static func initDateFormatter() -> DateFormatter {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = Locale(identifier: "en_US_POSIX") // set locale to reliable US_POSIX
         dateFormatter.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSZ"

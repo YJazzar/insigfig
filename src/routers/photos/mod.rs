@@ -26,7 +26,7 @@ async fn upload_image(
 ) -> Result<InSigSuccess, InSigError> {
     let user_id = match authenticator::get_user(&req).await {
         Ok(user) => user.get_id(),
-        Err(_) => String::from("no_user"),
+        Err(err) => Err(err)? // String::from("no_user"),
     };
 
     println!("Headers: {:#?}", req.headers());

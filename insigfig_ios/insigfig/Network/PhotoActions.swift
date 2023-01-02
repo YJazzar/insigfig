@@ -41,6 +41,7 @@ class PhotoActions {
         let result = await Server.sendPostReq(.uploadImage, headers: headers, body: newData)
         print("Response from image upload: ")
         print(result)
+        let _ = InSigError(title: "This is after the request is run!!!", msg: "HIIII")
 
 //        let jsonData = try? JSONSerialization.data(withJSONObject: metaData)
 //        let result = await Server.sendPostReq(.uploadImage, body: jsonData)
