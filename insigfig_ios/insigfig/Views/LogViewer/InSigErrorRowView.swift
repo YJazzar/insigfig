@@ -7,22 +7,23 @@
 
 import SwiftUI
 
-struct InSigErrorGroupBox: View {
+struct InSigErrorRowView: View {
     var error: InSigError
 
     @State private var isExpanded: Bool = false
 
     var body: some View {
         VStack(alignment: .leading) {
-            GroupBox {
-                self.create_text("Error:\t", error.title ?? "-")
-                self.create_text("Msg:\t", error.msg ?? "-")
-                self.create_text("Time\t", DateUtils.prettyPrintDate(error.time ?? Date.now))
+            Text(DateUtils.prettyPrintDate(error.time ?? Date.now))
+                .fontDesign(.monospaced)
 
-                DisclosureGroup("More Details", isExpanded: self.$isExpanded) {
-                    self.create_more_details_contents(error)
-                }
-            }.padding(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
+            self.create_text("Error:\t", error.title ?? "-")
+            self.create_text("Msg:\t", error.msg ?? "-")
+        }
+        .onTapGesture(count: 2) {
+            withAnimation {
+                self.isExpanded.toggle()
+            }
         }
     }
 
@@ -51,13 +52,13 @@ struct InSigErrorGroupBox: View {
                 } else {
                     Text("No call stack found")
                 }
-            }.frame(maxHeight: 350)
+            }.frame(maxHeight: 135)
         }
     }
 }
 
 struct InSigErrorGroupBox_Previews: PreviewProvider {
     static var previews: some View {
-        InSigErrorGroupBox(error: InSigError(title: "Test title", msg: "Test message", inner_err: "Test inner error"))
+        InSigErrorRowView(error: InSigError(title: "Test title", msg: "Test message", inner_err: "Test inner error"))
     }
 }

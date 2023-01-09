@@ -26,7 +26,7 @@ struct HomeView: View {
             InSigErrorView()
                 .tabItem {
                     Image(systemName: "doc.text")
-                    Text("Gallery")
+                    Text("Logs")
                 }
             TnyDreamView()
                 .tabItem {
