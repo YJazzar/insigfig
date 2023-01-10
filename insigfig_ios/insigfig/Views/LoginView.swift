@@ -87,6 +87,7 @@ struct LoginView: View {
 
         }.alert(isPresented: $showAlert) {
             Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
+                self.isLoading = true;
                 Task {
                     await self.runPostRegHook()
                 }
@@ -190,9 +191,15 @@ struct LoginView: View {
             }
 
             if self.workflow == .register {
+                // Register and run post reg hooks
                 await self.kratosClient.register(self.email, self.username, self.password)
                 if self.kratosClient.errorMessages.count == 0 {
                     await self.runPostRegHook()
+                }
+
+                // Else if an error happened:
+                else {
+                    self.isLoading = false
                 }
             }
         }
@@ -228,6 +235,9 @@ struct LoginView: View {
                 self.userInfo.status = .authenticated
             }
             return
+        }
+        await MainActor.run {
+            self.isLoading = false
         }
     }
 

@@ -23,7 +23,7 @@ struct HomeView: View {
                     Image(systemName: "person.2.crop.square.stack")
                     Text("Gallery")
                 }
-            InSigErrorView()
+            InSigLogView()
                 .tabItem {
                     Image(systemName: "doc.text")
                     Text("Logs")

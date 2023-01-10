@@ -10,13 +10,9 @@ import LocalAuthentication // for Face ID
 
 struct KeychainManager {
     /**
-     * Given a username and password, tried to update any existing credentials to the device's Keychain
-     * Returns the status of the update
+     * Gets the query data needed for any save/updates
      */
-    static func tryUpdateKeychainCredentials(_ username: String, _ password: String) -> OSStatus {
-        let account = username
-        let password = password.data(using: String.Encoding.utf8)!
-
+    private static func getUpdateQuery(username: String? = nil, password: Data? = nil) -> [String: Any] {
         // Always require some form of authentication when opening the app
         let context = LAContext()
         context.touchIDAuthenticationAllowableReuseDuration = 5
@@ -26,16 +22,52 @@ struct KeychainManager {
                                                      nil) // Ignore any error.
 
         // First search for any existing credentials
+        var query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
+                                    kSecAttrServer as String: "www.tnymnt.com",
+                                    kSecUseAuthenticationContext as String: context,
+                                    kSecAttrAccessControl as String: access as Any]
+        if let username {
+            query[kSecAttrAccount as String] = username
+        }
+
+        if let password {
+            query[kSecValueData as String] = password
+        }
+
+        return query
+    }
+
+    private static func getSearchQuery() -> [String: Any] {
+        let context = LAContext()
+        context.touchIDAuthenticationAllowableReuseDuration = 5
         let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
                                     kSecAttrServer as String: "www.tnymnt.com",
-                                    kSecAttrAccessControl as String: access as Any,
-                                    kSecUseAuthenticationContext as String: context]
-        let updatedAttributes: [String: Any] = [kSecAttrAccount as String: account,
-                                                kSecValueData as String: password]
+                                    kSecMatchLimit as String: kSecMatchLimitOne,
+                                    kSecReturnAttributes as String: true,
+                                    kSecReturnData as String: true]
+        return query
+    }
 
-        let status = SecItemUpdate(query as CFDictionary, updatedAttributes as CFDictionary)
-        print("Status from update query: \(status)")
-        return status
+//    /**
+//     * Given a username and password, tried to update any existing credentials to the device's Keychain
+//     * Returns the status of the update
+//     */
+//    static func tryUpdateKeychainCredentials(_ username: String, _ password: String) -> OSStatus {
+//        let account = username
+//        let password = password.data(using: String.Encoding.utf8)!
+//
+//        let query = KeychainManager.getQuery()
+//        let updatedAttributes: [String: Any] = [kSecAttrAccount as String: account,
+//                                                kSecValueData as String: password]
+//
+//        let status = SecItemUpdate(query as CFDictionary, updatedAttributes as CFDictionary)
+//        print("Status from update query: \(status)")
+//        return status
+//    }
+
+    static func tryDeleteOldCredentials(username: String? = nil, password: Data? = nil) {
+        let query = KeychainManager.getUpdateQuery(username: username, password: password)
+        SecItemDelete(query as CFDictionary)
     }
 
     /**
@@ -46,33 +78,13 @@ struct KeychainManager {
         // Note to future me:
         // If this starts failing because the username/password is invalid, look into workflows that update the keychain properly: https://developer.apple.com/documentation/security/keychain_services/keychain_items/updating_and_deleting_keychain_items
 
-        // First search we need to update aany existing creds
-        let updateStatus = self.tryUpdateKeychainCredentials(username, password)
-        
+        // First delete any old username and passwords
+        print("username: \(username), password: \(password)")
+        KeychainManager.tryDeleteOldCredentials()
+
         // Could not save it for some reason
-        guard updateStatus == errSecSuccess || updateStatus == errSecItemNotFound else {
-            return FieldValidationErrors(type: .root, errorMsg: "Could not update user's credentials. Status: \(updateStatus)")
-        }
-
-        // Only save a new entry if nothing was found
-        guard updateStatus == errSecItemNotFound else { return nil }
-
-        // Always require some form of authentication when opening the app
-        let context = LAContext()
-        context.touchIDAuthenticationAllowableReuseDuration = 5
-        let access = SecAccessControlCreateWithFlags(nil, // Use the default allocator.
-                                                     kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
-                                                     .userPresence,
-                                                     nil) // Ignore any error.
-
-        let account = username
         let password = password.data(using: String.Encoding.utf8)!
-        let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
-                                    kSecAttrAccount as String: account,
-                                    kSecAttrServer as String: "www.tnymnt.com",
-                                    kSecAttrAccessControl as String: access as Any,
-                                    kSecUseAuthenticationContext as String: context,
-                                    kSecValueData as String: password]
+        let query = KeychainManager.getUpdateQuery(username: username, password: password)
 
         let saveStatus = SecItemAdd(query as CFDictionary, nil)
         print("Save status: \(saveStatus)")
@@ -86,13 +98,7 @@ struct KeychainManager {
      * Runs when the activity is first opened to see if a user can be logged in immediately
      */
     static func searchCredsInKeyChain(_ usernameOut: inout String, _ passwordOut: inout String) -> FieldValidationErrors? {
-        let context = LAContext()
-        context.touchIDAuthenticationAllowableReuseDuration = 5
-        let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
-                                    kSecAttrServer as String: "www.tnymnt.com",
-                                    kSecMatchLimit as String: kSecMatchLimitOne,
-                                    kSecReturnAttributes as String: true,
-                                    kSecReturnData as String: true]
+        let query = KeychainManager.getSearchQuery()
 
         // Search the keychain
         var item: CFTypeRef?
@@ -131,12 +137,16 @@ struct KeychainManager {
         var password = ""
         if let result = KeychainManager.searchCredsInKeyChain(&username, &password) {
             print("Keychain user credential lookup failed!: \(result)")
+            _ = InSigError(title: "Keychain user credential lookup failed!", msg: "Result: \(result)")
             return false
         }
 
-        let result = KeychainManager.tryUpdateKeychainCredentials(username, "")
-        if result != errSecSuccess {
-            print("Removing user password resulted in OSStatus of: \(result)")
+        let result = KeychainManager.saveCredentialsToKeyChain(username, "")
+        if result != nil {
+            _ = InSigError(
+                title: "Removing user password resulted in an error!",
+                msg: "FieldValidationError: \(String(describing: result))"
+            )
             return false
         }
         return true

@@ -1,38 +1,13 @@
 //
-//  ServerTypes.swift
+//  InSigError.swift
 //  insigfig
 //
-//  Created by Yousuf Jazzar on 11/24/22.
+//  Created by Yousuf Jazzar on 1/8/23.
 //
 
 import CoreData
 import Foundation
 
-enum InSigResult {
-    case success(InSigSuccess)
-    case failure(InSigError)
-}
-
-struct InSigSuccess: Decodable {
-    let msg: String
-    let time: String
-}
-
-struct InSigErrorType: Error, Decodable {
-    let title: String
-    let msg: String
-    let time: String
-    let inner_err: String
-    let call_stack: [String]
-
-    init(_ title: String, _ msg: String) {
-        self.title = title
-        self.msg = msg
-        self.time = DateUtils.getDateAsStr(Date.now)
-        self.call_stack = Thread.callStackSymbols
-        self.inner_err = ""
-    }
-}
 
 class InSigError: NSManagedObject, Decodable {
     static let persistenceContext = PersistenceController.shared.container.viewContext

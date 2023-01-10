@@ -54,7 +54,8 @@ async fn after_registration(
     }
 
     // Create the minio bucket for the user
-    let bucket_location = blob.create_user_buckets(&user_id).await?;
+    // let bucket_location = blob.create_user_buckets(&user_id).await?;
+    let bucket_location = "bucketsss";
     FileServer::create_user_folders(&user_id)?;
 
     // Update resource flag and send to kratos
