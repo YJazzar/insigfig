@@ -12,32 +12,30 @@ struct InSigErrorView: View {
 
     @FetchRequest(sortDescriptors: [NSSortDescriptor(key: InSigError.CodingKeys.time.rawValue, ascending: false)]) var savedErrors: FetchedResults<InSigError>
 
-    @State private var navigationPath: NavigationPath = .init()
+    @State private var detailedSheetShown: Bool = false
+    @State private var errorSelected: InSigError? = nil
 
     var body: some View {
-        NavigationStack(path: self.$navigationPath) {
-            List {
-                ForEach(self.savedErrors) { error in
-                    InSigErrorRowView(error: error)
-                        .onTapGesture(count: 1) {
-                            withAnimation(.linear(duration: 0.2)) {
-                                self.navigationPath.append(error)
-                            }
-                        }
-                }
-                .onDelete(perform: self.deleteRows)
+        List {
+            ForEach(self.savedErrors) { error in
+                InSigErrorRowView(error: error)
+                    .onTapGesture(count: 1) {
+                        self.errorSelected = error
+                        self.detailedSheetShown = true
+                    }
             }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    self.DeleteAllButton()
-                }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
+            .onDelete(perform: self.deleteRows)
+        }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                self.DeleteAllButton()
             }
-            .navigationDestination(for: InSigError.self) { error in
-                InSigErrorDetailedView(error: error)
-            }
+//            ToolbarItem(placement: .navigationBarTrailing) {
+//                EditButton()
+//            }
+        }
+        .sheet(isPresented: self.$detailedSheetShown) {
+            InSigErrorDetailedView(error: self.$errorSelected)
         }
     }
 
@@ -54,7 +52,9 @@ struct InSigErrorView: View {
 
         } label: {
             Image(systemName: "trash")
+                .foregroundColor(Color.red)
             Text("Clear all")
+                .foregroundColor(Color.red)
         }
     }
 

@@ -39,6 +39,7 @@ struct InSigLogView: View {
                     Button("Show date") {
                         self.showLongDate.toggle()
                     }
+                    NavigationLink("Error") { InSigErrorView() }
                 }
                 ToolbarItemGroup(placement: .navigationBarLeading) {
                     Button("Clear") {

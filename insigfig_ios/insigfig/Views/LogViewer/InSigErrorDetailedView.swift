@@ -8,18 +8,20 @@
 import SwiftUI
 
 struct InSigErrorDetailedView: View {
-    var error: InSigError
+    @Binding var error: InSigError?
 
     @State private var isExpanded = false
-    
+
     var body: some View {
-        ScrollView {
-            GroupBox {
+        if let error = self.error {
+            ScrollView {
                 self.create_text("Error:\t", error.title ?? "-")
                 self.create_text("Msg:\t", error.msg ?? "-")
                 self.create_text("Time\t", DateUtils.prettyPrintDate(error.time ?? Date.now))
                 self.create_error_stack()
-            }.padding(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10))
+            }.padding(EdgeInsets(top: 15, leading: 15, bottom: 0, trailing: 15))
+        } else {
+            ProgressView()
         }
     }
 
@@ -37,12 +39,12 @@ struct InSigErrorDetailedView: View {
 
     func create_error_stack() -> some View {
         Group {
-            if let inner_err = error.inner_err, inner_err.count > 0 {
+            if let inner_err = error?.inner_err, inner_err.count > 0 {
                 self.create_text("Inner error: \t", inner_err, useMonospace: true)
             }
 
             ScrollView(.horizontal) {
-                if let call_stack = error.call_stack {
+                if let call_stack = error?.call_stack {
                     ForEach(call_stack, id: \.self) { callStackLine in
                         Text(callStackLine)
                             .fontDesign(.monospaced)
@@ -59,6 +61,6 @@ struct InSigErrorDetailedView: View {
 
 struct InSigErrorDetailedView_Previews: PreviewProvider {
     static var previews: some View {
-        InSigErrorDetailedView(error: InSigError(title: "Preview Title", msg: "Preview Message"))
+        InSigErrorDetailedView(error: .constant(InSigError(title: "Preview Title", msg: "Preview Message")))
     }
 }

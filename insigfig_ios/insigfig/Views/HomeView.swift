@@ -14,24 +14,17 @@ import SwiftUI
 struct HomeView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
-//    @Binding var signInStatus: SignInStatus
-
     var body: some View {
         TabView {
+            GalleryView()
+                .tabItem {
+                    Image(systemName: "photo.on.rectangle.angled")
+                    Text("TnyDrm")
+                }
             InSigLogView()
                 .tabItem {
                     Image(systemName: "doc.text")
                     Text("Logs")
-                }
-            GalleryView()
-                .tabItem {
-                    Image(systemName: "person.2.crop.square.stack")
-                    Text("Gallery")
-                }
-            TnyDreamView()
-                .tabItem {
-                    Image(systemName: "photo.on.rectangle.angled")
-                    Text("TnyDream")
                 }
             SettingsView()
                 .tabItem {
