@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		3B0AFE5D29576C27005F18AB /* EnvAddresses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5C29576C27005F18AB /* EnvAddresses.swift */; };
 		3B0AFE5F295941E5005F18AB /* InSigErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */; };
+		3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B459297355B50000EBC7 /* TnyByteView.swift */; };
+		3B26B45D2973561C0000EBC7 /* Recipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45C2973561C0000EBC7 /* Recipe.swift */; };
+		3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45E29735DFB0000EBC7 /* RecipeView.swift */; };
 		3B2BDA62296244A900148A5E /* InSigErrorRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2BDA61296244A900148A5E /* InSigErrorRowView.swift */; };
 		3B2F8DD1296B3B4700BE7336 /* InSigErrorDetailedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DD0296B3B4700BE7336 /* InSigErrorDetailedView.swift */; };
 		3B2F8DD4296BC0E300BE7336 /* InSigError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DD3296BC0E300BE7336 /* InSigError.swift */; };
@@ -66,6 +69,9 @@
 /* Begin PBXFileReference section */
 		3B0AFE5C29576C27005F18AB /* EnvAddresses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnvAddresses.swift; sourceTree = "<group>"; };
 		3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigErrorView.swift; sourceTree = "<group>"; };
+		3B26B459297355B50000EBC7 /* TnyByteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteView.swift; sourceTree = "<group>"; };
+		3B26B45C2973561C0000EBC7 /* Recipe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Recipe.swift; sourceTree = "<group>"; };
+		3B26B45E29735DFB0000EBC7 /* RecipeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeView.swift; sourceTree = "<group>"; };
 		3B2BDA61296244A900148A5E /* InSigErrorRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigErrorRowView.swift; sourceTree = "<group>"; };
 		3B2F8DD0296B3B4700BE7336 /* InSigErrorDetailedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigErrorDetailedView.swift; sourceTree = "<group>"; };
 		3B2F8DD3296BC0E300BE7336 /* InSigError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigError.swift; sourceTree = "<group>"; };
@@ -133,6 +139,23 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3B26B4582973558C0000EBC7 /* TnyByte */ = {
+			isa = PBXGroup;
+			children = (
+				3B26B459297355B50000EBC7 /* TnyByteView.swift */,
+				3B26B45E29735DFB0000EBC7 /* RecipeView.swift */,
+			);
+			path = TnyByte;
+			sourceTree = "<group>";
+		};
+		3B26B45B2973560D0000EBC7 /* TnyByte */ = {
+			isa = PBXGroup;
+			children = (
+				3B26B45C2973561C0000EBC7 /* Recipe.swift */,
+			);
+			path = TnyByte;
+			sourceTree = "<group>";
+		};
 		3B2F8DCF296B3B0600BE7336 /* LogViewer */ = {
 			isa = PBXGroup;
 			children = (
@@ -147,6 +170,7 @@
 		3B2F8DD2296BC0CF00BE7336 /* DataModel */ = {
 			isa = PBXGroup;
 			children = (
+				3B26B45B2973560D0000EBC7 /* TnyByte */,
 				3B2F8DD3296BC0E300BE7336 /* InSigError.swift */,
 				3B2F8DD5296BC0FB00BE7336 /* InSigSuccess.swift */,
 				3B2F8DD7296BC11000BE7336 /* InSigResult.swift */,
@@ -158,6 +182,7 @@
 		3B3C2D12293D3ABC001D2E62 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				3B26B4582973558C0000EBC7 /* TnyByte */,
 				3B2F8DCF296B3B0600BE7336 /* LogViewer */,
 				3B3C2D2029412B2F001D2E62 /* Gallery */,
 				3BAEFB8E292700D20047CBD2 /* ContentView.swift */,
@@ -416,6 +441,7 @@
 				3BAEFB96292700D30047CBD2 /* Persistence.swift in Sources */,
 				3B7797642942CA3400269B16 /* DetailedImageView.swift in Sources */,
 				3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */,
+				3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */,
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
 				3BAEFB99292700D30047CBD2 /* insigfig.xcdatamodeld in Sources */,
 				3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */,
@@ -425,7 +451,9 @@
 				3B3C2D1C293DBD0C001D2E62 /* User.swift in Sources */,
 				3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */,
 				3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */,
+				3B26B45D2973561C0000EBC7 /* Recipe.swift in Sources */,
 				3B2F8DD8296BC11000BE7336 /* InSigResult.swift in Sources */,
+				3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */,
 				3B5D46AD2930267F0012B3C8 /* HomeView.swift in Sources */,
 				3B7797622941C69700269B16 /* GalleryCell.swift in Sources */,
 				3B2F8DD1296B3B4700BE7336 /* InSigErrorDetailedView.swift in Sources */,

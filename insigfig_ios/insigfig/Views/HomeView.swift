@@ -16,6 +16,11 @@ struct HomeView: View {
 
     var body: some View {
         TabView {
+            TnyByteView()
+                .tabItem {
+                    Image(systemName: "fork.knife")
+                    Text("TnyByte")
+                }
             GalleryView()
                 .tabItem {
                     Image(systemName: "photo.on.rectangle.angled")
@@ -40,5 +45,6 @@ struct HomeView_Previews: PreviewProvider {
         HomeView()
             .environmentObject(KratosClient()).environmentObject(UserSettings())
             .environmentObject(UserInfo())
+            .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
     }
 }
