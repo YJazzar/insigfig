@@ -5,6 +5,7 @@
 //  Created by Yousuf Jazzar on 1/8/23.
 //
 
+import CoreData
 import Foundation
 
 class LoggerFactory {
@@ -15,25 +16,30 @@ class LoggerFactory {
         self.source = source
     }
 
+    /* Logs an INFO message */
     func info(_ msg: String) {
         self.log(level: .info, msg)
     }
 
+    /* Logs an DEBUG message */
     func debug(_ msg: String) {
         self.log(level: .debug, msg)
     }
 
+    /* Logs an ERROR message */
     func error(_ msg: String) {
         self.log(level: .error, msg)
     }
 
+    /* Logs an WARNING message */
     func warning(_ msg: String) {
         self.log(level: .warning, msg)
     }
 
-    func log(level: InSigLogLevel, _ msg: String) {
+    /* Logs a generic type of message */
+    func log(level: InSigLogLevel, _ msg: String, context: NSManagedObjectContext? = nil) {
         // Create the entity
-        let newLog = InSigLog(context: LoggerFactory.persistenceContext)
+        let newLog = InSigLog(context: context ?? LoggerFactory.persistenceContext)
         newLog.source = self.source
         newLog.level = level
         newLog.timestamp = Date.now

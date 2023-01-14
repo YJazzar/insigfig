@@ -16,12 +16,12 @@ struct InSigLogView: View {
     private var logger = LoggerFactory("LogView")
 
     var body: some View {
-        GroupBox {
-            ForEach(logs, id: \.self) { logLine in
-                Text(logLine.msg ?? "-")
-                    .fontDesign(.monospaced)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        VStack {
+            GroupBox {
+                Text("Logs")
+                self.LogLines()
             }
+
         }.toolbar {
 //            ToolbarItemGroup {
             ToolbarItem {
@@ -32,14 +32,28 @@ struct InSigLogView: View {
                 }
             }
 //
+        }.onAppear {
+            self.logger.info("test log")
+        }
+    }
+
+    func LogLines() -> some View {
+        print(logs)
+        return ForEach(logs, id: \.self) { logLine in
+            Text(logLine.msg ?? "-")
+                .fontDesign(.monospaced)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
-struct LogView_Previews: PreviewProvider {
+struct InSigLogView_Previews: PreviewProvider {
     static var previews: some View {
         InSigLogView()
             .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+            .environmentObject(KratosClient())
+            .environmentObject(UserSettings())
+            .environmentObject(UserInfo())
         EmptyView()
     }
 }

@@ -18,15 +18,15 @@ struct HomeView: View {
 
     var body: some View {
         TabView {
-            GalleryView()
-                .tabItem {
-                    Image(systemName: "person.2.crop.square.stack")
-                    Text("Gallery")
-                }
             InSigLogView()
                 .tabItem {
                     Image(systemName: "doc.text")
                     Text("Logs")
+                }
+            GalleryView()
+                .tabItem {
+                    Image(systemName: "person.2.crop.square.stack")
+                    Text("Gallery")
                 }
             TnyDreamView()
                 .tabItem {
@@ -45,5 +45,7 @@ struct HomeView: View {
 struct HomeView_Previews: PreviewProvider {
     static var previews: some View {
         HomeView()
+            .environmentObject(KratosClient()).environmentObject(UserSettings())
+            .environmentObject(UserInfo())
     }
 }

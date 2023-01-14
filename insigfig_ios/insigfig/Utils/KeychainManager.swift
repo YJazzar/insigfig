@@ -48,22 +48,10 @@ struct KeychainManager {
         return query
     }
 
-//    /**
-//     * Given a username and password, tried to update any existing credentials to the device's Keychain
-//     * Returns the status of the update
-//     */
-//    static func tryUpdateKeychainCredentials(_ username: String, _ password: String) -> OSStatus {
-//        let account = username
-//        let password = password.data(using: String.Encoding.utf8)!
-//
-//        let query = KeychainManager.getQuery()
-//        let updatedAttributes: [String: Any] = [kSecAttrAccount as String: account,
-//                                                kSecValueData as String: password]
-//
-//        let status = SecItemUpdate(query as CFDictionary, updatedAttributes as CFDictionary)
-//        print("Status from update query: \(status)")
-//        return status
-//    }
+    /**
+     * Attempts to delete ALL credentials stored in the app. Returns `true` on success, `false` otherwise
+     * Note: Currently untested (opted to clear password only instead)
+     */
 
     static func tryDeleteOldCredentials(username: String? = nil, password: Data? = nil) {
         let query = KeychainManager.getUpdateQuery(username: username, password: password)
@@ -150,28 +138,5 @@ struct KeychainManager {
             return false
         }
         return true
-    }
-
-    /**
-     * Attempts to delete ALL credentials stored in the app. Returns `true` on success, `false` otherwise
-     * Note: Currently untested (opted to clear password only instead)
-     */
-    static func deleteCredentials() -> Bool {
-        // Always require some form of authentication when opening the app
-        let context = LAContext()
-        context.touchIDAuthenticationAllowableReuseDuration = 5
-        let access = SecAccessControlCreateWithFlags(nil, // Use the default allocator.
-                                                     kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
-                                                     .userPresence,
-                                                     nil) // Ignore any error.
-
-        // First search for any existing credentials
-        let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
-                                    kSecAttrServer as String: "www.tnymnt.com",
-                                    kSecAttrAccessControl as String: access as Any,
-                                    kSecUseAuthenticationContext as String: context]
-
-        let status = SecItemDelete(query as CFDictionary)
-        return status == errSecSuccess || status == errSecItemNotFound
     }
 }
