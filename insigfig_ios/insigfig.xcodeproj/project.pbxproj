@@ -37,6 +37,7 @@
 		3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7797652943112800269B16 /* ZoomableScrollView.swift */; };
 		3B7797682944006300269B16 /* ViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7797672944006300269B16 /* ViewExtensions.swift */; };
 		3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B77976929441BFD00269B16 /* PhotoActions.swift */; };
+		3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B94505A29994E510019A9AA /* RecipeEditor.swift */; };
 		3BAEFB8D292700D20047CBD2 /* insigfigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */; };
 		3BAEFB8F292700D20047CBD2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8E292700D20047CBD2 /* ContentView.swift */; };
 		3BAEFB91292700D30047CBD2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB90292700D30047CBD2 /* Assets.xcassets */; };
@@ -98,6 +99,7 @@
 		3B7797652943112800269B16 /* ZoomableScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomableScrollView.swift; sourceTree = "<group>"; };
 		3B7797672944006300269B16 /* ViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewExtensions.swift; sourceTree = "<group>"; };
 		3B77976929441BFD00269B16 /* PhotoActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoActions.swift; sourceTree = "<group>"; };
+		3B94505A29994E510019A9AA /* RecipeEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeEditor.swift; sourceTree = "<group>"; };
 		3BAEFB89292700D20047CBD2 /* insigfig.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = insigfig.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = insigfigApp.swift; sourceTree = "<group>"; };
 		3BAEFB8E292700D20047CBD2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -144,6 +146,7 @@
 			children = (
 				3B26B459297355B50000EBC7 /* TnyByteView.swift */,
 				3B26B45E29735DFB0000EBC7 /* RecipeView.swift */,
+				3B94505A29994E510019A9AA /* RecipeEditor.swift */,
 			);
 			path = TnyByte;
 			sourceTree = "<group>";
@@ -444,6 +447,7 @@
 				3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */,
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
 				3BAEFB99292700D30047CBD2 /* insigfig.xcdatamodeld in Sources */,
+				3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */,
 				3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */,
 				3BAEFB8F292700D20047CBD2 /* ContentView.swift in Sources */,
 				3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */,

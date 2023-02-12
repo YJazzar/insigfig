@@ -29,6 +29,13 @@ struct TnyByteView: View {
                 }
             }.toolbar {
                 ToolbarItem {
+                    NavigationLink {
+                        RecipeEditor()
+                    } label: {
+                        Image(systemName: "plus")
+                        Text("New")
+                    }
+
                     Button("Random gen") {
                         randomGenerate(vc: self.viewContext)
                     }
