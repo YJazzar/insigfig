@@ -35,7 +35,8 @@ struct TnyByteView: View {
                         Image(systemName: "plus")
                         Text("New")
                     }
-
+                }
+                ToolbarItem {
                     Button("Random gen") {
                         randomGenerate(vc: self.viewContext)
                     }
@@ -61,31 +62,12 @@ struct TnyByteView: View {
 }
 
 func randomGenerate(vc: NSManagedObjectContext) {
-    for i in 1...5 {
-        let recipe = Recipe(context: vc)
-        recipe.name = "Recipe \(i) \(DateUtils.compactPrintDate(Date.now))"
-        recipe.category = "category \(i)"
-        recipe.editTimeStamp = Date.now
-        recipe.dateEntered = Date.now
+    _ = TnyByteMocks.generateRandomRecipe(
+        context: vc,
+        name: "Recipe \(DateUtils.compactPrintDate(Date.now))",
+        category: "category"
+    )
 
-        var steps: [RecipeStep] = []
-        for j in 1...5 {
-            let step = RecipeStep(context: vc)
-            step.instruction = "Recipe step instruction \(j) for recipe \(i)"
-            step.order = Int32(j)
-            steps.append(step)
-        }
-        recipe.steps = NSSet(array: steps)
-
-        var ingredients: [Ingredient] = []
-        for j in 1...5 {
-            let ingredient = Ingredient(context: vc)
-            ingredient.name = "ingredient name \(j) for recipe \(i)"
-            ingredient.amount = "a lot"
-            ingredients.append(ingredient)
-        }
-        recipe.ingredients = NSSet(array: ingredients)
-    }
     do {
         try vc.save()
     } catch {}

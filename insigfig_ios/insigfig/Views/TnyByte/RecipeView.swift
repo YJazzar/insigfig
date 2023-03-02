@@ -12,23 +12,10 @@ struct RecipeView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
     @State var recipe: Recipe
-    @FetchRequest var ingredients: FetchedResults<Ingredient>
-    @FetchRequest var steps: FetchedResults<RecipeStep>
-
     private let logger = LoggerFactory("RecipeView")
 
     init(recipe: Recipe) {
         self._recipe = State(initialValue: recipe)
-        self._ingredients = FetchRequest(
-            entity: Ingredient.entity(),
-            sortDescriptors: [NSSortDescriptor(key: "name", ascending: true)],
-            predicate: NSPredicate(format: "recipe == %@", recipe)
-        )
-        self._steps = FetchRequest(
-            entity: RecipeStep.entity(),
-            sortDescriptors: [NSSortDescriptor(key: "order", ascending: true)],
-            predicate: NSPredicate(format: "recipe == %@", recipe)
-        )
     }
 
     var body: some View {
@@ -43,7 +30,11 @@ struct RecipeView: View {
 
                 List {
                     self.IngredientsSection()
-                    self.StepsSection()
+                    if let sections = self.recipe.sections?.array as? [RecipeSection] {
+                        ForEach(sections, id: \.self) { section in
+                            self.StepsSection(section: section)
+                        }
+                    }
                 }
             }
         }.toolbar {
@@ -58,29 +49,37 @@ struct RecipeView: View {
     }
 
     func RecipeHeaderInfo() -> some View {
-        Group {
+        return Group {
             Text(recipe.name ?? "-")
             Text(recipe.category ?? "-")
         }
     }
 
+    @ViewBuilder
     func IngredientsSection() -> some View {
-        return Section {
-            ForEach(ingredients, id: \.self) { ingredient in
-                Text("\(ingredient.amount ?? ""): \(ingredient.name ?? "")")
+        if let ingredients = recipe.ingredients?.allObjects as? [Ingredient] {
+            Section {
+                ForEach(ingredients, id: \.self) { ingredient in
+                    Text("\(ingredient.amount ?? ""): \(ingredient.name ?? "")")
+                }
+            } header: {
+                Text("Ingredients")
             }
-        } header: {
-            Text("Ingredients")
         }
     }
 
-    func StepsSection() -> some View {
-        return Section {
-            ForEach(steps, id: \.self) { step in
-                Text("\(step.order): \(step.instruction ?? "")")
+    @ViewBuilder
+    func StepsSection(section: RecipeSection) -> some View {
+        let steps = section.steps?.array as? [RecipeStep] ?? []
+
+        Section {
+            ForEach(Array(steps.enumerated()), id: \.element) { index, step in
+                Text("\(index): \(step.instruction ?? "")")
             }
         } header: {
-            Text("Steps")
+            if let title = section.title {
+                Text(title)
+            }
         }
     }
 }
@@ -88,29 +87,8 @@ struct RecipeView: View {
 struct RecipeView_Previews: PreviewProvider {
     static var previews: some View {
         let vc = PersistenceController.preview.container.viewContext
+        let recipe = TnyByteMocks.generateRandomRecipe(context: vc)
 
-        var steps: [RecipeStep] = []
-        for j in 1 ... 5 {
-            let step = RecipeStep(context: vc)
-            step.instruction = "Recipe step instruction \(j) for recipe"
-            steps.append(step)
-        }
-
-        var ingredients: [Ingredient] = []
-        for j in 1 ... 5 {
-            let ingredient = Ingredient(context: vc)
-            ingredient.name = "ingredient name \(j) for recipe"
-            ingredient.amount = "a lot"
-            ingredients.append(ingredient)
-        }
-
-        let recipe = Recipe(context: vc)
-        recipe.ingredients = NSSet(array: ingredients)
-        recipe.steps = NSSet(array: steps)
-        recipe.name = "Recipe name"
-        recipe.category = "category name2"
-        recipe.editTimeStamp = Date.now
-        recipe.dateEntered = Date.now
         do {
             try vc.save()
         } catch {}

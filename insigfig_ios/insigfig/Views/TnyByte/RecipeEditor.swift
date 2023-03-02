@@ -7,46 +7,34 @@
 
 import SwiftUI
 
+func convertState<T>(val: T?, defaultVal: T) -> State<T> {
+    return State<T>(initialValue: val ?? defaultVal)
+}
+
 struct RecipeEditor: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.presentationMode) var presentation
 
     private let logger = LoggerFactory("RecipeEditor")
 
-    @Binding var recipeBinding: Binding<Recipe?>
-    var recipe: Binding<Recipe?> {
-        Binding(
-            get: {
-                Recipe()
-            },
-            set: { newValue in
-                onRecipeChanged(recipe: newValue)
-            }
-        )
-    }
+    @State private var originalRecipe: Recipe?
+    @State private var name: String
+    @State private var category: String
+    @State private var sections: [RecipeSection]
+    @State private var ingredients: [Ingredient]
+    @State private var thumbnail: UIImage?
 
-    @State private var name: String = ""
-    @State private var category: String = ""
-    @State private var steps: [RecipeStep] = []
-    @State private var ingredients: [Ingredient] = []
-    @State private var thumbnail: UIImage? = nil
+    init(recipe: Recipe? = nil) {
+        // Copy over all the properties
+        self._originalRecipe = State(initialValue: recipe)
+        self._name = convertState(val: recipe?.name, defaultVal: "")
+        self._category = convertState(val: recipe?.category, defaultVal: "")
+        self._sections = convertState(val: recipe?.sections?.array as? [RecipeSection], defaultVal: [])
+        self._ingredients = convertState(val: recipe?.ingredients?.allObjects as? [Ingredient], defaultVal: [])
 
-//    init(recipe: Recipe? = nil) {
-//        self.onRecipeChanged(recipe: recipe)
-//    }
-
-    func onRecipeChanged(recipe: Recipe?) {
-        if let recipe {
-            // Copy over all the properties
-            self.name = recipe.name ?? ""
-            self.category = recipe.category ?? ""
-            self.steps = recipe.steps?.allObjects as? [RecipeStep] ?? []
-            self.ingredients = recipe.ingredients?.allObjects as? [Ingredient] ?? []
-
-            // ... and the image if it exists
-            if let img = recipe.thumbnail {
-                self.thumbnail = UIImage(data: img)
-            }
+        // ... and the image if it exists
+        if let img = recipe?.thumbnail {
+            self._thumbnail = .init(initialValue: UIImage(data: img))
         }
     }
 
@@ -57,7 +45,10 @@ struct RecipeEditor: View {
 
                 List {
                     self.IngredientsSection()
-                    self.StepsSection()
+
+                    ForEach(self.sections, id: \.self) { section in
+                        self.StepsSection(section: section)
+                    }
                 }
 
                 Button("Save", action: {
@@ -67,6 +58,7 @@ struct RecipeEditor: View {
         }
     }
 
+    @ViewBuilder
     func RecipeHeaderInfo() -> some View {
         Group {
             TextField("Recipe name", text: self.$name)
@@ -74,8 +66,9 @@ struct RecipeEditor: View {
         }
     }
 
+    @ViewBuilder
     func IngredientsSection() -> some View {
-        return Section {
+        Section {
             ForEach(ingredients, id: \.self) { ingredient in
                 Text("\(ingredient.amount ?? ""): \(ingredient.name ?? "")")
             }
@@ -84,29 +77,41 @@ struct RecipeEditor: View {
         }
     }
 
-    func StepsSection() -> some View {
-        return Section {
-            ForEach(steps, id: \.self) { step in
-                Text("\(step.order): \(step.instruction ?? "")")
+    @ViewBuilder
+    func StepsSection(section: RecipeSection) -> some View {
+        let steps = section.steps?.array as? [RecipeStep] ?? []
+
+        Section {
+            ForEach(Array(steps.enumerated()), id: \.element) { index, step in
+                Text("\(index): \(step.instruction ?? "")")
             }
         } header: {
-            Text("Steps")
+            if let title = section.title {
+                Text(title)
+            }
         }
     }
 
     func saveRecipe() {
-        let recipe = Recipe(context: self.viewContext)
+        if let existingRecipe = self.originalRecipe {
+            self.insertNewRecipeData(usingRecipeObj: existingRecipe)
+        } else {
+            let newRecipe = Recipe(context: self.viewContext)
+            self.insertNewRecipeData(usingRecipeObj: newRecipe)
+        }
+    }
+
+    func insertNewRecipeData(usingRecipeObj recipe: Recipe) {
         recipe.name = self.name
         recipe.category = self.category
         recipe.thumbnail = self.thumbnail?.pngData()
         recipe.ingredients = NSSet(array: self.ingredients)
-        recipe.steps = NSSet(array: self.steps)
-
-        self.presentation.wrappedValue.dismiss()
+        recipe.sections = NSOrderedSet(array: self.sections)
 
         do {
             if self.viewContext.hasChanges {
                 try self.viewContext.save()
+                self.presentation.wrappedValue.dismiss()
             } else {
                 self.logger.info("Recipe didn't change, nothing to be saved.")
             }
@@ -124,30 +129,6 @@ struct RecipeEditor: View {
 struct RecipeEditor_Previews: PreviewProvider {
     static var previews: some View {
         let vc = PersistenceController.preview.container.viewContext
-
-        let recipe = Recipe(context: vc)
-        recipe.name = "Recipe name"
-        recipe.category = "category name"
-        recipe.editTimeStamp = Date.now
-        recipe.dateEntered = Date.now
-        var steps: [RecipeStep] = []
-        for j in 1 ... 5 {
-            let step = RecipeStep(context: vc)
-            step.instruction = "Recipe step instruction \(j) for recipe"
-            steps.append(step)
-        }
-        recipe.steps = NSSet(array: steps)
-
-        var ingredients: [Ingredient] = []
-        for j in 1 ... 5 {
-            let ingredient = Ingredient(context: vc)
-            ingredient.name = "ingredient name \(j) for recipe"
-            ingredient.amount = "a lot"
-            ingredients.append(ingredient)
-        }
-        recipe.ingredients = NSSet(array: ingredients)
-
-        return RecipeEditor(recipe: Recipe(context: vc))
-        //        return RecipeView(recipe: recipe, inEditMode: true)
+        return RecipeEditor(recipe: TnyByteMocks.generateRandomRecipe(context: vc))
     }
 }
