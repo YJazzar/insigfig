@@ -17,44 +17,90 @@ struct RecipeEditor: View {
 
     private let logger = LoggerFactory("RecipeEditor")
 
+    /// Contains the view context the recipe should be saved to. Entity will be reused on every save
+    /// (to avoid creating duplcate recipes in the db)
     @State private var originalRecipe: Recipe?
+
+    /// Recipe input  fields
     @State private var name: String
-    @State private var category: String
+    @State private var category: CategoryDef?
     @State private var sections: [RecipeSection]
     @State private var ingredients: [Ingredient]
     @State private var thumbnail: UIImage?
+    @State private var showSaveAlert: Bool
 
     init(recipe: Recipe? = nil) {
+        self._showSaveAlert = .init(initialValue: false)
+
         // Copy over all the properties
         self._originalRecipe = State(initialValue: recipe)
         self._name = convertState(val: recipe?.name, defaultVal: "")
-        self._category = convertState(val: recipe?.category, defaultVal: "")
         self._sections = convertState(val: recipe?.sections?.array as? [RecipeSection], defaultVal: [])
         self._ingredients = convertState(val: recipe?.ingredients?.allObjects as? [Ingredient], defaultVal: [])
+        self._category = convertState(val: recipe?.category, defaultVal: nil)
 
         // ... and the image if it exists
         if let img = recipe?.thumbnail {
             self._thumbnail = .init(initialValue: UIImage(data: img))
         }
+
+        self._category = convertState(val: recipe?.category, defaultVal: nil)
     }
 
     var body: some View {
-        VStack {
-            Form {
-                self.RecipeHeaderInfo()
+        Form {
+            self.RecipeHeaderInfo()
 
-                List {
-                    self.IngredientsSection()
+            List {
+                self.IngredientsSection()
 
-                    ForEach(self.sections, id: \.self) { section in
-                        self.StepsSection(section: section)
+                ForEach(self.sections, id: \.self) { section in
+                    RecipeSectionEditView(section: section)
+                }
+            }
+
+            Button("Save", action: {
+                self.saveRecipe()
+            })
+        }
+        .navigationBarBackButtonHidden(true)
+        .navigationTitle("Edit recipe")
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    logger.debug("Click: Back button in recipe editor")
+                    self.showSaveAlert = true
+                } label: {
+                    HStack {
+                        Image(systemName: "chevron.backward")
+                        Text("Back")
                     }
                 }
-
-                Button("Save", action: {
-                    self.saveRecipe()
-                })
             }
+
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    logger.debug("Click: Save button in recipe editor")
+                    self.saveRecipe()
+                } label: {
+                    Text("Done")
+                }
+            }
+        }
+        .onAppear {
+            logger.info("View appeared with the recipe: \(String(describing: self.originalRecipe))")
+        }
+        .alert("Exit without saving?", isPresented: self.$showSaveAlert) {
+            Button("Save", action: {
+                self.saveRecipe()
+            }).keyboardShortcut(.defaultAction)
+            Button("Cancel", role: .cancel, action: {
+                logger.debug("Click: Cancel was clicked. User is back in the editor")
+            })
+            Button("Don't Save", role: .destructive, action: {
+                logger.debug("Click: Recipe editor closed without saving.")
+                self.presentation.wrappedValue.dismiss()
+            })
         }
     }
 
@@ -62,7 +108,15 @@ struct RecipeEditor: View {
     func RecipeHeaderInfo() -> some View {
         Group {
             TextField("Recipe name", text: self.$name)
-            TextField("Category", text: self.$category)
+            Section {
+                CategorySelector(
+                    categoryDesc: .TB_RecipeCategory,
+                    categoryInput: self.$category,
+                    ghostText: "Category"
+                )
+            } header: {
+                Text("Category")
+            }
         }
     }
 
@@ -77,43 +131,42 @@ struct RecipeEditor: View {
         }
     }
 
-    @ViewBuilder
-    func StepsSection(section: RecipeSection) -> some View {
-        let steps = section.steps?.array as? [RecipeStep] ?? []
-
-        Section {
-            ForEach(Array(steps.enumerated()), id: \.element) { index, step in
-                Text("\(index): \(step.instruction ?? "")")
-            }
-        } header: {
-            if let title = section.title {
-                Text(title)
-            }
-        }
-    }
-
     func saveRecipe() {
+        self.logger.info("Click: Recipe editor saved")
         if let existingRecipe = self.originalRecipe {
-            self.insertNewRecipeData(usingRecipeObj: existingRecipe)
-        } else {
-            let newRecipe = Recipe(context: self.viewContext)
-            self.insertNewRecipeData(usingRecipeObj: newRecipe)
+            self.saveNewRecipeData(usingRecipeObj: existingRecipe)
+            return
         }
+
+        let newRecipe = Recipe(context: self.viewContext)
+        self.saveNewRecipeData(usingRecipeObj: newRecipe)
     }
 
-    func insertNewRecipeData(usingRecipeObj recipe: Recipe) {
+    func saveNewRecipeData(usingRecipeObj recipe: Recipe) {
         recipe.name = self.name
-        recipe.category = self.category
         recipe.thumbnail = self.thumbnail?.pngData()
         recipe.ingredients = NSSet(array: self.ingredients)
         recipe.sections = NSOrderedSet(array: self.sections)
+        recipe.editTimeStamp = Date.now
 
+        // Make sure the correct context is set
+        if self.category?.managedObjectContext != self.viewContext {
+            self.logger.error("A CategoryDef record somehow had the wrong (or no) viewContext set.")
+            _ = InSigError(
+                title: "Failed to save in RecipeEditor",
+                msg: "A CategoryDef record somehow had the wrong (or no) viewContext set. This is not expected when saving in RecipeEditor",
+                inner_err: String(describing: self)
+            )
+        } else {
+            recipe.category = self.category
+        }
         do {
             if self.viewContext.hasChanges {
                 try self.viewContext.save()
+                self.logger.debug("Recipe data saved: \(recipe)")
                 self.presentation.wrappedValue.dismiss()
             } else {
-                self.logger.info("Recipe didn't change, nothing to be saved.")
+                self.logger.debug("Recipe didn't change, nothing to be saved.")
             }
         } catch {
             self.logger.error("Could not save the recipe being edited.")
@@ -122,6 +175,27 @@ struct RecipeEditor: View {
                 msg: "A recipe was being edited, but the changes were not saved properly.",
                 inner_err: String(describing: error)
             )
+        }
+    }
+}
+
+struct RecipeSectionEditView: View {
+    @State private var steps: [RecipeStep]
+    @State private var title: String
+
+    init(section: RecipeSection) {
+        self._steps = .init(initialValue: section.steps?.array as? [RecipeStep] ?? [])
+        self._title = .init(initialValue: section.title ?? "")
+    }
+
+    var body: some View {
+        Section {
+            ForEach(self.$steps, id: \.self) { step in
+                ExpandableTextEditor(content: .init(step.instruction, ""))
+                    .edgesIgnoringSafeArea(.bottom)
+            }
+        } header: {
+            TextField("Title", text: self.$title)
         }
     }
 }

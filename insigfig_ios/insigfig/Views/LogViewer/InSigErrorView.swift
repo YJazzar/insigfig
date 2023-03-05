@@ -10,7 +10,8 @@ import SwiftUI
 struct InSigErrorView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
-    @FetchRequest(sortDescriptors: [NSSortDescriptor(key: InSigError.CodingKeys.time.rawValue, ascending: false)]) var savedErrors: FetchedResults<InSigError>
+    @FetchRequest(sortDescriptors: [NSSortDescriptor(key: InSigError.CodingKeys.time.rawValue, ascending: false)])
+    var savedErrors: FetchedResults<InSigError>
 
     @State private var detailedSheetShown: Bool = false
     @State private var errorSelected: InSigError? = nil

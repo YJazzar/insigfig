@@ -9,10 +9,15 @@ import CoreData
 import Foundation
 
 class TnyByteMocks {
-    static func generateRandomRecipe(context vc: NSManagedObjectContext, name: String? = nil, category: String? = nil) -> Recipe {
+    static func generateRandomRecipe(context vc: NSManagedObjectContext, name: String? = nil, categoryName: String? = nil) -> Recipe {
         let recipe = Recipe(context: vc)
         recipe.name = name ?? "Recipe name"
-        recipe.category = category ?? "category name"
+        recipe.category = {
+            let t = CategoryDef(context: vc)
+            t.name = categoryName ?? "category name"
+            t.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
+            return t
+        }()
         recipe.editTimeStamp = Date.now
         recipe.dateEntered = Date.now
 
@@ -22,7 +27,7 @@ class TnyByteMocks {
             var steps: [RecipeStep] = []
             for j in 1 ... 5 {
                 let step = RecipeStep(context: vc)
-                step.instruction = "Recipe step instruction \(j) for recipe"
+                step.instruction = "Recipe step instruction \(j) for recipe \njkjhkj\nsdsf\nsfsdf\n[End]"
                 steps.append(step)
             }
             let sec = RecipeSection(context: vc)

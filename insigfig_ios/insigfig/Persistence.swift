@@ -34,6 +34,7 @@ class PersistenceController: ObservableObject {
             }
         })
         container.viewContext.automaticallyMergesChangesFromParent = true
+//        container.viewContext.concurrencyType
     }
 }
 

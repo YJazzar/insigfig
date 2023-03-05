@@ -12,6 +12,10 @@
 		3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B459297355B50000EBC7 /* TnyByteView.swift */; };
 		3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */; };
 		3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45E29735DFB0000EBC7 /* RecipeView.swift */; };
+		3B2B859E29B191780088FA96 /* ExpandableTextEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B859D29B191780088FA96 /* ExpandableTextEditor.swift */; };
+		3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B85A529B4E0820088FA96 /* CategorySelector.swift */; };
+		3B2B85A829B4EBCF0088FA96 /* TnyByteRequests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */; };
+		3B2B85AA29B4EE1B0088FA96 /* CategoryType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B85A929B4EE1B0088FA96 /* CategoryType.swift */; };
 		3B2BDA62296244A900148A5E /* InSigErrorRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2BDA61296244A900148A5E /* InSigErrorRowView.swift */; };
 		3B2F8DD1296B3B4700BE7336 /* InSigErrorDetailedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DD0296B3B4700BE7336 /* InSigErrorDetailedView.swift */; };
 		3B2F8DD4296BC0E300BE7336 /* InSigError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DD3296BC0E300BE7336 /* InSigError.swift */; };
@@ -73,6 +77,10 @@
 		3B26B459297355B50000EBC7 /* TnyByteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteView.swift; sourceTree = "<group>"; };
 		3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteMocks.swift; sourceTree = "<group>"; };
 		3B26B45E29735DFB0000EBC7 /* RecipeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeView.swift; sourceTree = "<group>"; };
+		3B2B859D29B191780088FA96 /* ExpandableTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpandableTextEditor.swift; sourceTree = "<group>"; wrapsLines = 1; };
+		3B2B85A529B4E0820088FA96 /* CategorySelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySelector.swift; sourceTree = "<group>"; };
+		3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteRequests.swift; sourceTree = "<group>"; };
+		3B2B85A929B4EE1B0088FA96 /* CategoryType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategoryType.swift; sourceTree = "<group>"; };
 		3B2BDA61296244A900148A5E /* InSigErrorRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigErrorRowView.swift; sourceTree = "<group>"; };
 		3B2F8DD0296B3B4700BE7336 /* InSigErrorDetailedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigErrorDetailedView.swift; sourceTree = "<group>"; };
 		3B2F8DD3296BC0E300BE7336 /* InSigError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigError.swift; sourceTree = "<group>"; };
@@ -155,8 +163,18 @@
 			isa = PBXGroup;
 			children = (
 				3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */,
+				3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */,
 			);
 			path = TnyByte;
+			sourceTree = "<group>";
+		};
+		3B2B859C29B191600088FA96 /* ViewComponents */ = {
+			isa = PBXGroup;
+			children = (
+				3B2B859D29B191780088FA96 /* ExpandableTextEditor.swift */,
+				3B2B85A529B4E0820088FA96 /* CategorySelector.swift */,
+			);
+			path = ViewComponents;
 			sourceTree = "<group>";
 		};
 		3B2F8DCF296B3B0600BE7336 /* LogViewer */ = {
@@ -178,6 +196,7 @@
 				3B2F8DD5296BC0FB00BE7336 /* InSigSuccess.swift */,
 				3B2F8DD7296BC11000BE7336 /* InSigResult.swift */,
 				3B2F8DD9296BC15300BE7336 /* InSigLog.swift */,
+				3B2B85A929B4EE1B0088FA96 /* CategoryType.swift */,
 			);
 			path = DataModel;
 			sourceTree = "<group>";
@@ -256,6 +275,7 @@
 		3BAEFB8B292700D20047CBD2 /* insigfig */ = {
 			isa = PBXGroup;
 			children = (
+				3B2B859C29B191600088FA96 /* ViewComponents */,
 				3B2F8DD2296BC0CF00BE7336 /* DataModel */,
 				3B3C2D12293D3ABC001D2E62 /* Views */,
 				3B4F2A632933CA1400B5211E /* insigfig.entitlements */,
@@ -435,6 +455,7 @@
 				3B0AFE5D29576C27005F18AB /* EnvAddresses.swift in Sources */,
 				3B7797682944006300269B16 /* ViewExtensions.swift in Sources */,
 				3B5D46B429304C1C0012B3C8 /* DateUtils.swift in Sources */,
+				3B2B85A829B4EBCF0088FA96 /* TnyByteRequests.swift in Sources */,
 				3B3C2D2629417910001D2E62 /* GalleryViewController.swift in Sources */,
 				3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */,
 				3B2BDA62296244A900148A5E /* InSigErrorRowView.swift in Sources */,
@@ -447,6 +468,7 @@
 				3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */,
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
 				3BAEFB99292700D30047CBD2 /* insigfig.xcdatamodeld in Sources */,
+				3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */,
 				3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */,
 				3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */,
 				3BAEFB8F292700D20047CBD2 /* ContentView.swift in Sources */,
@@ -463,6 +485,8 @@
 				3B2F8DD1296B3B4700BE7336 /* InSigErrorDetailedView.swift in Sources */,
 				3B0AFE5F295941E5005F18AB /* InSigErrorView.swift in Sources */,
 				3BAEFB8D292700D20047CBD2 /* insigfigApp.swift in Sources */,
+				3B2B859E29B191780088FA96 /* ExpandableTextEditor.swift in Sources */,
+				3B2B85AA29B4EE1B0088FA96 /* CategoryType.swift in Sources */,
 				3B5D46AF293028430012B3C8 /* Server.swift in Sources */,
 				3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */,
 				3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */,

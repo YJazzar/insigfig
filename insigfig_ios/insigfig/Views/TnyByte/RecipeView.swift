@@ -51,7 +51,7 @@ struct RecipeView: View {
     func RecipeHeaderInfo() -> some View {
         return Group {
             Text(recipe.name ?? "-")
-            Text(recipe.category ?? "-")
+            Text(recipe.category?.name ?? "-")
         }
     }
 

@@ -12,7 +12,7 @@ struct TnyByteView: View {
     @Environment(\.managedObjectContext) private var viewContext
     private var log = LoggerFactory("TnyByteView")
 
-    @FetchRequest(sortDescriptors: [NSSortDescriptor(key: "category", ascending: false)])
+    @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \Recipe.category?.name, ascending: false)])
     var recipes: FetchedResults<Recipe>
 
     var body: some View {
@@ -65,7 +65,7 @@ func randomGenerate(vc: NSManagedObjectContext) {
     _ = TnyByteMocks.generateRandomRecipe(
         context: vc,
         name: "Recipe \(DateUtils.compactPrintDate(Date.now))",
-        category: "category"
+        categoryName: "category"
     )
 
     do {
