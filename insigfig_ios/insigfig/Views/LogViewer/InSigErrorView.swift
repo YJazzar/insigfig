@@ -48,7 +48,10 @@ struct InSigErrorView: View {
             do {
                 try self.viewContext.save()
             } catch {
-                _ = InSigError(title: "Failed to delet all objects", msg: "Buggy code in InSigErrorView.swift?", inner_err: String(describing: error))
+                _ = InSigError(
+                    title: "Failed to delet all objects",
+                    msg: "Buggy code in InSigErrorView.swift?",
+                    inner_err: String(describing: error.localizedDescription))
             }
 
         } label: {

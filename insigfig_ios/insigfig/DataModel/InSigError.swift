@@ -48,7 +48,7 @@ class InSigError: NSManagedObject, Decodable {
         self.msg = msg
         self.time = Date.now
         self.call_stack = Thread.callStackSymbols
-        self.inner_err = ""
+        self.inner_err = inner_err
 
         // make sure to save your data once decoding is complete
         do {

@@ -45,6 +45,11 @@ struct RecipeEditor: View {
         }
 
         self._category = convertState(val: recipe?.category, defaultVal: nil)
+
+        self.ingredients.forEach { ingredient in
+            ingredient.amount = ingredient.amount ?? ""
+            ingredient.name = ingredient.name ?? ""
+        }
     }
 
     var body: some View {
@@ -96,6 +101,7 @@ struct RecipeEditor: View {
             }).keyboardShortcut(.defaultAction)
             Button("Cancel", role: .cancel, action: {
                 logger.debug("Click: Cancel was clicked. User is back in the editor")
+                self.viewContext.reset()
             })
             Button("Don't Save", role: .destructive, action: {
                 logger.debug("Click: Recipe editor closed without saving.")
@@ -123,8 +129,27 @@ struct RecipeEditor: View {
     @ViewBuilder
     func IngredientsSection() -> some View {
         Section {
-            ForEach(ingredients, id: \.self) { ingredient in
-                Text("\(ingredient.amount ?? ""): \(ingredient.name ?? "")")
+            ForEach($ingredients, id: \.self) { ingredient in
+                HStack {
+                    TextField("Amnt", text: .init(ingredient.amount, ""))
+                        .fixedSize(horizontal: true, vertical: false)
+                    Divider()
+                    TextField("ingredient", text: .init(ingredient.name, ""))
+                        .border(.blue)
+                }
+            }
+            Button {
+                let newIngredient = Ingredient(context: self.viewContext)
+//                newIngredient.name = ""
+//                newIngredient.amount = ""
+                self.ingredients.append(newIngredient)
+
+            } label: {
+                HStack {
+                    Image(systemName: "plus.circle.fill")
+                        .foregroundColor(.green)
+                    Text("Add")
+                }
             }
         } header: {
             Text("Ingredients")
@@ -134,15 +159,16 @@ struct RecipeEditor: View {
     func saveRecipe() {
         self.logger.info("Click: Recipe editor saved")
         if let existingRecipe = self.originalRecipe {
-            self.saveNewRecipeData(usingRecipeObj: existingRecipe)
+            self.saveNewRecipeData(usingRecipeObj: existingRecipe, isInsert: false)
             return
         }
 
         let newRecipe = Recipe(context: self.viewContext)
-        self.saveNewRecipeData(usingRecipeObj: newRecipe)
+        self.saveNewRecipeData(usingRecipeObj: newRecipe, isInsert: true)
     }
 
-    func saveNewRecipeData(usingRecipeObj recipe: Recipe) {
+    /// @Param isInsert: Set to true if a new recipe is being created. False if it's an update
+    func saveNewRecipeData(usingRecipeObj recipe: Recipe, isInsert: Bool) {
         recipe.name = self.name
         recipe.thumbnail = self.thumbnail?.pngData()
         recipe.ingredients = NSSet(array: self.ingredients)
@@ -160,6 +186,21 @@ struct RecipeEditor: View {
         } else {
             recipe.category = self.category
         }
+
+        // Validate the recipe object first
+        do {
+            try self.validateRecipeData(recipe: recipe, isInsert: isInsert)
+            self.logger.debug("Recipe edits passed validation")
+        } catch {
+            self.logger.error("Recipe edits failed validation. Data: \(recipe)")
+            _ = InSigError(
+                title: "Validation errors were found while saving edits made in RecipeEditor",
+                msg: "A recipe was being edited, but the changes were not saved properly. \n\n Recipe data: \(recipe)",
+                inner_err: String(describing: error)
+            )
+            return
+        }
+
         do {
             if self.viewContext.hasChanges {
                 try self.viewContext.save()
@@ -173,9 +214,38 @@ struct RecipeEditor: View {
             _ = InSigError(
                 title: "Failed to save in RecipeEditor",
                 msg: "A recipe was being edited, but the changes were not saved properly.",
-                inner_err: String(describing: error)
+                inner_err: String(describing: error.localizedDescription)
             )
         }
+    }
+
+    func validateRecipeData(recipe: Recipe, isInsert: Bool) throws {
+        if isInsert {
+            try recipe.validateForInsert()
+            try (recipe.ingredients?.allObjects as? [Ingredient] ?? []).forEach { ingredient in
+                try ingredient.validateForInsert()
+            }
+            try (recipe.sections?.array as? [RecipeSection] ?? []).forEach { section in
+                try section.validateForInsert()
+                try (section.steps?.array as? [RecipeStep] ?? []).forEach { step in
+                    try step.validateForInsert()
+                }
+            }
+            try recipe.category?.validateForInsert()
+            return
+        }
+
+        try recipe.validateForUpdate()
+        try (recipe.ingredients?.allObjects as? [Ingredient] ?? []).forEach { ingredient in
+            try ingredient.validateForUpdate()
+        }
+        try (recipe.sections?.array as? [RecipeSection] ?? []).forEach { section in
+            try section.validateForUpdate()
+            try (section.steps?.array as? [RecipeStep] ?? []).forEach { step in
+                try step.validateForUpdate()
+            }
+        }
+        try recipe.category?.validateForUpdate()
     }
 }
 

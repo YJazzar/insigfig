@@ -53,7 +53,7 @@ class LoggerFactory {
         catch {
             _ = InSigError(
                 title: "Couldn't save InSigLog entities using core data",
-                msg: "Check inner error for more info",
+                msg: "The log object that we couldn't save: \(newLog). \nCheck inner error for more info",
                 inner_err: String(describing: error)
             )
         }
