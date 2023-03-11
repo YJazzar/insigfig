@@ -57,21 +57,22 @@ struct RecipeEditor: View {
     var body: some View {
         Form {
             self.RecipeHeaderInfo()
-
+                
             List {
                 self.IngredientsSection()
-
+                    
                 ForEach(self.sections, id: \.self) { section in
                     RecipeSectionEditView(section: section)
                 }
             }
-            
+                
             Button("Save", action: {
                 self.saveRecipe()
             })
         }
         .navigationBarBackButtonHidden(true)
         .navigationTitle("Edit recipe")
+        
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button {
@@ -97,12 +98,6 @@ struct RecipeEditor: View {
         .onAppear {
             logger.info("View appeared with the recipe: \(String(describing: self.originalRecipe))")
         }
-//        .popup(isPresented: self.$showUnknownSaveError, type: .floater(verticalPadding: 70), position: .bottom, autohideIn: 2) {
-//            Text("Failed to save. Check error log")
-//                .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
-//                .background(.red)
-//                .cornerRadius(20.0)
-//        }
         .alert("Exit without saving?", isPresented: self.$showSaveAlert) {
             Button("Save", action: {
                 self.saveRecipe()
@@ -115,6 +110,17 @@ struct RecipeEditor: View {
                 logger.debug("Click: Recipe editor closed without saving.")
                 self.presentation.wrappedValue.dismiss()
             })
+        }
+        // Don't ask me why .id() is needed here (╯°□°)╯︵ ┻━┻
+        .id(UUID()).popup(isPresented: self.$showUnknownSaveError) {
+            Text("Failed to save. Check error log")
+                .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
+                .background(.red)
+                .cornerRadius(20.0)
+        } customize: {
+            $0.type(.floater(verticalPadding: 10))
+                .position(.bottom)
+                .autohideIn(2)
         }
     }
     
