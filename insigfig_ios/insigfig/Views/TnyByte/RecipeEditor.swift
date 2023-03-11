@@ -20,7 +20,7 @@ struct RecipeEditor: View {
     
     /// Contains the view context the recipe should be saved to. Entity will be reused on every save
     /// (to avoid creating duplicate recipes in the db)
-    @State private var originalRecipe: Recipe?
+    @ObservedObject private var originalRecipe: Recipe
     
     /// Recipe input  fields
     @State private var title: String
@@ -31,22 +31,22 @@ struct RecipeEditor: View {
     @State private var showSaveAlert: Bool
     @State private var showUnknownSaveError: Bool = false
     
-    init(recipe: Recipe? = nil) {
+    init(recipe: Recipe) {
         self._showSaveAlert = .init(initialValue: false)
         
         // Copy over all the properties
-        self._originalRecipe = State(initialValue: recipe)
-        self._title = convertState(val: recipe?.title, defaultVal: "")
-        self._sections = convertState(val: recipe?.sections?.array as? [RecipeSection], defaultVal: [])
-        self._ingredients = convertState(val: recipe?.ingredients?.allObjects as? [Ingredient], defaultVal: [])
-        self._category = convertState(val: recipe?.category, defaultVal: nil)
+        self._originalRecipe = .init(initialValue: recipe)
+        self._title = convertState(val: recipe.title, defaultVal: "")
+        self._sections = convertState(val: recipe.sections?.array as? [RecipeSection], defaultVal: [])
+        self._ingredients = convertState(val: recipe.ingredients?.allObjects as? [Ingredient], defaultVal: [])
+        self._category = convertState(val: recipe.category, defaultVal: nil)
         
         // ... and the image if it exists
-        if let img = recipe?.thumbnail {
+        if let img = recipe.thumbnail {
             self._thumbnail = .init(initialValue: UIImage(data: img))
         }
         
-        self._category = convertState(val: recipe?.category, defaultVal: nil)
+        self._category = convertState(val: recipe.category, defaultVal: nil)
         
         self.ingredients.forEach { ingredient in
             ingredient.amount = ingredient.amount ?? ""
@@ -57,10 +57,10 @@ struct RecipeEditor: View {
     var body: some View {
         Form {
             self.RecipeHeaderInfo()
-            
+
             List {
                 self.IngredientsSection()
-                
+
                 ForEach(self.sections, id: \.self) { section in
                     RecipeSectionEditView(section: section)
                 }
@@ -97,6 +97,12 @@ struct RecipeEditor: View {
         .onAppear {
             logger.info("View appeared with the recipe: \(String(describing: self.originalRecipe))")
         }
+//        .popup(isPresented: self.$showUnknownSaveError, type: .floater(verticalPadding: 70), position: .bottom, autohideIn: 2) {
+//            Text("Failed to save. Check error log")
+//                .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
+//                .background(.red)
+//                .cornerRadius(20.0)
+//        }
         .alert("Exit without saving?", isPresented: self.$showSaveAlert) {
             Button("Save", action: {
                 self.saveRecipe()
@@ -109,12 +115,6 @@ struct RecipeEditor: View {
                 logger.debug("Click: Recipe editor closed without saving.")
                 self.presentation.wrappedValue.dismiss()
             })
-        }
-        .popup(isPresented: self.$showUnknownSaveError, type: .floater(verticalPadding: 70), position: .bottom, autohideIn: 2) {
-            Text("Failed to save. Check error log")
-                .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
-                .background(.red)
-                .cornerRadius(20.0)
         }
     }
     
@@ -180,8 +180,6 @@ struct RecipeEditor: View {
             ingredients: self.ingredients,
             sections: self.sections
         )
-        
-        return;
         
         // Handle the result
         switch result {

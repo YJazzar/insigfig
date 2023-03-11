@@ -11,13 +11,8 @@ import SwiftUI
 struct RecipeView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
-    @State var recipe: Recipe
+    @ObservedObject var recipe: Recipe
     private let logger = LoggerFactory("RecipeView")
-
-    init(recipe: Recipe) {
-        self._recipe = State(initialValue: recipe)
-        logger.debug("New recipe id: \(recipe.objectID)")
-    }
 
     var body: some View {
         VStack {
@@ -74,7 +69,7 @@ struct RecipeView: View {
         let steps = section.steps?.array as? [RecipeStep] ?? []
 
         Section {
-            ForEach(Array(steps.enumerated()), id: \.element) { index, step in
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                 Text("\(index): \(step.instruction ?? "")")
             }
         } header: {

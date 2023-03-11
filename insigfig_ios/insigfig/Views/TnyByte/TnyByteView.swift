@@ -17,32 +17,36 @@ struct TnyByteView: View {
 
     var body: some View {
         NavigationView {
-            VStack {
-                List {
-                    ForEach(self.recipes, id: \.editTimeStamp) { recipe in
-                        NavigationLink {
-                            RecipeView(recipe: recipe)
-                        } label: {
-                            Text(recipe.title ?? "-")
-                        }
-                    }.onDelete(perform: self.deleteRecipe)
-                }
-            }.toolbar {
-                ToolbarItem {
-                    NavigationLink {
-                        RecipeEditor()
-                    } label: {
-                        Image(systemName: "plus")
-                        Text("New")
+            ZStack {
+
+                VStack {
+                    List {
+                        ForEach(self.recipes, id: \.self) { recipe in
+                            NavigationLink {
+                                RecipeView(recipe: recipe)
+                            } label: {
+                                Text(recipe.title ?? "-")
+                            }
+
+                        }.onDelete(perform: self.deleteRecipe)
                     }
-                }
-                ToolbarItem {
-                    Button("Random gen") {
-                        randomGenerate(vc: self.viewContext)
+                }.toolbar {
+                    ToolbarItem {
+                        NavigationLink {
+                            RecipeEditor(recipe: Recipe(entity: Recipe.entity(), insertInto: .none))
+                        } label: {
+                            Image(systemName: "plus")
+                            Text("New")
+                        }
+                    }
+                    ToolbarItem {
+                        Button("Random gen") {
+                            randomGenerate(vc: self.viewContext)
+                        }
                     }
                 }
             }
-        }
+        }.navigationViewStyle(StackNavigationViewStyle())
     }
 
     func deleteRecipe(offsets: IndexSet) {

@@ -32,13 +32,14 @@ class RecipeFunctions {
         if let thumbnail {
             record.thumbnail = thumbnail.pngData()
         }
-        return .noOp
         if let ingredients {
             record.ingredients = NSSet(array: ingredients)
         }
+
         if let sections {
             record.sections = NSOrderedSet(array: Self.normalizeRecipeSections(sections: sections))
         }
+
         record.editTimeStamp = Date.now
 
         // Make sure the correct context is set
