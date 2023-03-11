@@ -7,33 +7,113 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "CA3EA09E-CE77-402D-9EB0-9EB6A022CCDB"
+            uuid = "BCEBADA8-D1AC-4F65-BF57-DF9FCBC69728"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "insigfig/Views/TnyByte/RecipeEditor.swift"
+            filePath = "insigfig/Views/TnyByte/RecipeView.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "201"
-            endingLineNumber = "201"
-            landmarkName = "saveNewRecipeData(usingRecipeObj:isInsert:)"
+            startingLineNumber = "18"
+            endingLineNumber = "18"
+            landmarkName = "init(recipe:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "37AB02EF-5068-4BAB-B4A8-9853FC4F5576"
+            uuid = "474D9AFF-52E9-4EA9-889B-929A630549C6"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "insigfig/Views/TnyByte/RecipeEditor.swift"
+            filePath = "insigfig/Views/TnyByte/RecipeView.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "200"
-            endingLineNumber = "200"
-            landmarkName = "saveNewRecipeData(usingRecipeObj:isInsert:)"
-            landmarkType = "7">
+            startingLineNumber = "23"
+            endingLineNumber = "23"
+            landmarkName = "body"
+            landmarkType = "24">
+            <Locations>
+               <Location
+                  uuid = "474D9AFF-52E9-4EA9-889B-929A630549C6 - 5958b468c265c6ed"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 () -&gt; SwiftUI.Form&lt;SwiftUI.TupleView&lt;(&lt;&lt;opaque return type of insigfig.RecipeView.RecipeHeaderInfo() -&gt; some&gt;&gt;.0, Swift.Optional&lt;Swift.Optional&lt;SwiftUI.Image&gt;&gt;, SwiftUI.List&lt;Swift.Never, SwiftUI.TupleView&lt;(&lt;&lt;opaque return type of insigfig.RecipeView.IngredientsSection() -&gt; some&gt;&gt;.0, Swift.Optional&lt;SwiftUI.ForEach&lt;Swift.Array&lt;insigfig.RecipeSection&gt;, __C.NSManagedObjectID, &lt;&lt;opaque return type of insigfig.RecipeView.StepsSection(section: insigfig.RecipeSection) -&gt; some&gt;&gt;.0&gt;&gt;)&gt;&gt;)&gt;&gt; in insigfig.RecipeView.body.getter : some"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyByte/RecipeView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "23"
+                  endingLineNumber = "23"
+                  offsetFromSymbolStart = "348">
+               </Location>
+               <Location
+                  uuid = "474D9AFF-52E9-4EA9-889B-929A630549C6 - 22f697ca5c66988e"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 () -&gt; SwiftUI.TupleView&lt;(&lt;&lt;opaque return type of insigfig.RecipeView.RecipeHeaderInfo() -&gt; some&gt;&gt;.0, Swift.Optional&lt;Swift.Optional&lt;SwiftUI.Image&gt;&gt;, SwiftUI.List&lt;Swift.Never, SwiftUI.TupleView&lt;(&lt;&lt;opaque return type of insigfig.RecipeView.IngredientsSection() -&gt; some&gt;&gt;.0, Swift.Optional&lt;SwiftUI.ForEach&lt;Swift.Array&lt;insigfig.RecipeSection&gt;, __C.NSManagedObjectID, &lt;&lt;opaque return type of insigfig.RecipeView.StepsSection(section: insigfig.RecipeSection) -&gt; some&gt;&gt;.0&gt;&gt;)&gt;&gt;)&gt; in closure #1 () -&gt; SwiftUI.Form&lt;SwiftUI.TupleView&lt;(&lt;&lt;opaque return type of insigfig.RecipeView.RecipeHeaderInfo() -&gt; some&gt;&gt;.0, Swift.Optional&lt;Swift.Optional&lt;SwiftUI.Image&gt;&gt;, SwiftUI.List&lt;Swift.Never, SwiftUI.TupleView&lt;(&lt;&lt;opaque return type of insigfig.RecipeView.IngredientsSection() -&gt; some&gt;&gt;.0, Swift.Optional&lt;SwiftUI.ForEach&lt;Swift.Array&lt;insigfig.RecipeSection&gt;, __C.NSManagedObjectID, &lt;&lt;opaque return type of insigfig.RecipeView.StepsSection(section: insigfig.RecipeSection) -&gt; some&gt;&gt;.0&gt;&gt;)&gt;&gt;)&gt;&gt; in insigfig.RecipeView.body.getter : some"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyByte/RecipeView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "24"
+                  endingLineNumber = "24"
+                  offsetFromSymbolStart = "388">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "427D7CDD-CCB3-4223-B3ED-D86FE31274B7"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Views/TnyByte/TnyByteView.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "23"
+            endingLineNumber = "23"
+            landmarkName = "body"
+            landmarkType = "24">
+            <Locations>
+               <Location
+                  uuid = "427D7CDD-CCB3-4223-B3ED-D86FE31274B7 - 5bf4e37b057dcfb7"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 (insigfig.Recipe) -&gt; SwiftUI.NavigationLink&lt;SwiftUI.Text, insigfig.RecipeView&gt; in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.DynamicViewContent.onDelete(perform: Swift.Optional&lt;(Foundation.IndexSet) -&gt; ()&gt;) -&gt; some&gt;&gt;.0 in closure #1 () -&gt; SwiftUI.List&lt;Swift.Never, &lt;&lt;opaque return type of SwiftUI.DynamicViewContent.onDelete(perform: Swift.Optional&lt;(Foundation.IndexSet) -&gt; ()&gt;) -&gt; some&gt;&gt;.0&gt; in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.toolbar&lt;&#x3c4;_0_0 where &#x3c4;_1_0: SwiftUI.ToolbarContent&gt;(content: () -&gt; &#x3c4;_1_0) -&gt; some&gt;&gt;.0 in insigfig.TnyByteView.body.getter : some"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyByte/TnyByteView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "23"
+                  endingLineNumber = "23"
+                  offsetFromSymbolStart = "200">
+               </Location>
+               <Location
+                  uuid = "427D7CDD-CCB3-4223-B3ED-D86FE31274B7 - 7ab3558e59ada6d8"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 () -&gt; insigfig.RecipeView in closure #1 (insigfig.Recipe) -&gt; SwiftUI.NavigationLink&lt;SwiftUI.Text, insigfig.RecipeView&gt; in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.DynamicViewContent.onDelete(perform: Swift.Optional&lt;(Foundation.IndexSet) -&gt; ()&gt;) -&gt; some&gt;&gt;.0 in closure #1 () -&gt; SwiftUI.List&lt;Swift.Never, &lt;&lt;opaque return type of SwiftUI.DynamicViewContent.onDelete(perform: Swift.Optional&lt;(Foundation.IndexSet) -&gt; ()&gt;) -&gt; some&gt;&gt;.0&gt; in closure #1 () -&gt; &lt;&lt;opaque return type of SwiftUI.View.toolbar&lt;&#x3c4;_0_0 where &#x3c4;_1_0: SwiftUI.ToolbarContent&gt;(content: () -&gt; &#x3c4;_1_0) -&gt; some&gt;&gt;.0 in insigfig.TnyByteView.body.getter : some"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyByte/TnyByteView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "24"
+                  endingLineNumber = "24"
+                  offsetFromSymbolStart = "92">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

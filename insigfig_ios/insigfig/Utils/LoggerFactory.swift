@@ -45,6 +45,8 @@ class LoggerFactory {
         newLog.timestamp = Date.now
         newLog.msg = msg
 
+        print("ysj[\(DateUtils.compactPrintDate(newLog.timestamp!))] [\(newLog.level.rawValue)] [\(newLog.source ?? "")]:: \(newLog.msg ?? "")")
+
         do {
             if LoggerFactory.persistenceContext.hasChanges {
                 try LoggerFactory.persistenceContext.save()

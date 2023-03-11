@@ -42,6 +42,7 @@
 		3B7797682944006300269B16 /* ViewExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7797672944006300269B16 /* ViewExtensions.swift */; };
 		3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B77976929441BFD00269B16 /* PhotoActions.swift */; };
 		3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B94505A29994E510019A9AA /* RecipeEditor.swift */; };
+		3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */; };
 		3BAEFB8D292700D20047CBD2 /* insigfigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */; };
 		3BAEFB8F292700D20047CBD2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8E292700D20047CBD2 /* ContentView.swift */; };
 		3BAEFB91292700D30047CBD2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB90292700D30047CBD2 /* Assets.xcassets */; };
@@ -108,6 +109,7 @@
 		3B7797672944006300269B16 /* ViewExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewExtensions.swift; sourceTree = "<group>"; };
 		3B77976929441BFD00269B16 /* PhotoActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoActions.swift; sourceTree = "<group>"; };
 		3B94505A29994E510019A9AA /* RecipeEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeEditor.swift; sourceTree = "<group>"; };
+		3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeFunctions.swift; sourceTree = "<group>"; };
 		3BAEFB89292700D20047CBD2 /* insigfig.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = insigfig.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = insigfigApp.swift; sourceTree = "<group>"; };
 		3BAEFB8E292700D20047CBD2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -164,6 +166,7 @@
 			children = (
 				3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */,
 				3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */,
+				3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */,
 			);
 			path = TnyByte;
 			sourceTree = "<group>";
@@ -477,6 +480,7 @@
 				3B3C2D1C293DBD0C001D2E62 /* User.swift in Sources */,
 				3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */,
 				3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */,
+				3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */,
 				3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */,
 				3B2F8DD8296BC11000BE7336 /* InSigResult.swift in Sources */,
 				3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */,

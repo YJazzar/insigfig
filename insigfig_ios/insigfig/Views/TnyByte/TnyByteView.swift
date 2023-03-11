@@ -12,18 +12,18 @@ struct TnyByteView: View {
     @Environment(\.managedObjectContext) private var viewContext
     private var log = LoggerFactory("TnyByteView")
 
-    @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \Recipe.category?.name, ascending: false)])
+    @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \Recipe.editTimeStamp, ascending: false)])
     var recipes: FetchedResults<Recipe>
 
     var body: some View {
         NavigationView {
             VStack {
                 List {
-                    ForEach(self.recipes, id: \.self) { recipe in
+                    ForEach(self.recipes, id: \.editTimeStamp) { recipe in
                         NavigationLink {
                             RecipeView(recipe: recipe)
                         } label: {
-                            Text(recipe.name ?? "-")
+                            Text(recipe.title ?? "-")
                         }
                     }.onDelete(perform: self.deleteRecipe)
                 }
@@ -64,7 +64,7 @@ struct TnyByteView: View {
 func randomGenerate(vc: NSManagedObjectContext) {
     _ = TnyByteMocks.generateRandomRecipe(
         context: vc,
-        name: "Recipe \(DateUtils.compactPrintDate(Date.now))",
+        title: "Recipe \(DateUtils.compactPrintDate(Date.now))",
         categoryName: "category"
     )
 

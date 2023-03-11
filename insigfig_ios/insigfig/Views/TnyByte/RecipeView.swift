@@ -16,6 +16,7 @@ struct RecipeView: View {
 
     init(recipe: Recipe) {
         self._recipe = State(initialValue: recipe)
+        logger.debug("New recipe id: \(recipe.objectID)")
     }
 
     var body: some View {
@@ -31,7 +32,7 @@ struct RecipeView: View {
                 List {
                     self.IngredientsSection()
                     if let sections = self.recipe.sections?.array as? [RecipeSection] {
-                        ForEach(sections, id: \.self) { section in
+                        ForEach(sections, id: \.objectID) { section in
                             self.StepsSection(section: section)
                         }
                     }
@@ -50,7 +51,7 @@ struct RecipeView: View {
 
     func RecipeHeaderInfo() -> some View {
         return Group {
-            Text(recipe.name ?? "-")
+            Text(recipe.title ?? "-")
             Text(recipe.category?.name ?? "-")
         }
     }
@@ -59,7 +60,7 @@ struct RecipeView: View {
     func IngredientsSection() -> some View {
         if let ingredients = recipe.ingredients?.allObjects as? [Ingredient] {
             Section {
-                ForEach(ingredients, id: \.self) { ingredient in
+                ForEach(ingredients, id: \.objectID) { ingredient in
                     Text("\(ingredient.amount ?? ""): \(ingredient.name ?? "")")
                 }
             } header: {
