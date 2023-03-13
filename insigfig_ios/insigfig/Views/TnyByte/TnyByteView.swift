@@ -18,12 +18,12 @@ struct TnyByteView: View {
     var body: some View {
         NavigationView {
             ZStack {
-
                 VStack {
                     List {
                         ForEach(self.recipes, id: \.self) { recipe in
                             NavigationLink {
-                                RecipeView(recipe: recipe)
+                                RecipeEditor(recipe: recipe)
+//                                RecipeView(recipe: recipe)
                             } label: {
                                 Text(recipe.title ?? "-")
                             }

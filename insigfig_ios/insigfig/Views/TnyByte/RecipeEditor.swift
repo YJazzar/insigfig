@@ -55,64 +55,68 @@ struct RecipeEditor: View {
     }
     
     var body: some View {
-        Form {
-            self.RecipeHeaderInfo()
+        // Don't ask me why GeometryReader() is needed here (╯°□°)╯︵ ┻━┻
+        // JKJKJK. The GeometryReader is needed for popupView to work correctly
+        // (needs it to read the frame and know where to place its own view)
+        GeometryReader { _ in
+            Form {
+                self.RecipeHeaderInfo()
+            
+                List {
+                    self.IngredientsSection()
                 
-            List {
-                self.IngredientsSection()
-                    
-                ForEach(self.sections, id: \.self) { section in
-                    RecipeSectionEditView(section: section)
+                    ForEach(self.sections, id: \.self) { section in
+                        RecipeSectionEditView(section: section)
+                    }
                 }
+            
+                Button("Save \(self.originalRecipe.objectID)", action: {
+                    self.saveRecipe()
+                })
             }
-                
-            Button("Save", action: {
-                self.saveRecipe()
-            })
-        }
-        .navigationBarBackButtonHidden(true)
-        .navigationTitle("Edit recipe")
+            .navigationBarBackButtonHidden(true)
+            .navigationTitle("Edit recipe")
         
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button {
-                    logger.debug("Click: Back button in recipe editor")
-                    self.showSaveAlert = true
-                } label: {
-                    HStack {
-                        Image(systemName: "chevron.backward")
-                        Text("Back")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button {
+                        logger.debug("Click: Back button in recipe editor")
+                        self.showSaveAlert = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "chevron.backward")
+                            Text("Back")
+                        }
+                    }
+                }
+            
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        logger.debug("Click: Save button in recipe editor")
+                        self.saveRecipe()
+                    } label: {
+                        Text("Done")
                     }
                 }
             }
-            
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    logger.debug("Click: Save button in recipe editor")
+            .onAppear {
+                logger.info("View appeared with the recipe: \(String(describing: self.originalRecipe))")
+            }
+            .alert("Exit without saving?", isPresented: self.$showSaveAlert) {
+                Button("Save", action: {
                     self.saveRecipe()
-                } label: {
-                    Text("Done")
-                }
+                }).keyboardShortcut(.defaultAction)
+                Button("Cancel", role: .cancel, action: {
+                    logger.debug("Click: Cancel was clicked. User is back in the editor")
+                    self.viewContext.reset()
+                })
+                Button("Don't Save", role: .destructive, action: {
+                    logger.debug("Click: Recipe editor closed without saving.")
+                    self.presentation.wrappedValue.dismiss()
+                })
             }
         }
-        .onAppear {
-            logger.info("View appeared with the recipe: \(String(describing: self.originalRecipe))")
-        }
-        .alert("Exit without saving?", isPresented: self.$showSaveAlert) {
-            Button("Save", action: {
-                self.saveRecipe()
-            }).keyboardShortcut(.defaultAction)
-            Button("Cancel", role: .cancel, action: {
-                logger.debug("Click: Cancel was clicked. User is back in the editor")
-                self.viewContext.reset()
-            })
-            Button("Don't Save", role: .destructive, action: {
-                logger.debug("Click: Recipe editor closed without saving.")
-                self.presentation.wrappedValue.dismiss()
-            })
-        }
-        // Don't ask me why .id() is needed here (╯°□°)╯︵ ┻━┻
-        .id(UUID()).popup(isPresented: self.$showUnknownSaveError) {
+        .popup(isPresented: self.$showUnknownSaveError) {
             Text("Failed to save. Check error log")
                 .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
                 .background(.red)
@@ -217,9 +221,12 @@ struct RecipeSectionEditView: View {
 
     var body: some View {
         Section {
-            ForEach(self.$steps, id: \.self) { step in
-                ExpandableTextEditor(content: .init(step.instruction, ""))
-                    .edgesIgnoringSafeArea(.bottom)
+            List {
+                ForEach(self.steps, id: \.instruction) { step in
+                    //                ExpandableTextEditor(content: .init(step.instruction, ""))
+                    //                    .edgesIgnoringSafeArea(.bottom)
+                    Text(step.instruction ?? "")
+                }.id(self.title)
             }
         } header: {
             TextField("Title", text: self.$title)

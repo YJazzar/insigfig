@@ -27,7 +27,7 @@ struct RecipeView: View {
                 List {
                     self.IngredientsSection()
                     if let sections = self.recipe.sections?.array as? [RecipeSection] {
-                        ForEach(sections, id: \.objectID) { section in
+                        ForEach(sections, id: \.self) { section in
                             self.StepsSection(section: section)
                         }
                     }
@@ -55,7 +55,7 @@ struct RecipeView: View {
     func IngredientsSection() -> some View {
         if let ingredients = recipe.ingredients?.allObjects as? [Ingredient] {
             Section {
-                ForEach(ingredients, id: \.objectID) { ingredient in
+                ForEach(ingredients, id: \.self) { ingredient in
                     Text("\(ingredient.amount ?? ""): \(ingredient.name ?? "")")
                 }
             } header: {
@@ -69,7 +69,7 @@ struct RecipeView: View {
         let steps = section.steps?.array as? [RecipeStep] ?? []
 
         Section {
-            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+            ForEach(Array(steps.enumerated()), id: \.element.self) { index, step in
                 Text("\(index): \(step.instruction ?? "")")
             }
         } header: {
