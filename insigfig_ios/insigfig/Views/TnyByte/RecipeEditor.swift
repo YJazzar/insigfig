@@ -28,8 +28,11 @@ struct RecipeEditor: View {
     @State private var sections: [RecipeSection]
     @State private var ingredients: [Ingredient]
     @State private var thumbnail: UIImage?
+    
     @State private var showSaveAlert: Bool
     @State private var showUnknownSaveError: Bool = false
+    @State private var showFixValidationErrors: Bool = false
+    @State private var validationErrors: [RecipeValidationError] = []
     
     init(recipe: Recipe) {
         self._showSaveAlert = .init(initialValue: false)
@@ -61,22 +64,23 @@ struct RecipeEditor: View {
         GeometryReader { _ in
             Form {
                 self.RecipeHeaderInfo()
-            
+                
                 List {
                     self.IngredientsSection()
-                
-                    ForEach(self.sections, id: \.self) { section in
-                        RecipeSectionEditView(section: section)
+                    
+                    ForEach(Array(zip(self.$sections.indices, self.$sections)), id: \.0) { index, section in
+//                        RecipeSectionEditView(section: section, sectionIndex: index, recipeErrors: self.$validationErrors)
+                        RecipeSectionEditView(section: section, sectionIndex: index, recipeErrors: self.$validationErrors)
+//                        Text("\(index)")
                     }
                 }
-            
+                
                 Button("Save \(self.originalRecipe.objectID)", action: {
                     self.saveRecipe()
                 })
             }
             .navigationBarBackButtonHidden(true)
             .navigationTitle("Edit recipe")
-        
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button {
@@ -89,7 +93,7 @@ struct RecipeEditor: View {
                         }
                     }
                 }
-            
+                
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         logger.debug("Click: Save button in recipe editor")
@@ -126,28 +130,67 @@ struct RecipeEditor: View {
                 .position(.bottom)
                 .autohideIn(2)
         }
+        .popup(isPresented: self.$showFixValidationErrors) {
+            Text("Fix errors to save")
+                .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
+                .background(.red)
+                .cornerRadius(20.0)
+        } customize: {
+            $0.type(.floater(verticalPadding: 10))
+                .position(.bottom)
+                .autohideIn(2)
+        }
     }
-    
+
     @ViewBuilder
     func RecipeHeaderInfo() -> some View {
         Group {
+            // Add a text element for the name, and any errors that we should show
             TextField("Recipe name", text: self.$title)
+            let nameErrors: String = self.validationErrors.compactMap { errType in
+                if case .name(let explanation) = errType {
+                    return explanation
+                }
+                return nil
+            }.joined(separator: ", ")
+            if nameErrors != "" {
+                Text(nameErrors)
+                    .foregroundColor(.red)
+            }
+            
             Section {
+                // Add the category selector
                 CategorySelector(
                     categoryDesc: .TB_RecipeCategory,
                     categoryInput: self.$category,
                     ghostText: "Category"
                 )
+                
             } header: {
                 Text("Category")
+            } footer: {
+                // Add any errors found
+                Group {
+                    let categoryErrors: String = self.validationErrors.compactMap { errType in
+                        if case .category(let explanation) = errType {
+                            return explanation
+                        }
+                        return nil
+                    }.joined(separator: ", ")
+                    if categoryErrors != "" {
+                        Text(categoryErrors)
+                            .foregroundColor(.red)
+                    }
+                }
             }
         }
     }
     
     @ViewBuilder
     func IngredientsSection() -> some View {
+        let ingredientErrors = RecipeFunctions.getIngredientErrorMap(errors: self.validationErrors)
         Section {
-            ForEach($ingredients, id: \.self) { ingredient in
+            ForEach(Array($ingredients.enumerated()), id: \.offset) { _, ingredient in
                 HStack {
                     TextField("Amnt", text: .init(ingredient.amount, ""))
                         .fixedSize(horizontal: true, vertical: false)
@@ -155,7 +198,13 @@ struct RecipeEditor: View {
                     TextField("ingredient", text: .init(ingredient.name, ""))
                         .border(.blue)
                 }
+                if let errorText = ingredientErrors[ingredient.wrappedValue] {
+                    Text(errorText)
+                        .foregroundColor(.red)
+                }
             }
+            .onDelete(perform: self.deleteIngredient)
+            
             Button {
                 let newIngredient = Ingredient(context: self.viewContext)
                 //                newIngredient.name = ""
@@ -171,6 +220,25 @@ struct RecipeEditor: View {
             }
         } header: {
             Text("Ingredients")
+        } footer: {
+            Group {
+                if let errorText = ingredientErrors[nil] {
+                    Text(errorText)
+                        .foregroundColor(.red)
+                }
+            }
+        }
+    }
+    
+    func deleteIngredient(offsets: IndexSet) {
+        withAnimation {
+            var newIngredients: [Ingredient] = []
+            for (index, ingredient) in self.ingredients.enumerated() {
+                if !offsets.contains(index) {
+                    newIngredients.append(ingredient)
+                }
+            }
+            self.ingredients = newIngredients
         }
     }
     
@@ -181,8 +249,10 @@ struct RecipeEditor: View {
         // otherwise re-use the existing recipe object
         let targetRecipeObj = self.originalRecipe ?? Recipe(context: self.viewContext)
         
+        self.sections = RecipeFunctions.normalizeRecipeSections(sections: self.sections)
+        
         // Try to save
-        let result = RecipeFunctions.mergeAndInsertInto(
+        let result: SaveStatus = RecipeFunctions.mergeAndInsertInto(
             vc: self.viewContext,
             record: targetRecipeObj,
             title: self.title,
@@ -196,40 +266,92 @@ struct RecipeEditor: View {
         case .success:
             // Dismiss the view if it was a-okay
             self.presentation.wrappedValue.dismiss()
+            self.validationErrors = []
             
         case .validationFailed(let errors):
             // Show validation errors
             self.logger.debug(String(describing: errors))
             // Inform user that an error occurred
-            self.showUnknownSaveError = true
+            self.validationErrors = errors
+            self.showFixValidationErrors = true
             
         case .noOp, .saveFailed:
             // Inform user that an error occurred
             self.showUnknownSaveError = true
+            self.logger.error("Unknown error occurred while saving recipe.")
+            self.logger.error("Recipe's SaveStatus\(String(describing: result))")
         }
     }
 }
 
 struct RecipeSectionEditView: View {
-    @State private var steps: [RecipeStep]
-    @State private var title: String
-
-    init(section: RecipeSection) {
-        self._steps = .init(initialValue: section.steps?.array as? [RecipeStep] ?? [])
-        self._title = .init(initialValue: section.title ?? "")
-    }
+//    @State private var steps: [RecipeStep]
+//    @State private var title: String
+//    @State public var sectionIndex: Int
+//    @Binding public var recipeErrors: [RecipeValidationError]
+//
+//    init(section: RecipeSection, sectionIndex: Int, recipeErrors: Binding<[RecipeValidationError]>) {
+//        self._steps = .init(initialValue: section.steps?.array as? [RecipeStep] ?? [])
+//        self._title = .init(initialValue: section.title ?? "")
+//        self._sectionIndex = .init(initialValue: sectionIndex)
+//        self._recipeErrors = recipeErrors
+//    }
+//
+//    var body: some View {
+//        let errorString = RecipeFunctions.getSectionError(errors: self.recipeErrors, forSection: self.sectionIndex)
+//        Section {
+//            List {
+//                ForEach(self.steps, id: \.instruction) { step in
+//                    //                ExpandableTextEditor(content: .init(step.instruction, ""))
+//                    //                    .edgesIgnoringSafeArea(.bottom)
+//                    Text(step.instruction ?? "")
+//                }
+//                .onDelete(perform: self.deleteLine)
+//                .id(self.title)
+//            }
+//        } header: {
+//            TextField("Title", text: self.$title)
+//        } footer: {
+//            Text(errorString)
+//                .foregroundColor(.red)
+//        }
+//    }
+    @Binding public var section: RecipeSection
+    public var sectionIndex: Int
+    @Binding public var recipeErrors: [RecipeValidationError]
 
     var body: some View {
+        let errorString = RecipeFunctions.getSectionError(errors: self.recipeErrors, forSection: self.sectionIndex)
         Section {
             List {
-                ForEach(self.steps, id: \.instruction) { step in
-                    //                ExpandableTextEditor(content: .init(step.instruction, ""))
-                    //                    .edgesIgnoringSafeArea(.bottom)
-                    Text(step.instruction ?? "")
-                }.id(self.title)
+                if let steps = self.section.steps?.array as? [RecipeStep] {
+                    ForEach(steps, id: \.instruction) { step in
+                        //                ExpandableTextEditor(content: .init(step.instruction, ""))
+                        //                    .edgesIgnoringSafeArea(.bottom)
+                        Text(step.instruction ?? "")
+                    }
+                    .onDelete(perform: self.deleteLine)
+                    .id(self.section.title)
+                }
             }
         } header: {
-            TextField("Title", text: self.$title)
+            TextField("Title", text: .init(self.$section.title, ""))
+        } footer: {
+            Text(errorString)
+                .foregroundColor(.red)
+        }
+    }
+    
+    private func deleteLine(offsets: IndexSet) {
+        withAnimation {
+            var newSteps: [RecipeStep] = []
+            let oldSteps = self.section.steps?.array as? [RecipeStep] ?? []
+            for (index, step) in oldSteps.enumerated() {
+                if !offsets.contains(index) {
+                    newSteps.append(step)
+                }
+            }
+            self.section.steps = NSOrderedSet(array: newSteps)
         }
     }
 }

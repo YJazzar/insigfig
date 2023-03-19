@@ -84,6 +84,6 @@ extension Binding {
 extension String {
     static func isNullOrEmpty(_ string: String?) -> Bool {
         guard let string else { return true }
-        return string.count > 0
+        return string.count <= 0
     }
 }

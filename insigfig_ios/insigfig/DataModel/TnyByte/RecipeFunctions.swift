@@ -97,12 +97,12 @@ class RecipeFunctions {
         // Make sure there's an ingredient object defined
         if let allIngredients = record.ingredients?.allObjects as? [Ingredient] {
             // Make sure both an amount AND a name is populated
-            allIngredients.enumerated().forEach { index, ingredient in
+            allIngredients.enumerated().forEach { _, ingredient in
                 if String.isNullOrEmpty(ingredient.name) {
-                    errors.append(.ingredient(index, "Name is empty"))
+                    errors.append(.ingredient(ingredient, "Name is empty"))
                 }
                 if String.isNullOrEmpty(ingredient.amount) {
-                    errors.append(.ingredient(index, "Amount is empty"))
+                    errors.append(.ingredient(ingredient, "Amount is empty"))
                 }
             }
 
@@ -132,23 +132,57 @@ class RecipeFunctions {
         return errors
     }
 
-    // MARK: Private helper functions
+    // MARK: Helper functions
 
-    private static func normalizeRecipeSections(sections: [RecipeSection]) -> [RecipeSection] {
+    /// Given the validation errors (created by the validateRecipe function),
+    /// this function will retrieve all the Ingredient related errors in a nice map.
+    /// For any general errors relating to ingredients (ie. the error isn't due to a specific ingredient row), the
+    /// key to that error will be nil and can be accessed by: `let ingredientSectionError = returnedMap[nil]`
+    static func getIngredientErrorMap(errors: [RecipeValidationError]) -> [Ingredient?: String] {
+        var ingredientErrorMap: [Ingredient?: String] = [:]
+        for errorType in errors {
+            if case .ingredient(let obj, let errorString) = errorType {
+                if let obj {
+                    ingredientErrorMap[obj] = errorString
+                } else {
+                    ingredientErrorMap[nil] = errorString
+                }
+            }
+        }
+
+        return ingredientErrorMap
+    }
+
+    static func getSectionError(errors: [RecipeValidationError], forSection sectionIndex: Int) -> String {
+        var errorTexts: [String] = []
+        for errorType in errors {
+            if case .section(let index, let errorString) = errorType {
+                if let index, index == sectionIndex {
+                    errorTexts.append(errorString)
+                }
+            }
+        }
+
+        return errorTexts.joined(separator: ", ")
+    }
+
+    static func normalizeRecipeSections(sections: [RecipeSection]) -> [RecipeSection] {
         // Filter out all steps that don't have anything set to it
         return sections.map { section in
             section.steps?.filtered(using: NSPredicate(format: "instruction != nil"))
             return section
         }
     }
+
+    // MARK: Private helper functions
 }
 
 enum RecipeValidationError {
     case name(String)
     case category(String)
 
-    /// Int = index of error found, nil if it's a general error
-    case ingredient(Int?, String)
+    /// Ingredient = object where error was found, nil if it's a general error
+    case ingredient(Ingredient?, String)
 
     /// Int = index of section where error was found, nil if it's a general error
     case section(Int?, String)
