@@ -7,7 +7,71 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "8A1BA799-A400-4B36-B863-B6B9764D3D2B"
+            uuid = "B2133CA0-03F6-4325-884A-2091BE4BBA76"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/TnyByte/RecipeFunctions.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "201"
+            endingLineNumber = "201"
+            landmarkName = "stepsArr"
+            landmarkType = "24">
+            <Locations>
+               <Location
+                  uuid = "B2133CA0-03F6-4325-884A-2091BE4BBA76 - f0e934a6de125efa"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.RecipeSection.stepsArr.modify : Swift.Array&lt;insigfig.RecipeStep&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/TnyByte/RecipeFunctions.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "201"
+                  endingLineNumber = "201"
+                  offsetFromSymbolStart = "0">
+               </Location>
+               <Location
+                  uuid = "B2133CA0-03F6-4325-884A-2091BE4BBA76 - cf5b204948f54a98"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.RecipeSection.stepsArr.modify : Swift.Array&lt;insigfig.RecipeStep&gt; with unmangled suffix &quot;.resume.0&quot;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/TnyByte/RecipeFunctions.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "201"
+                  endingLineNumber = "201"
+                  offsetFromSymbolStart = "20">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "80F2799F-63E1-4449-B7FB-FB52C51139F7"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Views/TnyByte/RecipeEditor.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "291"
+            endingLineNumber = "291"
+            landmarkName = "saveRecipe()"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "6965D8E2-219A-496D-838F-E5B397A5501D"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
@@ -18,20 +82,68 @@
             endingLineNumber = "118"
             landmarkName = "validateRecipe(record:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "6965D8E2-219A-496D-838F-E5B397A5501D - f094a619dd66afca"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "static insigfig.RecipeFunctions.validateRecipe(record: insigfig.Recipe) -&gt; Swift.Array&lt;insigfig.RecipeValidationError&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/TnyByte/RecipeFunctions.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "118"
+                  endingLineNumber = "118"
+                  offsetFromSymbolStart = "1444">
+               </Location>
+               <Location
+                  uuid = "6965D8E2-219A-496D-838F-E5B397A5501D - 6b1f3bb1aa32fc91"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #2 (Swift.Int, insigfig.RecipeSection) -&gt; () in static insigfig.RecipeFunctions.validateRecipe(record: insigfig.Recipe) -&gt; Swift.Array&lt;insigfig.RecipeValidationError&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/TnyByte/RecipeFunctions.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "120"
+                  endingLineNumber = "120"
+                  offsetFromSymbolStart = "64">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "2218B11D-8485-4EE1-B69B-8960AC1BD008"
+            uuid = "5B1F7A4A-ADD3-4937-8A51-21E3C28CAEE8"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "insigfig/DataModel/TnyByte/RecipeFunctions.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "115"
-            endingLineNumber = "115"
+            startingLineNumber = "173"
+            endingLineNumber = "173"
+            landmarkName = "normalizeRecipeSections(sections:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "24BA170B-EF0B-4986-AAD4-E64969BEC876"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/TnyByte/RecipeFunctions.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "129"
+            endingLineNumber = "129"
             landmarkName = "validateRecipe(record:)"
             landmarkType = "7">
          </BreakpointContent>

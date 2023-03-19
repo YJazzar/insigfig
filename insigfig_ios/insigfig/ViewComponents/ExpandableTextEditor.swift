@@ -66,7 +66,7 @@ import UIKit
 //        }
 //    }
 // }
-//  
+//
 // struct ViewHeightKey: PreferenceKey {
 //    typealias Value = CGFloat
 //    static var defaultValue = CGFloat.zero
@@ -78,6 +78,10 @@ import UIKit
 struct ExpandableTextEditor: View {
     @Binding var content: String
     @State private var height = CGFloat()
+
+//    init(content: Binding<String?>) {
+//        self._content = Binding(content, "")
+//    }
 
     var body: some View {
 //        You can also try this as an alternative:

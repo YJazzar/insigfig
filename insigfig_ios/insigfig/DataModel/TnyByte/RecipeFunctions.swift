@@ -29,6 +29,10 @@ class RecipeFunctions {
             record.title = title
         }
 
+        if let category {
+            record.category = category
+        }
+
         if let thumbnail {
             record.thumbnail = thumbnail.pngData()
         }
@@ -70,14 +74,10 @@ class RecipeFunctions {
 
         // Now save it if needed
         do {
-            if vc.hasChanges {
-                try vc.save()
-                Self.logger.debug("Recipe data saved: \(record)")
-                return .success
-            } else {
-                Self.logger.debug("Recipe didn't change, nothing to be saved.")
-                return .noOp
-            }
+            try vc.save()
+            Self.logger.debug("Recipe data saved: \(record)")
+            return .success
+
         } catch {
             Self.logger.error("Could not save the recipe being edited.")
             _ = InSigError(
@@ -169,7 +169,7 @@ class RecipeFunctions {
     static func normalizeRecipeSections(sections: [RecipeSection]) -> [RecipeSection] {
         // Filter out all steps that don't have anything set to it
         return sections.map { section in
-            section.steps?.filtered(using: NSPredicate(format: "instruction != nil"))
+            section.steps = section.steps?.filtered(using: NSPredicate(format: "instruction != nil AND instruction != ''"))
             return section
         }
     }
@@ -192,7 +192,13 @@ enum SaveStatus {
     case success
     case validationFailed([RecipeValidationError])
     case saveFailed(Error)
+}
 
-    /// In case the record had no changes, and nothing was saved
-    case noOp
+extension RecipeSection {
+    var stepsArr: [RecipeStep] {
+        get { return self.steps?.array as? [RecipeStep] ?? [] }
+        set {
+            self.steps = NSOrderedSet(array: newValue)
+        }
+    }
 }
