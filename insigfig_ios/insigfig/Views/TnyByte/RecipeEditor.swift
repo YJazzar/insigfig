@@ -275,7 +275,8 @@ struct RecipeSectionEditView: View {
         Section {
             List {
 //                if let steps = self.$steps {
-                ForEach(self.$reflection.sections[sectionIndex].steps, id: \.instruction) { step in
+                let zippedSteps = zip(self.$reflection.sections[sectionIndex].steps.indices, self.$reflection.sections[sectionIndex].steps)
+                ForEach(Array(zippedSteps), id: \.0) { _, step in
                        
                     ExpandableTextEditor(content: step.instruction)
                         .edgesIgnoringSafeArea(.bottom)
@@ -290,7 +291,7 @@ struct RecipeSectionEditView: View {
 //                        Text(step.instruction ?? "")
                 }
                 .onDelete(perform: self.deleteLine)
-                .id(self.sectionIndex)
+                .id("\(self.sectionIndex)-\(self.reflection.sections[sectionIndex].steps.count)")
 //                }
                 
                 self.AddStepButton()
@@ -307,6 +308,7 @@ struct RecipeSectionEditView: View {
     private func AddStepButton() -> some View {
         Button {
             self.reflection.sections[sectionIndex].steps.append(RecipeReflection.StepReflection(instruction: ""))
+            self.reflection.sections[sectionIndex].objectWillChange.send()
         } label: {
             HStack {
                 Image(systemName: "plus.circle.fill")
