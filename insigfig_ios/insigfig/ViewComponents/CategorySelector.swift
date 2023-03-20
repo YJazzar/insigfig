@@ -21,6 +21,7 @@ struct CategorySelector: View {
     /// Current input of the user in the TextField.
     @State var textFieldInput: String
     @State private var isBeingEdited: Bool = false
+    @FocusState private var isFocused: Bool
     
     /// Things related to the new category creation form
     @State private var newCategoryAlertShowing: Bool = false
@@ -54,6 +55,7 @@ struct CategorySelector: View {
         HStack {
             TextField(self.ghostText ?? "", text: self.$textFieldInput)
                 .border(.blue)
+                .focused(self.$isFocused)
             if self.categoryOutput == nil {
                 Image(systemName: "x.circle")
                     .foregroundColor(.red)

@@ -30,6 +30,8 @@ struct RecipeEditor: View {
     @State private var showFixValidationErrors: Bool = false
     @State private var validationErrors: [RecipeValidationError] = []
     
+    @FocusState private var categoryIsFocused
+    
     init(recipe: Recipe?) {
         self._showSaveAlert = .init(initialValue: false)
         self._targetRecipe = .init(initialValue: recipe)
@@ -49,8 +51,8 @@ struct RecipeEditor: View {
                 List {
                     self.IngredientsSection()
                     
-                    ForEach(Array(zip(self.$recipeReflection.sections.indices, self.$recipeReflection.sections)), id: \.0) { index, _ in
-                        RecipeSectionEditView(sectionIndex: index, reflection: self.recipeReflection, recipeErrors: self.$validationErrors)
+                    ForEach(Array(zip(self.$recipeReflection.sections.indices, self.recipeReflection.sections)), id: \.0) { index, section in
+                        RecipeSectionEditView(sectionIndex: index, section: section, recipeErrors: self.$validationErrors)
                     }.id("SectionContainer")
                 }
                 
@@ -143,7 +145,7 @@ struct RecipeEditor: View {
                     categoryDesc: .TB_RecipeCategory,
                     categoryInput: self.$recipeReflection.category,
                     ghostText: "Category"
-                )
+                ).focused(self.$categoryIsFocused)
                 
             } header: {
                 Text("Category")
@@ -221,7 +223,8 @@ struct RecipeEditor: View {
     
     func saveRecipe() {
         self.logger.info("Click: Recipe editor saved")
-    
+        self.categoryIsFocused = false // otherwise a crash happens.... (╯°□°)╯︵ ┻━┻
+        
         // Default in a new recipe object if necessary, then save off the new entity reference to the view
         let targetRecipe = self.targetRecipe ?? Recipe(context: self.viewContext)
         self.targetRecipe = targetRecipe
@@ -260,45 +263,26 @@ struct RecipeSectionEditView: View {
     @Environment(\.managedObjectContext) private var viewContext
     
     public var sectionIndex: Int
-    @ObservedObject public var reflection: RecipeReflection
+    @ObservedObject public var section: RecipeReflection.SectionReflection
     @Binding public var recipeErrors: [RecipeValidationError]
-    @State private var listShouldUpdate: Int = 0
-    
-//    init(sectionIndex: Int, section: ObservedObject<RecipeReflection.SectionReflection>, recipeErrors: Binding<[RecipeValidationError]>) {
-//        self.sectionIndex = sectionIndex
-//        self._section = section
-//        self._recipeErrors = recipeErrors
-    ////        self._steps = State(initialValue: section.steps.wrappedValue?.array as? [RecipeStep] ?? [])
-//    }
-    
+   
     var body: some View {
         let errorString = RecipeFunctions.getSectionError(errors: self.recipeErrors, forSection: self.sectionIndex)
         Section {
             List {
-//                if let steps = self.$steps {
-                let zippedSteps = zip(self.$reflection.sections[sectionIndex].steps.indices, self.$reflection.sections[sectionIndex].steps)
+                let zippedSteps = zip(self.$section.steps.indices, self.$section.steps)
                 ForEach(Array(zippedSteps), id: \.0) { _, step in
                        
                     ExpandableTextEditor(content: step.instruction)
                         .edgesIgnoringSafeArea(.bottom)
-                    TextField(text: step.instruction, label: {
-                        Text("label")
-                    })
-//                        TextEditor(text: .init(step.instruction, ""))
-//                            .lineSpacing(0)
-//                            .fixedSize(horizontal: false, vertical: true)
-//                            .scrollDisabled(true)
-                           
-//                        Text(step.instruction ?? "")
                 }
                 .onDelete(perform: self.deleteLine)
-                .id(self.listShouldUpdate)
-//                }
-                
+                .id(self.section.steps.count)
+
                 self.AddStepButton()
             }
         } header: {
-            TextField("Title", text: self.$reflection.sections[sectionIndex].title)
+            TextField("Title", text: self.$section.title)
         } footer: {
             Text(errorString)
                 .foregroundColor(.red)
@@ -308,8 +292,7 @@ struct RecipeSectionEditView: View {
     @ViewBuilder
     private func AddStepButton() -> some View {
         Button {
-            self.reflection.sections[sectionIndex].steps.append(RecipeReflection.StepReflection(instruction: ""))
-            self.listShouldUpdate = self.listShouldUpdate + 10
+            self.section.steps.append(RecipeReflection.StepReflection(instruction: ""))
         } label: {
             HStack {
                 Image(systemName: "plus.circle.fill")
@@ -322,13 +305,13 @@ struct RecipeSectionEditView: View {
     private func deleteLine(offsets: IndexSet) {
         withAnimation {
             var newSteps: [RecipeReflection.StepReflection] = []
-            let oldSteps = self.reflection.sections[sectionIndex].steps
+            let oldSteps = self.section.steps
             for (index, step) in oldSteps.enumerated() {
                 if !offsets.contains(index) {
                     newSteps.append(step)
                 }
             }
-            self.reflection.sections[sectionIndex].steps = newSteps
+            self.section.steps = newSteps
         }
     }
 }

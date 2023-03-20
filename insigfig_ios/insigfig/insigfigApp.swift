@@ -49,12 +49,6 @@ struct insigfigApp: App {
                     .position(.bottom)
                     .autohideIn(2)
             }
-//            .popup(isPresented: $signInStatusToastShowing, type: .floater(verticalPadding: 70), position: .bottom, autohideIn: 2) {
-//                Text(self.userState.status.getText())
-//                    .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
-//                    .background(self.userState.status.getColor())
-//                    .cornerRadius(20.0)
-//            }
         }
     }
 }
