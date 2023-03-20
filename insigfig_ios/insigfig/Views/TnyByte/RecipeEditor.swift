@@ -262,6 +262,7 @@ struct RecipeSectionEditView: View {
     public var sectionIndex: Int
     @ObservedObject public var reflection: RecipeReflection
     @Binding public var recipeErrors: [RecipeValidationError]
+    @State private var listShouldUpdate: Int = 0
     
 //    init(sectionIndex: Int, section: ObservedObject<RecipeReflection.SectionReflection>, recipeErrors: Binding<[RecipeValidationError]>) {
 //        self.sectionIndex = sectionIndex
@@ -291,7 +292,7 @@ struct RecipeSectionEditView: View {
 //                        Text(step.instruction ?? "")
                 }
                 .onDelete(perform: self.deleteLine)
-                .id("\(self.sectionIndex)-\(self.reflection.sections[sectionIndex].steps.count)")
+                .id(self.listShouldUpdate)
 //                }
                 
                 self.AddStepButton()
@@ -308,7 +309,7 @@ struct RecipeSectionEditView: View {
     private func AddStepButton() -> some View {
         Button {
             self.reflection.sections[sectionIndex].steps.append(RecipeReflection.StepReflection(instruction: ""))
-            self.reflection.sections[sectionIndex].objectWillChange.send()
+            self.listShouldUpdate = self.listShouldUpdate + 10
         } label: {
             HStack {
                 Image(systemName: "plus.circle.fill")
