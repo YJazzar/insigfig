@@ -14,26 +14,24 @@ class RecipeFunctions {
 
     // MARK: Record saving/updating functions
 
+    static func mergeAndValidate(
+        vc: NSManagedObjectContext,
+        record: Recipe,
+        reflection: RecipeReflection
+    ) -> [RecipeValidationError] {
+        let record = reflection.insertReflectionInto(object: record)
+        record.editTimeStamp = Date.now
+        return Self.validateRecipe(record: record)
+    }
+
     static func mergeAndInsertInto(
         vc: NSManagedObjectContext,
         record: Recipe,
         reflection: RecipeReflection
     ) -> SaveStatus {
-        let record = reflection.insertReflectionInto(object: record)
-        record.editTimeStamp = Date.now
-
-        // Make sure the correct context is set... probably don't need to check this but oh well
-        if let category = record.category, category.managedObjectContext == nil {
-            self.logger.error("A CategoryDef record somehow had no viewContext set.")
-            _ = InSigError(
-                title: "Failed to save in RecipeEditor",
-                msg: "A CategoryDef record somehow had the wrong (or no) viewContext set. This is not expected when saving in RecipeEditor",
-                inner_err: String(describing: self)
-            )
-        }
-
         // Validate the recipe object first
-        let validationErrors = Self.validateRecipe(record: record)
+        let validationErrors = Self.mergeAndValidate(vc: vc, record: record, reflection: reflection)
+
         if validationErrors.count == 0 {
             self.logger.debug("Recipe edits passed validation")
         } else {
@@ -69,7 +67,7 @@ class RecipeFunctions {
         var errors: [RecipeValidationError] = []
 
         // Make sure there's an ingredient object defined
-        if let allIngredients = record.ingredients?.allObjects as? [Ingredient] {
+        if let allIngredients = record.ingredients?.array as? [Ingredient] {
             // Make sure both an amount AND a name is populated
             allIngredients.enumerated().forEach { index, ingredient in
                 if String.isNullOrEmpty(ingredient.name) {
@@ -193,7 +191,7 @@ class RecipeReflection: ObservableObject {
         // Copy over all the properties
         let title = srcRecipe?.title ?? ""
         let sections = srcRecipe?.sections?.array as? [RecipeSection] ?? []
-        let ingredients = srcRecipe?.ingredients?.allObjects as? [Ingredient] ?? []
+        let ingredients = srcRecipe?.ingredients?.array as? [Ingredient] ?? []
         let category = srcRecipe?.category ?? nil
 
         // ... and the image if it exists
@@ -218,10 +216,12 @@ class RecipeReflection: ObservableObject {
     public struct IngredientReflection: Hashable {
         public var amount: String
         public var name: String
+        public let stableId: String
 
         init(coreDataIngredient: Ingredient? = nil) {
             self.amount = coreDataIngredient?.amount ?? ""
             self.name = coreDataIngredient?.name ?? ""
+            self.stableId = UUID().uuidString
         }
     }
 
@@ -241,6 +241,7 @@ class RecipeReflection: ObservableObject {
 
     public struct StepReflection {
         public var instruction: String
+        public let stableId: String = UUID().uuidString
     }
 
     // MARK: Helper functions to convert Reflection <-> CoreData model
@@ -271,7 +272,7 @@ class RecipeReflection: ObservableObject {
         record.title = self.title
         record.category = self.category
         record.thumbnail = self.thumbnail?.pngData()
-        record.ingredients = NSSet(array: self.getCoreDataIngredients(vc: vc))
+        record.ingredients = NSOrderedSet(array: self.getCoreDataIngredients(vc: vc))
         record.sections = NSOrderedSet(array: self.getCoreDataSections(vc: vc))
 
         return record

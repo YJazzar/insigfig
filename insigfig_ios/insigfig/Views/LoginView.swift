@@ -87,7 +87,7 @@ struct LoginView: View {
 
         }.alert(isPresented: $showAlert) {
             Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
-                self.isLoading = true;
+                self.isLoading = true
                 Task {
                     await self.runPostRegHook()
                 }
@@ -212,7 +212,7 @@ struct LoginView: View {
             await self.switchViewIfSuccess()
             print(success)
         case .failure(let err):
-            self.showAlert = true
+             self.showAlert = true
             self.isLoading = false
             self.alertMessage = err.title ?? ""
         }

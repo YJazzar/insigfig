@@ -113,7 +113,7 @@ struct SettingsView: View {
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-        }
+        }.navigationViewStyle(StackNavigationViewStyle())
     }
 
     /** Clears credentials from Keychain then logs out. */

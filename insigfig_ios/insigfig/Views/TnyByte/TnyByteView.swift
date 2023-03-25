@@ -22,8 +22,8 @@ struct TnyByteView: View {
                     List {
                         ForEach(self.recipes, id: \.self) { recipe in
                             NavigationLink {
-                                RecipeEditor(recipe: recipe)
-//                                RecipeView(recipe: recipe)
+//                                RecipeEditor(recipe: recipe)
+                                RecipeView(recipe: recipe)
                             } label: {
                                 Text(recipe.title ?? "-")
                             }

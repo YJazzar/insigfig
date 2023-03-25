@@ -48,7 +48,9 @@ struct GalleryView: View {
                     EmptyView()
                 }
             }
-        }.onAppear(perform: self.onGalleryViewAppear)
+        }
+        .onAppear(perform: self.onGalleryViewAppear)
+        .navigationViewStyle(StackNavigationViewStyle())
     }
 
     func onGalleryViewAppear() {

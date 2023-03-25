@@ -44,7 +44,7 @@ class TnyByteMocks {
             ingredient.amount = "a lot"
             ingredients.append(ingredient)
         }
-        recipe.ingredients = NSSet(array: ingredients)
+        recipe.ingredients = NSOrderedSet(array: ingredients)
         return recipe
     }
 }

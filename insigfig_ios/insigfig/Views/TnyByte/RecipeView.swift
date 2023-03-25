@@ -53,7 +53,7 @@ struct RecipeView: View {
 
     @ViewBuilder
     func IngredientsSection() -> some View {
-        if let ingredients = recipe.ingredients?.allObjects as? [Ingredient] {
+        if let ingredients = recipe.ingredients?.array as? [Ingredient] {
             Section {
                 ForEach(ingredients, id: \.self) { ingredient in
                     Text("\(ingredient.amount ?? ""): \(ingredient.name ?? "")")

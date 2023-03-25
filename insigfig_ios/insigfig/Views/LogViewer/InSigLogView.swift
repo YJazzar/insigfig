@@ -47,7 +47,7 @@ struct InSigLogView: View {
                     }
                 }
             }
-        }
+        }.navigationViewStyle(StackNavigationViewStyle())
     }
 
     func RenderLogLine(logLine: InSigLog) -> some View {

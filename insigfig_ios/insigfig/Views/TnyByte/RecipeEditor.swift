@@ -93,7 +93,6 @@ struct RecipeEditor: View {
                 }).keyboardShortcut(.defaultAction)
                 Button("Cancel", role: .cancel, action: {
                     logger.debug("Click: Cancel was clicked. User is back in the editor")
-                    self.viewContext.reset()
                 })
                 Button("Don't Save", role: .destructive, action: {
                     logger.debug("Click: Recipe editor closed without saving.")
@@ -172,25 +171,26 @@ struct RecipeEditor: View {
         let ingredientErrors = RecipeFunctions.getIngredientErrorMap(errors: self.validationErrors)
         Section {
             let zippedIngredients = zip(self.$recipeReflection.ingredients.indices, self.$recipeReflection.ingredients)
-            ForEach(Array(zippedIngredients), id: \.0) { index, ingredient in
-                HStack {
-                    TextField("Amnt", text: ingredient.amount)
-                        .fixedSize(horizontal: true, vertical: false)
-                    Divider()
-                    TextField("ingredient", text: ingredient.name)
-                        .border(.blue)
-                }
-                if let errorText = ingredientErrors[index] {
-                    Text(errorText)
-                        .foregroundColor(.red)
+            ForEach(Array(zippedIngredients), id: \.1.wrappedValue.stableId) { index, ingredient in
+                VStack(alignment: .leading) {
+                    HStack {
+                        TextField("Amnt", text: ingredient.amount)
+                            .fixedSize(horizontal: true, vertical: false)
+                        Divider()
+                        TextField("ingredient", text: ingredient.name)
+                            .border(.blue)
+                    }
+                    if let errorText = ingredientErrors[index] {
+                        Text(errorText)
+                            .foregroundColor(.red)
+                    }
                 }
             }
             .onDelete(perform: self.deleteIngredient)
+            .onMove(perform: self.moveIngredients)
             .id("ingredientSection")
             
-            Button {
-                self.recipeReflection.ingredients.append(RecipeReflection.IngredientReflection())
-            } label: {
+            Button(action: self.addIngredient) {
                 HStack {
                     Image(systemName: "plus.circle.fill")
                         .foregroundColor(.green)
@@ -209,6 +209,16 @@ struct RecipeEditor: View {
         }
     }
     
+    func addIngredient() {
+        self.recipeReflection.ingredients.append(RecipeReflection.IngredientReflection())
+        self.revalidate()
+    }
+    
+    func moveIngredients(fromOffsets: IndexSet, toOffset: Int) {
+        self.recipeReflection.ingredients.move(fromOffsets: fromOffsets, toOffset: toOffset)
+        self.revalidate()
+    }
+    
     func deleteIngredient(offsets: IndexSet) {
         withAnimation {
             var newIngredients: [RecipeReflection.IngredientReflection] = []
@@ -218,7 +228,17 @@ struct RecipeEditor: View {
                 }
             }
             self.recipeReflection.ingredients = newIngredients
+            self.revalidate()
         }
+    }
+    
+    /// This function is used to update the view's validation errors whenever it is deemed necessary
+    func revalidate() {
+        self.validationErrors = RecipeFunctions.mergeAndValidate(
+            vc: self.viewContext,
+            record: self.targetRecipe ?? Recipe(context: self.viewContext),
+            reflection: self.recipeReflection
+        )
     }
     
     func saveRecipe() {
@@ -270,13 +290,12 @@ struct RecipeSectionEditView: View {
         let errorString = RecipeFunctions.getSectionError(errors: self.recipeErrors, forSection: self.sectionIndex)
         Section {
             List {
-                let zippedSteps = zip(self.$section.steps.indices, self.$section.steps)
-                ForEach(Array(zippedSteps), id: \.0) { _, step in
-                       
-                    ExpandableTextEditor(content: step.instruction)
-                        .edgesIgnoringSafeArea(.bottom)
+                let zippedSteps = zip(self.section.steps, self.$section.steps)
+                ForEach(Array(zippedSteps), id: \.0.stableId) { _, step in
+                    ExpandableTextEditor(content: step.instruction, placeholder: "Next step...")
                 }
                 .onDelete(perform: self.deleteLine)
+                .onMove(perform: self.moveLines)
                 .id(self.section.steps.count)
 
                 self.AddStepButton()
@@ -292,7 +311,9 @@ struct RecipeSectionEditView: View {
     @ViewBuilder
     private func AddStepButton() -> some View {
         Button {
-            self.section.steps.append(RecipeReflection.StepReflection(instruction: ""))
+            withAnimation {
+                self.section.steps.append(RecipeReflection.StepReflection(instruction: ""))
+            }
         } label: {
             HStack {
                 Image(systemName: "plus.circle.fill")
@@ -312,6 +333,12 @@ struct RecipeSectionEditView: View {
                 }
             }
             self.section.steps = newSteps
+        }
+    }
+    
+    private func moveLines(fromOffsets: IndexSet, toOffset: Int) {
+        withAnimation {
+            self.section.steps.move(fromOffsets: fromOffsets, toOffset: toOffset)
         }
     }
 }
