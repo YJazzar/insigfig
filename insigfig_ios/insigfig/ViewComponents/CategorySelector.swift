@@ -22,6 +22,7 @@ struct CategorySelector: View {
     @State var textFieldInput: String
     @State private var isBeingEdited: Bool = false
     @FocusState private var isFocused: Bool
+    @State private var isShowAllButtonVisible: Bool = false
     
     /// Things related to the new category creation form
     @State private var newCategoryAlertShowing: Bool = false
@@ -40,7 +41,8 @@ struct CategorySelector: View {
     {
         // Get the list of valid categories
         self._categoryList = FetchRequest(
-            sortDescriptors: [NSSortDescriptor(keyPath: \CategoryDef.name, ascending: true)]
+            sortDescriptors: [NSSortDescriptor(keyPath: \CategoryDef.name, ascending: true)],
+            predicate: NSPredicate(format: "descriptor == %@", categoryDesc.rawValue)
         )
         
         self._categoryOutput = categoryInput
@@ -54,7 +56,7 @@ struct CategorySelector: View {
         // The actual input field
         HStack {
             TextField(self.ghostText ?? "", text: self.$textFieldInput)
-                .border(.blue)
+//                .border(.blue)
                 .focused(self.$isFocused)
             if self.categoryOutput == nil {
                 Image(systemName: "x.circle")
@@ -75,33 +77,85 @@ struct CategorySelector: View {
             TextField(self.ghostText ?? "", text: self.$newCategoryName)
             Button("Create") {
                 logger.info("Click: User created new category with the name \"\(self.newCategoryName)\"")
-                self.createCategory()
+                withAnimation {
+                    self.createCategory()
+                }
             }.keyboardShortcut(.defaultAction)
             Button("Cancel", role: .cancel, action: {
                 logger.info("Click: Cancel was clicked in the category creation alert. User is back in the editor")
             })
         })
         .onChange(of: self.textFieldInput, perform: { _ in
-            self.categoryOutput = nil
-            self.makePrediction()
+            withAnimation {
+                self.categoryOutput = nil
+                self.makePrediction()
+            }
         })
         
         // For each of the categories that might match, create a button for it
         ForEach(self.predictedCategories, id: \.self) { predictedCategory in
-            Button("\(predictedCategory.name ?? "")") {
-                self.categoryOutput = predictedCategory
-                self.textFieldInput = predictedCategory.name ?? self.textFieldInput
-                self.predictedCategories = []
+            if !predictedCategory.isDeleted {
+                Button("\(predictedCategory.name ?? "")") {
+                    withAnimation {
+                        self.categoryOutput = predictedCategory
+                        self.textFieldInput = predictedCategory.name ?? self.textFieldInput
+                        self.predictedCategories = []
+                    }
+                }
             }
-            
-        }.onDelete(perform: self.deleteRows)
+        }
+        .onDelete(perform: self.deleteRows)
+        .id(self.categoryList.count)
+        
+        if self.isShowAllButtonVisible {
+            Button("Show all") {
+                var allCategories: [CategoryDef] = []
+                for category in self.categoryList {
+                    allCategories.append(category)
+                }
+                withAnimation {
+                    self.isShowAllButtonVisible = false
+                    self.predictedCategories = allCategories
+                }
+            }
+        }
+        
+        // Animates whenever the "show all" button is displayed or not based on focus
+        EmptyView()
+            .onChange(of: self.isFocused) { newValue in
+                withAnimation {
+                    self.isShowAllButtonVisible = newValue
+                    if !newValue {
+                        self.predictedCategories = []
+                    }
+                }
+            }
     }
     
-    func deleteRows(_ indexSet: IndexSet) { indexSet.forEach { index in
+    func deleteRows(_ indexSet: IndexSet) {
         withAnimation {
-            viewContext.delete(self.categoryList[index])
+            indexSet.forEach { index in
+            
+                do {
+                    if self.categoryList.count > index {
+                        let cat = self.categoryList[index]
+                        guard cat != self.categoryOutput else { return }
+                        
+                        try cat.validateForDelete()
+                        viewContext.delete(cat)
+                    }
+                } catch {
+                    self.logger.error("Could not delete the category \(String(describing: self.categoryList[index].name)).")
+                    _ = InSigError(
+                        title: "Failed to delete in CategoryDef",
+                        msg: "A category was being deleted, but core data said we can't yet. \(String(describing: self.categoryList[index]))",
+                        inner_err: String(describing: error)
+                    )
+                }
+            }
+            self.makePrediction()
         }
-    }}
+    }
     
     private func createCategory() {
         let newCategory = CategoryDef(context: self.viewContext)
@@ -114,6 +168,7 @@ struct CategorySelector: View {
                 self.logger.debug("New Category data saved: \(newCategory)")
                 self.newCategoryAlertShowing = false
                 self.categoryOutput = newCategory
+                self.textFieldInput = newCategory.name ?? ""
             } else {
                 // This line will probably be impossible to hit
                 self.logger.debug("New Category data didn't change, nothing to be saved.")
@@ -131,12 +186,13 @@ struct CategorySelector: View {
     /// Makes prediciton based on current input
     private func makePrediction() {
         self.predictedCategories = []
-        
+        self.isShowAllButtonVisible = true
+            
         // We should only predict if there is some input
         if self.textFieldInput.isEmpty {
             return
         }
-        
+            
         // For each category in the database:
         for category in self.categoryList {
             guard let categoryName = category.name else {
@@ -148,6 +204,7 @@ struct CategorySelector: View {
                 self.categoryOutput = category
                 self.textFieldInput = category.name ?? self.textFieldInput
                 self.predictedCategories = []
+                    
                 return
             }
                 

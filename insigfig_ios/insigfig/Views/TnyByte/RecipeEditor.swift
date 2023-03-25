@@ -15,12 +15,16 @@ func convertState<T>(val: T?, defaultVal: T) -> State<T> {
 struct RecipeEditor: View {
     @Environment(\.managedObjectContext) private var viewContext
     @Environment(\.presentationMode) var presentation
-    
     private let logger = LoggerFactory("RecipeEditor")
     
     /// Contains the view context the recipe should be saved to. Entity will be reused on every save
     /// (to avoid creating duplicate recipes in the db)
     @State private var targetRecipe: Recipe?
+    
+    // Stores the initial state of the recipe in case we need to revert back to it
+    // Okay to use @State because we don't expect the object to change
+    @State private var originalRecipeReflection: RecipeReflection?
+    @State private var isNewRecipeBeingCreated: Bool
     
     /// Recipe input  fields
     @StateObject private var recipeReflection: RecipeReflection
@@ -29,15 +33,22 @@ struct RecipeEditor: View {
     @State private var showUnknownSaveError: Bool = false
     @State private var showFixValidationErrors: Bool = false
     @State private var validationErrors: [RecipeValidationError] = []
+    @State private var showSectionReorderSheet: Bool = false
+    @State private var sectionsToDelete: IndexSet? = nil
+    @State private var showSectionDeleteConfirm: Bool = false
     
     @FocusState private var categoryIsFocused
     
     init(recipe: Recipe?) {
         self._showSaveAlert = .init(initialValue: false)
         self._targetRecipe = .init(initialValue: recipe)
+        self._isNewRecipeBeingCreated = .init(initialValue: recipe == nil)
         
-        // Create the reflection object
+        // Create the reflection objects
         self._recipeReflection = StateObject(wrappedValue: RecipeReflection.createReflection(srcRecipe: recipe))
+        if let recipe = recipe {
+            self._originalRecipeReflection = .init(initialValue: RecipeReflection.createReflection(srcRecipe: recipe))
+        }
     }
     
     var body: some View {
@@ -53,7 +64,12 @@ struct RecipeEditor: View {
                     
                     ForEach(Array(zip(self.$recipeReflection.sections.indices, self.recipeReflection.sections)), id: \.0) { index, section in
                         RecipeSectionEditView(sectionIndex: index, section: section, recipeErrors: self.$validationErrors)
-                    }.id("SectionContainer")
+                    }
+                    .id("SectionContainer")
+                }
+                
+                Button("Reorder sections") {
+                    self.showSectionReorderSheet = true
                 }
                 
                 Button("Save \(String(describing: self.targetRecipe?.objectID))", action: {
@@ -96,6 +112,7 @@ struct RecipeEditor: View {
                 })
                 Button("Don't Save", role: .destructive, action: {
                     logger.debug("Click: Recipe editor closed without saving.")
+                    self.revertChanges()
                     self.presentation.wrappedValue.dismiss()
                 })
             }
@@ -119,9 +136,11 @@ struct RecipeEditor: View {
             $0.type(.floater(verticalPadding: 10))
                 .position(.bottom)
                 .autohideIn(2)
-        }
+        }.sheet(isPresented: self.$showSectionReorderSheet, content: self.SectionReorderSheet)
     }
 
+    // MARK: RecipeHeaderInfo
+    
     @ViewBuilder
     func RecipeHeaderInfo() -> some View {
         Group {
@@ -166,6 +185,8 @@ struct RecipeEditor: View {
         }
     }
     
+    // MARK: IngredientsSection
+    
     @ViewBuilder
     func IngredientsSection() -> some View {
         let ingredientErrors = RecipeFunctions.getIngredientErrorMap(errors: self.validationErrors)
@@ -178,7 +199,7 @@ struct RecipeEditor: View {
                             .fixedSize(horizontal: true, vertical: false)
                         Divider()
                         TextField("ingredient", text: ingredient.name)
-                            .border(.blue)
+//                            .border(.blue)
                     }
                     if let errorText = ingredientErrors[index] {
                         Text(errorText)
@@ -209,6 +230,59 @@ struct RecipeEditor: View {
         }
     }
     
+    // MARK: SectionReorderSheet
+    
+    @ViewBuilder
+    func SectionReorderSheet() -> some View {
+        NavigationView {
+            VStack(alignment: .leading) {
+                List {
+                    Section {
+                        ForEach(self.recipeReflection.sections, id: \.stableId) { section in
+                            Text(section.title)
+                        }
+                        .onMove(perform: self.moveSection)
+                        .onDelete(perform: { indexSet in
+                            // Store the index set and confirm if the section should really be deleted
+                            self.sectionsToDelete = indexSet
+                            self.showSectionDeleteConfirm = true
+                        })
+                        .environment(\.editMode, .constant(EditMode.active))
+                        .id("SectionContainer")
+                    } header: {
+                        Text("Drag and drop to re-order sections")
+                            .textCase(nil) // Otherwise the title will be all capss
+                    }
+                }
+            }
+            .confirmationDialog(
+                Text("Are you sure?"),
+                isPresented: self.$showSectionDeleteConfirm,
+                actions: {
+                    Button("Delete", role: .destructive) {
+                        withAnimation {
+                            if let sectionToDelete = self.sectionsToDelete {
+                                self.deleteSection(offsets: sectionToDelete)
+                                self.sectionsToDelete = nil
+                            }
+                        }
+                    }
+                    Button("Cancel", role: .cancel) {
+                        self.sectionsToDelete = nil
+                    }
+                }
+            )
+            .navigationBarItems(trailing:
+                Button("Done", action: {
+                    self.showSectionReorderSheet = false
+                })
+            )
+            .navigationBarTitle("Edit Sections", displayMode: .inline)
+        }
+    }
+    
+    // MARK: Editor helper functions
+    
     func addIngredient() {
         self.recipeReflection.ingredients.append(RecipeReflection.IngredientReflection())
         self.revalidate()
@@ -228,6 +302,24 @@ struct RecipeEditor: View {
                 }
             }
             self.recipeReflection.ingredients = newIngredients
+            self.revalidate()
+        }
+    }
+    
+    func moveSection(fromOffsets: IndexSet, toOffset: Int) {
+        self.recipeReflection.sections.move(fromOffsets: fromOffsets, toOffset: toOffset)
+        self.revalidate()
+    }
+    
+    func deleteSection(offsets: IndexSet) {
+        withAnimation {
+            var newSections: [RecipeReflection.SectionReflection] = []
+            for (index, section) in zip(self.recipeReflection.sections.indices, self.recipeReflection.sections) {
+                if !offsets.contains(index) {
+                    newSections.append(section)
+                }
+            }
+            self.recipeReflection.sections = newSections
             self.revalidate()
         }
     }
@@ -277,7 +369,55 @@ struct RecipeEditor: View {
             self.logger.error("Recipe's SaveStatus: \(String(describing: result))")
         }
     }
+    
+    func revertChanges() {
+        self.logger.info("Reverting recipe changes")
+        self.categoryIsFocused = false // otherwise a crash happens.... (╯°□°)╯︵ ┻━┻
+        
+        // If this is a new recipe, then delete the object and move on with life
+        if self.isNewRecipeBeingCreated {
+            if let targetRecipe = self.targetRecipe {
+                self.viewContext.delete(targetRecipe)
+            }
+            return
+        }
+        
+        // Otherwise, revert the changes using the old reflection
+        guard let originalRecipe = self.originalRecipeReflection else { return }
+        guard let targetRecipe = self.targetRecipe else { return }
+        
+        // Try to save
+        let result: SaveStatus = RecipeFunctions.mergeAndInsertInto(
+            vc: self.viewContext,
+            record: targetRecipe,
+            reflection: originalRecipe,
+            skipValidation: true
+        )
+        
+        // Handle the result
+        switch result {
+        case .success:
+            // Dismiss the view if it was a-okay
+            self.presentation.wrappedValue.dismiss()
+            self.validationErrors = []
+            
+        case .validationFailed(let errors):
+            // Show validation errors
+            self.logger.debug(String(describing: errors))
+            // Inform user that an error occurred
+            self.validationErrors = errors
+            self.showFixValidationErrors = true
+            
+        case .saveFailed:
+            // Inform user that an error occurred
+            self.showUnknownSaveError = true
+            self.logger.error("Unknown error occurred while saving recipe.")
+            self.logger.error("Recipe's SaveStatus: \(String(describing: result))")
+        }
+    }
 }
+
+// MARK: RecipeSectionEditView
 
 struct RecipeSectionEditView: View {
     @Environment(\.managedObjectContext) private var viewContext

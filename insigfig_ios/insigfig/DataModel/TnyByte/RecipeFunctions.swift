@@ -27,12 +27,13 @@ class RecipeFunctions {
     static func mergeAndInsertInto(
         vc: NSManagedObjectContext,
         record: Recipe,
-        reflection: RecipeReflection
+        reflection: RecipeReflection,
+        skipValidation: Bool = false
     ) -> SaveStatus {
         // Validate the recipe object first
         let validationErrors = Self.mergeAndValidate(vc: vc, record: record, reflection: reflection)
 
-        if validationErrors.count == 0 {
+        if !skipValidation, validationErrors.count == 0 {
             self.logger.debug("Recipe edits passed validation")
         } else {
             self.logger.error("Recipe edits failed validation. Data: \(record)")
@@ -230,10 +231,12 @@ class RecipeReflection: ObservableObject {
     public class SectionReflection: ObservableObject {
         @Published public var title: String
         @Published public var steps: [StepReflection]
+        public let stableId: String
 
         init(coreDataSection: RecipeSection? = nil) {
             self.title = coreDataSection?.title ?? ""
             self.steps = (coreDataSection?.steps?.array as? [RecipeStep] ?? []).map { StepReflection(instruction: $0.instruction ?? "") }
+            self.stableId = UUID().uuidString
         }
     }
 

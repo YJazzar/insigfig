@@ -10,6 +10,7 @@ import Foundation
 
 class LoggerFactory {
     private static let persistenceContext = PersistenceController.shared.container.viewContext
+//    private static let persistenceContext = PersistenceController.preview.container.viewContext
     private let source: String
 
     init(_ source: String) {
