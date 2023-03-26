@@ -34,7 +34,7 @@ struct RecipeEditor: View {
     @State private var showSaveAlert: Bool
     @State private var showUnknownSaveError: Bool = false
     @State private var showFixValidationErrors: Bool = false
-    @State private var validationErrors: [RecipeValidationError] = []
+    @State private var validationErrors: RecipeValidationError = .init()
     
     // State related to section deletion
     @State private var showSectionReorderSheet: Bool = false
@@ -58,8 +58,6 @@ struct RecipeEditor: View {
         if let recipe = recipe {
             self._originalRecipeReflection = .init(initialValue: RecipeReflection.createReflection(srcRecipe: recipe))
         }
-        
-        self.targetRecipe = self.targetRecipe ?? Recipe(context: self.viewContext)
     }
     
     var body: some View {
@@ -99,6 +97,11 @@ struct RecipeEditor: View {
                 
                 List {
                     self.IngredientsSection()
+                    
+                    if let sectionErrors = self.validationErrors.sectionErrors[nil]?.joined(separator: ", ") {
+                        Text(sectionErrors)
+                            .foregroundColor(.red)
+                    }
                     
                     ForEach(Array(zip(self.$recipeReflection.sections.indices, self.recipeReflection.sections)), id: \.0) { index, section in
                         RecipeSectionEditView(sectionIndex: index, section: section, recipeErrors: self.$validationErrors)
@@ -192,12 +195,7 @@ struct RecipeEditor: View {
         Group {
             // Add a text element for the name, and any errors that we should show
             TextField("Recipe name", text: self.$recipeReflection.title)
-            let nameErrors: String = self.validationErrors.compactMap { errType in
-                if case .name(let explanation) = errType {
-                    return explanation
-                }
-                return nil
-            }.joined(separator: ", ")
+            let nameErrors: String = self.validationErrors.titleError.joined(separator: ", ")
             if nameErrors != "" {
                 Text(nameErrors)
                     .foregroundColor(.red)
@@ -216,13 +214,7 @@ struct RecipeEditor: View {
             } footer: {
                 // Add any errors found
                 Group {
-                    let categoryErrors: String = self.validationErrors.compactMap { errType in
-                        if case .category(let explanation) = errType {
-                            return explanation
-                        }
-                        return nil
-                    }.joined(separator: ", ")
-                    if categoryErrors != "" {
+                    if let categoryErrors: String = self.validationErrors.categoryError.joined(separator: ", ") {
                         Text(categoryErrors)
                             .foregroundColor(.red)
                     }
@@ -235,7 +227,6 @@ struct RecipeEditor: View {
     
     @ViewBuilder
     func IngredientsSection() -> some View {
-        let ingredientErrors = RecipeFunctions.getIngredientErrorMap(errors: self.validationErrors)
         Section {
             let zippedIngredients = zip(self.$recipeReflection.ingredients.indices, self.$recipeReflection.ingredients)
             ForEach(Array(zippedIngredients), id: \.1.wrappedValue.stableId) { index, ingredient in
@@ -247,7 +238,7 @@ struct RecipeEditor: View {
                         TextField("ingredient", text: ingredient.name)
 //                            .border(.blue)
                     }
-                    if let errorText = ingredientErrors[index] {
+                    if let errorText = self.validationErrors.ingredientErrors[index]?.joined(separator: ", ") {
                         Text(errorText)
                             .foregroundColor(.red)
                     }
@@ -268,7 +259,7 @@ struct RecipeEditor: View {
             Text("Ingredients")
         } footer: {
             Group {
-                if let errorText = ingredientErrors[nil] {
+                if let errorText = self.validationErrors.ingredientErrors[nil]?.joined(separator: ", ") {
                     Text(errorText)
                         .foregroundColor(.red)
                 }
@@ -379,19 +370,9 @@ struct RecipeEditor: View {
         self.logger.info("Click: Recipe editor saved")
         self.categoryIsFocused = false // otherwise a crash happens.... (╯°□°)╯︵ ┻━┻
         
-        if let tr = self.targetRecipe {
-            print("not null")
-        } else {
-            print("nil")
-        }
-        
         // Default in a new recipe object if necessary, then save off the new entity reference to the view
         self.targetRecipe = self.targetRecipe ?? Recipe(context: self.viewContext)
-        if let tr = self.targetRecipe {
-            print("not null")
-        } else {
-            print("nil")
-        }
+      
         // Try to save
         let result: SaveStatus = RecipeFunctions.mergeAndInsertInto(
             vc: self.viewContext,
@@ -399,26 +380,7 @@ struct RecipeEditor: View {
             reflection: self.recipeReflection
         )
         
-        // Handle the result
-        switch result {
-        case .success:
-            // Dismiss the view if it was a-okay
-            self.presentation.wrappedValue.dismiss()
-            self.validationErrors = []
-            
-        case .validationFailed(let errors):
-            // Show validation errors
-            self.logger.debug(String(describing: errors))
-            // Inform user that an error occurred
-            self.validationErrors = errors
-            self.showFixValidationErrors = true
-            
-        case .saveFailed:
-            // Inform user that an error occurred
-            self.showUnknownSaveError = true
-            self.logger.error("Unknown error occurred while saving recipe.")
-            self.logger.error("Recipe's SaveStatus: \(String(describing: result))")
-        }
+        self.handleSaveStatus(saveStatus: result)
     }
     
     func revertChanges() {
@@ -438,19 +400,22 @@ struct RecipeEditor: View {
         guard let targetRecipe = self.targetRecipe else { return }
         
         // Try to save
-        let result: SaveStatus = RecipeFunctions.mergeAndInsertInto(
+        let result: SaveStatus = RecipeFunctions.revertToReflection(
             vc: self.viewContext,
             record: targetRecipe,
-            reflection: originalRecipe,
-            skipValidation: true
+            oldReflection: originalRecipe
         )
         
+        self.handleSaveStatus(saveStatus: result)
+    }
+    
+    func handleSaveStatus(saveStatus: SaveStatus) {
         // Handle the result
-        switch result {
+        switch saveStatus {
         case .success:
             // Dismiss the view if it was a-okay
             self.presentation.wrappedValue.dismiss()
-            self.validationErrors = []
+            self.validationErrors = RecipeValidationError()
             
         case .validationFailed(let errors):
             // Show validation errors
@@ -463,7 +428,7 @@ struct RecipeEditor: View {
             // Inform user that an error occurred
             self.showUnknownSaveError = true
             self.logger.error("Unknown error occurred while saving recipe.")
-            self.logger.error("Recipe's SaveStatus: \(String(describing: result))")
+            self.logger.error("Recipe's SaveStatus: \(String(describing: saveStatus))")
         }
     }
 }
@@ -475,10 +440,19 @@ struct RecipeSectionEditView: View {
     
     public var sectionIndex: Int
     @ObservedObject public var section: RecipeReflection.SectionReflection
-    @Binding public var recipeErrors: [RecipeValidationError]
+    @Binding public var recipeErrors: RecipeValidationError
    
+//    init(sectionIndex: Int, section: RecipeReflection.SectionReflection, recipeErrors: RecipeValidationError) {
+//        self.sectionIndex = sectionIndex
+//        self.section = section
+//        self.recipeErrors = recipeErrors
+//
+//        if sectionIndex == 0, section.title.isEmpty {
+//            section.title = "Instructions"
+//        }
+//    }
+    
     var body: some View {
-        let errorString = RecipeFunctions.getSectionError(errors: self.recipeErrors, forSection: self.sectionIndex)
         Section {
             List {
                 let zippedSteps = zip(self.section.steps, self.$section.steps)
@@ -494,8 +468,10 @@ struct RecipeSectionEditView: View {
         } header: {
             TextField("Title", text: self.$section.title)
         } footer: {
-            Text(errorString)
-                .foregroundColor(.red)
+            if let errorString = self.recipeErrors.sectionErrors[sectionIndex]?.joined(separator: ", ") {
+                Text(errorString)
+                    .foregroundColor(.red)
+            }
         }
     }
     

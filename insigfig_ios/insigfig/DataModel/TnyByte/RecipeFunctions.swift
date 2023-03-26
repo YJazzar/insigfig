@@ -12,21 +12,44 @@ import UIKit
 class RecipeFunctions {
     private static let logger = LoggerFactory("RecipeFunctions")
 
-    // MARK: Record saving/updating functions
+    // MARK: Record saving/reverting functions
+
+    static func revertToReflection(
+        vc: NSManagedObjectContext,
+        record: Recipe,
+        oldReflection: RecipeReflection
+    ) -> SaveStatus {
+        let record = oldReflection.insertReflectionInto(object: record)
+
+        do {
+            try vc.save()
+            Self.logger.debug("Recipe data saved: \(record)")
+            return .success
+
+        } catch {
+            Self.logger.error("Could not save the recipe being edited.")
+            _ = InSigError(
+                title: "Failed to save in RecipeEditor",
+                msg: "A recipe was being edited, but the changes were not saved properly.",
+                inner_err: String(describing: error.localizedDescription)
+            )
+            return .saveFailed(error)
+        }
+    }
 
     static func mergeAndInsertInto(
         vc: NSManagedObjectContext,
         record: Recipe,
-        reflection: RecipeReflection,
-        skipValidation: Bool = false
+        reflection: RecipeReflection
     ) -> SaveStatus {
         // Validate the recipe object first
         let validationErrors = RecipeFunctions.validateRecipe(reflection: reflection)
 
-        if !skipValidation, validationErrors.count == 0 {
+        if !validationErrors.hasErrors {
             self.logger.debug("Recipe edits passed validation")
         } else {
             self.logger.error("Recipe edits failed validation. Data: \(record)")
+            self.logger.error("Validation errors: \(validationErrors)")
             _ = InSigError(
                 title: "Validation errors were found while saving edits made in RecipeEditor",
                 msg: "A recipe was being edited, but the changes were not saved properly. \n\n Recipe data: \(record)",
@@ -46,7 +69,9 @@ class RecipeFunctions {
                 msg: "A CategoryDef record somehow had the wrong (or no) viewContext set. This is not expected when saving in RecipeEditor",
                 inner_err: String(describing: self)
             )
-            return .validationFailed([.name("No context set for category record")])
+            let error = RecipeValidationError()
+            error.categoryError.append("No context set for category record")
+            return .validationFailed(error)
         }
         if record.managedObjectContext != vc {
             self.logger.error("A Recipe record somehow had the wrong (or no) viewContext set.")
@@ -55,7 +80,9 @@ class RecipeFunctions {
                 msg: "A Recipe record somehow had the wrong (or no) viewContext set. This is not expected when saving in RecipeEditor",
                 inner_err: String(describing: self)
             )
-            return .validationFailed([.name("No context set for recipe record")])
+            let error = RecipeValidationError()
+            error.titleError.append("No context set for recipe record")
+            return .validationFailed(error)
         }
 
         // Now save it if needed
@@ -77,86 +104,40 @@ class RecipeFunctions {
 
     // MARK: Validation functions
 
-    static func validateRecipe(reflection: RecipeReflection) -> [RecipeValidationError] {
-        var errors: [RecipeValidationError] = []
+    static func validateRecipe(reflection: RecipeReflection) -> RecipeValidationError {
+        let errors: RecipeValidationError = .init()
 
         // Make sure there are some ingredients
         if reflection.ingredients.isEmpty {
-            errors.append(.ingredient(nil, "At least one ingredient should be added"))
+            errors.appendIngredient(index: nil, message: "At least one ingredient should be added")
         }
         for (index, ingredient) in zip(reflection.ingredients.indices, reflection.ingredients) {
             // Make sure both an amount AND a name is populated
             if String.isNullOrEmpty(ingredient.name) {
-                errors.append(.ingredient(index, "Name is empty"))
+                errors.appendIngredient(index: index, message: "Name is empty")
             }
             if String.isNullOrEmpty(ingredient.amount) {
-                errors.append(.ingredient(index, "Amount is empty"))
+                errors.appendIngredient(index: index, message: "Amount is empty")
             }
         }
 
         if reflection.sections.isEmpty {
-            errors.append(.section(nil, "At least one section should be added"))
+            errors.appendSection(index: nil, message: "At least one section should be added")
         }
         // Make sure there is at least one section
         for (index, section) in zip(reflection.sections.indices, reflection.sections) {
             // Make sure both an amount AND a name is populated
             // We can assume none of the steps are null because the sections were normalized0
             if section.steps.isEmpty {
-                errors.append(.section(index, "Must contain at least one step"))
+                errors.appendSection(index: index, message: "Must contain at least one step")
             }
         }
 
-//        if reflection.category == nil {
-//            errors.append(.category("Must choose a category"))
-//        }
+        if reflection.category == nil {
+            errors.categoryError.append("Must choose a category")
+        }
 
         return errors
-    }
-
-    // MARK: Helper functions
-
-    /// Given the validation errors (created by the validateRecipe function),
-    /// this function will retrieve all the Ingredient related errors in a nice map.
-    /// For any general errors relating to ingredients (ie. the error isn't due to a specific ingredient row), the
-    /// key to that error will be nil and can be accessed by: `let ingredientSectionError = returnedMap[nil]`
-    static func getIngredientErrorMap(errors: [RecipeValidationError]) -> [Int?: String] {
-        var ingredientErrorMap: [Int?: String] = [:]
-        for errorType in errors {
-            if case .ingredient(let index, let errorString) = errorType {
-                if let index {
-                    ingredientErrorMap[index] = Self.appendStrings(ingredientErrorMap[index], errorString)
-                } else {
-                    ingredientErrorMap[nil] = Self.appendStrings(ingredientErrorMap[nil], errorString)
-                }
-            }
-        }
-
-        return ingredientErrorMap
-    }
-
-    static func getSectionError(errors: [RecipeValidationError], forSection sectionIndex: Int) -> String {
-        var errorTexts: [String] = []
-        for errorType in errors {
-            if case .section(let index, let errorString) = errorType {
-                if let index, index == sectionIndex {
-                    errorTexts.append(errorString)
-                }
-            }
-        }
-
-        return errorTexts.joined(separator: ", ")
-    }
-
-    static func appendStrings(_ one: String?, _ two: String?) -> String {
-        // Append any other errors that related
-        var joinedString: [String] = []
-        if let one {
-            joinedString.append(one)
-        }
-        if let two {
-            joinedString.append(two)
-        }
-        return joinedString.joined(separator: ", ")
     }
 
     static func normalizeRecipeSections(sections: [RecipeSection]) -> [RecipeSection] {
@@ -170,20 +151,48 @@ class RecipeFunctions {
     // MARK: Private helper functions
 }
 
-enum RecipeValidationError {
-    case name(String)
-    case category(String)
+class RecipeValidationError {
+    /// String to show if the title has something wrong with it
+    public var titleError: [String] = []
+
+    /// String to show if there's something wrong with the category
+    public var categoryError: [String] = []
 
     /// Ingredient = object where error was found, nil if it's a general error
-    case ingredient(Int?, String)
+    public var ingredientErrors: [Int?: [String]] = [:]
 
     /// Int = index of section where error was found, nil if it's a general error
-    case section(Int?, String)
+    public var sectionErrors: [Int?: [String]] = [:]
+
+    /// Computed value for determining if the object has any outstanding validation errors
+    public var hasErrors: Bool {
+        if !self.titleError.isEmpty { return true }
+        if !self.categoryError.isEmpty { return true }
+        if !self.ingredientErrors.isEmpty { return true }
+        if !self.sectionErrors.isEmpty { return true }
+        return false
+    }
+
+    public func appendIngredient(index: Int?, message: String) {
+        if self.ingredientErrors[index] == nil {
+            self.ingredientErrors[index] = []
+        }
+
+        self.ingredientErrors[index]?.append(message)
+    }
+
+    public func appendSection(index: Int?, message: String) {
+        if self.sectionErrors[index] == nil {
+            self.sectionErrors[index] = []
+        }
+
+        self.sectionErrors[index]?.append(message)
+    }
 }
 
 enum SaveStatus {
     case success
-    case validationFailed([RecipeValidationError])
+    case validationFailed(RecipeValidationError)
     case saveFailed(Error)
 }
 
