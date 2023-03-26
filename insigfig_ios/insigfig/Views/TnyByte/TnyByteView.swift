@@ -13,7 +13,7 @@ struct TnyByteView: View {
     private var log = LoggerFactory("TnyByteView")
 
     @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Recipe.category, ascending: false)]
+        sortDescriptors: [NSSortDescriptor(keyPath: \Recipe.category?.name, ascending: false)]
     )
     var recipes: FetchedResults<Recipe>
 

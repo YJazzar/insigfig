@@ -14,16 +14,6 @@ class RecipeFunctions {
 
     // MARK: Record saving/updating functions
 
-    static func mergeAndValidate(
-        vc: NSManagedObjectContext,
-        record: Recipe,
-        reflection: RecipeReflection
-    ) -> [RecipeValidationError] {
-        let record = reflection.insertReflectionInto(object: record)
-        record.editTimeStamp = Date.now
-        return Self.validateRecipe(record: record)
-    }
-
     static func mergeAndInsertInto(
         vc: NSManagedObjectContext,
         record: Recipe,
@@ -31,7 +21,22 @@ class RecipeFunctions {
         skipValidation: Bool = false
     ) -> SaveStatus {
         // Validate the recipe object first
-        let validationErrors = Self.mergeAndValidate(vc: vc, record: record, reflection: reflection)
+        let validationErrors = RecipeFunctions.validateRecipe(reflection: reflection)
+
+        if !skipValidation, validationErrors.count == 0 {
+            self.logger.debug("Recipe edits passed validation")
+        } else {
+            self.logger.error("Recipe edits failed validation. Data: \(record)")
+            _ = InSigError(
+                title: "Validation errors were found while saving edits made in RecipeEditor",
+                msg: "A recipe was being edited, but the changes were not saved properly. \n\n Recipe data: \(record)",
+                inner_err: String(describing: validationErrors)
+            )
+            return .validationFailed(validationErrors)
+        }
+
+        let record = reflection.insertReflectionInto(object: record)
+        record.editTimeStamp = Date.now
 
         // Make sure the correct context is set
         if record.category?.managedObjectContext != vc {
@@ -53,18 +58,6 @@ class RecipeFunctions {
             return .validationFailed([.name("No context set for recipe record")])
         }
 
-        if !skipValidation, validationErrors.count == 0 {
-            self.logger.debug("Recipe edits passed validation")
-        } else {
-            self.logger.error("Recipe edits failed validation. Data: \(record)")
-            _ = InSigError(
-                title: "Validation errors were found while saving edits made in RecipeEditor",
-                msg: "A recipe was being edited, but the changes were not saved properly. \n\n Recipe data: \(record)",
-                inner_err: String(describing: validationErrors)
-            )
-            return .validationFailed(validationErrors)
-        }
-
         // Now save it if needed
         do {
             try vc.save()
@@ -84,43 +77,38 @@ class RecipeFunctions {
 
     // MARK: Validation functions
 
-    static func validateRecipe(record: Recipe) -> [RecipeValidationError] {
+    static func validateRecipe(reflection: RecipeReflection) -> [RecipeValidationError] {
         var errors: [RecipeValidationError] = []
 
-        // Make sure there's an ingredient object defined
-        if let allIngredients = record.ingredients?.array as? [Ingredient] {
-            // Make sure both an amount AND a name is populated
-            allIngredients.enumerated().forEach { index, ingredient in
-                if String.isNullOrEmpty(ingredient.name) {
-                    errors.append(.ingredient(index, "Name is empty"))
-                }
-                if String.isNullOrEmpty(ingredient.amount) {
-                    errors.append(.ingredient(index, "Amount is empty"))
-                }
-            }
-
-        } else {
+        // Make sure there are some ingredients
+        if reflection.ingredients.isEmpty {
             errors.append(.ingredient(nil, "At least one ingredient should be added"))
         }
-
-        // Make sure there is at least one section
-        if let allSections = record.sections?.array as? [RecipeSection] {
-            let allSections = Self.normalizeRecipeSections(sections: allSections)
-
-            // Make sure there is at least one step (for each section)
-            allSections.enumerated().forEach { index, section in
-                // We can assume none of the steps are null because the sections were normalized0
-                if section.steps?.count ?? 0 <= 0 {
-                    errors.append(.section(index, "Must contain at least one step"))
-                }
+        for (index, ingredient) in zip(reflection.ingredients.indices, reflection.ingredients) {
+            // Make sure both an amount AND a name is populated
+            if String.isNullOrEmpty(ingredient.name) {
+                errors.append(.ingredient(index, "Name is empty"))
             }
-        } else {
+            if String.isNullOrEmpty(ingredient.amount) {
+                errors.append(.ingredient(index, "Amount is empty"))
+            }
+        }
+
+        if reflection.sections.isEmpty {
             errors.append(.section(nil, "At least one section should be added"))
         }
-
-        if record.category == nil {
-            errors.append(.category("Must choose a category"))
+        // Make sure there is at least one section
+        for (index, section) in zip(reflection.sections.indices, reflection.sections) {
+            // Make sure both an amount AND a name is populated
+            // We can assume none of the steps are null because the sections were normalized0
+            if section.steps.isEmpty {
+                errors.append(.section(index, "Must contain at least one step"))
+            }
         }
+
+//        if reflection.category == nil {
+//            errors.append(.category("Must choose a category"))
+//        }
 
         return errors
     }

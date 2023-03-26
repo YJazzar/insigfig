@@ -121,6 +121,7 @@ struct RecipeEditor: View {
                     })
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationBarBackButtonHidden(true)
             .navigationTitle("Edit recipe")
             .toolbar {
@@ -371,11 +372,7 @@ struct RecipeEditor: View {
     
     /// This function is used to update the view's validation errors whenever it is deemed necessary
     func revalidate() {
-        self.validationErrors = RecipeFunctions.mergeAndValidate(
-            vc: self.viewContext,
-            record: self.targetRecipe ?? Recipe(context: self.viewContext),
-            reflection: self.recipeReflection
-        )
+        self.validationErrors = RecipeFunctions.validateRecipe(reflection: self.recipeReflection)
     }
     
     func saveRecipe() {
