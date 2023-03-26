@@ -33,6 +33,26 @@ class RecipeFunctions {
         // Validate the recipe object first
         let validationErrors = Self.mergeAndValidate(vc: vc, record: record, reflection: reflection)
 
+        // Make sure the correct context is set
+        if record.category?.managedObjectContext != vc {
+            self.logger.error("A CategoryDef record somehow had the wrong (or no) viewContext set.")
+            _ = InSigError(
+                title: "Failed to save in RecipeEditor",
+                msg: "A CategoryDef record somehow had the wrong (or no) viewContext set. This is not expected when saving in RecipeEditor",
+                inner_err: String(describing: self)
+            )
+            return .validationFailed([.name("No context set for category record")])
+        }
+        if record.managedObjectContext != vc {
+            self.logger.error("A Recipe record somehow had the wrong (or no) viewContext set.")
+            _ = InSigError(
+                title: "Failed to save in RecipeEditor",
+                msg: "A Recipe record somehow had the wrong (or no) viewContext set. This is not expected when saving in RecipeEditor",
+                inner_err: String(describing: self)
+            )
+            return .validationFailed([.name("No context set for recipe record")])
+        }
+
         if !skipValidation, validationErrors.count == 0 {
             self.logger.debug("Recipe edits passed validation")
         } else {

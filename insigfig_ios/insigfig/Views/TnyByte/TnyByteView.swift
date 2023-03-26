@@ -12,7 +12,9 @@ struct TnyByteView: View {
     @Environment(\.managedObjectContext) private var viewContext
     private var log = LoggerFactory("TnyByteView")
 
-    @FetchRequest(sortDescriptors: [NSSortDescriptor(keyPath: \Recipe.editTimeStamp, ascending: false)])
+    @FetchRequest(
+        sortDescriptors: [NSSortDescriptor(keyPath: \Recipe.category, ascending: false)]
+    )
     var recipes: FetchedResults<Recipe>
 
     var body: some View {
@@ -22,8 +24,8 @@ struct TnyByteView: View {
                     List {
                         ForEach(self.recipes, id: \.self) { recipe in
                             NavigationLink {
-                                RecipeEditor(recipe: recipe)
-//                                RecipeView(recipe: recipe)
+//                                RecipeEditor(recipe: recipe)
+                                RecipeView(recipe: recipe)
                             } label: {
                                 Text(recipe.title ?? "-")
                             }
@@ -33,7 +35,7 @@ struct TnyByteView: View {
                 }.toolbar {
                     ToolbarItem {
                         NavigationLink {
-                            RecipeEditor(recipe: Recipe(entity: Recipe.entity(), insertInto: .none))
+                            RecipeEditor(recipe: nil)
                         } label: {
                             Image(systemName: "plus")
                             Text("New")

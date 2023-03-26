@@ -44,4 +44,8 @@
         <attribute name="instruction" optional="YES" attributeType="String" defaultValueString=""/>
         <relationship name="recipePart" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeSection" inverseName="steps" inverseEntity="RecipeSection"/>
     </entity>
+    <entity name="TnyByteAsset" representedClassName="TnyByteAsset" syncable="YES" codeGenerationType="class">
+        <attribute name="filepath" optional="YES" attributeType="URI"/>
+        <attribute name="rawType" attributeType="String" customClassName="TnyByteAssetType"/>
+    </entity>
 </model>

@@ -5,12 +5,13 @@
 //  Created by Yousuf Jazzar on 2/12/23.
 //
 
+import PhotosUI
 import PopupView
 import SwiftUI
 
-func convertState<T>(val: T?, defaultVal: T) -> State<T> {
-    return State<T>(initialValue: val ?? defaultVal)
-}
+// func convertState<T>(val: T?, defaultVal: T) -> State<T> {
+//    return State<T>(initialValue: val ?? defaultVal)
+// }
 
 struct RecipeEditor: View {
     @Environment(\.managedObjectContext) private var viewContext
@@ -26,16 +27,24 @@ struct RecipeEditor: View {
     @State private var originalRecipeReflection: RecipeReflection?
     @State private var isNewRecipeBeingCreated: Bool
     
-    /// Recipe input  fields
+    /// The reflection object that stores all changes
     @StateObject private var recipeReflection: RecipeReflection
     
+    // State related to validation state and error popups
     @State private var showSaveAlert: Bool
     @State private var showUnknownSaveError: Bool = false
     @State private var showFixValidationErrors: Bool = false
     @State private var validationErrors: [RecipeValidationError] = []
+    
+    // State related to section deletion
     @State private var showSectionReorderSheet: Bool = false
     @State private var sectionsToDelete: IndexSet? = nil
     @State private var showSectionDeleteConfirm: Bool = false
+    
+    // State related to photo picker things
+    @State private var avatarItem: PhotosPickerItem?
+    @State private var avatarImage: Image?
+    @State private var showPhotosPicker: Bool = false
     
     @FocusState private var categoryIsFocused
     
@@ -49,6 +58,8 @@ struct RecipeEditor: View {
         if let recipe = recipe {
             self._originalRecipeReflection = .init(initialValue: RecipeReflection.createReflection(srcRecipe: recipe))
         }
+        
+        self.targetRecipe = self.targetRecipe ?? Recipe(context: self.viewContext)
     }
     
     var body: some View {
@@ -58,6 +69,33 @@ struct RecipeEditor: View {
         GeometryReader { _ in
             Form {
                 self.RecipeHeaderInfo()
+//
+//                Button("Add media") {
+//                    self.showPhotosPicker = true
+//                }
+//
+//                if self.showPhotosPicker {
+                PhotosPicker("Select avatar", selection: $avatarItem, matching: .images)
+                    .onChange(of: avatarItem) { _ in
+                        
+                        Task {
+                            if let data = try? await avatarItem?.loadTransferable(type: Data.self) {
+                                if let uiImage = UIImage(data: data) {
+                                    avatarImage = Image(uiImage: uiImage)
+                                    return
+                                }
+                            }
+
+                            print("Failed")
+                        }
+                    }
+                
+                if let avatarImage {
+                    avatarImage
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 300, height: 300)
+                }
                 
                 List {
                     self.IngredientsSection()
@@ -68,13 +106,20 @@ struct RecipeEditor: View {
                     .id("SectionContainer")
                 }
                 
-                Button("Reorder sections") {
-                    self.showSectionReorderSheet = true
+                Section {
+                    Button("Add Section") {
+                        self.recipeReflection.sections.append(RecipeReflection.SectionReflection())
+                    }
+                    
+                    Button("Reorder sections") {
+                        self.showSectionReorderSheet = true
+                    }
                 }
-                
-                Button("Save \(String(describing: self.targetRecipe?.objectID))", action: {
-                    self.saveRecipe()
-                })
+                Section {
+                    Button("Save \(String(describing: self.targetRecipe?.objectID))", action: {
+                        self.saveRecipe()
+                    })
+                }
             }
             .navigationBarBackButtonHidden(true)
             .navigationTitle("Edit recipe")
@@ -337,14 +382,23 @@ struct RecipeEditor: View {
         self.logger.info("Click: Recipe editor saved")
         self.categoryIsFocused = false // otherwise a crash happens.... (╯°□°)╯︵ ┻━┻
         
-        // Default in a new recipe object if necessary, then save off the new entity reference to the view
-        let targetRecipe = self.targetRecipe ?? Recipe(context: self.viewContext)
-        self.targetRecipe = targetRecipe
+        if let tr = self.targetRecipe {
+            print("not null")
+        } else {
+            print("nil")
+        }
         
+        // Default in a new recipe object if necessary, then save off the new entity reference to the view
+        self.targetRecipe = self.targetRecipe ?? Recipe(context: self.viewContext)
+        if let tr = self.targetRecipe {
+            print("not null")
+        } else {
+            print("nil")
+        }
         // Try to save
         let result: SaveStatus = RecipeFunctions.mergeAndInsertInto(
             vc: self.viewContext,
-            record: targetRecipe,
+            record: self.targetRecipe!,
             reflection: self.recipeReflection
         )
         

@@ -43,6 +43,9 @@
 		3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B77976929441BFD00269B16 /* PhotoActions.swift */; };
 		3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B94505A29994E510019A9AA /* RecipeEditor.swift */; };
 		3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */; };
+		3BA94C1329D00A45005C9AE9 /* TnyByteAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */; };
+		3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */; };
+		3BA94C1729D0AAFC005C9AE9 /* ImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1629D0AAFC005C9AE9 /* ImagePicker.swift */; };
 		3BAEFB8D292700D20047CBD2 /* insigfigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */; };
 		3BAEFB8F292700D20047CBD2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8E292700D20047CBD2 /* ContentView.swift */; };
 		3BAEFB91292700D30047CBD2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB90292700D30047CBD2 /* Assets.xcassets */; };
@@ -110,6 +113,9 @@
 		3B77976929441BFD00269B16 /* PhotoActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoActions.swift; sourceTree = "<group>"; };
 		3B94505A29994E510019A9AA /* RecipeEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeEditor.swift; sourceTree = "<group>"; };
 		3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeFunctions.swift; sourceTree = "<group>"; };
+		3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteAsset.swift; sourceTree = "<group>"; };
+		3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoUtils.swift; sourceTree = "<group>"; };
+		3BA94C1629D0AAFC005C9AE9 /* ImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImagePicker.swift; sourceTree = "<group>"; };
 		3BAEFB89292700D20047CBD2 /* insigfig.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = insigfig.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = insigfigApp.swift; sourceTree = "<group>"; };
 		3BAEFB8E292700D20047CBD2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -157,6 +163,7 @@
 				3B26B459297355B50000EBC7 /* TnyByteView.swift */,
 				3B26B45E29735DFB0000EBC7 /* RecipeView.swift */,
 				3B94505A29994E510019A9AA /* RecipeEditor.swift */,
+				3BA94C1629D0AAFC005C9AE9 /* ImagePicker.swift */,
 			);
 			path = TnyByte;
 			sourceTree = "<group>";
@@ -167,6 +174,7 @@
 				3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */,
 				3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */,
 				3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */,
+				3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */,
 			);
 			path = TnyByte;
 			sourceTree = "<group>";
@@ -251,6 +259,7 @@
 				3B77975F2941BBCB00269B16 /* TaskRunner.swift */,
 				3B7797672944006300269B16 /* ViewExtensions.swift */,
 				3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */,
+				3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -467,6 +476,7 @@
 				3B2F8DD6296BC0FB00BE7336 /* InSigSuccess.swift in Sources */,
 				3BAEFB96292700D30047CBD2 /* Persistence.swift in Sources */,
 				3B7797642942CA3400269B16 /* DetailedImageView.swift in Sources */,
+				3BA94C1329D00A45005C9AE9 /* TnyByteAsset.swift in Sources */,
 				3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */,
 				3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */,
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
@@ -484,6 +494,7 @@
 				3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */,
 				3B2F8DD8296BC11000BE7336 /* InSigResult.swift in Sources */,
 				3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */,
+				3BA94C1729D0AAFC005C9AE9 /* ImagePicker.swift in Sources */,
 				3B5D46AD2930267F0012B3C8 /* HomeView.swift in Sources */,
 				3B7797622941C69700269B16 /* GalleryCell.swift in Sources */,
 				3B2F8DD1296B3B4700BE7336 /* InSigErrorDetailedView.swift in Sources */,
@@ -494,6 +505,7 @@
 				3B5D46AF293028430012B3C8 /* Server.swift in Sources */,
 				3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */,
 				3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */,
+				3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */,
 				3B2F8DD4296BC0E300BE7336 /* InSigError.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -651,6 +663,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = insigfig/insigfig.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"insigfig/Preview Content\"";
@@ -672,6 +685,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = tnymnt.insigfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -684,6 +698,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = insigfig/insigfig.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"insigfig/Preview Content\"";
@@ -705,6 +720,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = tnymnt.insigfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
