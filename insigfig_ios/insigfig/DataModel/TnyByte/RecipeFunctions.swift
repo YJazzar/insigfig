@@ -18,7 +18,7 @@ class RecipeFunctions {
         vc: NSManagedObjectContext,
         record: Recipe,
         oldReflection: RecipeReflection
-    ) -> SaveStatus {
+    ) -> RecipeSaveStatus {
         let record = oldReflection.insertReflectionInto(object: record)
 
         do {
@@ -41,7 +41,7 @@ class RecipeFunctions {
         vc: NSManagedObjectContext,
         record: Recipe,
         reflection: RecipeReflection
-    ) -> SaveStatus {
+    ) -> RecipeSaveStatus {
         // Validate the recipe object first
         let validationErrors = RecipeFunctions.validateRecipe(reflection: reflection)
 
@@ -190,7 +190,7 @@ class RecipeValidationError {
     }
 }
 
-enum SaveStatus {
+enum RecipeSaveStatus {
     case success
     case validationFailed(RecipeValidationError)
     case saveFailed(Error)

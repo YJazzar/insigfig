@@ -65,8 +65,8 @@ class GalleryViewController: UIViewController {
         // Figure out the size of all images:
         let side = (UIScreen.main.bounds.size.width / 3) - 1.75
         self.imgCellSize = CGSize(width: side, height: side)
-        self.imgResToLoad = CGSize(width: side * 2, height: side * 2)
-//        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
+//        self.imgResToLoad = CGSize(width: side * 2, height: side * 2)
+        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
         self.imgLoadOptions = self.getImageDataRequestOptions(.opportunistic)
     }
 
@@ -83,7 +83,7 @@ class GalleryViewController: UIViewController {
     private func getImageDataRequestOptions(_ quality: PHImageRequestOptionsDeliveryMode) -> PHImageRequestOptions {
         let requestOptions = PHImageRequestOptions()
         requestOptions.isSynchronous = false
-        requestOptions.deliveryMode = .highQualityFormat
+        requestOptions.deliveryMode = .opportunistic
         return requestOptions
     }
 }

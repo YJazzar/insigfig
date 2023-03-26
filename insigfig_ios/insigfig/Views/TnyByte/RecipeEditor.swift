@@ -45,6 +45,7 @@ struct RecipeEditor: View {
     @State private var avatarItem: PhotosPickerItem?
     @State private var avatarImage: Image?
     @State private var showPhotosPicker: Bool = false
+    @State private var photoURL: URL?
     
     @FocusState private var categoryIsFocused
     
@@ -73,20 +74,27 @@ struct RecipeEditor: View {
 //                }
 //
 //                if self.showPhotosPicker {
-                PhotosPicker("Select avatar", selection: $avatarItem, matching: .images)
-                    .onChange(of: avatarItem) { _ in
-                        
-                        Task {
-                            if let data = try? await avatarItem?.loadTransferable(type: Data.self) {
-                                if let uiImage = UIImage(data: data) {
-                                    avatarImage = Image(uiImage: uiImage)
-                                    return
-                                }
-                            }
-
-                            print("Failed")
+                PhotosPicker(selection: $avatarItem, matching: .images, photoLibrary: .shared()) {
+                    Text("Select image (remember to rename avatar + cleanup)")
+                }
+                .onChange(of: avatarItem) { newItem in
+                    if let newItem, let localID = newItem.itemIdentifier {
+                        let result = PHAsset.fetchAssets(withLocalIdentifiers: [localID], options: nil)
+                        if let asset = result.firstObject {
+                            print("Got " + asset.debugDescription)
                         }
                     }
+//                        Task {
+//                            if let data = try? await avatarItem?.loadTransferable(type: Data.self) {
+//                                if let uiImage = UIImage(data: data) {
+//                                    avatarImage = Image(uiImage: uiImage)
+//                                    return
+//                                }
+//                            }
+//
+//                            print("Failed")
+//                        }
+                }
                 
                 if let avatarImage {
                     avatarImage
@@ -374,7 +382,7 @@ struct RecipeEditor: View {
         self.targetRecipe = self.targetRecipe ?? Recipe(context: self.viewContext)
       
         // Try to save
-        let result: SaveStatus = RecipeFunctions.mergeAndInsertInto(
+        let result: RecipeSaveStatus = RecipeFunctions.mergeAndInsertInto(
             vc: self.viewContext,
             record: self.targetRecipe!,
             reflection: self.recipeReflection
@@ -400,7 +408,7 @@ struct RecipeEditor: View {
         guard let targetRecipe = self.targetRecipe else { return }
         
         // Try to save
-        let result: SaveStatus = RecipeFunctions.revertToReflection(
+        let result: RecipeSaveStatus = RecipeFunctions.revertToReflection(
             vc: self.viewContext,
             record: targetRecipe,
             oldReflection: originalRecipe
@@ -409,7 +417,7 @@ struct RecipeEditor: View {
         self.handleSaveStatus(saveStatus: result)
     }
     
-    func handleSaveStatus(saveStatus: SaveStatus) {
+    func handleSaveStatus(saveStatus: RecipeSaveStatus) {
         // Handle the result
         switch saveStatus {
         case .success:
