@@ -180,7 +180,7 @@ struct RecipeEditor: View {
                 
                 // If the image wasn't fetched, display an error and return
                 guard let fetchedAsset else { self.showCouldNotLoadImageAlert = true; return }
-                self.recipeReflection.thumbnail.loadImageAsset(asset: fetchedAsset)
+                self.recipeReflection.thumbnail.setThumbnail(withAsset: fetchedAsset)
                 // Create the TnyByteAsset
 //                        Task {
 //                            if let data = try? await avatarItem?.loadTransferable(type: Data.self) {
@@ -203,6 +203,7 @@ struct RecipeEditor: View {
             
             Text("image data exists: \(self.recipeReflection.thumbnail.imageData != nil ? "yes" : "no")")
             Text("file path: \(self.recipeReflection.thumbnail.filePath?.absoluteString ?? "")")
+            Text("file name: \(self.recipeReflection.thumbnail.fileName ?? "")")
             
             // Add a text element for the name, and any errors that we should show
             TextField("Recipe name", text: self.$recipeReflection.title)

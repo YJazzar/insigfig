@@ -9,6 +9,7 @@ import Foundation
 
 class DateUtils {
     private static let dateFormatter = DateUtils.initDateFormatter()
+    private static let dateFileFormatter = DateUtils.initFileDateFormatter() // For file path friendly dates
     private static let prettyFormatter = DateUtils.initPrettyDateFormatter()
     private static let compactFormatter = DateUtils.initCompactDateFormatter()
 
@@ -39,10 +40,21 @@ class DateUtils {
         return DateUtils.compactFormatter.string(from: date)
     }
 
+    static func filePathFriendlyDate(_ date: Date) -> String {
+        return DateUtils.dateFileFormatter.string(from: date)
+    }
+
     static func initDateFormatter() -> DateFormatter {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = Locale(identifier: "en_US_POSIX") // set locale to reliable US_POSIX
         dateFormatter.dateFormat = "yyyy-MM-dd' 'HH:mm:ss.SSSSSSSSZ"
+        return dateFormatter
+    }
+
+    static func initFileDateFormatter() -> DateFormatter {
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX") // set locale to reliable US_POSIX
+        dateFormatter.dateFormat = "yyyy-MM-dd' 'HH-mm-ssZ"
         return dateFormatter
     }
 

@@ -29,11 +29,11 @@
     <entity name="Recipe" representedClassName="Recipe" syncable="YES" codeGenerationType="class">
         <attribute name="dateEntered" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="editTimeStamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
-        <attribute name="thumbnail" optional="YES" attributeType="Transformable" allowsExternalBinaryDataStorage="YES" customClassName="TnyByteAsset"/>
         <attribute name="title" optional="YES" attributeType="String" minValueString="3"/>
         <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryDef" inverseName="recipeCategory" inverseEntity="CategoryDef"/>
         <relationship name="ingredients" optional="YES" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="Ingredient" inverseName="recipe" inverseEntity="Ingredient"/>
         <relationship name="sections" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="RecipeSection" inverseName="recipe" inverseEntity="RecipeSection" spotlightIndexingEnabled="YES"/>
+        <relationship name="thumbnail" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="TnyByteAsset"/>
     </entity>
     <entity name="RecipeSection" representedClassName="RecipeSection" syncable="YES" codeGenerationType="class">
         <attribute name="title" optional="YES" attributeType="String"/>
@@ -45,7 +45,7 @@
         <relationship name="recipePart" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeSection" inverseName="steps" inverseEntity="RecipeSection"/>
     </entity>
     <entity name="TnyByteAsset" representedClassName="TnyByteAsset" syncable="YES" codeGenerationType="class">
-        <attribute name="filePath" optional="YES" attributeType="URI"/>
-        <attribute name="rawType" attributeType="String" customClassName="TnyByteAssetType"/>
+        <attribute name="fileName" optional="YES" attributeType="String"/>
+        <attribute name="rawType" attributeType="String" defaultValueString="unknown" customClassName="TnyByteAssetType"/>
     </entity>
 </model>

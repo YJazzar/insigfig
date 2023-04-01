@@ -209,45 +209,55 @@ class RecipeReflection: ObservableObject {
     static func createReflection(srcRecipe: Recipe?) -> RecipeReflection {
         // Copy over all the properties
         let title = srcRecipe?.title ?? ""
-        let sections = srcRecipe?.sections?.array as? [RecipeSection] ?? []
-        let ingredients = srcRecipe?.ingredients?.array as? [Ingredient] ?? []
+        let sections = srcRecipe?.sections?.array as? [RecipeSection] ?? nil
+        let ingredients = srcRecipe?.ingredients?.array as? [Ingredient] ?? nil
         let category = srcRecipe?.category ?? nil
         let thumbnail = srcRecipe?.thumbnail ?? nil
 
         return .init(title, category, sections, ingredients, thumbnail)
     }
 
-    init(_ title: String, _ category: CategoryDef?, _ sections: [RecipeSection], _ ingredients: [Ingredient], _ thumbnail: TnyByteAsset?) {
+    init(_ title: String, _ category: CategoryDef?, _ sections: [RecipeSection]?, _ ingredients: [Ingredient]?, _ thumbnail: TnyByteAsset?) {
         self.title = title
         self.category = category
-        self.sections = sections.map { SectionReflection(coreDataSection: $0) }
-        self.ingredients = ingredients.map { IngredientReflection(coreDataIngredient: $0) }
+        self.sections = sections?.map { SectionReflection(coreDataSection: $0) } ?? [SectionReflection()]
+        self.ingredients = ingredients?.map { IngredientReflection(coreDataIngredient: $0) } ?? [IngredientReflection()]
         self.thumbnail = TnyByteAssetReflection(coreDataAsset: thumbnail)
     }
 
     public class TnyByteAssetReflection: ObservableObject {
-        @Published public var status: TnyByteAssetReflection.RequestStatus
-        @Published public var filePath: URL?
+        @Published public var filePath: URL? // When we load the image, we don't know what folder it will be in, so we store the URL. (It should get translated into fileName in the saving workflow)
+        @Published public var fileName: String? // What will actually be stored in the core data object
         @Published public var imageData: UIImage?
         public var type: TnyByteAssetType = .image
         public var originalAsset: TnyByteAsset?
 
         init(coreDataAsset: TnyByteAsset?) {
-            self.filePath = coreDataAsset?.filePath
-            self.status = coreDataAsset?.filePath != nil ? .finishedLoading : .initialized
+            self.fileName = coreDataAsset?.fileName
+            self.filePath = nil
             self.originalAsset = coreDataAsset
+
+            if let asset = coreDataAsset, asset.fileName != nil {
+                if let data = TnyByteAsset.getAssetData(asset: asset) {
+                    self.imageData = UIImage(data: data)
+                }
+            }
         }
 
         /// Given a PHAsset, loads the file path, then calls a function to load the actual image for display
-        public func loadImageAsset(asset: PHAsset) {
+        public func setThumbnail(withAsset asset: PHAsset) {
             guard case .image = asset.mediaType else {
                 return
             }
 
-            self.status = .loading
+            if let originalAsset = self.originalAsset {
+                Task {
+                    TnyByteAsset.deleteAsset(assetToClear: originalAsset)
+                }
+            }
+
             PhotoUtils.getImageURL(asset: asset) { filePathFound in
                 self.filePath = filePathFound
-//                self.status = .finishedLoading
             }
             self.loadImageData(asset: asset)
         }
@@ -268,17 +278,35 @@ class RecipeReflection: ObservableObject {
             )
         }
 
-        public func createTnyByteAsset(vc: NSManagedObjectContext) -> TnyByteAsset {
-            // Check if it didn't change
-            if let orgAsset = self.originalAsset, orgAsset.filePath?.absoluteString == self.filePath?.absoluteString {
+        public func createTnyByteAsset(vc: NSManagedObjectContext) -> TnyByteAsset? {
+            // Check if the fileName didn't change and there is no filePath defined
+            // (we check for filePath being defined, bc if it's defined, then it means the user wants to change the image)
+            if let orgAsset = self.originalAsset,
+               let fileName = orgAsset.fileName,
+               fileName == self.fileName,
+               self.filePath == nil
+            {
                 return orgAsset
             }
 
             // Otherwise, we should create a new asset object
-            let newAsset = TnyByteAsset(context: vc)
-            newAsset.filePath = self.filePath
-            newAsset.type = .image
-            return newAsset
+            if let filePath = self.filePath {
+                let newAsset = TnyByteAsset.createNewAsset(withURL: filePath, vc: vc)
+                return newAsset
+            }
+
+            return nil
+        }
+
+        private func load(withUrl url: String) -> UIImage? {
+            let fileURL = FileManager.default.urls(for: .applicationDirectory, in: .userDomainMask).first!.appendingPathComponent(url)
+            do {
+                let imageData = try Data(contentsOf: fileURL)
+                return UIImage(data: imageData)
+            } catch {
+                print("Error loading image : \(error)")
+            }
+            return nil
         }
 
         public enum RequestStatus {
