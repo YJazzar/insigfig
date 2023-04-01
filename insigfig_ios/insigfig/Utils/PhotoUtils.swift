@@ -1,15 +1,50 @@
-////
-////  PhotoActions.swift
-////  insigfig
-////
-////  Created by Yousuf Jazzar on 3/26/23.
-////
 //
-// import Foundation
-// import Photos
-// import UIKit
+//  PhotoActions.swift
+//  insigfig
 //
-// public class PhotoUtils {
+//  Created by Yousuf Jazzar on 3/26/23.
+//
+
+import Foundation
+import Photos
+import UIKit
+
+public enum PhotoUtils {
+    public static func getImageURL(asset: PHAsset, callback: @escaping (URL?) -> Void) {
+        // Load metadata
+        let options = PHContentEditingInputRequestOptions()
+        options.isNetworkAccessAllowed = true
+        asset.requestContentEditingInput(with: options) { (contentEditingInput: PHContentEditingInput?, _) in
+            var url: URL?
+            if contentEditingInput?.mediaType == .image {
+                let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
+                url = contentEditingInput?.fullSizeImageURL
+            }
+            callback(url)
+        }
+    }
+
+//    private static func loadVideoMetadata(_ contentEditingInput: PHContentEditingInput?) {
+//        // Load metadata
+//        Task {
+//            do {
+//                var videoMetadata: [String: Any] = [:]
+//                var index = 0
+//                for format in try await contentEditingInput!.audiovisualAsset!.load(.availableMetadataFormats) {
+//                    videoMetadata[String(describing: index)] = String(describing: try await contentEditingInput!.audiovisualAsset!.loadMetadata(for: format))
+//                    index = index + 1
+//                }
+//
+//                Task { @MainActor [videoMetadata] in
+//                    self.metadata = videoMetadata
+//                }
+//            }
+//            catch {
+//                print("Error occurred while retrieving video metadata and URL: \(error)")
+//            }
+//        }
+//    }
+
 //    public static func load(withAsset asset: PHAsset) {
 //        // Fetch metadata and URL
 //
@@ -45,7 +80,7 @@
 //                resultHandler: { (img: UIImage?, _: [AnyHashable: Any]?) in
 //                    self.image = img
 //                    self.showExpandedImage = true
-//                    self.loadMetadata()
+//                    PhotoUtils.loadMetadata()
 //                }
 //            )
 //    }
@@ -79,41 +114,6 @@
 //            )
 //    }
 //
-//    private static func loadMetadata(asset: PHAsset) {
-//        // Load metadata
-//        let options = PHContentEditingInputRequestOptions()
-//        options.isNetworkAccessAllowed = true
-//        asset.requestContentEditingInput(with: options) { (contentEditingInput: PHContentEditingInput?, _) in
 //
-//            if contentEditingInput?.mediaType == .image {
-//                let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
-//                self.metadata = fullImage?.properties
-//                self.imageURL = contentEditingInput!.fullSizeImageURL
-//            }
-//            else {
-//                self.loadVideoMetadata(contentEditingInput)
-//            }
-//        }
-//    }
 //
-//    private func loadVideoMetadata(_ contentEditingInput: PHContentEditingInput?) {
-//        // Load metadata
-//        Task {
-//            do {
-//                var videoMetadata: [String: Any] = [:]
-//                var index = 0
-//                for format in try await contentEditingInput!.audiovisualAsset!.load(.availableMetadataFormats) {
-//                    videoMetadata[String(describing: index)] = String(describing: try await contentEditingInput!.audiovisualAsset!.loadMetadata(for: format))
-//                    index = index + 1
-//                }
-//
-//                Task { @MainActor [videoMetadata] in
-//                    self.metadata = videoMetadata
-//                }
-//            }
-//            catch {
-//                print("Error occurred while retrieving video metadata and URL: \(error)")
-//            }
-//        }
-//    }
-// }
+}

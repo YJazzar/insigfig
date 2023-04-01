@@ -7,6 +7,7 @@
 
 import CoreData
 import Foundation
+import Photos
 import UIKit
 
 class RecipeFunctions {
@@ -203,7 +204,7 @@ class RecipeReflection: ObservableObject {
     @Published public var category: CategoryDef?
     @Published public var sections: [SectionReflection]
     @Published public var ingredients: [IngredientReflection]
-    @Published public var thumbnail: UIImage?
+    @Published public var thumbnail: TnyByteAssetReflection
 
     static func createReflection(srcRecipe: Recipe?) -> RecipeReflection {
         // Copy over all the properties
@@ -211,22 +212,80 @@ class RecipeReflection: ObservableObject {
         let sections = srcRecipe?.sections?.array as? [RecipeSection] ?? []
         let ingredients = srcRecipe?.ingredients?.array as? [Ingredient] ?? []
         let category = srcRecipe?.category ?? nil
-
-        // ... and the image if it exists
-        var thumbnail: UIImage?
-        if let img = srcRecipe?.thumbnail {
-            thumbnail = UIImage(data: img)
-        }
+        let thumbnail = srcRecipe?.thumbnail ?? nil
 
         return .init(title, category, sections, ingredients, thumbnail)
     }
 
-    init(_ title: String, _ category: CategoryDef?, _ sections: [RecipeSection], _ ingredients: [Ingredient], _ thumbnail: UIImage?) {
+    init(_ title: String, _ category: CategoryDef?, _ sections: [RecipeSection], _ ingredients: [Ingredient], _ thumbnail: TnyByteAsset?) {
         self.title = title
         self.category = category
         self.sections = sections.map { SectionReflection(coreDataSection: $0) }
         self.ingredients = ingredients.map { IngredientReflection(coreDataIngredient: $0) }
-        self.thumbnail = thumbnail
+        self.thumbnail = TnyByteAssetReflection(coreDataAsset: thumbnail)
+    }
+
+    public class TnyByteAssetReflection: ObservableObject {
+        @Published public var status: TnyByteAssetReflection.RequestStatus
+        @Published public var filePath: URL?
+        @Published public var imageData: UIImage?
+        public var type: TnyByteAssetType = .image
+        public var originalAsset: TnyByteAsset?
+
+        init(coreDataAsset: TnyByteAsset?) {
+            self.filePath = coreDataAsset?.filePath
+            self.status = coreDataAsset?.filePath != nil ? .finishedLoading : .initialized
+            self.originalAsset = coreDataAsset
+        }
+
+        /// Given a PHAsset, loads the file path, then calls a function to load the actual image for display
+        public func loadImageAsset(asset: PHAsset) {
+            guard case .image = asset.mediaType else {
+                return
+            }
+
+            self.status = .loading
+            PhotoUtils.getImageURL(asset: asset) { filePathFound in
+                self.filePath = filePathFound
+//                self.status = .finishedLoading
+            }
+            self.loadImageData(asset: asset)
+        }
+
+        /// Loads the image data
+        private func loadImageData(asset: PHAsset) {
+            let manager = PHImageManager.default()
+            let option = PHImageRequestOptions()
+            option.isSynchronous = false
+            manager.requestImage(
+                for: asset,
+                targetSize: CGSize(width: 100.0, height: 100.0),
+                contentMode: .aspectFit,
+                options: option,
+                resultHandler: { result, _ in
+                    self.imageData = result
+                }
+            )
+        }
+
+        public func createTnyByteAsset(vc: NSManagedObjectContext) -> TnyByteAsset {
+            // Check if it didn't change
+            if let orgAsset = self.originalAsset, orgAsset.filePath?.absoluteString == self.filePath?.absoluteString {
+                return orgAsset
+            }
+
+            // Otherwise, we should create a new asset object
+            let newAsset = TnyByteAsset(context: vc)
+            newAsset.filePath = self.filePath
+            newAsset.type = .image
+            return newAsset
+        }
+
+        public enum RequestStatus {
+            case initialized
+            case loading
+            case finishedLoading
+        }
     }
 
     // MARK: IngredientReflection
@@ -291,7 +350,7 @@ class RecipeReflection: ObservableObject {
         // Insert properties if they were passed in
         record.title = self.title
         record.category = self.category
-        record.thumbnail = self.thumbnail?.pngData()
+        record.thumbnail = self.thumbnail.createTnyByteAsset(vc: vc)
         record.ingredients = NSOrderedSet(array: self.getCoreDataIngredients(vc: vc))
         record.sections = NSOrderedSet(array: self.getCoreDataSections(vc: vc))
 

@@ -18,11 +18,11 @@ struct RecipeView: View {
         VStack {
             Form {
                 self.RecipeHeaderInfo()
-                if let img = recipe.thumbnail {
-                    if let real_img = UIImage(data: img) {
-                        Image(uiImage: real_img)
-                    }
-                }
+//                if let img = recipe.thumbnail {
+//                    if let real_img = UIImage(data: img) {
+//                        Image(uiImage: real_img)
+//                    }
+//                }
 
                 List {
                     self.IngredientsSection()

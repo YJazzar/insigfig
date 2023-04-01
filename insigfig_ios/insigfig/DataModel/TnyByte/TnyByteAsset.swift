@@ -11,12 +11,12 @@ import Photos
 
 extension TnyByteAsset {
     // converts the raw string to and from the actual enum (raw value is stored in self.raw_level)
-    var type: PHAssetMediaType {
+    var type: TnyByteAssetType {
         get {
             self.willAccessValue(forKey: "rawType")
-            let level = self.primitiveValue(forKey: "rawType") as! Int?
+            let level = self.primitiveValue(forKey: "rawType") as! String?
             self.didAccessValue(forKey: "rawType")
-            return PHAssetMediaType(rawValue: level ?? PHAssetMediaType.unknown.rawValue) ?? .unknown
+            return TnyByteAssetType(rawValue: level ?? TnyByteAssetType.unknown.rawValue) ?? .unknown
         }
         set {
             let primitiveValue = newValue.rawValue
@@ -24,16 +24,6 @@ extension TnyByteAsset {
             self.setPrimitiveValue(primitiveValue, forKey: "rawType")
             self.didChangeValue(forKey: "rawType")
         }
-    }
-
-    /// Given a PHAsset, it will copy the underlying data to a new file (managed by the app)
-    public func createAsset(vc: NSManagedObjectContext, asset: PHAsset) -> TnyByteAsset {
-        let newAsset = TnyByteAsset(context: vc)
-
-        newAsset.type = asset.mediaType
-//        asset.
-
-        return newAsset
     }
 }
 

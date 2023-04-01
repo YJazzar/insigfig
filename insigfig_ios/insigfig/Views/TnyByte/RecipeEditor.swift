@@ -40,11 +40,10 @@ struct RecipeEditor: View {
     @State private var showSectionReorderSheet: Bool = false
     @State private var sectionsToDelete: IndexSet? = nil
     @State private var showSectionDeleteConfirm: Bool = false
+    @State private var showCouldNotLoadImageAlert: Bool = false
     
     // State related to photo picker things
-    @State private var avatarItem: PhotosPickerItem?
-    @State private var avatarImage: Image?
-    @State private var showPhotosPicker: Bool = false
+    @State private var photoPickerItem: PhotosPickerItem?
     @State private var photoURL: URL?
     
     @FocusState private var categoryIsFocused
@@ -68,40 +67,6 @@ struct RecipeEditor: View {
         GeometryReader { _ in
             Form {
                 self.RecipeHeaderInfo()
-//
-//                Button("Add media") {
-//                    self.showPhotosPicker = true
-//                }
-//
-//                if self.showPhotosPicker {
-                PhotosPicker(selection: $avatarItem, matching: .images, photoLibrary: .shared()) {
-                    Text("Select image (remember to rename avatar + cleanup)")
-                }
-                .onChange(of: avatarItem) { newItem in
-                    if let newItem, let localID = newItem.itemIdentifier {
-                        let result = PHAsset.fetchAssets(withLocalIdentifiers: [localID], options: nil)
-                        if let asset = result.firstObject {
-                            print("Got " + asset.debugDescription)
-                        }
-                    }
-//                        Task {
-//                            if let data = try? await avatarItem?.loadTransferable(type: Data.self) {
-//                                if let uiImage = UIImage(data: data) {
-//                                    avatarImage = Image(uiImage: uiImage)
-//                                    return
-//                                }
-//                            }
-//
-//                            print("Failed")
-//                        }
-                }
-                
-                if let avatarImage {
-                    avatarImage
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 300, height: 300)
-                }
                 
                 List {
                     self.IngredientsSection()
@@ -201,6 +166,44 @@ struct RecipeEditor: View {
     @ViewBuilder
     func RecipeHeaderInfo() -> some View {
         Group {
+            // Show the image (if it exists)
+            PhotosPicker(selection: self.$photoPickerItem, matching: .images, photoLibrary: .shared()) {
+                Text("Select image (remember to rename avatar + cleanup)")
+            }
+            .onChange(of: self.photoPickerItem) { newItem in
+                // Based on the PhotosPickerItem object, fetch the PHAsset for it
+                var fetchedAsset: PHAsset?
+                if let newItem, let localID = newItem.itemIdentifier {
+                    let result = PHAsset.fetchAssets(withLocalIdentifiers: [localID], options: nil)
+                    fetchedAsset = result.firstObject
+                }
+                
+                // If the image wasn't fetched, display an error and return
+                guard let fetchedAsset else { self.showCouldNotLoadImageAlert = true; return }
+                self.recipeReflection.thumbnail.loadImageAsset(asset: fetchedAsset)
+                // Create the TnyByteAsset
+//                        Task {
+//                            if let data = try? await avatarItem?.loadTransferable(type: Data.self) {
+//                                if let uiImage = UIImage(data: data) {
+//                                    avatarImage = Image(uiImage: uiImage)
+//                                    return
+//                                }
+//                            }
+//
+//                            print("Failed")
+//                        }
+            }
+            
+            if let uiImage = self.recipeReflection.thumbnail.imageData {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 300, height: 300)
+            }
+            
+            Text("image data exists: \(self.recipeReflection.thumbnail.imageData != nil ? "yes" : "no")")
+            Text("file path: \(self.recipeReflection.thumbnail.filePath?.absoluteString ?? "")")
+            
             // Add a text element for the name, and any errors that we should show
             TextField("Recipe name", text: self.$recipeReflection.title)
             let nameErrors: String = self.validationErrors.titleError.joined(separator: ", ")
