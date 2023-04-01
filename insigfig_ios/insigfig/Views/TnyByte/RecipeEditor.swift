@@ -181,17 +181,6 @@ struct RecipeEditor: View {
                 // If the image wasn't fetched, display an error and return
                 guard let fetchedAsset else { self.showCouldNotLoadImageAlert = true; return }
                 self.recipeReflection.thumbnail.setThumbnail(withAsset: fetchedAsset)
-                // Create the TnyByteAsset
-//                        Task {
-//                            if let data = try? await avatarItem?.loadTransferable(type: Data.self) {
-//                                if let uiImage = UIImage(data: data) {
-//                                    avatarImage = Image(uiImage: uiImage)
-//                                    return
-//                                }
-//                            }
-//
-//                            print("Failed")
-//                        }
             }
             
             if let uiImage = self.recipeReflection.thumbnail.imageData {

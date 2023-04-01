@@ -13,27 +13,28 @@ struct RecipeView: View {
 
     @ObservedObject var recipe: Recipe
     private let logger = LoggerFactory("RecipeView")
+    @State var thumbnailImage: UIImage?
 
     var body: some View {
-        VStack {
-            Form {
+        ScrollView {
+            VStack(alignment: .leading) {
                 self.RecipeHeaderInfo()
-//                if let img = recipe.thumbnail {
-//                    if let real_img = UIImage(data: img) {
-//                        Image(uiImage: real_img)
-//                    }
-//                }
+                self.SectionSpacer()
 
-                List {
-                    self.IngredientsSection()
-                    if let sections = self.recipe.sections?.array as? [RecipeSection] {
-                        ForEach(sections, id: \.self) { section in
-                            self.StepsSection(section: section)
-                        }
-                    }
+                self.IngredientsSection()
+                let sectionArray = self.recipe.sections?.array as? [RecipeSection] ?? []
+
+                ForEach(Array(zip(sectionArray, sectionArray.indices)), id: \.0) { section, index in
+                    self.StepsSection(section: section, repressTitleIfNil: index != 0)
                 }
             }
-        }.toolbar {
+        }
+        // Only ignore the top edge if there's an image to occupy it
+        .ignoresSafeArea(edges: self.thumbnailImage != nil ? [.top] : [])
+        .onAppear {
+            self.loadThumbnail()
+        }
+        .toolbar {
             ToolbarItem {
                 NavigationLink {
                     RecipeEditor(recipe: self.recipe)
@@ -44,41 +45,90 @@ struct RecipeView: View {
         }
     }
 
-    func RecipeHeaderInfo() -> some View {
-        return Group {
-            Text(recipe.title ?? "-")
-            Text(recipe.category?.name ?? "-")
+    func loadThumbnail() {
+        if let asset = recipe.thumbnail,
+           let data = TnyByteAsset.getAssetData(asset: asset)
+        {
+            thumbnailImage = UIImage(data: data)
         }
+    }
+
+    @ViewBuilder
+    func RecipeHeaderInfo() -> some View {
+        if let image = thumbnailImage {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+        }
+        Text(recipe.title ?? "-")
+            .font(.title)
+            .foregroundColor(.accentColor)
+
+        Text(recipe.category?.name ?? "-")
+            .font(.caption)
+            .foregroundColor(.secondary)
     }
 
     @ViewBuilder
     func IngredientsSection() -> some View {
+        SubHeading("Ingredients")
+
         if let ingredients = recipe.ingredients?.array as? [Ingredient] {
-            Section {
-                ForEach(ingredients, id: \.self) { ingredient in
-                    Text("\(ingredient.amount ?? ""): \(ingredient.name ?? "")")
-                }
-            } header: {
-                Text("Ingredients")
+            ForEach(ingredients, id: \.self) { ingredient in
+                Text("\(ingredient.amount ?? "-"): \(ingredient.name ?? "-")")
             }
+            .padding([.leading], 15)
+        } else {
+            Text("No ingredients")
+                .foregroundColor(.red)
         }
+        SectionSpacer()
     }
 
     @ViewBuilder
-    func StepsSection(section: RecipeSection) -> some View {
+    func StepsSection(section: RecipeSection, repressTitleIfNil: Bool) -> some View {
+        if let title = section.title {
+            SubHeading(title)
+        } else if !repressTitleIfNil {
+            SubHeading("Instructions")
+        }
+
         let steps = section.steps?.array as? [RecipeStep] ?? []
 
-        Section {
-            ForEach(Array(steps.enumerated()), id: \.element.self) { index, step in
-                Text("\(index): \(step.instruction ?? "")")
+        ForEach(Array(steps.enumerated()), id: \.element.self) { index, step in
+            VStack {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("\(index + 1): ")
+                        .foregroundColor(.secondary)
+                    Text("\(step.instruction ?? "")")
+                }
             }
-        } header: {
-            if let title = section.title {
-                Text(title)
-            }
-        }
+        }.padding([.leading], 15)
+
+        SectionSpacer()
+    }
+
+    func SectionSpacer() -> some View {
+        Spacer(minLength: 20)
+    }
+
+    func SubHeading(_ text: String) -> Text {
+        Text(text)
+            .foregroundColor(.accentColor)
+            .font(.title2)
     }
 }
+
+// struct ToggleableLine: View {
+//    @State private var isOn: Bool = false
+//    public var text: String
+//
+//    @ViewBuilder
+//    var body: some View {
+//        Toggle(text, isOn: self.$isOn)
+//            .toggleStyle(.checkbox)
+//    }
+// }
 
 struct RecipeView_Previews: PreviewProvider {
     static var previews: some View {
@@ -89,7 +139,9 @@ struct RecipeView_Previews: PreviewProvider {
             try vc.save()
         } catch {}
 
-        return RecipeView(recipe: recipe)
+        return NavigationView {
+            RecipeView(recipe: recipe)
+        }
 //        return RecipeView(recipe: recipe, inEditMode: true)
     }
 }
