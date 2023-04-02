@@ -50,6 +50,8 @@ struct RecipeView: View {
            let data = TnyByteAsset.getAssetData(asset: asset)
         {
             thumbnailImage = UIImage(data: data)
+        } else {
+            thumbnailImage = nil
         }
     }
 

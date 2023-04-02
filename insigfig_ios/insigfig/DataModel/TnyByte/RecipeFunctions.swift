@@ -311,9 +311,16 @@ class RecipeReflection: ObservableObject {
         }
 
         public func removeThumbnail() {
+            self.imageData = nil
+
             // Make sure there actually is something to mark as deleted
-            guard let originalAsset = self.originalAsset else { return }
-            guard let name = originalAsset.fileName else { return }
+            guard let originalAsset = self.originalAsset, let name = originalAsset.fileName
+            else {
+                // Otherwise just clearing out the fields does the job (ex workflow: user adds new image, but removes it before saving it
+                self.fileName = nil
+                self.filePath = nil 
+                return
+            }
 
             self.shouldDeleteOldAsset = true
         }

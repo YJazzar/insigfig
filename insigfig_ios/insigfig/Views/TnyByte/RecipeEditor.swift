@@ -45,6 +45,8 @@ struct RecipeEditor: View {
     // State related to photo picker things
     @State private var photoPickerItem: PhotosPickerItem?
     @State private var photoURL: URL?
+    @State private var showThumbnailActionSelection: Bool = false
+    @State private var isPhotoPickerPresented: Bool = false
     
     @FocusState private var categoryIsFocused
     
@@ -164,39 +166,40 @@ struct RecipeEditor: View {
         }.sheet(isPresented: self.$showSectionReorderSheet, content: self.SectionReorderSheet)
     }
 
-    // MARK: ThumbnailSelector
+    // MARK: ThumbnailButton
 
     @ViewBuilder
-    func ThumbnailSelector() -> some View {
+    func ThumbnailButton() -> some View {
         // Add the button responsible for changing the image
-        PhotosPicker(selection: self.$photoPickerItem, matching: .images, photoLibrary: .shared()) {
-            // Show the image (if it exists)
-            if let uiImage = self.recipeReflection.thumbnail.imageData {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-                    .clipped()
-                    .frame(width: 110, height: 110, alignment: .center)
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(Color.gray, lineWidth: 1))
-                    .padding(5)
+        Button(action: {
+            // If there is no image, then let users pick immediately
+            if self.recipeReflection.thumbnail.fileName == nil, self.recipeReflection.thumbnail.imageData == nil {
+                self.isPhotoPickerPresented = true
+                return
             }
-            else {
-                Image(systemName: "photo.circle")
-                    .resizable()
-                    .scaledToFit()
-//                    .clipped()
-                    .frame(width: 110, height: 110, alignment: .center)
-//                    .clipShape(Circle())
-                    .overlay(Circle().stroke(Color.gray, lineWidth: 1))
-                    .padding(5)
+            // Otherwise ask them what to do
+            self.showThumbnailActionSelection = true
+        }, label: {
+            self.ThumbnailImage()
+        })
+        .photosPicker(
+            isPresented: self.$isPhotoPickerPresented,
+            selection: self.$photoPickerItem,
+            matching: .images, photoLibrary: .shared()
+        )
+        .confirmationDialog(
+            "Choose what to do",
+            isPresented: self.$showThumbnailActionSelection
+        ) {
+            Button("Choose new image") {
+                self.isPhotoPickerPresented = true
             }
-        }
-        .contextMenu {
-            Button("Remove") {
+
+            Button("Remove image", role: .destructive) {
                 self.recipeReflection.thumbnail.removeThumbnail()
             }
-        }
+
+        }.textCase(nil)
         .onChange(of: self.photoPickerItem) { newItem in
             // Based on the PhotosPickerItem object, fetch the PHAsset for it
             var fetchedAsset: PHAsset?
@@ -204,10 +207,37 @@ struct RecipeEditor: View {
                 let result = PHAsset.fetchAssets(withLocalIdentifiers: [localID], options: nil)
                 fetchedAsset = result.firstObject
             }
-                
+
             // If the image wasn't fetched, display an error and return
             guard let fetchedAsset else { self.showCouldNotLoadImageAlert = true; return }
             self.recipeReflection.thumbnail.setThumbnail(withAsset: fetchedAsset)
+        }
+    }
+    
+    // MARK: ThumbnailImage
+
+    @ViewBuilder
+    func ThumbnailImage() -> some View {
+        // Show the image (if it exists)
+        if let uiImage = self.recipeReflection.thumbnail.imageData {
+            Image(uiImage: uiImage)
+                .resizable()
+                .scaledToFill()
+                .clipped()
+                .frame(width: 110, height: 110, alignment: .center)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.gray, lineWidth: 1))
+                .padding(5)
+        }
+        else {
+            Image(systemName: "photo.circle")
+                .resizable()
+                .scaledToFit()
+//                    .clipped()
+                .frame(width: 110, height: 110, alignment: .center)
+//                    .clipShape(Circle())
+                .overlay(Circle().stroke(Color.gray, lineWidth: 1))
+                .padding(5)
         }
     }
     
@@ -218,8 +248,7 @@ struct RecipeEditor: View {
         // Hack warning: I'm putting the stuff in the header to escape the ugly form styling
         Section {} header: {
             HStack(alignment: .center) {
-                // Add the image and image selector
-                self.ThumbnailSelector()
+                self.ThumbnailButton()
                 
                 // Add a text element for the name, and any errors that we should show
                 VStack(alignment: .leading) {
