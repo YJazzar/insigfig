@@ -12,7 +12,6 @@ class UserInfo: ObservableObject {
 //    @Published var username: String
     @Published var status: SignInStatus {
         didSet {
-            print("Changing value")
             self.onStatusChange()
         }
     }

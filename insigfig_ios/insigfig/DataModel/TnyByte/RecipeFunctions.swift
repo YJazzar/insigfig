@@ -108,6 +108,11 @@ class RecipeFunctions {
     static func validateRecipe(reflection: RecipeReflection) -> RecipeValidationError {
         let errors: RecipeValidationError = .init()
 
+        // Make sure there is a title
+        if reflection.title.isEmpty {
+            errors.titleError.append("Must have a title")
+        }
+
         // Make sure there are some ingredients
         if reflection.ingredients.isEmpty {
             errors.appendIngredient(index: nil, message: "At least one ingredient should be added")
@@ -122,10 +127,10 @@ class RecipeFunctions {
             }
         }
 
+        // Make sure there is at least one section
         if reflection.sections.isEmpty {
             errors.appendSection(index: nil, message: "At least one section should be added")
         }
-        // Make sure there is at least one section
         for (index, section) in zip(reflection.sections.indices, reflection.sections) {
             // Make sure both an amount AND a name is populated
             // We can assume none of the steps are null because the sections were normalized0
@@ -231,6 +236,7 @@ class RecipeReflection: ObservableObject {
         @Published public var imageData: UIImage?
         public var type: TnyByteAssetType = .image
         public var originalAsset: TnyByteAsset?
+        public var shouldDeleteOldAsset: Bool = false
 
         init(coreDataAsset: TnyByteAsset?) {
             self.fileName = coreDataAsset?.fileName
@@ -250,11 +256,8 @@ class RecipeReflection: ObservableObject {
                 return
             }
 
-            if let originalAsset = self.originalAsset {
-                Task {
-                    TnyByteAsset.deleteAsset(assetToClear: originalAsset)
-                }
-            }
+            // Mark the old object to be cleared
+            self.removeThumbnail()
 
             PhotoUtils.getImageURL(asset: asset) { filePathFound in
                 self.filePath = filePathFound
@@ -266,10 +269,11 @@ class RecipeReflection: ObservableObject {
         private func loadImageData(asset: PHAsset) {
             let manager = PHImageManager.default()
             let option = PHImageRequestOptions()
-            option.isSynchronous = false
+            option.isSynchronous = true
+            option.version = .original
             manager.requestImage(
                 for: asset,
-                targetSize: CGSize(width: 100.0, height: 100.0),
+                targetSize: PHImageManagerMaximumSize,
                 contentMode: .aspectFit,
                 options: option,
                 resultHandler: { result, _ in
@@ -278,13 +282,21 @@ class RecipeReflection: ObservableObject {
             )
         }
 
+        /// When we're saving the reflection object, this function is used to translate the reflection into an asset using the correct
+        /// APIs to make sure files get saved properly
         public func createTnyByteAsset(vc: NSManagedObjectContext) -> TnyByteAsset? {
+            // Check if the old object should be deleted:
+            if self.shouldDeleteOldAsset {
+                self.deleteOldAsset()
+            }
+
             // Check if the fileName didn't change and there is no filePath defined
             // (we check for filePath being defined, bc if it's defined, then it means the user wants to change the image)
             if let orgAsset = self.originalAsset,
                let fileName = orgAsset.fileName,
                fileName == self.fileName,
-               self.filePath == nil
+               self.filePath == nil,
+               !self.shouldDeleteOldAsset
             {
                 return orgAsset
             }
@@ -296,6 +308,20 @@ class RecipeReflection: ObservableObject {
             }
 
             return nil
+        }
+
+        public func removeThumbnail() {
+            // Make sure there actually is something to mark as deleted
+            guard let originalAsset = self.originalAsset else { return }
+            guard let name = originalAsset.fileName else { return }
+
+            self.shouldDeleteOldAsset = true
+        }
+
+        private func deleteOldAsset() {
+            if let originalAsset = self.originalAsset {
+                TnyByteAsset.deleteAsset(assetToClear: originalAsset)
+            }
         }
 
         private func load(withUrl url: String) -> UIImage? {

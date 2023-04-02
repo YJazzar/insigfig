@@ -65,28 +65,30 @@ struct RecipeEditor: View {
         // JKJKJK. The GeometryReader is needed for popupView to work correctly
         // (needs it to read the frame and know where to place its own view)
         GeometryReader { _ in
+            
             Form {
                 self.RecipeHeaderInfo()
-                
+                self.RecipeCategory()
+                        
                 List {
                     self.IngredientsSection()
-                    
+                            
                     if let sectionErrors = self.validationErrors.sectionErrors[nil]?.joined(separator: ", ") {
                         Text(sectionErrors)
                             .foregroundColor(.red)
                     }
-                    
+                            
                     ForEach(Array(zip(self.$recipeReflection.sections.indices, self.recipeReflection.sections)), id: \.0) { index, section in
                         RecipeSectionEditView(sectionIndex: index, section: section, recipeErrors: self.$validationErrors)
                     }
                     .id("SectionContainer")
                 }
-                
+                        
                 Section {
                     Button("Add Section") {
                         self.recipeReflection.sections.append(RecipeReflection.SectionReflection())
                     }
-                    
+                            
                     Button("Reorder sections") {
                         self.showSectionReorderSheet = true
                     }
@@ -97,6 +99,7 @@ struct RecipeEditor: View {
                     })
                 }
             }
+            
             .scrollDismissesKeyboard(.interactively)
             .navigationBarBackButtonHidden(true)
             .navigationTitle("Edit recipe")
@@ -161,64 +164,97 @@ struct RecipeEditor: View {
         }.sheet(isPresented: self.$showSectionReorderSheet, content: self.SectionReorderSheet)
     }
 
+    // MARK: ThumbnailSelector
+
+    @ViewBuilder
+    func ThumbnailSelector() -> some View {
+        // Add the button responsible for changing the image
+        PhotosPicker(selection: self.$photoPickerItem, matching: .images, photoLibrary: .shared()) {
+            // Show the image (if it exists)
+            if let uiImage = self.recipeReflection.thumbnail.imageData {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFill()
+                    .clipped()
+                    .frame(width: 110, height: 110, alignment: .center)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(Color.gray, lineWidth: 1))
+                    .padding(5)
+            }
+            else {
+                Image(systemName: "photo.circle")
+                    .resizable()
+                    .scaledToFit()
+//                    .clipped()
+                    .frame(width: 110, height: 110, alignment: .center)
+//                    .clipShape(Circle())
+                    .overlay(Circle().stroke(Color.gray, lineWidth: 1))
+                    .padding(5)
+            }
+        }
+        .contextMenu {
+            Button("Remove") {
+                self.recipeReflection.thumbnail.removeThumbnail()
+            }
+        }
+        .onChange(of: self.photoPickerItem) { newItem in
+            // Based on the PhotosPickerItem object, fetch the PHAsset for it
+            var fetchedAsset: PHAsset?
+            if let newItem, let localID = newItem.itemIdentifier {
+                let result = PHAsset.fetchAssets(withLocalIdentifiers: [localID], options: nil)
+                fetchedAsset = result.firstObject
+            }
+                
+            // If the image wasn't fetched, display an error and return
+            guard let fetchedAsset else { self.showCouldNotLoadImageAlert = true; return }
+            self.recipeReflection.thumbnail.setThumbnail(withAsset: fetchedAsset)
+        }
+    }
+    
     // MARK: RecipeHeaderInfo
     
     @ViewBuilder
     func RecipeHeaderInfo() -> some View {
-        Group {
-            // Show the image (if it exists)
-            PhotosPicker(selection: self.$photoPickerItem, matching: .images, photoLibrary: .shared()) {
-                Text("Select image (remember to rename avatar + cleanup)")
-            }
-            .onChange(of: self.photoPickerItem) { newItem in
-                // Based on the PhotosPickerItem object, fetch the PHAsset for it
-                var fetchedAsset: PHAsset?
-                if let newItem, let localID = newItem.itemIdentifier {
-                    let result = PHAsset.fetchAssets(withLocalIdentifiers: [localID], options: nil)
-                    fetchedAsset = result.firstObject
-                }
+        // Hack warning: I'm putting the stuff in the header to escape the ugly form styling
+        Section {} header: {
+            HStack(alignment: .center) {
+                // Add the image and image selector
+                self.ThumbnailSelector()
                 
-                // If the image wasn't fetched, display an error and return
-                guard let fetchedAsset else { self.showCouldNotLoadImageAlert = true; return }
-                self.recipeReflection.thumbnail.setThumbnail(withAsset: fetchedAsset)
-            }
-            
-            if let uiImage = self.recipeReflection.thumbnail.imageData {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 300, height: 300)
-            }
-            
-            Text("image data exists: \(self.recipeReflection.thumbnail.imageData != nil ? "yes" : "no")")
-            Text("file path: \(self.recipeReflection.thumbnail.filePath?.absoluteString ?? "")")
-            Text("file name: \(self.recipeReflection.thumbnail.fileName ?? "")")
-            
-            // Add a text element for the name, and any errors that we should show
-            TextField("Recipe name", text: self.$recipeReflection.title)
-            let nameErrors: String = self.validationErrors.titleError.joined(separator: ", ")
-            if nameErrors != "" {
-                Text(nameErrors)
-                    .foregroundColor(.red)
-            }
-            
-            Section {
-                // Add the category selector
-                CategorySelector(
-                    categoryDesc: .TB_RecipeCategory,
-                    categoryInput: self.$recipeReflection.category,
-                    ghostText: "Category"
-                ).focused(self.$categoryIsFocused)
-                
-            } header: {
-                Text("Category")
-            } footer: {
-                // Add any errors found
-                Group {
-                    if let categoryErrors: String = self.validationErrors.categoryError.joined(separator: ", ") {
-                        Text(categoryErrors)
+                // Add a text element for the name, and any errors that we should show
+                VStack(alignment: .leading) {
+                    ExpandableTextEditor(content: self.$recipeReflection.title, placeholder: "Recipe Name")
+                    let nameErrors: String = self.validationErrors.titleError.joined(separator: ", ")
+                    if nameErrors != "" {
+                        Text(nameErrors)
                             .foregroundColor(.red)
                     }
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .listRowInsets(EdgeInsets())
+        }
+    }
+    
+    // MARK: RecipeCategory
+    
+    @ViewBuilder
+    func RecipeCategory() -> some View {
+        Section {
+            // Add the category selector
+            CategorySelector(
+                categoryDesc: .TB_RecipeCategory,
+                categoryInput: self.$recipeReflection.category,
+                ghostText: "Category"
+            ).focused(self.$categoryIsFocused)
+                
+        } header: {
+            Text("Category")
+        } footer: {
+            // Add any errors found
+            Group {
+                if let categoryErrors: String = self.validationErrors.categoryError.joined(separator: ", ") {
+                    Text(categoryErrors)
+                        .foregroundColor(.red)
                 }
             }
         }
@@ -421,9 +457,11 @@ struct RecipeEditor: View {
         case .validationFailed(let errors):
             // Show validation errors
             self.logger.debug(String(describing: errors))
-            // Inform user that an error occurred
-            self.validationErrors = errors
-            self.showFixValidationErrors = true
+            withAnimation {
+                // Inform user that an error occurred
+                self.validationErrors = errors
+                self.showFixValidationErrors = true
+            }
             
         case .saveFailed:
             // Inform user that an error occurred
