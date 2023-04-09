@@ -46,7 +46,7 @@ public extension TnyByteAsset {
         print("url saving : \(outputFileUrl.absoluteString)")
 
         do {
-            try? FileManager.default.copyItem(at: inputFileUrl, to: outputFileUrl)
+            try FileManager.default.copyItem(at: inputFileUrl, to: outputFileUrl)
 
             let newAsset = TnyByteAsset(context: vc)
             newAsset.fileName = fileName

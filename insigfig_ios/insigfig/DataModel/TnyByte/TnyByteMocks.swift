@@ -13,7 +13,7 @@ class TnyByteMocks {
         let recipe = Recipe(context: vc)
         recipe.title = title ?? "Recipe name"
 //        recipe.category = {
-//            let t = CategoryDef(context: vc)
+//            let t = CategoryRecord(context: vc)
 //            t.name = categoryName ?? "category name"
 //            t.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
 //            return t
@@ -40,7 +40,12 @@ class TnyByteMocks {
         var ingredients: [Ingredient] = []
         for j in 1 ... 5 {
             let ingredient = Ingredient(context: vc)
-            ingredient.name = "ingredient name \(j) for recipe"
+            ingredient.category = {
+                let t = CategoryRecord(context: vc)
+                t.name = "ingredient name \(j) for recipe"
+                t.descriptor = CategoryDescriptors.TB_RecipeIngredient.rawValue
+                return t
+            }()
             ingredient.amount = "a lot"
             ingredients.append(ingredient)
         }

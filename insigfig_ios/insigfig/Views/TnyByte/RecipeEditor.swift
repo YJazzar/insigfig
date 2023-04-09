@@ -230,13 +230,14 @@ struct RecipeEditor: View {
                 .padding(5)
         }
         else {
-            Image(systemName: "photo.circle")
+            Image(systemName: "photo")
                 .resizable()
+                .imageScale(.large)
                 .scaledToFit()
-//                    .clipped()
+                .padding()
                 .frame(width: 110, height: 110, alignment: .center)
-//                    .clipShape(Circle())
-                .overlay(Circle().stroke(Color.gray, lineWidth: 1))
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.gray, lineWidth: 3))
                 .padding(5)
         }
     }
@@ -301,8 +302,12 @@ struct RecipeEditor: View {
                         TextField("Amnt", text: ingredient.amount)
                             .fixedSize(horizontal: true, vertical: false)
                         Divider()
-                        TextField("ingredient", text: ingredient.name)
-//                            .border(.blue)
+                         
+                        CategorySelector(
+                            categoryDesc: .TB_RecipeIngredient,
+                            categoryInput: ingredient.category,
+                            ghostText: "Ingredient"
+                        ).focused(self.$categoryIsFocused)
                     }
                     if let errorText = self.validationErrors.ingredientErrors[index]?.joined(separator: ", ") {
                         Text(errorText)
@@ -354,7 +359,7 @@ struct RecipeEditor: View {
                         .id("SectionContainer")
                     } header: {
                         Text("Drag and drop to re-order sections")
-                            .textCase(nil) // Otherwise the title will be all capss
+                            .textCase(nil) // Otherwise the title will be all caps
                     }
                 }
             }

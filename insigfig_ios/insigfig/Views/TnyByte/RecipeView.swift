@@ -28,6 +28,15 @@ struct RecipeView: View {
                     self.StepsSection(section: section, repressTitleIfNil: index != 0)
                 }
             }
+            // Without saying that the scrollview should take the full width,
+            // swiftUI will randomly decide to add extra padding
+            .frame(
+                minWidth: 0,
+                maxWidth: .infinity,
+                minHeight: 0,
+                maxHeight: .infinity,
+                alignment: .topLeading
+            )
         }
         // Only ignore the top edge if there's an image to occupy it
         .ignoresSafeArea(edges: self.thumbnailImage != nil ? [.top] : [])
@@ -77,7 +86,7 @@ struct RecipeView: View {
 
         if let ingredients = recipe.ingredients?.array as? [Ingredient] {
             ForEach(ingredients, id: \.self) { ingredient in
-                Text("\(ingredient.amount ?? "-"): \(ingredient.name ?? "-")")
+                Text("\(ingredient.amount ?? "-"): \(ingredient.category?.name ?? "-")")
             }
             .padding([.leading], 15)
         } else {

@@ -11,17 +11,18 @@ struct CategorySelector: View {
     @Environment(\.managedObjectContext) private var viewContext
     
     /// All possible predictable values from the table of category definitions
-    @FetchRequest var categoryList: FetchedResults<CategoryDef>
+    @FetchRequest var categoryList: FetchedResults<CategoryRecord>
     
-    @Binding var categoryOutput: CategoryDef?
+    @Binding var categoryOutput: CategoryRecord?
     
     /// This returns the values that are being predicted based on the predictable values
-    @State var predictedCategories: [CategoryDef]
+    @State var predictedCategories: [CategoryRecord]
     
     /// Current input of the user in the TextField.
     @State var textFieldInput: String
     @State private var isBeingEdited: Bool = false
     @FocusState private var isFocused: Bool
+    @State private var animatedIsFocused: Bool = false // an animated version of isFocused
     @State private var isShowAllButtonVisible: Bool = false
     
     /// Things related to the new category creation form
@@ -36,12 +37,12 @@ struct CategorySelector: View {
     private let logger = LoggerFactory("CategorySelector")
     
     init(categoryDesc: CategoryDescriptors,
-         categoryInput: Binding<CategoryDef?>,
+         categoryInput: Binding<CategoryRecord?>,
          ghostText: String? = "")
     {
         // Get the list of valid categories
         self._categoryList = FetchRequest(
-            sortDescriptors: [NSSortDescriptor(keyPath: \CategoryDef.name, ascending: true)],
+            sortDescriptors: [NSSortDescriptor(keyPath: \CategoryRecord.name, ascending: true)],
             predicate: NSPredicate(format: "descriptor == %@", categoryDesc.rawValue)
         )
         
@@ -53,24 +54,33 @@ struct CategorySelector: View {
     }
     
     var body: some View {
-        // The actual input field
-        HStack {
-            TextField(self.ghostText ?? "", text: self.$textFieldInput)
-//                .border(.blue)
-                .focused(self.$isFocused)
-            if self.categoryOutput == nil {
-                Image(systemName: "x.circle")
-                    .foregroundColor(.red)
-                    .font(Font.system(size: 20, weight: .bold))
+        VStack(alignment: .leading) {
+            // The actual input field
+            HStack {
+                TextField(self.ghostText ?? "", text: self.$textFieldInput)
+                    .focused(self.$isFocused)
+                    .autocorrectionDisabled()
+                    .foregroundColor(self.categoryOutput == nil ? .red : .primary)
+    
+                Spacer()
+                
+                self.sideButtons()
             }
-            Spacer()
             
-            // The "new" button in the textfield
-            Button {
-                self.newCategoryAlertShowing = true
-            } label: { Image(systemName: "plus.circle")
-                .font(Font.system(size: 20, weight: .bold))
+            // For each of the categories that might match, create a button for it
+            ForEach(self.predictedCategories, id: \.self) { predictedCategory in
+                if !predictedCategory.isDeleted {
+                    Button("\(predictedCategory.name ?? "")") {
+                        withAnimation {
+                            self.categoryOutput = predictedCategory
+                            self.textFieldInput = predictedCategory.name ?? self.textFieldInput
+                            self.predictedCategories = []
+                        }
+                    }
+                }
             }
+            .onDelete(perform: self.deleteRows)
+            .id(self.categoryList.count)
         }
         // The dialog presented to the user when they try to create a new category
         .alert("New category", isPresented: self.$newCategoryAlertShowing, actions: {
@@ -91,25 +101,34 @@ struct CategorySelector: View {
                 self.makePrediction()
             }
         })
-        
-        // For each of the categories that might match, create a button for it
-        ForEach(self.predictedCategories, id: \.self) { predictedCategory in
-            if !predictedCategory.isDeleted {
-                Button("\(predictedCategory.name ?? "")") {
-                    withAnimation {
-                        self.categoryOutput = predictedCategory
-                        self.textFieldInput = predictedCategory.name ?? self.textFieldInput
-                        self.predictedCategories = []
-                    }
+        // Animates whenever the "show all" button is displayed or not based on focus
+        .onChange(of: self.isFocused) { newValue in
+            withAnimation {
+                self.isShowAllButtonVisible = newValue
+                self.animatedIsFocused = newValue
+                if !newValue {
+                    self.predictedCategories = []
                 }
             }
         }
-        .onDelete(perform: self.deleteRows)
-        .id(self.categoryList.count)
+    }
+    
+    // MARK: Helper ViewBuilders
+    
+    @ViewBuilder
+    func sideButtons() -> some View {
+        // The "new" button in the textfield (but animate to hide whenever we're not focused)
+        if self.animatedIsFocused {
+            Button(action: self.showCreateCategory, label: {
+                Image(systemName: "plus.circle")
+                    .font(Font.system(size: 20, weight: .bold))
+            }).buttonStyle(BorderlessButtonStyle())
+        }
         
+        // Show all button can sometimes be hidden (ex: if the user just clicked on it...)
         if self.isShowAllButtonVisible {
             Button("Show all") {
-                var allCategories: [CategoryDef] = []
+                var allCategories: [CategoryRecord] = []
                 for category in self.categoryList {
                     allCategories.append(category)
                 }
@@ -117,20 +136,11 @@ struct CategorySelector: View {
                     self.isShowAllButtonVisible = false
                     self.predictedCategories = allCategories
                 }
-            }
+            }.buttonStyle(BorderlessButtonStyle())
         }
-        
-        // Animates whenever the "show all" button is displayed or not based on focus
-        EmptyView()
-            .onChange(of: self.isFocused) { newValue in
-                withAnimation {
-                    self.isShowAllButtonVisible = newValue
-                    if !newValue {
-                        self.predictedCategories = []
-                    }
-                }
-            }
     }
+    
+    // MARK: Helper functions
     
     func deleteRows(_ indexSet: IndexSet) {
         withAnimation {
@@ -147,7 +157,7 @@ struct CategorySelector: View {
                 } catch {
                     self.logger.error("Could not delete the category \(String(describing: self.categoryList[index].name)).")
                     _ = InSigError(
-                        title: "Failed to delete in CategoryDef",
+                        title: "Failed to delete in CategoryRecord",
                         msg: "A category was being deleted, but core data said we can't yet. \(String(describing: self.categoryList[index]))",
                         inner_err: String(describing: error)
                     )
@@ -157,8 +167,14 @@ struct CategorySelector: View {
         }
     }
     
+    /// Shows the popup to create a new category, sets the popup text field to whatever was previously typed in
+    private func showCreateCategory() {
+        self.newCategoryAlertShowing = true
+        self.newCategoryName = self.textFieldInput
+    }
+    
     private func createCategory() {
-        let newCategory = CategoryDef(context: self.viewContext)
+        let newCategory = CategoryRecord(context: self.viewContext)
         newCategory.name = self.newCategoryName
         newCategory.descriptor = self.categoryDesc.rawValue
         
@@ -176,7 +192,7 @@ struct CategorySelector: View {
         } catch {
             self.logger.error("Could not save the category being edited.")
             _ = InSigError(
-                title: "Failed to save in CategoryDef",
+                title: "Failed to save in CategoryRecord",
                 msg: "A new category was being created, but the changes were not saved properly.",
                 inner_err: String(describing: error)
             )
@@ -208,7 +224,7 @@ struct CategorySelector: View {
                 return
             }
                 
-            // If there is a possible match, add it to the predicted array
+            // If there is a possible match, add it to the predicted array if the max isn't hit yet
             if categoryName.lowercased().contains(self.textFieldInput.lowercased()) {
                 if !self.predictedCategories.contains(category) {
                     self.predictedCategories.append(category)
