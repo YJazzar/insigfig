@@ -1,0 +1,65 @@
+use chrono::{Utc, DateTime};
+use serde::{Serialize, Deserialize};
+
+use crate::utils::misc::{serialize_iso8601, serialize_iso8601_optional};
+
+
+/// The RecipeRecord, as defined by the iOS client
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecipeRecord {
+    pub title: String,
+    pub category: Category,
+    pub ingredients: Option<Vec<Ingredient>>,
+    pub sections: Option<Vec<Section>>,
+    pub sync_token: SyncToken,
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Category {
+    pub name: String,
+    pub descriptor: String,
+    pub sync_token: SyncToken,
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncToken {
+    pub server_id: Option<String>,
+    pub sync_status: String,
+    pub client_id: String,
+
+    #[serde(with = "serialize_iso8601")]
+    pub created_at: DateTime<Utc>,
+    #[serde(default)]
+    #[serde(with = "serialize_iso8601_optional")]
+    pub deleted_at: Option<DateTime<Utc>>,
+    #[serde(default)]
+    #[serde(with = "serialize_iso8601_optional")]
+    pub last_synced_at: Option<DateTime<Utc>>,
+    #[serde(default)]
+    #[serde(with = "serialize_iso8601_optional")]
+    pub last_updated_at: Option<DateTime<Utc>>,
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Ingredient {
+    pub amount: String,
+    pub category: Category,
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Section {
+    pub title: String,
+    pub steps: Vec<Step>,
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Step {
+    pub instruction: String,
+}
+

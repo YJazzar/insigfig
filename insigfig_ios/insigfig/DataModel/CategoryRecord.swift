@@ -8,7 +8,7 @@
 import CoreData
 import Foundation
 
-@objc(CategoryRecord)  
+@objc(CategoryRecord)
 public class CategoryRecord: SyncableRecord {
     @nonobjc class func fetchRequest() -> NSFetchRequest<CategoryRecord> {
         return NSFetchRequest<CategoryRecord>(entityName: "CategoryRecord")

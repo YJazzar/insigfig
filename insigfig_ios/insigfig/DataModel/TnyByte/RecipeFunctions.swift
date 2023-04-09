@@ -60,7 +60,6 @@ class RecipeFunctions {
         }
 
         let record = reflection.insertReflectionInto(object: record)
-        record.editTimeStamp = Date.now
 
         // Make sure the correct context is set
         if record.category?.managedObjectContext != vc {

@@ -14,8 +14,6 @@ public class RecipeRecord: SyncableRecord {
         return NSFetchRequest<RecipeRecord>(entityName: "RecipeRecord")
     }
 
-    @NSManaged public var dateEntered: Date?
-    @NSManaged public var editTimeStamp: Date?
     @NSManaged public var title: String?
     @NSManaged public var category: CategoryRecord?
     @NSManaged public var ingredients: NSOrderedSet?

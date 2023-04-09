@@ -18,8 +18,6 @@ class TnyByteMocks {
 //            t.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
 //            return t
 //        }()
-        recipe.editTimeStamp = Date.now
-        recipe.dateEntered = Date.now
 
         // Create some sections and steps
         var sections: [RecipeSection] = []

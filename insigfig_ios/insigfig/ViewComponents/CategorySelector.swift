@@ -76,7 +76,7 @@ struct CategorySelector: View {
                             self.textFieldInput = predictedCategory.name ?? self.textFieldInput
                             self.predictedCategories = []
                         }
-                    }
+                    }.buttonStyle(BorderedButtonStyle())
                 }
             }
             .onDelete(perform: self.deleteRows)
@@ -202,9 +202,11 @@ struct CategorySelector: View {
     /// Makes prediciton based on current input
     private func makePrediction() {
         var newPredictedCategories: [CategoryRecord] = []
+        self.isShowAllButtonVisible = true
             
         // We should only predict if there is some input
         if self.textFieldInput.isEmpty {
+            self.predictedCategories = []
             return
         }
             
@@ -232,7 +234,6 @@ struct CategorySelector: View {
         }
         
         self.predictedCategories = newPredictedCategories
-        self.isShowAllButtonVisible = true
     }
 }
 

@@ -57,6 +57,8 @@
 		3BBE503129DA6549009088D6 /* RecipeReflection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503029DA6549009088D6 /* RecipeReflection.swift */; };
 		3BBE503329DB8944009088D6 /* SyncToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503229DB8944009088D6 /* SyncToken.swift */; };
 		3BBE503529DBA09F009088D6 /* RecipeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503429DBA09F009088D6 /* RecipeRecord.swift */; };
+		3BBE503729E32F97009088D6 /* RecordEncoding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503629E32F97009088D6 /* RecordEncoding.swift */; };
+		3BBE503929E34C15009088D6 /* TnyByteServerActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503829E34C15009088D6 /* TnyByteServerActions.swift */; };
 		3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEBBD9729271EDD008BC2CB /* LoginView.swift */; };
 /* End PBXBuildFile section */
 
@@ -132,6 +134,8 @@
 		3BBE503029DA6549009088D6 /* RecipeReflection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeReflection.swift; sourceTree = "<group>"; };
 		3BBE503229DB8944009088D6 /* SyncToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncToken.swift; sourceTree = "<group>"; };
 		3BBE503429DBA09F009088D6 /* RecipeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeRecord.swift; sourceTree = "<group>"; };
+		3BBE503629E32F97009088D6 /* RecordEncoding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordEncoding.swift; sourceTree = "<group>"; };
+		3BBE503829E34C15009088D6 /* TnyByteServerActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteServerActions.swift; sourceTree = "<group>"; };
 		3BEBBD9729271EDD008BC2CB /* LoginView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; usesTabs = 0; wrapsLines = 1; };
 /* End PBXFileReference section */
 
@@ -214,6 +218,7 @@
 				3B2F8DD9296BC15300BE7336 /* InSigLog.swift */,
 				3B2B85A929B4EE1B0088FA96 /* CategoryRecord.swift */,
 				3BBE503229DB8944009088D6 /* SyncToken.swift */,
+				3BBE503629E32F97009088D6 /* RecordEncoding.swift */,
 			);
 			path = DataModel;
 			sourceTree = "<group>";
@@ -252,6 +257,7 @@
 				3B5D46AE293028430012B3C8 /* Server.swift */,
 				3B77976929441BFD00269B16 /* PhotoActions.swift */,
 				3B0AFE5C29576C27005F18AB /* EnvAddresses.swift */,
+				3BBE503829E34C15009088D6 /* TnyByteServerActions.swift */,
 			);
 			path = Network;
 			sourceTree = "<group>";
@@ -515,6 +521,8 @@
 				3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */,
 				3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */,
 				3B2F8DD4296BC0E300BE7336 /* InSigError.swift in Sources */,
+				3BBE503729E32F97009088D6 /* RecordEncoding.swift in Sources */,
+				3BBE503929E34C15009088D6 /* TnyByteServerActions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

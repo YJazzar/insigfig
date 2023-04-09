@@ -8,7 +8,9 @@
 	},
 	"cSpell.words": [
 		"actix",
+		"chrono",
 		"CRSF",
+		"datetime",
 		"DCIM",
 		"Formik",
 		"hookform",

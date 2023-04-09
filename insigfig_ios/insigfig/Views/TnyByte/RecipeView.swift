@@ -45,6 +45,14 @@ struct RecipeView: View {
         }
         .toolbar {
             ToolbarItem {
+                Button("Send test") {
+                    Task {
+                        try await TnyByteServerActions.sendRecipe(recipe: self.recipe)
+                    }
+                }
+            }
+
+            ToolbarItem {
                 NavigationLink {
                     RecipeEditor(recipe: self.recipe)
                 } label: {

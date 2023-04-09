@@ -23,6 +23,7 @@ enum ServerEP_GET: String {
 enum ServerEP_POST: String {
     case afterRegistrationHook = "/user/after_registration"
     case uploadImage = "/photos/upload_image"
+    case TB_syncRecipe = "/tnybyte/sync_recipe"
 
     static func getAddr(_ type: Self) -> String {
         return EnvAddresses.ServerUrl + type.rawValue
@@ -30,12 +31,17 @@ enum ServerEP_POST: String {
 }
 
 enum Server {
-    /**
-     * Configures a JSONDecoder so that all dates are parsed using  the correct server date format
-     */
+    /// Configures a JSONDecoder so that all dates are parsed using  the correct server date format
     static var decoder: JSONDecoder {
         let d = JSONDecoder()
         d.dateDecodingStrategy = .formatted(DateUtils.initDateFormatter())
+        return d
+    }
+
+    /// Configures a JSONEncoder so that all dates are parsed using  the correct server date format
+    static var encoder: JSONEncoder {
+        let d = JSONEncoder()
+        d.dateEncodingStrategy = .iso8601
         return d
     }
 
@@ -69,7 +75,7 @@ enum Server {
         return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: ""))
     }
 
-    static func sendPostReq(_ type: ServerEP_POST, headers: [String: String]? = nil, body bodyData: Data? = nil) async -> InSigResult {
+    static func sendPostReq(_ type: ServerEP_POST, headers: [String: String]? = nil, body bodyData: Data? = nil, isJsonData: Bool = false) async -> InSigResult {
         guard let url = URL(string: ServerEP_POST.getAddr(type)) else {
             return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: ""))
         }
@@ -78,6 +84,11 @@ enum Server {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.httpBody = bodyData
+            if isJsonData {
+                request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type") // the request is JSON
+                request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Accept") // the expected response is also JSON
+            }
+
             Server.addHeaderToRequest(request: &request, headers: headers)
             KratosClient.addAuthHeaders(&request)
 

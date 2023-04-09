@@ -61,11 +61,28 @@ public class SyncableRecord: NSManagedObject {
         if self.syncToken == nil {
             // Hopefully unwrapping here doesn't crash on me in the future lol
             // (famous last works words ik)
-            self.syncToken = SyncToken(context: self.managedObjectContext!)
+            self.syncToken = self.createNewToken()
         }
     }
 
     override public func didSave() {
         self.syncToken?.lastUpdatedAt = Date.now
+    }
+
+    private func createNewToken() -> SyncToken {
+        let token = SyncToken(context: self.managedObjectContext!)
+        token.createdAt = Date.now
+        token.lastUpdatedAt = token.createdAt
+
+        // Throw stuff at the wall until a unique ID sticks haha
+        repeat {
+            do {
+                token.clientId = UUID().uuidString
+                try token.validateForInsert()
+                break // break if we found a unique ID
+            } catch {}
+        } while true
+
+        return token
     }
 }
