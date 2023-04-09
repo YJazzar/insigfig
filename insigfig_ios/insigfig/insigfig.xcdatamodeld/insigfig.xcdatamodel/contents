@@ -4,13 +4,13 @@
         <attribute name="descriptor" attributeType="String" customClassName="CategoryType"/>
         <attribute name="name" attributeType="String"/>
         <relationship name="ingredientCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord"/>
-        <relationship name="recipeCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Recipe" inverseName="category" inverseEntity="Recipe"/>
+        <relationship name="recipeCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="category" inverseEntity="RecipeRecord"/>
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentCategory" inverseEntity="SyncToken"/>
     </entity>
     <entity name="Ingredient" representedClassName="Ingredient" syncable="YES" codeGenerationType="class">
         <attribute name="amount" attributeType="String" defaultValueString=""/>
-        <relationship name="category" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord"/>
-        <relationship name="recipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Recipe" inverseName="ingredients" inverseEntity="Recipe"/>
+        <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord"/>
+        <relationship name="recipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="ingredients" inverseEntity="RecipeRecord"/>
     </entity>
     <entity name="InSigError" representedClassName=".InSigError" syncable="YES" codeGenerationType="category">
         <attribute name="call_stack" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="[String]"/>
@@ -28,7 +28,7 @@
     <entity name="Item" representedClassName="Item" syncable="YES" codeGenerationType="class">
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
     </entity>
-    <entity name="Recipe" representedClassName="Recipe" syncable="YES">
+    <entity name="RecipeRecord" representedClassName="RecipeRecord" syncable="YES">
         <attribute name="dateEntered" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="editTimeStamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="title" optional="YES" attributeType="String"/>
@@ -40,7 +40,7 @@
     </entity>
     <entity name="RecipeSection" representedClassName="RecipeSection" syncable="YES" codeGenerationType="class">
         <attribute name="title" optional="YES" attributeType="String"/>
-        <relationship name="recipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Recipe" inverseName="sections" inverseEntity="Recipe"/>
+        <relationship name="recipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="sections" inverseEntity="RecipeRecord"/>
         <relationship name="steps" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="RecipeStep" inverseName="recipePart" inverseEntity="RecipeStep"/>
     </entity>
     <entity name="RecipeStep" representedClassName="RecipeStep" syncable="YES" codeGenerationType="class">
@@ -56,11 +56,11 @@
         <attribute name="serverId" optional="YES" attributeType="String"/>
         <attribute name="syncStatus_raw" optional="YES" attributeType="String"/>
         <relationship name="parentCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="syncToken" inverseEntity="CategoryRecord"/>
-        <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Recipe" inverseName="syncToken" inverseEntity="Recipe"/>
+        <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="syncToken" inverseEntity="RecipeRecord"/>
     </entity>
     <entity name="TnyByteAsset" representedClassName="TnyByteAsset" syncable="YES" codeGenerationType="class">
         <attribute name="fileName" optional="YES" attributeType="String"/>
         <attribute name="rawType" attributeType="String" defaultValueString="unknown" customClassName="TnyByteAssetType"/>
-        <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="Recipe" inverseName="thumbnail" inverseEntity="Recipe"/>
+        <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="thumbnail" inverseEntity="RecipeRecord"/>
     </entity>
 </model>

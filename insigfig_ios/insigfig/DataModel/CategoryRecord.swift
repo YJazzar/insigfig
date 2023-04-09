@@ -16,7 +16,7 @@ public class CategoryRecord: SyncableRecord {
 
     @NSManaged var descriptor: String?
     @NSManaged var name: String?
-    @NSManaged var recipeCategory: Recipe?
+    @NSManaged var recipeCategory: RecipeRecord?
     @NSManaged override var syncToken: SyncToken?
 }
 

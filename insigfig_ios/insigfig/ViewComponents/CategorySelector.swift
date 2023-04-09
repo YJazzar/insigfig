@@ -201,8 +201,7 @@ struct CategorySelector: View {
     
     /// Makes prediciton based on current input
     private func makePrediction() {
-        self.predictedCategories = []
-        self.isShowAllButtonVisible = true
+        var newPredictedCategories: [CategoryRecord] = []
             
         // We should only predict if there is some input
         if self.textFieldInput.isEmpty {
@@ -226,13 +225,14 @@ struct CategorySelector: View {
                 
             // If there is a possible match, add it to the predicted array if the max isn't hit yet
             if categoryName.lowercased().contains(self.textFieldInput.lowercased()) {
-                if !self.predictedCategories.contains(category) {
-                    self.predictedCategories.append(category)
+                if !newPredictedCategories.contains(category) {
+                    newPredictedCategories.append(category)
                 }
             }
         }
         
-        if self.predictedCategories.isEmpty {}
+        self.predictedCategories = newPredictedCategories
+        self.isShowAllButtonVisible = true
     }
 }
 

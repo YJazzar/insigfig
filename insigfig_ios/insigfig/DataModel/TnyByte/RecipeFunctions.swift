@@ -17,7 +17,7 @@ class RecipeFunctions {
 
     static func revertToReflection(
         vc: NSManagedObjectContext,
-        record: Recipe,
+        record: RecipeRecord,
         oldReflection: RecipeReflection
     ) -> RecipeSaveStatus {
         let record = oldReflection.insertReflectionInto(object: record)
@@ -40,7 +40,7 @@ class RecipeFunctions {
 
     static func mergeAndInsertInto(
         vc: NSManagedObjectContext,
-        record: Recipe,
+        record: RecipeRecord,
         reflection: RecipeReflection
     ) -> RecipeSaveStatus {
         // Validate the recipe object first

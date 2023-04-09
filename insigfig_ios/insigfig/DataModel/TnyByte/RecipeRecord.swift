@@ -8,10 +8,10 @@
 import CoreData
 import Foundation
 
-@objc(Recipe)
-public class Recipe: SyncableRecord {
-    @nonobjc public class func fetchRequest() -> NSFetchRequest<Recipe> {
-        return NSFetchRequest<Recipe>(entityName: "Recipe")
+@objc(RecipeRecord)
+public class RecipeRecord: SyncableRecord {
+    @nonobjc public class func fetchRequest() -> NSFetchRequest<RecipeRecord> {
+        return NSFetchRequest<RecipeRecord>(entityName: "RecipeRecord")
     }
 
     @NSManaged public var dateEntered: Date?

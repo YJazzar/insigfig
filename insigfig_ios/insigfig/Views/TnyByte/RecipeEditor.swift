@@ -20,7 +20,7 @@ struct RecipeEditor: View {
     
     /// Contains the view context the recipe should be saved to. Entity will be reused on every save
     /// (to avoid creating duplicate recipes in the db)
-    @State private var targetRecipe: Recipe?
+    @State private var targetRecipe: RecipeRecord?
     
     // Stores the initial state of the recipe in case we need to revert back to it
     // Okay to use @State because we don't expect the object to change
@@ -50,7 +50,7 @@ struct RecipeEditor: View {
     
     @FocusState private var categoryIsFocused
     
-    init(recipe: Recipe?) {
+    init(recipe: RecipeRecord?) {
         self._showSaveAlert = .init(initialValue: false)
         self._targetRecipe = .init(initialValue: recipe)
         self._isNewRecipeBeingCreated = .init(initialValue: recipe == nil)
@@ -442,7 +442,7 @@ struct RecipeEditor: View {
         self.categoryIsFocused = false // otherwise a crash happens.... (╯°□°)╯︵ ┻━┻
         
         // Default in a new recipe object if necessary, then save off the new entity reference to the view
-        self.targetRecipe = self.targetRecipe ?? Recipe(context: self.viewContext)
+        self.targetRecipe = self.targetRecipe ?? RecipeRecord(context: self.viewContext)
       
         // Try to save
         let result: RecipeSaveStatus = RecipeFunctions.mergeAndInsertInto(

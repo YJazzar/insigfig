@@ -20,7 +20,7 @@ class RecipeReflection: ObservableObject {
     @Published public var thumbnail: TnyByteAssetReflection
 
     /// Using a core data recipe object, convert it into a reflection object
-    static func createReflection(srcRecipe: Recipe?) -> RecipeReflection {
+    static func createReflection(srcRecipe: RecipeRecord?) -> RecipeReflection {
         // Copy over all the properties
         let title = srcRecipe?.title ?? ""
         let sections = srcRecipe?.sections?.array as? [RecipeSection] ?? nil
@@ -195,7 +195,7 @@ class RecipeReflection: ObservableObject {
 
     // MARK: Helper functions to convert Reflection <-> CoreData model
 
-    func insertReflectionInto(object record: Recipe) -> Recipe {
+    func insertReflectionInto(object record: RecipeRecord) -> RecipeRecord {
         guard let vc = record.managedObjectContext else {
             _ = InSigError(
                 title: "View context for the recipe was not found to be nil while saving running RecipeReflection.insertReflectionInto() ",

@@ -13,9 +13,9 @@ struct TnyByteView: View {
     private var log = LoggerFactory("TnyByteView")
 
     @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \Recipe.category?.name, ascending: false)]
+        sortDescriptors: [NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false)]
     )
-    var recipes: FetchedResults<Recipe>
+    var recipes: FetchedResults<RecipeRecord>
 
     var body: some View {
         NavigationView {

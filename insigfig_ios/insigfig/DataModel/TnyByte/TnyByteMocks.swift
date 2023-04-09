@@ -9,8 +9,8 @@ import CoreData
 import Foundation
 
 class TnyByteMocks {
-    static func generateRandomRecipe(context vc: NSManagedObjectContext, title: String? = nil, categoryName: String? = nil) -> Recipe {
-        let recipe = Recipe(context: vc)
+    static func generateRandomRecipe(context vc: NSManagedObjectContext, title: String? = nil, categoryName: String? = nil) -> RecipeRecord {
+        let recipe = RecipeRecord(context: vc)
         recipe.title = title ?? "Recipe name"
 //        recipe.category = {
 //            let t = CategoryRecord(context: vc)

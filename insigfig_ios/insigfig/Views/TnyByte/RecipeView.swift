@@ -11,7 +11,7 @@ import SwiftUI
 struct RecipeView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
-    @ObservedObject var recipe: Recipe
+    @ObservedObject var recipe: RecipeRecord
     private let logger = LoggerFactory("RecipeView")
     @State var thumbnailImage: UIImage?
 
