@@ -27,7 +27,17 @@ public class RecipeRecord: SyncableRecord {
     @NSManaged public var thumbnail: TnyByteAsset?
 
     override public func didSave() {
-        RecipeFunctions.saveRecipeBackup(recipe: self)
+        RecipeBackupManager.saveRecipeBackup(recipe: self)
+    }
+
+    override public func onSoftDelete() {
+        // Delete the recipe category if needed
+        self.category?.softDelete()
+
+        // Delete any necessary ingredients too
+        for ingredient in self.ingredients?.array as? [Ingredient] ?? [] {
+            ingredient.category?.softDelete()
+        }
     }
 
     static func getBackupFolders() -> (URL?, URL?, URL?) {

@@ -3,13 +3,13 @@
     <entity name="CategoryRecord" representedClassName="CategoryRecord" syncable="YES">
         <attribute name="descriptor" attributeType="String" customClassName="CategoryType"/>
         <attribute name="name" attributeType="String"/>
-        <relationship name="ingredientCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="ingredientCategory" inverseEntity="CategoryRecord"/>
-        <relationship name="recipeCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="category" inverseEntity="RecipeRecord"/>
+        <relationship name="referencedByIngredients" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="Ingredient" inverseName="category" inverseEntity="Ingredient"/>
+        <relationship name="referencedByRecipes" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="RecipeRecord" inverseName="category" inverseEntity="RecipeRecord"/>
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentCategory" inverseEntity="SyncToken"/>
     </entity>
     <entity name="Ingredient" representedClassName="Ingredient" syncable="YES" codeGenerationType="class">
         <attribute name="amount" attributeType="String" defaultValueString=""/>
-        <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord"/>
+        <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="referencedByIngredients" inverseEntity="CategoryRecord"/>
         <relationship name="recipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="ingredients" inverseEntity="RecipeRecord"/>
     </entity>
     <entity name="InSigError" representedClassName=".InSigError" syncable="YES" codeGenerationType="category">
@@ -30,7 +30,7 @@
     </entity>
     <entity name="RecipeRecord" representedClassName="RecipeRecord" syncable="YES">
         <attribute name="title" optional="YES" attributeType="String"/>
-        <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="recipeCategory" inverseEntity="CategoryRecord"/>
+        <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="referencedByRecipes" inverseEntity="CategoryRecord"/>
         <relationship name="ingredients" optional="YES" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="Ingredient" inverseName="recipe" inverseEntity="Ingredient"/>
         <relationship name="sections" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="RecipeSection" inverseName="recipe" inverseEntity="RecipeSection" spotlightIndexingEnabled="YES"/>
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentRecipe" inverseEntity="SyncToken"/>

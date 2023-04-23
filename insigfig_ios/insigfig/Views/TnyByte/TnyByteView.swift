@@ -17,21 +17,30 @@ struct TnyByteView: View {
     )
     var recipes: FetchedResults<RecipeRecord>
 
+    @State private var refreshId = UUID()
+
+    func onAppear() {
+        // Force a re-render on the list because data could have changed (ex: recipe deleted)
+        self.refreshId = UUID()
+    }
+
     var body: some View {
         NavigationView {
             ZStack {
                 VStack {
                     List {
                         ForEach(self.recipes, id: \.self) { recipe in
-                            NavigationLink {
-//                                RecipeEditor(recipe: recipe)
-                                RecipeView(recipe: recipe)
-                            } label: {
-                                Text(recipe.title ?? "-")
+                            if !recipe.isSoftDeleted() {
+                                NavigationLink {
+                                    // RecipeEditor(recipe: recipe)
+                                    RecipeView(recipe: recipe)
+                                } label: {
+                                    Text(recipe.title ?? "-")
+                                }
                             }
 
                         }.onDelete(perform: self.deleteRecipe)
-                    }
+                    }.id(self.refreshId)
                 }.toolbar {
                     ToolbarItem {
                         NavigationLink {
@@ -48,20 +57,25 @@ struct TnyByteView: View {
                     }
                 }
             }
-        }.navigationViewStyle(StackNavigationViewStyle())
+        }
+        .onAppear(perform: self.onAppear)
+        .navigationViewStyle(StackNavigationViewStyle())
     }
 
     func deleteRecipe(offsets: IndexSet) {
         withAnimation {
-            offsets.map { recipes[$0] }.forEach(viewContext.delete)
+            // Get the recipes from the offsets and soft delete them
+            offsets.map { recipes[$0] }.forEach { recipeToDelete in
+                recipeToDelete.softDelete()
+            }
 
             do {
                 try viewContext.save()
-                log.debug("Recipe deleted")
+                log.debug("Recipe soft deleted")
             } catch {
-                log.error("Error while trying to delete a recipe. Check error view for callstack")
+                log.error("Error while trying to soft delete a recipe. Check error view for callstack")
                 let nsError = error as NSError
-                _ = InSigError(title: "Could not delete recipe", msg: "Action was triggered by user", inner_err: String(describing: nsError))
+                _ = InSigError(title: "Could not soft delete recipe", msg: "Action was triggered by user", inner_err: String(describing: nsError))
             }
         }
     }

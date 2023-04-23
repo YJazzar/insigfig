@@ -31,6 +31,11 @@ struct HomeView: View {
                     Image(systemName: "doc.text")
                     Text("Logs")
                 }
+            TnySyncView()
+                .tabItem {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                    Text("TnySync")
+                }
             SettingsView()
                 .tabItem {
                     Image(systemName: "gear")
