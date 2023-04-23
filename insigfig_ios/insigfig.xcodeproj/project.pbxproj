@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		3B04984429E39BC3002BE88F /* MarkdownKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3B04984329E39BC3002BE88F /* MarkdownKit */; };
 		3B0AFE5D29576C27005F18AB /* EnvAddresses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5C29576C27005F18AB /* EnvAddresses.swift */; };
 		3B0AFE5F295941E5005F18AB /* InSigErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */; };
 		3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B459297355B50000EBC7 /* TnyByteView.swift */; };
@@ -144,6 +145,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3B04984429E39BC3002BE88F /* MarkdownKit in Frameworks */,
 				3B4F2A6B2934348000B5211E /* PopupView in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -358,6 +360,7 @@
 			name = insigfig;
 			packageProductDependencies = (
 				3B4F2A6A2934348000B5211E /* PopupView */,
+				3B04984329E39BC3002BE88F /* MarkdownKit */,
 			);
 			productName = insigfig;
 			productReference = 3BAEFB89292700D20047CBD2 /* insigfig.app */;
@@ -433,6 +436,7 @@
 			mainGroup = 3BAEFB80292700D20047CBD2;
 			packageReferences = (
 				3B4F2A692934348000B5211E /* XCRemoteSwiftPackageReference "PopupView" */,
+				3B04984229E39BC3002BE88F /* XCRemoteSwiftPackageReference "swift-markdownkit" */,
 			);
 			productRefGroup = 3BAEFB8A292700D20047CBD2 /* Products */;
 			projectDirPath = "";
@@ -861,6 +865,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		3B04984229E39BC3002BE88F /* XCRemoteSwiftPackageReference "swift-markdownkit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/objecthub/swift-markdownkit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 		3B4F2A692934348000B5211E /* XCRemoteSwiftPackageReference "PopupView" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/exyte/PopupView.git";
@@ -872,6 +884,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		3B04984329E39BC3002BE88F /* MarkdownKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3B04984229E39BC3002BE88F /* XCRemoteSwiftPackageReference "swift-markdownkit" */;
+			productName = MarkdownKit;
+		};
 		3B4F2A6A2934348000B5211E /* PopupView */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 3B4F2A692934348000B5211E /* XCRemoteSwiftPackageReference "PopupView" */;

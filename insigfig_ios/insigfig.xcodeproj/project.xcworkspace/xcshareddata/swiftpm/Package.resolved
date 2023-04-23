@@ -8,6 +8,15 @@
         "revision" : "2cfc7fd290e2f7402a51359f5c675023332b4df4",
         "version" : "2.1.1"
       }
+    },
+    {
+      "identity" : "swift-markdownkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/objecthub/swift-markdownkit",
+      "state" : {
+        "revision" : "c6c009353863779ee5855b1cf58ced6a3b851f3e",
+        "version" : "1.1.5"
+      }
     }
   ],
   "version" : 2

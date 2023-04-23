@@ -7,6 +7,7 @@
 
 import CoreData
 import Foundation
+import MarkdownKit
 import Photos
 import UIKit
 
@@ -153,7 +154,98 @@ class RecipeFunctions {
         }
     }
 
-    // MARK: Private helper functions
+    // MARK: Recipe backup creation
+    static func saveRecipeBackup(recipe: RecipeRecord) {
+        let (rootFolder, jsonBackupFolder, mdBackupFolder) = RecipeRecord.getBackupFolders()
+        let fileName = "[" + DateUtils.filePathFriendlyDate(Date.now) + "] " + (recipe.title ?? "<No title>")
+
+        let jsonBackupFile = jsonBackupFolder?.appending(component: fileName + ".json")
+        RecipeFunctions.createJsonBackup(recipe: recipe, filePath: jsonBackupFile)
+
+        // Generate the contents for the backup and the main output file
+        var textContents = RecipeFunctions.createTextBackupContents(recipe: recipe) // .data(using: .utf8)
+
+        let markdown = MarkdownParser.standard.parse(textContents)
+        print(markdown)
+        let html = HtmlGenerator.standard.generate(doc: markdown)
+
+        // Write the backup file
+        let mdBackupFile = mdBackupFolder?.appending(component: fileName + ".md")
+        if let path = mdBackupFile?.path, FileManager.default.createFile(atPath: path, contents: textContents.data(using: .utf8), attributes: nil) {
+            self.logger.info("Recipe text backup created successfully.")
+        } else {
+            _ = InSigError(
+                title: "Failed to save a backup in RecipeEditor",
+                msg: "The recipe was for some reason probably not able to successfully be encoded into JSON"
+            )
+        }
+
+        // Write the main backup file
+        let mainBackupFileName = (recipe.title ?? "<No title>") + ".html"
+        let mdFile = rootFolder?.appending(component: mainBackupFileName)
+        if let path = mdFile?.path, FileManager.default.createFile(atPath: path, contents: html.data(using: .utf8), attributes: nil) {
+            self.logger.info("Recipe text backup created successfully.")
+        } else {
+            _ = InSigError(
+                title: "Failed to save a backup in RecipeEditor",
+                msg: "The recipe was for some reason probably not able to successfully be encoded into JSON"
+            )
+        }
+    }
+
+    private static func createTextBackupContents(recipe: RecipeRecord) -> String {
+        var fileOutput: [String] = []
+
+        fileOutput.append("# " + (recipe.title ?? "<No Title>"))
+        fileOutput.append("## " + (recipe.category?.name ?? "## <No Category>"))
+        fileOutput.append("\n---\n")
+
+        fileOutput.append("## Ingredients")
+        for ingredient in recipe.ingredients?.array as? [Ingredient] ?? [] {
+            fileOutput.append("- \(ingredient.amount ?? "<No Amount>"): \(ingredient.category?.name ?? "<No Category>")")
+        }
+        fileOutput.append("\n---\n")
+
+        fileOutput.append("## Instructions")
+        for section in recipe.sections?.array as? [RecipeSection] ?? [] {
+            if let sectionTitle = section.title {
+                fileOutput.append("### \(sectionTitle)")
+            }
+            let stepsArr = section.steps?.array as? [RecipeStep] ?? []
+            for (index, step) in zip(stepsArr.indices, stepsArr) {
+                fileOutput.append("\(index). \(step.instruction ?? "<No Instruction>")")
+            }
+            fileOutput.append("\n")
+        }
+
+        return fileOutput.joined(separator: "\n")
+    }
+
+    private static func createJsonBackup(recipe: RecipeRecord, filePath: URL?) {
+        // First create a JSON backup since it's the easiest
+        let jsonEncoder = Server.encoder
+        do {
+            let jsonData = try jsonEncoder.encode(recipe)
+            guard let jsonBackupFilePath = filePath?.path else {
+                throw RecipeBackupError.JsonBackup_NilFilePath
+            }
+
+            // Write the file
+            if FileManager.default.createFile(atPath: jsonBackupFilePath, contents: jsonData, attributes: nil) {
+                self.logger.info("Recipe JSON backup created successfully.")
+            } else {
+                throw RecipeBackupError.JsonBackup_FileNotCreated
+            }
+
+        } catch {
+            Self.logger.error("Could not backup a recipe that was just saved!")
+            _ = InSigError(
+                title: "Failed to save a backup in RecipeEditor",
+                msg: "The recipe was for some reason probably not able to successfully be encoded into JSON",
+                inner_err: String(describing: error.localizedDescription)
+            )
+        }
+    }
 }
 
 class RecipeValidationError {
@@ -199,4 +291,9 @@ enum RecipeSaveStatus {
     case success
     case validationFailed(RecipeValidationError)
     case saveFailed(Error)
+}
+
+enum RecipeBackupError: String, Error {
+    case JsonBackup_NilFilePath
+    case JsonBackup_FileNotCreated
 }

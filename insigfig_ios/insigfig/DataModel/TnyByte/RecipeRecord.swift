@@ -10,6 +10,11 @@ import Foundation
 
 @objc(RecipeRecord)
 public class RecipeRecord: SyncableRecord {
+    // The URLs where all RecipeRecord backup data should be saved to
+    private static var folderPath: URL? {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+    }
+
     @nonobjc public class func fetchRequest() -> NSFetchRequest<RecipeRecord> {
         return NSFetchRequest<RecipeRecord>(entityName: "RecipeRecord")
     }
@@ -20,4 +25,33 @@ public class RecipeRecord: SyncableRecord {
     @NSManaged public var sections: NSOrderedSet?
     @NSManaged override public var syncToken: SyncToken?
     @NSManaged public var thumbnail: TnyByteAsset?
+
+    override public func didSave() {
+        RecipeFunctions.saveRecipeBackup(recipe: self)
+    }
+
+    static func getBackupFolders() -> (URL?, URL?, URL?) {
+        let rootFolder = RecipeRecord.folderPath?.appending(component: "Recipes")
+        let jsonBackupFolder = rootFolder?.appending(component: "json_backups")
+        let mdBackupFolder = rootFolder?.appending(component: "md_backups")
+
+        RecipeRecord.createDirectoryIfNotExists(folderPath: jsonBackupFolder)
+        RecipeRecord.createDirectoryIfNotExists(folderPath: mdBackupFolder)
+
+        return (rootFolder, jsonBackupFolder, mdBackupFolder)
+    }
+
+    private static func createDirectoryIfNotExists(folderPath: URL?) {
+        if let folder = folderPath, !FileManager.default.fileExists(atPath: folder.path) {
+            do {
+                try FileManager.default.createDirectory(atPath: folder.path, withIntermediateDirectories: true, attributes: nil)
+            } catch {
+                _ = InSigError(
+                    title: "Failed to create backup folders in RecipeRecords",
+                    msg: "While backing up, we tried to make sure the backup folders actually existed and tried to make them, but something went wrong",
+                    inner_err: String(describing: error.localizedDescription)
+                )
+            }
+        }
+    }
 }

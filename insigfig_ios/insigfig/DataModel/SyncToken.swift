@@ -63,10 +63,13 @@ public class SyncableRecord: NSManagedObject {
             // (famous last works words ik)
             self.syncToken = self.createNewToken()
         }
+        super.willSave()
     }
 
-    override public func didSave() {
+    override public func didChangeValue(forKey key: String) {
         self.syncToken?.lastUpdatedAt = Date.now
+        print("Changed: \(key)")
+        super.didChangeValue(forKey: key)
     }
 
     private func createNewToken() -> SyncToken {
