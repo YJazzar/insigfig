@@ -6,21 +6,21 @@ use actix_web::{
 use sea_orm::DatabaseConnection;
 
 use crate::{
-    authentication::authenticator,
-    routers::tnybyte::logic::{request_types::RecipeRecord, sync_recipe_data},
+    routers::sync_hub::{sync_types::RecipeRecord},
     utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 
-mod logic;
+mod sync_actions;
+mod sync_types;
 
-pub fn tnybyte_router(configurator: &mut web::ServiceConfig) {
+pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
     configurator.service(sync_recipe);
 }
 
-#[post("tnybyte/sync_recipe")]
+#[post("sync_hub/sync_recipe")]
 async fn sync_recipe(
     req: HttpRequest,
-    recipe_record: web::Json<RecipeRecord>,
+    sync_packet: web::Json<sync_types::SyncPacket>,
     db: Data<DatabaseConnection>,
 ) -> Result<InSigSuccess, InSigError> {
     // let user_id = match authenticator::get_user(&req).await {
@@ -28,7 +28,7 @@ async fn sync_recipe(
     //     Err(err) => Err(err)?, // String::from("no_user"),
     // };
 
-    sync_recipe_data(recipe_record);
+    sync_actions::sync_records(sync_packet);
 
     Ok(InSigSuccess::new(
         serde_json::to_string_pretty("{}").unwrap(),

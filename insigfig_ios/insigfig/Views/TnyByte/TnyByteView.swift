@@ -30,14 +30,14 @@ struct TnyByteView: View {
                 VStack {
                     List {
                         ForEach(self.recipes, id: \.self) { recipe in
-                            if !recipe.isSoftDeleted() {
-                                NavigationLink {
-                                    // RecipeEditor(recipe: recipe)
-                                    RecipeView(recipe: recipe)
-                                } label: {
-                                    Text(recipe.title ?? "-")
-                                }
+//                            if !recipe.isSoftDeleted() {
+                            NavigationLink {
+                                // RecipeEditor(recipe: recipe)
+                                RecipeView(recipe: recipe)
+                            } label: {
+                                Text(recipe.title ?? "-")
                             }
+//                            }
 
                         }.onDelete(perform: self.deleteRecipe)
                     }.id(self.refreshId)

@@ -61,7 +61,7 @@ extension RecipeRecord: Encodable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(self.title, forKey: .title)
-        try container.encode(self.category, forKey: .category)
+        try container.encode(self.category?.syncToken?.clientId, forKey: .category)
         try container.encode(self.ingredients?.array as? [Ingredient] ?? [], forKey: .ingredients)
         try container.encode(self.sections?.array as? [RecipeSection] ?? [], forKey: .sections)
         try container.encode(self.syncToken, forKey: .syncToken)
@@ -77,7 +77,7 @@ extension Ingredient: Encodable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(self.amount, forKey: .amount)
-        try container.encode(self.category, forKey: .category)
+        try container.encode(self.category?.syncToken?.clientId, forKey: .category)
     }
 }
 

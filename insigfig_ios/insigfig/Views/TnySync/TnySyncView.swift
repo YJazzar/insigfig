@@ -28,16 +28,8 @@ struct TnySyncView: View {
     )
     private var categoryRecords: FetchedResults<CategoryRecord>
 
-//    @FetchRequest(
-//        sortDescriptors: [
-//            NSSortDescriptor(keyPath: \TnyByteAsset.syncToken?.deletedAt, ascending: true),
-//            NSSortDescriptor(keyPath: \TnyByteAsset.type, ascending: true),
-//            NSSortDescriptor(keyPath: \TnyByteAsset.fileName, ascending: true),
-//        ]
-//    )
-//    private var tnyByteAssetRecords: FetchedResults<TnyByteAsset>
-
     @State private var refreshId = UUID()
+    @State var isPreviewOpen = false
 
     func onAppear() {
         // Change the refreshId so that the lists refresh properly
@@ -63,18 +55,69 @@ struct TnySyncView: View {
                         rowFormatter: self.categoryRecordRow
                     )
                 }.toolbar {
-                    ToolbarItem {
-                        Button("Sync All") {
-                            SyncActions.syncAllRecords(vc: self.viewContext)
-                            self.refreshId = UUID()
-                        }
+                    ToolbarItem(placement: .navigationBarTrailing) {
+//                        NavigationLink {
+//                            self.quickSyncPreviewView()
+//                        } label: {
+//                            Label("Sync", systemImage: "arrow.up.circle")
+//                        }
+                        Menu(
+                            content: {
+                                self.quickSyncPreviewButton()
+                                Button("Quick Sync") {
+                                    Task {
+                                        await SyncActions.syncAllRecords(vc: self.viewContext)
+
+                                        await MainActor.run {
+                                            self.refreshId = UUID()
+                                        }
+                                    }
+                                }
+                                Text("Menu Item 3")
+                            },
+                            label: {
+                                Label("Sync", systemImage: "arrow.up.circle")
+                            }
+                        )
                     }
                 }
             }
         }
-
+        .sheet(isPresented: self.$isPreviewOpen, content: { self.quickSyncPreviewView() })
         .onAppear(perform: self.onAppear)
         .navigationViewStyle(StackNavigationViewStyle())
+    }
+
+    @ViewBuilder
+    func quickSyncPreviewButton() -> some View {
+        Button("Preview quick sync") {
+            self.isPreviewOpen = true
+        }
+    }
+
+    @ViewBuilder
+    func quickSyncPreviewView() -> some View {
+        ScrollView {
+            ScrollView(.horizontal) {
+                LazyVStack {
+                    GroupBox {
+                        Text(self.getQuickSyncPreviewJson())
+                            .fixedSize()
+                    }
+                }
+            }
+        }
+    }
+
+    func getQuickSyncPreviewJson() -> String {
+        let packet = SyncActions.createSyncPacket(vc: self.viewContext)
+        do {
+            let jsonEncoder = Server.encoder
+            jsonEncoder.outputFormatting = .prettyPrinted
+            let jsonData = try jsonEncoder.encode(packet)
+            return String(data: jsonData, encoding: .utf8) ?? "no data"
+        } catch {}
+        return "crashed"
     }
 
     @ViewBuilder

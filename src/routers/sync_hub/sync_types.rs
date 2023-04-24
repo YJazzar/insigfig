@@ -3,13 +3,21 @@ use serde::{Serialize, Deserialize};
 
 use crate::utils::misc::{serialize_iso8601, serialize_iso8601_optional};
 
+type CategoryReference = String;
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncPacket {
+    pub recipe_deltas: Vec<RecipeRecord>,
+    pub category_deltas: Vec<Category>,
+}
 
 /// The RecipeRecord, as defined by the iOS client
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecipeRecord {
     pub title: String,
-    pub category: Category,
+    pub category: Option<CategoryReference>,
     pub ingredients: Option<Vec<Ingredient>>,
     pub sections: Option<Vec<Section>>,
     pub sync_token: SyncToken,
@@ -47,7 +55,7 @@ pub struct SyncToken {
 #[serde(rename_all = "camelCase")]
 pub struct Ingredient {
     pub amount: String,
-    pub category: Category,
+    pub category: CategoryReference,
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]

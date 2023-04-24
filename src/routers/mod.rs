@@ -2,7 +2,7 @@ use actix_web::web;
 
 mod base;
 mod photos;
-mod tnybyte;
+mod sync_hub;
 mod user;
 
 /// The function definition for that functions that register routers must use.
@@ -14,6 +14,6 @@ pub fn get_all_routes() -> Vec<FunctionRouter> {
         base::base_router,
         user::user_router,
         photos::photos_router,
-        tnybyte::tnybyte_router,
+        sync_hub::sync_hub_router,
     ]
 }
