@@ -79,7 +79,7 @@ impl InSigError {
     }
 
     // Helper function that creates a closure to pass to any .or_else function
-    pub fn OrElse<AnyString: AsRef<str>>(
+    pub fn or_else<AnyString: AsRef<str>>(
         title: AnyString,
     ) -> impl FnOnce(WrappedError) -> Result<(), InSigError> {
         move |err| {
@@ -124,6 +124,20 @@ impl InSigError {
     // }
 }
 
+// Makes it possible to return a Boxed InSigError as a responder
+impl ResponseError for Box<InSigError> {
+    fn status_code(&self) -> StatusCode {
+        self.code
+    }
+
+    fn error_response(&self) -> HttpResponse<actix_web::body::BoxBody> {
+        HttpResponse::build(self.status_code())
+            .insert_header(ContentType::json())
+            .json(self)
+    }
+}
+
+// Makes it possible to return an InSigError as a responder
 impl ResponseError for InSigError {
     fn status_code(&self) -> StatusCode {
         self.code

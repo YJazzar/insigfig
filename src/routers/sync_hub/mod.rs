@@ -6,7 +6,6 @@ use actix_web::{
 use sea_orm::DatabaseConnection;
 
 use crate::{
-    routers::sync_hub::sync_types::RecipeRecord,
     utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 
@@ -19,9 +18,9 @@ pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
 
 #[post("sync_hub/sync_recipe")]
 async fn sync_recipe(
-    req: HttpRequest,
+    _req: HttpRequest,
     sync_packet: web::Json<sync_types::SyncPacket>,
-    db: Data<DatabaseConnection>,
+    _db: Data<DatabaseConnection>,
 ) -> Result<InSigSuccess, InSigError> {
     // let user_id = match authenticator::get_user(&req).await {
     //     Ok(user) => user.get_id(),

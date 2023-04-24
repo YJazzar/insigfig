@@ -23,7 +23,7 @@ async fn upload_image(
     req: HttpRequest,
     body: web::Payload,
     db: Data<DatabaseConnection>,
-) -> Result<InSigSuccess, InSigError> {
+) -> Result<InSigSuccess, Box<InSigError>> {
     let user_id = match authenticator::get_user(&req).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),

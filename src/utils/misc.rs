@@ -1,6 +1,6 @@
 use actix_web::HttpRequest;
-use chrono::{DateTime, Utc};
-use serde::Serializer;
+
+
 
 use super::insigerror::InSigError;
 
@@ -10,7 +10,7 @@ use super::insigerror::InSigError;
 pub fn get_packet_header<AnyString: AsRef<str>>(
     req: &HttpRequest,
     key: AnyString,
-) -> Result<&str, InSigError> {
+) -> Result<&str, Box<InSigError>> {
     // Get the image name (ex: "IMG_7156.HEIC")
     let header_value = req.headers().get(key.as_ref()).ok_or_else(|| {
         InSigError::build(format!("Missing the header `{}` in request", key.as_ref()))
@@ -37,7 +37,7 @@ pub mod serialize_iso8601 {
     where
         S: Serializer,
     {
-        let s = format!("{}", date.to_rfc3339());
+        let s = date.to_rfc3339();
         serializer.serialize_str(&s)
     }
 
@@ -47,7 +47,7 @@ pub mod serialize_iso8601 {
     {
         let date_string = String::deserialize(deserializer)?;
         let t = DateTime::parse_from_rfc3339(&date_string).map_err(serde::de::Error::custom)?;
-        return Ok(t.into());
+        Ok(t.into())
     }
 }
 
@@ -62,7 +62,7 @@ pub mod serialize_iso8601_optional {
         match date {
             None => serializer.serialize_none(),
             Some(date) => {
-                let date_string = format!("{}", date.to_rfc3339());
+                let date_string = date.to_rfc3339();
                 serializer.serialize_str(&date_string)
             }
         }

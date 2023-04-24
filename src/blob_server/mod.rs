@@ -40,12 +40,12 @@ impl BlobServer {
     /// returns either:
     /// - `Ok(String)`: Where the String represents the location of the bucket as reported in minio
     /// - `Err(InSigError)`: On failure
-    pub async fn create_user_buckets(&self, user_id: &String) -> Result<String, InSigError> {
+    pub async fn create_user_buckets(&self, user_id: &str) -> Result<String, InSigError> {
         // Create the minio bucket for the user
         let result = self
             .minio_client
             .create_bucket()
-            .bucket(user_id.clone())
+            .bucket(user_id.to_owned())
             .send()
             .await.map_err(|err| InSigError::build("Could not create a user bucket").msg("Most likely there are some stale API keys, or the user ID was not retrieved correctly").error_obj(err.into()))?;
 
@@ -59,7 +59,7 @@ impl BlobServer {
 
     pub async fn upload_blob(
         &self,
-        _user_id: &String,
+        _user_id: &str,
         mut _payload: web::Payload,
     ) -> Result<(), InSigError> {
         // let wrapped_payload = PayloadWrapper {
