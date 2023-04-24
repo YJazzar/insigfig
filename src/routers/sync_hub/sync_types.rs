@@ -1,5 +1,5 @@
-use chrono::{Utc, DateTime};
-use serde::{Serialize, Deserialize};
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
 
 use crate::utils::misc::{serialize_iso8601, serialize_iso8601_optional};
 
@@ -70,4 +70,3 @@ pub struct Section {
 pub struct Step {
     pub instruction: String,
 }
-

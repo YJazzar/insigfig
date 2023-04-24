@@ -6,7 +6,7 @@ use actix_web::{
 use sea_orm::DatabaseConnection;
 
 use crate::{
-    routers::sync_hub::{sync_types::RecipeRecord},
+    routers::sync_hub::sync_types::RecipeRecord,
     utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 

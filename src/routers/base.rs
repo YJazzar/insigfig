@@ -5,7 +5,7 @@ use actix_web::{
 };
 
 use futures_util::StreamExt;
-use sea_orm::prelude::*;
+// use sea_orm::prelude::*;
 
 use crate::utils::{insigerror::InSigError, insigsuccess::InSigSuccess};
 
@@ -25,7 +25,9 @@ async fn randomPayload(mut payload: web::Payload) -> Result<InSigSuccess, InSigE
     let mut body = web::BytesMut::new();
     while let Some(chunk) = payload.next().await {
         let chunk = chunk.or_else(|err| {
-            Err(InSigError::build("No user found").msg("Try logging out then logging back in").error_obj(err.into()))
+            Err(InSigError::build("No user found")
+                .msg("Try logging out then logging back in")
+                .error_obj(err.into()))
         })?;
         // // limit max size of in-memory payload
         // if (body.len() + chunk.len()) > MAX_SIZE {
