@@ -10,13 +10,13 @@ pub struct Model {
     #[serde(skip_deserializing)]
     pub id: i32,
     #[sea_orm(unique)]
-    pub serverid: Uuid,
-    pub clientid: Uuid,
-    pub syncstatus: String,
-    pub lastsyncedat: DateTimeWithTimeZone,
-    pub lastupdatedat: DateTimeWithTimeZone,
-    pub createdat: DateTimeWithTimeZone,
-    pub deletedat: Option<DateTimeWithTimeZone>,
+    pub server_id: Uuid,
+    pub client_id: Uuid,
+    pub sync_status: String,
+    pub last_synced_at: DateTimeWithTimeZone,
+    pub last_updated_t: DateTimeWithTimeZone,
+    pub created_at: DateTimeWithTimeZone,
+    pub deleted_at: Option<DateTimeWithTimeZone>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

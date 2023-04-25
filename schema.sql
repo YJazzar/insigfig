@@ -4,15 +4,15 @@ CREATE SCHEMA insigfig;
 CREATE TABLE insigfig."SyncToken" (
     -- All the different IDs
     id serial not null,
-    serverId uuid unique not null default uuid_generate_v4(),
-    clientId uuid not null,
+    server_id uuid unique not null default uuid_generate_v4(),
+    client_id uuid not null,
     -- The Sync status
-    syncStatus varchar(100) not null,
+    sync_status varchar(100) not null,
     -- All the different time stamps we care about
-    lastSyncedAt timestamptz not null default (now() AT TIME ZONE 'UTC'),
-    lastUpdatedAt timestamptz not null default (now() AT TIME ZONE 'UTC'),
-    createdAt timestamptz not null default (now() AT TIME ZONE 'UTC'),
-    deletedAt timestamptz,
+    last_synced_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
+    last_updated_t timestamptz not null default (now() AT TIME ZONE 'UTC'),
+    created_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
+    deleted_at timestamptz,
     PRIMARY KEY(id)
 );
 CREATE TABLE insigfig."CategoryRecord" (

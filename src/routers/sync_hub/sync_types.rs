@@ -1,5 +1,6 @@
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Utc, FixedOffset};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use crate::utils::misc::{serialize_iso8601, serialize_iso8601_optional};
 
@@ -36,19 +37,19 @@ pub struct CategoryDelta {
 pub struct SyncToken {
     pub server_id: Option<String>,
     pub sync_status: String,
-    pub client_id: String,
+    pub client_id: Uuid,
 
-    #[serde(with = "serialize_iso8601")]
-    pub created_at: DateTime<Utc>,
-    #[serde(default)]
-    #[serde(with = "serialize_iso8601_optional")]
-    pub deleted_at: Option<DateTime<Utc>>,
-    #[serde(default)]
-    #[serde(with = "serialize_iso8601_optional")]
-    pub last_synced_at: Option<DateTime<Utc>>,
-    #[serde(default)]
-    #[serde(with = "serialize_iso8601_optional")]
-    pub last_updated_at: Option<DateTime<Utc>>,
+    // #[serde(with = "serialize_iso8601")]
+    pub created_at: DateTime<FixedOffset>,
+    // #[serde(default)]
+    // #[serde(with = "serialize_iso8601_optional")]
+    pub deleted_at: Option<DateTime<FixedOffset>>,
+    // #[serde(default)]
+    // #[serde(with = "serialize_iso8601_optional")]
+    pub last_synced_at: Option<DateTime<FixedOffset>>,
+    // #[serde(default)]
+    // #[serde(with = "serialize_iso8601_optional")]
+    pub last_updated_at: Option<DateTime<FixedOffset>>,
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
