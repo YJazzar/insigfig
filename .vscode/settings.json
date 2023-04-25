@@ -21,6 +21,7 @@
 		"minio",
 		"oryd",
 		"reqwest",
+		"Tnydrm",
 		"toastify"
 	],
 
@@ -29,5 +30,17 @@
 	// Enable per-language
 	"[csharp]": {
 		"editor.formatOnSave": true
-	}
+	},
+	"sqltools.connections": [
+		{
+			"previewLimit": 100,
+			"server": "127.0.0.1",
+			"port": 5432,
+			"driver": "PostgreSQL",
+			"name": "devdb",
+			"database": "postgres",
+			"username": "postgres",
+			"password": "postgres"
+		}
+	]
 }

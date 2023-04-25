@@ -5,7 +5,7 @@ use actix_web::{
 };
 use sea_orm::{ActiveValue, DatabaseConnection};
 
-use crate::{schema::asset, utils::misc::get_packet_header};
+use crate::{utils::misc::get_packet_header, schema::tnydrm_asset};
 use sea_orm::prelude::*;
 
 use crate::{
@@ -54,7 +54,7 @@ async fn upload_image(
     })?;
 
     // Create the new asset record to store in the DB
-    let new_record = asset::ActiveModel {
+    let new_record = tnydrm_asset::ActiveModel {
         file_size: ActiveValue::Set(size),
         server_path: ActiveValue::Set(server_path),
         device_path: ActiveValue::Set(device_path.to_owned()),

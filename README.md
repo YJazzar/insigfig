@@ -1,12 +1,13 @@
 # Tiny Dream V2
 
+---
+
 ## Goals:
 - Make a rust server 
 - Make a react SPA
 - Add kratos authentication
 - Have it store pictures
 - Display pictures
-
 
 # Starting dev processes: 
 - react:    cd client           ;   yarn dev

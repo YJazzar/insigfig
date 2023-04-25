@@ -8,14 +8,14 @@ type CategoryReference = String;
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncPacket {
-    pub recipe_deltas: Vec<RecipeRecord>,
-    pub category_deltas: Vec<Category>,
+    pub recipe_deltas: Vec<RecipeDelta>,
+    pub category_deltas: Vec<CategoryDelta>,
 }
 
 /// The RecipeRecord, as defined by the iOS client
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RecipeRecord {
+pub struct RecipeDelta {
     pub title: String,
     pub category: Option<CategoryReference>,
     pub ingredients: Option<Vec<Ingredient>>,
@@ -25,7 +25,7 @@ pub struct RecipeRecord {
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Category {
+pub struct CategoryDelta {
     pub name: String,
     pub descriptor: String,
     pub sync_token: SyncToken,
