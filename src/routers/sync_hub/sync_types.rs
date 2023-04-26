@@ -35,7 +35,7 @@ pub struct CategoryDelta {
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncToken {
-    pub server_id: Option<String>,
+    pub server_id: Option<Uuid>,
     pub sync_status: String,
     pub client_id: Uuid,
 

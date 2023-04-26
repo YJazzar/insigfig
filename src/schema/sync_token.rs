@@ -9,6 +9,7 @@ pub struct Model {
     #[sea_orm(primary_key)]
     #[serde(skip_deserializing)]
     pub id: i32,
+    pub user_id: String,
     #[sea_orm(unique)]
     pub server_id: Uuid,
     pub client_id: Uuid,

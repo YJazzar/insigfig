@@ -10,6 +10,7 @@ pub struct Model {
     #[serde(skip_deserializing)]
     pub id: i32,
     pub sync_token_id: i32,
+    pub user_id: String,
     pub name: String,
     pub descriptor: String,
 }

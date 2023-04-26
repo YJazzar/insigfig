@@ -2,6 +2,7 @@ use actix_web::HttpRequest;
 use reqwest::header::{self};
 
 use crate::{
+    authentication::auth_types::KratosIdentity,
     core::config::get_configuration,
     utils::{insigerror::InSigError, request_helper::RequestHelper},
 };
@@ -10,8 +11,13 @@ use super::auth_types::WhoAmI;
 
 const KRATOS_COOKIE: &str = "ory_kratos_session";
 const KRATOS_SESSION_TOKEN: &str = "x-session-token";
+const KRATOS_USE_GUEST_USER: &str = "use-guest-user";
 
 pub async fn get_user(req: &HttpRequest) -> Result<WhoAmI, InSigError> {
+    if let Some(guest_user) = get_is_guest_user(req) {
+        return Ok(guest_user);
+    }
+
     let (from_cookie, session_token) = get_session_token(req);
     let session_token = match session_token {
         Some(val) => val,
@@ -85,6 +91,33 @@ fn get_session_token(req: &HttpRequest) -> (bool, Option<String>) {
     }
 
     (false, None)
+}
+
+
+fn get_is_guest_user(req: &HttpRequest) -> Option<WhoAmI> {
+    // Check if the guest user flag was passed in using the packet's headers
+    if req.headers().get(KRATOS_USE_GUEST_USER).is_some() {
+        return Some(WhoAmI {
+            raw_data: None,
+            active: true,
+            authenticated_at: None,
+            expires_at: None,
+            issued_at: None,
+            id: "guest_user_id".to_owned(),
+            identity: KratosIdentity {
+                created_at: None,
+                id: "guest_user_id".to_owned(),
+                metadata_public: None,
+                metadata_admin: None,
+                state: None,
+                schema_id: None,
+                schema_url: None,
+                traits: None,
+            },
+        });
+    }
+
+    return None;
 }
 
 fn get_no_user_error() -> InSigError {

@@ -1,10 +1,14 @@
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
 DROP SCHEMA insigfig CASCADE;
+
 CREATE SCHEMA insigfig;
+
 CREATE TABLE insigfig."SyncToken" (
     -- All the different IDs
     id serial not null,
-    server_id uuid unique not null default uuid_generate_v4(),
+    user_id varchar(255) not null,
+    server_id uuid unique not null, -- default uuid_generate_v4(),
     client_id uuid not null,
     -- The Sync status
     sync_status varchar(100) not null,
@@ -15,38 +19,45 @@ CREATE TABLE insigfig."SyncToken" (
     deleted_at timestamptz,
     PRIMARY KEY(id)
 );
+
 CREATE TABLE insigfig."CategoryRecord" (
     -- IDs
     id serial not null,
     sync_token_id INT not null,
+    user_id varchar(255) not null,
     -- Data
     name varchar(255) not null,
     descriptor varchar(255) not null,
     -- Constraints 
     PRIMARY KEY(id),
     CONSTRAINT fk_sync_token FOREIGN KEY(sync_token_id) REFERENCES insigfig."SyncToken" ON DELETE
-    set null
+    set
+        null
 );
+
 CREATE TABLE insigfig."RecipeRecord" (
     -- IDs 
     id serial not null,
     sync_token_id INT not null,
     user_id varchar(255) NOT NULL,
-
     -- Data
     title varchar(255),
     category_ref INT,
     -- All the different constraints
     PRIMARY KEY(id),
     CONSTRAINT fk_sync_token FOREIGN KEY(sync_token_id) REFERENCES insigfig."SyncToken" ON DELETE
-    set null,
+    set
+        null,
         CONSTRAINT fk_category_ref FOREIGN KEY(category_ref) REFERENCES insigfig."CategoryRecord" ON DELETE
-    set null
+    set
+        null
 );
+
 CREATE TABLE insigfig."RecipeIngredient" (
     -- IDs 
     id serial not null,
     recipe_id INT not null,
+    user_id varchar(255) not null,
     -- Data
     index INT not null,
     amount varchar(255),
@@ -55,8 +66,10 @@ CREATE TABLE insigfig."RecipeIngredient" (
     PRIMARY KEY(id),
     CONSTRAINT fk_recipe_id FOREIGN KEY(recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE cascade,
     CONSTRAINT fk_category_ref FOREIGN KEY(category_ref) REFERENCES insigfig."CategoryRecord" ON DELETE
-    set null
+    set
+        null
 );
+
 CREATE TABLE insigfig."RecipeSection" (
     -- IDs 
     id serial not null,
@@ -68,6 +81,7 @@ CREATE TABLE insigfig."RecipeSection" (
     PRIMARY KEY(id),
     CONSTRAINT fk_recipe_id FOREIGN KEY(recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE cascade
 );
+
 CREATE TABLE insigfig."RecipeStep" (
     -- IDs 
     id serial not null,
@@ -86,17 +100,14 @@ CREATE TABLE insigfig."TnydrmAsset" (
     -- IDs
     id serial not null,
     user_id varchar(255) NOT NULL,
-
     -- Data
     server_path varchar(255) NOT NULL,
     device_path varchar(255) NOT NULL,
     device_file_name varchar(255) NOT NULL,
     file_size bigint NOT NULL,
-    tags text[] NOT NULL DEFAULT ARRAY []::text [],
-
+    tags text [] NOT NULL DEFAULT ARRAY [] :: text [],
     -- Timestamps
     time_created timestamptz NOT NULL DEFAULT now(),
-
     -- Constraints
     PRIMARY KEY (id)
 );
