@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use crate::utils::misc::{serialize_iso8601, serialize_iso8601_optional};
 
-type CategoryReference = String;
+type CategoryReference = Uuid;
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -17,7 +17,7 @@ pub struct SyncPacket {
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecipeDelta {
-    pub title: String,
+    pub title: Option<String>,
     pub category: Option<CategoryReference>,
     pub ingredients: Option<Vec<Ingredient>>,
     pub sections: Option<Vec<Section>>,
