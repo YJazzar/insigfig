@@ -14,7 +14,7 @@ CREATE TABLE insigfig."SyncToken" (
     sync_status varchar(100) not null,
     -- All the different time stamps we care about
     last_synced_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
-    last_updated_t timestamptz not null default (now() AT TIME ZONE 'UTC'),
+    last_updated_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
     created_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
     deleted_at timestamptz,
     PRIMARY KEY(id)

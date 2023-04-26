@@ -15,7 +15,7 @@ pub struct Model {
     pub client_id: Uuid,
     pub sync_status: String,
     pub last_synced_at: DateTimeWithTimeZone,
-    pub last_updated_t: DateTimeWithTimeZone,
+    pub last_updated_at: DateTimeWithTimeZone,
     pub created_at: DateTimeWithTimeZone,
     pub deleted_at: Option<DateTimeWithTimeZone>,
 }
