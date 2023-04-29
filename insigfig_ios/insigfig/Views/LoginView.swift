@@ -166,15 +166,14 @@ struct LoginView: View {
 
     func getTextError(_ type: FieldValidationErrorType) -> some View {
         return Group {
-            if let validationErrArr = self.kratosClient.errorMessages {
-                let errsToDisplay: [FieldValidationErrors] = validationErrArr.filter { $0.type == type }
+            let validationErrArr = self.kratosClient.errorMessages
+            let errsToDisplay: [FieldValidationErrors] = validationErrArr.filter { $0.type == type }
 
-                ForEach(errsToDisplay, id: \.errorMsg) { msg in
-                    Text(msg.errorMsg).fontWeight(.light)
-                        .font(.footnote)
-                        .foregroundColor(Color.red)
-                        .listRowSeparator(.hidden)
-                }
+            ForEach(errsToDisplay, id: \.errorMsg) { msg in
+                Text(msg.errorMsg).fontWeight(.light)
+                    .font(.footnote)
+                    .foregroundColor(Color.red)
+                    .listRowSeparator(.hidden)
             }
         }
     }
@@ -212,7 +211,7 @@ struct LoginView: View {
             await self.switchViewIfSuccess()
             print(success)
         case .failure(let err):
-             self.showAlert = true
+            self.showAlert = true
             self.isLoading = false
             self.alertMessage = err.title ?? ""
         }

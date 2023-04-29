@@ -22,7 +22,7 @@ async fn sync_recipe(
     req: HttpRequest,
     sync_packet: web::Json<sync_types::SyncPacket>,
     db: Data<DatabaseConnection>,
-) -> Result<InSigSuccess, Box<InSigError>> {
+) -> Result<InSigSuccess<sync_types::SyncPacketReply>, Box<InSigError>> {
     let user_id = match authenticator::get_user(&req).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),

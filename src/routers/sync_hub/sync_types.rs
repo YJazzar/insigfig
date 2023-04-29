@@ -1,10 +1,41 @@
-use chrono::{DateTime, Utc, FixedOffset};
+use chrono::{DateTime, FixedOffset};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::utils::misc::{serialize_iso8601, serialize_iso8601_optional};
+use crate::{
+    schema,
+    //utils::misc::{serialize_iso8601, serialize_iso8601_optional},
+};
 
 type CategoryReference = Uuid;
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncPacketReply {
+    pub sync_tokens: Vec<SyncToken>,
+    pub perf: Option<TimedResponse>,
+}
+
+#[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TimedResponse {
+    pub insert: std::time::Duration,
+    pub update: std::time::Duration,
+    pub logic: std::time::Duration,
+}
+
+impl From<schema::sync_token::Model> for SyncToken {
+    fn from(value: schema::sync_token::Model) -> Self {
+        SyncToken {
+            server_id: Some(value.server_id),
+            sync_status: value.sync_status,
+            client_id: value.client_id,
+            created_at: value.created_at,
+            deleted_at: value.deleted_at,
+            last_synced_at: Some(value.last_synced_at),
+            last_updated_at: Some(value.last_updated_at),
+        }
+    }
+}
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -62,12 +93,12 @@ pub struct Ingredient {
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Section {
-    pub title: String,
+    pub title: Option<String>,
     pub steps: Vec<Step>,
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Step {
-    pub instruction: String,
+    pub instruction: Option<String>,
 }

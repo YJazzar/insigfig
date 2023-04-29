@@ -7,33 +7,34 @@ use std::fmt;
 use std::time::SystemTime;
 
 #[derive(Serialize, Debug)]
-pub struct InSigSuccess {
-    msg: String,
+pub struct InSigSuccess<Generic: Serialize> {
+    payload: Generic,
     time: String,
 }
-impl InSigSuccess {
+impl<Generic: Serialize> InSigSuccess<Generic> {
     /// Creates a new success json payload
     ///
     /// `message` The message to attach
-    pub fn new<S: AsRef<str>>(message: S) -> InSigSuccess {
+    pub fn new(payload: Generic) -> InSigSuccess<Generic> {
         let now = SystemTime::now();
         let now: DateTime<Utc> = now.into();
         let now = now.to_rfc3339();
 
         InSigSuccess {
-            msg: message.as_ref().to_string(),
             time: now,
+            payload: payload
         }
     }
+
 }
 
-impl fmt::Display for InSigSuccess {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", self.msg)
-    }
-}
+// impl<Generic: Serialize> fmt::Display for InSigSuccess<Generic> {
+//     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+//         write!(f, "{}", self.payload)
+//     }
+// }
 
-impl Responder for InSigSuccess {
+impl<Generic: Serialize> Responder for InSigSuccess<Generic> {
     type Body = BoxBody;
 
     fn respond_to(self, _req: &actix_web::HttpRequest) -> HttpResponse<Self::Body> {

@@ -5,7 +5,7 @@ use actix_web::{
 };
 use sea_orm::{ActiveValue, DatabaseConnection};
 
-use crate::{utils::misc::get_packet_header, schema::tnydrm_asset};
+use crate::{utils::misc::get_packet_header, schema::{tnydrm_asset, self}};
 use sea_orm::prelude::*;
 
 use crate::{
@@ -23,7 +23,7 @@ async fn upload_image(
     req: HttpRequest,
     body: web::Payload,
     db: Data<DatabaseConnection>,
-) -> Result<InSigSuccess, Box<InSigError>> {
+) -> Result<InSigSuccess<schema::tnydrm_asset::Model>, Box<InSigError>> {
     let user_id = match authenticator::get_user(&req).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),
@@ -68,5 +68,5 @@ async fn upload_image(
         InSigError::build("Failed to insert new photo into assets table").error_obj(err.into())
     })?;
 
-    Ok(InSigSuccess::new(serde_json::to_string_pretty(&t).unwrap()))
+    Ok(InSigSuccess::new(t))
 }

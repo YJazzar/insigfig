@@ -20,7 +20,7 @@ async fn health_check() -> Result<HttpResponse, Error> {
 }
 
 #[post("/randomPayload")]
-async fn random_payload(mut payload: web::Payload) -> Result<InSigSuccess, InSigError> {
+async fn random_payload(mut payload: web::Payload) -> Result<InSigSuccess<String>, InSigError> {
     // payload is a stream of Bytes objects
     let mut body = web::BytesMut::new();
     while let Some(chunk) = payload.next().await {

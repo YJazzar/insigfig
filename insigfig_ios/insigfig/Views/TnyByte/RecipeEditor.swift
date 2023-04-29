@@ -282,10 +282,9 @@ struct RecipeEditor: View {
         } footer: {
             // Add any errors found
             Group {
-                if let categoryErrors: String = self.validationErrors.categoryError.joined(separator: ", ") {
-                    Text(categoryErrors)
-                        .foregroundColor(.red)
-                }
+                let categoryErrors: String = self.validationErrors.categoryError.joined(separator: ", ")
+                Text(categoryErrors)
+                    .foregroundColor(.red)
             }
         }
     }
