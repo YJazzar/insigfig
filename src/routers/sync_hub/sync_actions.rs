@@ -318,7 +318,12 @@ async fn update_server_sync_token(
                 let mut updated_sync_token: schema::sync_token::ActiveModel =
                     sync_token_model.into();
                 updated_sync_token.last_synced_at = ActiveValue::Set(
-                    chrono::Utc::now().with_timezone(&chrono::FixedOffset::east(0)),
+                    chrono::Utc::now().into(), 
+                    // {
+                    //    let utcTime: chrono::DateTime<chrono::Utc> = std::time::SystemTime::now().into();
+                    //    utcTime.into()
+                    // }
+                    
                 );
                 updated_sync_token.last_updated_at = match client_token.last_updated_at {
                     Some(updated_timestamp) => ActiveValue::Set(updated_timestamp),

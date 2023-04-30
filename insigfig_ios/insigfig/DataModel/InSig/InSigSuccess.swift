@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct InSigSuccess: Decodable {
-    let msg: String
+struct InSigSuccess<PayloadType: Decodable>: Decodable {
+    let payload: PayloadType
     let time: String
 }

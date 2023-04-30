@@ -12,18 +12,20 @@ import Foundation
 class SyncActions {
     /// Used to sync all records:
     ///     - Recipe records
-    static func syncAllRecords(vc: NSManagedObjectContext) async {
+    static func syncAllRecords(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketReply>? {
         // Create the sync packet
         let syncPacket = SyncActions.createSyncPacket(vc: vc)
 
         // TODO: send to the server. Maybe the server should pass back a struct with info about that records where synced properly
-        if let result = await SyncActions.sendSyncPacket(packet: syncPacket) {
+        let result = await SyncActions.sendSyncPacket(packet: syncPacket)
+        if let result = result {
             if case .failure(let inSigError) = result {
                 print(inSigError)
                 print()
                 print((inSigError.call_stack ?? []).joined(separator: "\n"))
+            } else {
+                print(result)
             }
-
             print()
         }
 
@@ -33,13 +35,15 @@ class SyncActions {
         for category in syncPacket.categoryDeltas {
             category.syncToken?.recordFinishedSyncing()
         }
+
+        return result
     }
 
-    private static func sendSyncPacket(packet: SyncPacket) async -> InSigResult? {
+    private static func sendSyncPacket(packet: SyncPacket) async -> InSigResult<SyncPacketReply>? {
         do {
             let jsonEncoder = Server.encoder
             let jsonData = try jsonEncoder.encode(packet)
-            let result = await Server.sendPostReq(.sendSyncPacket, body: jsonData, isJsonData: true)
+            let result: InSigResult<SyncPacketReply> = await Server.sendPostReq(.sendSyncPacket, body: jsonData, isJsonData: true)
             return result
         } catch {
             _ = InSigError(
@@ -116,4 +120,19 @@ class SyncActions {
 public struct SyncPacket: Encodable {
     var recipeDeltas: [RecipeRecord] = []
     var categoryDeltas: [CategoryRecord] = []
+}
+
+struct SyncPacketReply: Decodable {
+    var syncTokens: [ServerSyncToken]
+}
+
+/// Represents a decodable version of sync token (so that we don't need to deal with CoreData and handling merging just yet
+struct ServerSyncToken: Decodable {
+    var serverId: UUID?
+    var syncStatus: String
+    var clientId: UUID
+    var createdAt: Date
+    var deletedAt: Date?
+    var lastSyncedAt: Date?
+    var lastUpdatedAt: Date?
 }

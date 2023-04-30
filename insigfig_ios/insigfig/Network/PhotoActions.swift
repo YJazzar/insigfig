@@ -38,7 +38,7 @@ class PhotoActions {
         headers["image_name"] = imageUrl!.lastPathComponent
 
         let newData = try? Data(contentsOf: imageUrl!)
-        let result = await Server.sendPostReq(.uploadImage, headers: headers, body: newData)
+        let result: InSigResult<String> = await Server.sendPostReq(.uploadImage, headers: headers, body: newData)
         print("Response from image upload: ")
         print(result)
 

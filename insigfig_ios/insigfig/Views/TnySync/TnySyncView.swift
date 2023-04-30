@@ -29,7 +29,9 @@ struct TnySyncView: View {
     private var categoryRecords: FetchedResults<CategoryRecord>
 
     @State private var refreshId = UUID()
-    @State var isPreviewOpen = false
+    @State private var syncResponse = ""
+    @State private var isSyncResponseShown = false
+    @State private var isPreviewOpen = false
 
     func onAppear() {
         // Change the refreshId so that the lists refresh properly
@@ -54,6 +56,11 @@ struct TnySyncView: View {
                         recordList: self.categoryRecords,
                         rowFormatter: self.categoryRecordRow
                     )
+
+                    GroupBox {
+                        Text(self.syncResponse)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }.toolbar {
                     ToolbarItem(placement: .navigationBarTrailing) {
 //                        NavigationLink {
@@ -66,10 +73,18 @@ struct TnySyncView: View {
                                 self.quickSyncPreviewButton()
                                 Button("Quick Sync") {
                                     Task {
-                                        await SyncActions.syncAllRecords(vc: self.viewContext)
+                                        let response = await SyncActions.syncAllRecords(vc: self.viewContext)
+                                        var result = String(describing: response)
+                                        if case let .success(response) = response {
+                                            result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].deletedAt))")
+                                            result.append("\n createdAt: \(prettyDate(describing: response.payload.syncTokens[0].createdAt))")
+                                            result.append("\n lastSyncedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
+                                            result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
+                                        }
 
                                         await MainActor.run {
                                             self.refreshId = UUID()
+                                            self.syncResponse = result
                                         }
                                     }
                                 }
@@ -84,8 +99,16 @@ struct TnySyncView: View {
             }
         }
         .sheet(isPresented: self.$isPreviewOpen, content: { self.quickSyncPreviewView() })
+        .sheet(isPresented: self.$isSyncResponseShown, content: { self.syncResponseView() })
         .onAppear(perform: self.onAppear)
         .navigationViewStyle(StackNavigationViewStyle())
+    }
+
+    func prettyDate(describing: Date?) -> String {
+        if let date = describing {
+            return DateUtils.prettyPrintDate(date)
+        }
+        return ""
     }
 
     @ViewBuilder
@@ -99,9 +122,18 @@ struct TnySyncView: View {
     func quickSyncPreviewView() -> some View {
         ScrollView {
             ScrollView(.horizontal) {
+                LazyVStack {}
+            }
+        }
+    }
+
+    @ViewBuilder
+    func syncResponseView() -> some View {
+        ScrollView {
+            ScrollView(.horizontal) {
                 LazyVStack {
                     GroupBox {
-                        Text(self.getQuickSyncPreviewJson())
+                        Text(self.syncResponse)
                             .fixedSize()
                     }
                 }
@@ -109,12 +141,11 @@ struct TnySyncView: View {
         }
     }
 
-    func getQuickSyncPreviewJson() -> String {
-        let packet = SyncActions.createSyncPacket(vc: self.viewContext)
+    func getPrettyJson<T: Encodable>(_ value: T) -> String {
         do {
             let jsonEncoder = Server.encoder
             jsonEncoder.outputFormatting = .prettyPrinted
-            let jsonData = try jsonEncoder.encode(packet)
+            let jsonData = try jsonEncoder.encode(value)
             return String(data: jsonData, encoding: .utf8) ?? "no data"
         } catch {}
         return "crashed"

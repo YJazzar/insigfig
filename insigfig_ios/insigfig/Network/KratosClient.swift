@@ -255,7 +255,7 @@ class KratosClient: ObservableObject {
         guard flow.id != "" else { return true }
 
         // Parse the date. Refresh if we couldn't parse it for some reason (maybe there's no flow yet)
-        let flowDate = DateUtils.getDateFromStr(flow.expires_at)
+        let flowDate = DateUtils.strToDate(flow.expires_at)
         if flowDate == nil {
             return true
         }

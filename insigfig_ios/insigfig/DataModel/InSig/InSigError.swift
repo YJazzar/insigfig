@@ -8,7 +8,6 @@
 import CoreData
 import Foundation
 
-
 class InSigError: NSManagedObject, Decodable {
     static let persistenceContext = PersistenceController.shared.container.viewContext
 
@@ -27,9 +26,9 @@ class InSigError: NSManagedObject, Decodable {
         self.init(entity: entity, insertInto: context)
 
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.title = try container.decodeIfPresent(String.self, forKey: .title)
-        self.msg = try container.decodeIfPresent(String.self, forKey: .msg)
-        self.time = try container.decodeIfPresent(Date.self, forKey: .time)
+        self.title = try container.decode(String.self, forKey: .title)
+        self.msg = try container.decode(String.self, forKey: .msg)
+        self.time = try container.decode(Date.self, forKey: .time)
         self.inner_err = try container.decodeIfPresent(String.self, forKey: .inner_err)
         self.call_stack = try container.decodeIfPresent([String].self, forKey: .call_stack)
 
@@ -50,13 +49,17 @@ class InSigError: NSManagedObject, Decodable {
         self.call_stack = Thread.callStackSymbols
         self.inner_err = inner_err
 
+        if self.title == nil || self.msg == nil {
+            print("here boss")
+        }
+
         // make sure to save your data once decoding is complete
         do {
             if context.hasChanges {
                 try context.save()
             }
         } catch {
-            print("Couldn't save the InSigfigError object")
+            print("Couldn't save the InSigfigError object. Error details: \(error)")
         }
     }
 }

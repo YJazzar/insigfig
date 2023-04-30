@@ -205,7 +205,8 @@ struct LoginView: View {
     }
 
     func runPostRegHook() async {
-        switch await Server.sendPostReq(.afterRegistrationHook) {
+        let afterRegHook: InSigResult<String> = await Server.sendPostReq(.afterRegistrationHook)
+        switch afterRegHook {
         case .success(let success):
             self.showAlert = false
             await self.switchViewIfSuccess()

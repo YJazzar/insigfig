@@ -8,24 +8,28 @@
 import Foundation
 
 class DateUtils {
-    private static let dateFormatter = DateUtils.initDateFormatter()
-    private static let dateFileFormatter = DateUtils.initFileDateFormatter() // For file path friendly dates
+    /// `yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSZ` (Used for decoding dates from rust server)
+    public static let iso8601DateFormatter = DateUtils.initDateFormatter()
+    /// `yyyy-MM-dd' 'HH-mm-ssZ"` (Use for file path friendly dates)
+    public static let dateFileFormatter = DateUtils.initFileDateFormatter()
+    /// Example: `April 26, 2023 at 10:10:14 AM CDT`
     private static let prettyFormatter = DateUtils.initPrettyDateFormatter()
+    /// `HH-mm [AM/PM]`
     private static let compactFormatter = DateUtils.initCompactDateFormatter()
 
     /**
      * Given a date in the format of `yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSZ`, returns the date object
      * So far, confirmed that Kratos sends DateTime in this format
      */
-    static func getDateFromStr(_ dateStr: String) -> Date? {
-        return DateUtils.dateFormatter.date(from: dateStr)
+    static func strToDate(_ dateStr: String) -> Date? {
+        return DateUtils.iso8601DateFormatter.date(from: dateStr)
     }
 
     /**
      * Returns a date in the format of `yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSZ`
      */
-    static func getDateAsStr(_ date: Date) -> String {
-        return DateUtils.dateFormatter.string(from: date)
+    static func dateToString(_ date: Date) -> String {
+        return DateUtils.iso8601DateFormatter.string(from: date)
     }
 
     /**
@@ -44,28 +48,28 @@ class DateUtils {
         return DateUtils.dateFileFormatter.string(from: date)
     }
 
-    static func initDateFormatter() -> DateFormatter {
+    private static func initDateFormatter() -> DateFormatter {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = Locale(identifier: "en_US_POSIX") // set locale to reliable US_POSIX
         dateFormatter.dateFormat = "yyyy-MM-dd' 'HH:mm:ss.SSSSSSSSZ"
         return dateFormatter
     }
 
-    static func initFileDateFormatter() -> DateFormatter {
+    private static func initFileDateFormatter() -> DateFormatter {
         let dateFormatter = DateFormatter()
         dateFormatter.locale = Locale(identifier: "en_US_POSIX") // set locale to reliable US_POSIX
         dateFormatter.dateFormat = "yyyy-MM-dd' 'HH-mm-ssZ"
         return dateFormatter
     }
 
-    static func initPrettyDateFormatter() -> DateFormatter {
+    private static func initPrettyDateFormatter() -> DateFormatter {
         let formatter = DateFormatter()
         formatter.dateStyle = .long
         formatter.timeStyle = .long
         return formatter
     }
 
-    static func initCompactDateFormatter() -> DateFormatter {
+    private static func initCompactDateFormatter() -> DateFormatter {
         let dateFormatter = DateFormatter()
         dateFormatter.dateStyle = .none
         dateFormatter.timeStyle = .short

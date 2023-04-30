@@ -28,7 +28,10 @@ async fn sync_recipe(
         Err(err) => Err(err)?, // String::from("no_user"),
     };
 
+    let sync_packet_clone = sync_packet.clone();
     let result = sync_actions::sync_records(user_id, sync_packet, db.as_ref()).await?;
-
-    Ok(InSigSuccess::new(result))
+    let reply = InSigSuccess::new(result);
+    println!("{}", serde_json::to_string_pretty(&reply).unwrap());
+    dbg!(sync_packet_clone);
+    Ok(reply)
 }

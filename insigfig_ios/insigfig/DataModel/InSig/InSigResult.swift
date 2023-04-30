@@ -7,8 +7,7 @@
 
 import Foundation
 
-
-enum InSigResult {
-    case success(InSigSuccess)
+enum InSigResult<PayloadType: Decodable> {
+    case success(InSigSuccess<PayloadType>)
     case failure(InSigError)
 }
