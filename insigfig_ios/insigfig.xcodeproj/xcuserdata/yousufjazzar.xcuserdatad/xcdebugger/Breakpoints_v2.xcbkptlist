@@ -3,4 +3,118 @@
    uuid = "B4AF9F19-4312-4A17-B079-EF8F64A8EEDC"
    type = "1"
    version = "2.0">
+   <Breakpoints>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "AEE5C7F7-0A16-4918-A989-2BBDF375C321"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/InSig/InSigError.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "46"
+            endingLineNumber = "46"
+            landmarkName = "init(title:msg:time:inner_err:call_stack:context:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "AEE5C7F7-0A16-4918-A989-2BBDF375C321 - d25a4fc9be91b5b7"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.InSigError.__allocating_init(title: Swift.String, msg: Swift.String, inner_err: Swift.String, context: __C.NSManagedObjectContext) -&gt; insigfig.InSigError"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/InSig/InSigError.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "53"
+                  endingLineNumber = "53"
+                  offsetFromSymbolStart = "1228">
+               </Location>
+               <Location
+                  uuid = "AEE5C7F7-0A16-4918-A989-2BBDF375C321 - 1878a2bb13c4d58b"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.InSigError.__allocating_init(title: Swift.String, msg: Swift.String, time: Foundation.Date, inner_err: Swift.String, call_stack: Swift.Optional&lt;Swift.Array&lt;Swift.String&gt;&gt;, context: __C.NSManagedObjectContext) -&gt; insigfig.InSigError"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/InSig/InSigError.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "46"
+                  endingLineNumber = "46"
+                  offsetFromSymbolStart = "1368">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "13473A6E-CCFB-42F9-BBB3-4366F84D5C0D"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/InSig/InSigError.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "40"
+            endingLineNumber = "40"
+            landmarkName = "init(title:msg:time:inner_err:call_stack:context:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "04026900-EBEA-4FEB-B94A-73C96B723EDB"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/InSig/InSigError.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "38"
+            endingLineNumber = "38"
+            landmarkName = "init(title:msg:time:inner_err:call_stack:context:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "04026900-EBEA-4FEB-B94A-73C96B723EDB - d25a4fc9be91b68f"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.InSigError.__allocating_init(title: Swift.String, msg: Swift.String, inner_err: Swift.String, context: __C.NSManagedObjectContext) -&gt; insigfig.InSigError"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/InSig/InSigError.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "45"
+                  endingLineNumber = "45"
+                  offsetFromSymbolStart = "364">
+               </Location>
+               <Location
+                  uuid = "04026900-EBEA-4FEB-B94A-73C96B723EDB - 1878a2bb13c4d773"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.InSigError.__allocating_init(title: Swift.String, msg: Swift.String, time: Foundation.Date, inner_err: Swift.String, call_stack: Swift.Optional&lt;Swift.Array&lt;Swift.String&gt;&gt;, context: __C.NSManagedObjectContext) -&gt; insigfig.InSigError"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/InSig/InSigError.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "38"
+                  endingLineNumber = "38"
+                  offsetFromSymbolStart = "416">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+   </Breakpoints>
 </Bucket>
