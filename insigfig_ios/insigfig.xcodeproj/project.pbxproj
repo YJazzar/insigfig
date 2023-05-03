@@ -35,7 +35,7 @@
 		3B4D541E29F5ABEF002FEDE0 /* SyncableRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */; };
 		3B4D542029F5AC21002FEDE0 /* SyncError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541F29F5AC21002FEDE0 /* SyncError.swift */; };
 		3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4F2A652933F8D600B5211E /* KeychainManager.swift */; };
-		3B4F2A6B2934348000B5211E /* PopupView in Frameworks */ = {isa = PBXBuildFile; productRef = 3B4F2A6A2934348000B5211E /* PopupView */; };
+		3B4F2A6B2934348000B5211E /* PopupView in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = 3B4F2A6A2934348000B5211E /* PopupView */; };
 		3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5D46A829299CB30012B3C8 /* KratosTypes.swift */; };
 		3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5D46AA2929A4950012B3C8 /* KratosClient.swift */; };
 		3B5D46AD2930267F0012B3C8 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5D46AC2930267F0012B3C8 /* HomeView.swift */; };
@@ -754,6 +754,9 @@
 				PRODUCT_BUNDLE_IDENTIFIER = tnymnt.insigfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -789,6 +792,9 @@
 				PRODUCT_BUNDLE_IDENTIFIER = tnymnt.insigfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

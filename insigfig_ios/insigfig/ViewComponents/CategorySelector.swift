@@ -54,7 +54,7 @@ struct CategorySelector: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading) {
+        Group {
             // The actual input field
             HStack {
                 TextField(self.ghostText ?? "", text: self.$textFieldInput)
@@ -69,14 +69,17 @@ struct CategorySelector: View {
             
             // For each of the categories that might match, create a button for it
             ForEach(self.predictedCategories, id: \.self) { predictedCategory in
-                if !predictedCategory.isDeleted {
-                    Button("\(predictedCategory.name ?? "")") {
-                        withAnimation {
-                            self.categoryOutput = predictedCategory
-                            self.textFieldInput = predictedCategory.name ?? self.textFieldInput
-                            self.predictedCategories = []
+                if !predictedCategory.isSoftDeleted() {
+                    HStack {
+                        Button("\(predictedCategory.name ?? "")") {
+                            withAnimation {
+                                self.categoryOutput = predictedCategory
+                                self.textFieldInput = predictedCategory.name ?? self.textFieldInput
+                                self.predictedCategories = []
+                            }
                         }
-                    }.buttonStyle(BorderedButtonStyle())
+                        Spacer()
+                    }
                 }
             }
             .onDelete(perform: self.deleteRows)
@@ -146,21 +149,19 @@ struct CategorySelector: View {
         withAnimation {
             indexSet.forEach { index in
             
-                do {
-                    if self.categoryList.count > index {
-                        let cat = self.categoryList[index]
-                        guard cat != self.categoryOutput else { return }
+                if self.categoryList.count > index {
+                    let cat = self.categoryList[index]
+                    guard cat != self.categoryOutput else { return }
                         
-                        try cat.validateForDelete()
-                        viewContext.delete(cat)
+                    if cat.canSoftDelete() {
+                        cat.softDelete()
+                    } else {
+                        self.logger.error("Could not soft delete the category \(String(describing: self.categoryList[index].name)).")
+                        _ = InSigError(
+                            title: "Failed to delete in CategoryRecord",
+                            msg: "A category was being deleted, but the syncable record was not safe to soft delete yet. \(String(describing: self.categoryList[index]))"
+                        )
                     }
-                } catch {
-                    self.logger.error("Could not delete the category \(String(describing: self.categoryList[index].name)).")
-                    _ = InSigError(
-                        title: "Failed to delete in CategoryRecord",
-                        msg: "A category was being deleted, but core data said we can't yet. \(String(describing: self.categoryList[index]))",
-                        inner_err: String(describing: error)
-                    )
                 }
             }
             self.makePrediction()
@@ -169,8 +170,10 @@ struct CategorySelector: View {
     
     /// Shows the popup to create a new category, sets the popup text field to whatever was previously typed in
     private func showCreateCategory() {
-        self.newCategoryAlertShowing = true
-        self.newCategoryName = self.textFieldInput
+        if self.categoryOutput == nil {
+            self.newCategoryAlertShowing = true
+            self.newCategoryName = self.textFieldInput
+        }
     }
     
     private func createCategory() {
@@ -203,6 +206,8 @@ struct CategorySelector: View {
     private func makePrediction() {
         var newPredictedCategories: [CategoryRecord] = []
         self.isShowAllButtonVisible = true
+        
+        print("predicting")
             
         // We should only predict if there is some input
         if self.textFieldInput.isEmpty {
@@ -238,14 +243,35 @@ struct CategorySelector: View {
 }
 
 struct CategorySelector_Previews: PreviewProvider {
+    @State private static var testOutput: CategoryRecord? = nil
+    
+    static func setupCategories() -> [CategoryRecord] {
+        let vc = PersistenceController.preview.container.viewContext
+        let arr = ["one", "one two", "three", "okay", "one two", "three", "okay"]
+        var arr2: [CategoryRecord] = []
+        for test in arr {
+            let t = CategoryRecord(context: vc)
+            t.name = test
+            t.descriptor = CategoryDescriptors.TB_RecipeIngredient.rawValue
+            arr2.append(t)
+        }
+        return arr2
+    }
+    
     static var previews: some View {
 //        let selectValues =
 //            let currentText =
+        
         Form {
-//            CategorySelector(
-//                predictableValues: .constant(["one", "two", "three"]),
-//                textFieldInput: .constant("on")
-//            )
-        }
+            List {
+                Section {
+                    CategorySelector(
+                        categoryDesc: .TB_RecipeCategory,
+                        categoryInput: Self.$testOutput,
+                        ghostText: "Category"
+                    )
+                }
+            }
+        } // .onAppear(perform: Self.setupCategories)
     }
 }

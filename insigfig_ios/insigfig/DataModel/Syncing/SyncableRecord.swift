@@ -8,10 +8,10 @@
 import CoreData
 import Foundation
 
-/// A class used as the super class for all NSManagedObjects that we expect to need syncing 
+/// A class used as the super class for all NSManagedObjects that we expect to need syncing
 @objc(SyncableRecord)
 public class SyncableRecord: NSManagedObject {
-    private static let logger = LoggerFactory("SyncableRecord")
+//    private static let logger = LoggerFactory("SyncableRecord")
 
     // MARK: Helper functions
 
@@ -80,7 +80,7 @@ public class SyncableRecord: NSManagedObject {
     override public func didChangeValue(forKey key: String) {
         self.syncToken?.lastUpdatedAt = Date.now
         self.syncToken?.syncStatus = .hasChanges
-        Self.logger.debug("Syncable record had changes in the property: \(key)")
+        print("Syncable record had changes in the property: \(key)")
         super.didChangeValue(forKey: key)
     }
 
@@ -101,7 +101,7 @@ public class SyncableRecord: NSManagedObject {
         repeat {
             do {
                 token.clientId = UUID().uuidString
-                try token.validateForInsert()
+                // try token.validateForInsert()
                 break // break if we found a unique ID
             } catch {}
         } while true

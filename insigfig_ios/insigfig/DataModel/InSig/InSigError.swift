@@ -10,6 +10,7 @@ import Foundation
 
 class InSigError: NSManagedObject, Decodable {
     static let persistenceContext = PersistenceController.shared.container.viewContext
+//    static let persistenceContext = PersistenceController.preview.container.viewContext
 
     enum CodingKeys: String, CodingKey {
         case title
@@ -20,7 +21,7 @@ class InSigError: NSManagedObject, Decodable {
     }
 
     required convenience init(from decoder: Decoder) throws {
-        let context = InSigError.persistenceContext // gaurd let context =  decoder.userInfo[CodingUserInfoKey.context!] as? NSManagedObjectContext else { fatalError("Couldn't get the decoding context. Idk what this means") }
+        let context = InSigError.persistenceContext // guard let context =  decoder.userInfo[CodingUserInfoKey.context!] as? NSManagedObjectContext else { fatalError("Couldn't get the decoding context. Idk what this means") }
 
         let container = try decoder.container(keyedBy: CodingKeys.self)
 

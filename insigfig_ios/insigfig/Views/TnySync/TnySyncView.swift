@@ -122,7 +122,12 @@ struct TnySyncView: View {
     func quickSyncPreviewView() -> some View {
         ScrollView {
             ScrollView(.horizontal) {
-                LazyVStack {}
+                LazyVStack {
+                    GroupBox {
+                        Text(self.getPrettyJson(SyncActions.createSyncPacket(vc: self.viewContext)))
+                            .fixedSize()
+                    }
+                }
             }
         }
     }

@@ -86,12 +86,22 @@ struct LoginView: View {
             }
 
         }.alert(isPresented: $showAlert) {
-            Alert(title: Text("An error occurred"), message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"), dismissButton: .default(Text("Try again now")) {
-                self.isLoading = true
-                Task {
-                    await self.runPostRegHook()
+            Alert(
+                title: Text("An error occurred"),
+                message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"),
+                primaryButton: .default(Text("Try again now")) {
+                    self.isLoading = true
+                    Task {
+                        await self.runPostRegHook()
+                    }
+                },
+                secondaryButton: .destructive(Text("Continue anyways")) {
+                    self.isLoading = true
+                    Task {
+                        await self.switchViewIfSuccess()
+                    }
                 }
-            })
+            )
         }
         .onAppear { self.checkAutoLogin() }
     }
