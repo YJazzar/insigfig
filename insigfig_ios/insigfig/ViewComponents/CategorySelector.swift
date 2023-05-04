@@ -67,23 +67,25 @@ struct CategorySelector: View {
                 self.sideButtons()
             }
             
-            // For each of the categories that might match, create a button for it
-            ForEach(self.predictedCategories, id: \.self) { predictedCategory in
-                if !predictedCategory.isSoftDeleted() {
-                    HStack {
-                        Button("\(predictedCategory.name ?? "")") {
-                            withAnimation {
-                                self.categoryOutput = predictedCategory
-                                self.textFieldInput = predictedCategory.name ?? self.textFieldInput
-                                self.predictedCategories = []
+            Section {
+                // For each of the categories that might match, create a button for it
+                ForEach(self.predictedCategories, id: \.self) { predictedCategory in
+                    if !predictedCategory.isSoftDeleted() {
+                        HStack {
+                            Button("\(predictedCategory.name ?? "")") {
+                                withAnimation {
+                                    self.categoryOutput = predictedCategory
+                                    self.textFieldInput = predictedCategory.name ?? self.textFieldInput
+                                    self.predictedCategories = []
+                                }
                             }
+                            Spacer()
                         }
-                        Spacer()
                     }
                 }
-            }
-            .onDelete(perform: self.deleteRows)
-            .id(self.categoryList.count)
+                .onDelete(perform: self.deleteRows)
+                .id(self.categoryList.count)
+            }.padding(.leading, 10)
         }
         // The dialog presented to the user when they try to create a new category
         .alert("New category", isPresented: self.$newCategoryAlertShowing, actions: {
@@ -155,6 +157,7 @@ struct CategorySelector: View {
                         
                     if cat.canSoftDelete() {
                         cat.softDelete()
+                        self.logger.info("Deleted category: \(String(describing: self.categoryList[index]))")
                     } else {
                         self.logger.error("Could not soft delete the category \(String(describing: self.categoryList[index].name)).")
                         _ = InSigError(
