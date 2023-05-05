@@ -40,10 +40,11 @@ pub async fn sync_records(
 
     // add/update recipe records based on the recipe deltas
     for recipe_delta in sync_packet.recipe_deltas.iter() {
-        process_recipe_delta(&params, recipe_delta).await?;
+        let new_sync_token = process_recipe_delta(&params, recipe_delta).await?;
+        reply.sync_tokens.push(new_sync_token.into());
     }
-    let logic_duration = start.elapsed();
 
+    let logic_duration = start.elapsed();
     let start = std::time::Instant::now();
     let insert_duration = start.elapsed();
 

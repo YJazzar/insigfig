@@ -40,9 +40,16 @@ public class SyncToken: NSManagedObject {
         self.syncStatus = .hasChanges
     }
 
-    func recordFinishedSyncing() {
-        self.syncStatus = .synced
-        self.lastSyncedAt = .now
+    func mergeServerToken(serverToken: ServerSyncToken) {
+        precondition(serverToken.clientId == serverToken.clientId)
+
+        self.serverId = serverToken.serverId
+        self.syncStatus = .init(rawValue: serverToken.syncStatus) ?? self.syncStatus
+        self.clientId = serverToken.clientId
+        self.createdAt = serverToken.createdAt
+        self.deletedAt = serverToken.deletedAt
+        self.lastSyncedAt = serverToken.lastSyncedAt
+        self.lastUpdatedAt = serverToken.lastUpdatedAt
     }
 
     // MARK: SyncToken Core Data functions

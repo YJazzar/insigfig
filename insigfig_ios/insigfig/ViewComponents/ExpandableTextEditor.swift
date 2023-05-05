@@ -25,6 +25,7 @@ struct ExpandableTextEditor: View {
     var body: some View {
         ZStack(alignment: .leading) {
             TextField(self.placeholder, text: self.$content, axis: .vertical)
+                .textCase(nil)
                 .padding(.zero)
 //                .border(.blue)
 

@@ -124,7 +124,11 @@ struct TnySyncView: View {
             ScrollView(.horizontal) {
                 LazyVStack {
                     GroupBox {
-                        Text(self.getPrettyJson(SyncActions.createSyncPacket(vc: self.viewContext)))
+                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
+                        let finalString = [self.getPrettyJson(content), "\n\n\n", String(reflecting: map)]
+//                        Text(self.getPrettyJson(content))
+
+                        Text(finalString.joined())
                             .fixedSize()
                     }
                 }

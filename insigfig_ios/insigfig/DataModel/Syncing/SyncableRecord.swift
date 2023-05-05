@@ -100,8 +100,8 @@ public class SyncableRecord: NSManagedObject {
         // Throw stuff at the wall until a unique ID sticks haha
         repeat {
             do {
-                token.clientId = UUID().uuidString
-                // try token.validateForInsert()
+                token.clientId = UUID()
+                try token.validateForInsert()
                 break // break if we found a unique ID
             } catch {}
         } while true

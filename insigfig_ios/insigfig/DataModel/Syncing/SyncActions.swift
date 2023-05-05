@@ -12,9 +12,9 @@ import Foundation
 class SyncActions {
     /// Used to sync all records:
     ///     - Recipe records
-    static func syncAllRecords(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketReply>? {
+    static func syncAllRecords(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Create the sync packet
-        let syncPacket = SyncActions.createSyncPacket(vc: vc)
+        let (syncPacket, syncMap) = SyncActions.createSyncPacket(vc: vc)
 
         // TODO: send to the server. Maybe the server should pass back a struct with info about that records where synced properly
         let result = await SyncActions.sendSyncPacket(packet: syncPacket)
@@ -23,27 +23,52 @@ class SyncActions {
                 print(inSigError)
                 print()
                 print((inSigError.call_stack ?? []).joined(separator: "\n"))
-            } else {
-                print(result)
+            }
+
+            if case .success(let syncResponse) = result {
+                self.parseSyncResponse(syncResponse: syncResponse.payload, syncMap: syncMap, vc: vc)
             }
             print()
-        }
-
-        for recipe in syncPacket.recipeDeltas {
-            recipe.syncToken?.recordFinishedSyncing()
-        }
-        for category in syncPacket.categoryDeltas {
-            category.syncToken?.recordFinishedSyncing()
         }
 
         return result
     }
 
-    private static func sendSyncPacket(packet: SyncPacket) async -> InSigResult<SyncPacketReply>? {
+    public static func createSyncPacket(vc: NSManagedObjectContext) -> (SyncPacket, SyncPacketMap) {
+        var syncPacket = SyncPacket()
+        var syncMap: SyncPacketMap = [:]
+
+        // Sync all recipe objects that need syncing
+        let allRecipes = SyncActions.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
+        for recipeToSync in allRecipes {
+            guard let syncToken = recipeToSync.syncToken else { continue }
+            guard let clientId = syncToken.clientId else { continue }
+            guard SyncActions.isRecordOutOfSync(token: syncToken) else { continue }
+
+            syncPacket.recipeDeltas.append(recipeToSync)
+            syncMap[clientId] = recipeToSync
+        }
+
+        // Sync all category objects that need syncing
+        let allCategories = SyncActions.wrappedFetchRequest(fetchRequest: CategoryRecord.fetchRequest(), vc: vc)
+        for categoryToSync in allCategories {
+            guard let syncToken = categoryToSync.syncToken else { continue }
+            guard let clientId = syncToken.clientId else { continue }
+            guard SyncActions.isRecordOutOfSync(token: syncToken) else { continue }
+
+            syncPacket.categoryDeltas.append(categoryToSync)
+            syncMap[clientId] = categoryToSync
+        }
+
+        print(syncMap)
+        return (syncPacket, syncMap)
+    }
+
+    private static func sendSyncPacket(packet: SyncPacket) async -> InSigResult<SyncPacketResponse>? {
         do {
             let jsonEncoder = Server.encoder
             let jsonData = try jsonEncoder.encode(packet)
-            let result: InSigResult<SyncPacketReply> = await Server.sendPostReq(.sendSyncPacket, body: jsonData, isJsonData: true)
+            let result: InSigResult<SyncPacketResponse> = await Server.sendPostReq(.sendSyncPacket, body: jsonData, isJsonData: true)
             return result
         } catch {
             _ = InSigError(
@@ -56,27 +81,23 @@ class SyncActions {
         return nil
     }
 
-    public static func createSyncPacket(vc: NSManagedObjectContext) -> SyncPacket {
-        var syncPacket = SyncPacket()
-
-        // Sync all recipe objects that need syncing
-        let allRecipes = SyncActions.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
-        for recipeToSync in allRecipes {
-            guard let syncToken = recipeToSync.syncToken else { continue }
-            guard SyncActions.isRecordOutOfSync(token: syncToken) else { continue }
-
-            syncPacket.recipeDeltas.append(recipeToSync)
+    private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncMap: SyncPacketMap, vc: NSManagedObjectContext) {
+        // For each syncToken passed back in the response, merge the changes in:
+        for serverToken in syncResponse.syncTokens {
+            // Get the SyncableRecord
+            guard let record = syncMap[serverToken.clientId] else { _ = InSigError(title: "Client ID mismatch during sync", msg: "We got a sync token from the server, but the clientId returned by the sync token did not match one of the ones sent in this sync action.", inner_err: "The faulty sync token we got: \(String(describing: serverToken))"); continue }
+            record.syncToken?.mergeServerToken(serverToken: serverToken)
         }
 
-        // Sync all category objects that need syncing
-        let allCategories = SyncActions.wrappedFetchRequest(fetchRequest: CategoryRecord.fetchRequest(), vc: vc)
-        for categoryToSync in allCategories {
-            guard let syncToken = categoryToSync.syncToken else { continue }
-            guard SyncActions.isRecordOutOfSync(token: syncToken) else { continue }
-
-            syncPacket.categoryDeltas.append(categoryToSync)
+        do {
+            try vc.save()
+        } catch {
+            _ = InSigError(
+                title: "Failed to save the new sync tokens",
+                msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
+                inner_err: String(describing: error.localizedDescription)
+            )
         }
-        return syncPacket
     }
 
     private static func wrappedFetchRequest<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> [T] {
@@ -103,9 +124,9 @@ class SyncActions {
         }
 
         // Check if the status was set to .hasChanges
-        if token.syncStatus == .hasChanges {
-            return true
-        }
+//        if token.syncStatus == .hasChanges {
+//            return true
+//        }
 
         // Check if the last updated at time was after the last synced time
         if let lastUpdatedAt = token.lastUpdatedAt, let lastSyncedAt = token.lastSyncedAt {
@@ -122,9 +143,12 @@ public struct SyncPacket: Encodable {
     var categoryDeltas: [CategoryRecord] = []
 }
 
-struct SyncPacketReply: Decodable {
+/// Represents the server response after a successful sync happens
+struct SyncPacketResponse: Decodable {
     var syncTokens: [ServerSyncToken]
 }
+
+typealias SyncPacketMap = [UUID: SyncableRecord]
 
 /// Represents a decodable version of sync token (so that we don't need to deal with CoreData and handling merging just yet
 struct ServerSyncToken: Decodable {
