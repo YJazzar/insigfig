@@ -8,7 +8,7 @@
 import CoreData
 
 class PersistenceController: ObservableObject {
-    static let shared = PersistenceController()
+    private static let shared = PersistenceController()
 
     let container: NSPersistentContainer
 
@@ -40,17 +40,12 @@ class PersistenceController: ObservableObject {
 }
 
 extension PersistenceController {
-    static var preview: PersistenceController = {
+    static var usePreviewViewContext: Bool = false
+
+    private static var preview: PersistenceController = .getNewInMemoryContext()
+    private static func getNewInMemoryContext() -> PersistenceController {
         let result = PersistenceController(inMemory: true)
         let viewContext = result.container.viewContext
-        for _ in 0 ..< 10 {
-            let newItem = Item(context: viewContext)
-            newItem.timestamp = Date()
-        }
-
-        for _ in 0 ..< 10 {
-            let newItem = InSigError(title: "sds", msg: "sdfsdf", context: viewContext)
-        }
 
         do {
             try viewContext.save()
@@ -61,5 +56,56 @@ extension PersistenceController {
             fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
         }
         return result
-    }()
+    }
+
+    /// This function should be used for anything that needs to get the context explicitly
+    static func getViewContext() -> NSManagedObjectContext {
+        if PersistenceController.usePreviewViewContext {
+            return PersistenceController.preview.container.viewContext
+        }
+        Thread.callStackSymbols.forEach { print($0) }
+        return PersistenceController.shared.container.viewContext
+    }
+
+    /// Called by SwiftUI view previews to setup a new in memory context and add mock data to it
+    static func mockPreviewData() {
+        PersistenceController.usePreviewViewContext = true
+        PersistenceController.preview = getNewInMemoryContext()
+        let vc = PersistenceController.getViewContext()
+
+        let arr = ["one", "one two", "three", "okay", "something", "here", "boom"]
+        var tempCategory: CategoryRecord?
+        for test in arr {
+            print(test)
+            tempCategory = CategoryRecord(context: vc)
+            tempCategory?.name = test
+            tempCategory?.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
+        }
+
+        for i in 0 ..< 3 {
+            _ = TnyByteMocks.generateRandomRecipe(
+                context: vc,
+                title: "Recipe [\(i)] \(DateUtils.compactPrintDate(Date.now))",
+                category: tempCategory
+            )
+        }
+
+        let log = LoggerFactory("dsfsd")
+        for i in 1 ... 3 {
+            log.log(level: .info, "\(i): one", context: vc)
+            log.log(level: .debug, "\(i): HiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiii", context: vc)
+            log.log(level: .error, "\(i): two", context: vc)
+            log.log(level: .warning, "\(i): two", context: vc)
+            log.log(level: .unknown, "\(i): two", context: vc)
+        }
+
+        do {
+            try vc.save()
+        } catch {
+            // Replace this implementation with code to handle the error appropriately.
+            // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
+            let nsError = error as NSError
+            fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
+        }
+    }
 }

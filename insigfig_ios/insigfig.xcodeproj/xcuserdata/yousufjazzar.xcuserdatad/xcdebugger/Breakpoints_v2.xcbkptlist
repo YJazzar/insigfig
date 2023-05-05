@@ -78,8 +78,8 @@
             filePath = "insigfig/DataModel/InSig/InSigError.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "55"
-            endingLineNumber = "55"
+            startingLineNumber = "53"
+            endingLineNumber = "53"
             landmarkName = "init(title:msg:time:inner_err:call_stack:context:)"
             landmarkType = "7">
             <Locations>

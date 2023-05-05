@@ -143,7 +143,8 @@ struct RecipeView: View {
 
 struct RecipeView_Previews: PreviewProvider {
     static var previews: some View {
-        let vc = PersistenceController.preview.container.viewContext
+        PersistenceController.mockPreviewData()
+        let vc = PersistenceController.getViewContext()
         let recipe = TnyByteMocks.generateRandomRecipe(context: vc)
 
         do {
@@ -152,6 +153,7 @@ struct RecipeView_Previews: PreviewProvider {
 
         return NavigationView {
             RecipeView(recipe: recipe)
+                .addMockEnvObjects(skipMockingData: true)
         }
 //        return RecipeView(recipe: recipe, inEditMode: true)
     }

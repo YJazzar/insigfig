@@ -47,9 +47,9 @@ struct HomeView: View {
 
 struct HomeView_Previews: PreviewProvider {
     static var previews: some View {
-        HomeView()
-            .environmentObject(KratosClient()).environmentObject(UserSettings())
-            .environmentObject(UserInfo())
-            .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+        NavigationStack  {
+            HomeView()
+                .addMockEnvObjects()
+        }
     }
 }

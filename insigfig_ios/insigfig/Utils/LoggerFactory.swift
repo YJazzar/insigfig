@@ -9,8 +9,6 @@ import CoreData
 import Foundation
 
 class LoggerFactory {
-    private static let persistenceContext = PersistenceController.shared.container.viewContext
-//    private static let persistenceContext = PersistenceController.preview.container.viewContext
     private let source: String
 
     init(_ source: String) {
@@ -40,7 +38,8 @@ class LoggerFactory {
     /* Logs a generic type of message */
     func log(level: InSigLogLevel, _ msg: String, context: NSManagedObjectContext? = nil) {
         // Create the entity
-        let newLog = InSigLog(context: context ?? LoggerFactory.persistenceContext)
+        let vc = context ?? PersistenceController.getViewContext()
+        let newLog = InSigLog(context: vc)
         newLog.source = self.source
         newLog.level = level
         newLog.timestamp = Date.now
@@ -49,8 +48,8 @@ class LoggerFactory {
         print("ysj[\(DateUtils.compactPrintDate(newLog.timestamp!))] [\(newLog.level.rawValue)] [\(newLog.source ?? "")]:: \(newLog.msg ?? "")")
 
         do {
-            if LoggerFactory.persistenceContext.hasChanges {
-                try LoggerFactory.persistenceContext.save()
+            if vc.hasChanges {
+                try vc.save()
             }
         }
         catch {

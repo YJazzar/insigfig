@@ -72,7 +72,7 @@ struct InSigErrorView: View {
 struct InSigErrorView_Previews: PreviewProvider {
     static var previews: some View {
         InSigErrorView()
-            .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
+            .addMockEnvObjects()
         EmptyView()
     }
 }

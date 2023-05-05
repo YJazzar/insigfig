@@ -228,8 +228,7 @@ struct RecipeEditor: View {
                 .clipShape(Circle())
                 .overlay(Circle().stroke(Color.gray, lineWidth: 1))
                 .padding(5)
-        }
-        else {
+        } else {
             Image(systemName: "photo")
                 .resizable()
                 .imageScale(.large)
@@ -584,7 +583,15 @@ struct RecipeSectionEditView: View {
 
 struct RecipeEditor_Previews: PreviewProvider {
     static var previews: some View {
-        let vc = PersistenceController.preview.container.viewContext
-        return RecipeEditor(recipe: TnyByteMocks.generateRandomRecipe(context: vc))
+        return RecipeEditor(recipe: nil).addMockEnvObjects()
+        
+//        PersistenceController.mockPreviewData()
+//        let vc = PersistenceController.getViewContext()
+//        let recipe = TnyByteMocks.generateRandomRecipe(context: vc)
+//        do {
+//            try vc.save()
+//        } catch {}
+//
+//        return RecipeEditor(recipe: recipe).addMockEnvObjects(skipMockingData: true)
     }
 }

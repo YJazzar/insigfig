@@ -18,6 +18,7 @@ struct TnyByteView: View {
     var recipes: FetchedResults<RecipeRecord>
 
     @State private var refreshId = UUID()
+    @State private var showSoftDeleted: Bool = false
 
     func onAppear() {
         // Force a re-render on the list because data could have changed (ex: recipe deleted)
@@ -26,43 +27,56 @@ struct TnyByteView: View {
 
     var body: some View {
         NavigationView {
-            ZStack {
-                VStack {
-                    List {
-                        ForEach(self.recipes, id: \.self) { recipe in
-//                            if !recipe.isSoftDeleted() {
-                            NavigationLink {
-                                // RecipeEditor(recipe: recipe)
-                                RecipeView(recipe: recipe)
-                            } label: {
-                                Text(recipe.title ?? "-")
-                            }
-//                            }
-
-                        }.onDelete(perform: self.deleteRecipe)
-                    }.id(self.refreshId)
-                }.toolbar {
-                    ToolbarItem {
-                        NavigationLink {
-                            RecipeEditor(recipe: nil)
-                        } label: {
-                            Image(systemName: "plus")
-                            Text("New")
-                        }
+            VStack {
+                Text("tem \(self.recipes.count)")
+                self.RecipeListMainView()
+            }.toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(self.showSoftDeleted ? "Hide del" : "Show Del") {
+                        self.showSoftDeleted.toggle()
                     }
-                    ToolbarItem {
-                        Button("Random gen") {
-                            randomGenerate(vc: self.viewContext)
-                        }
+                }
+
+                ToolbarItem {
+                    NavigationLink {
+                        RecipeEditor(recipe: nil)
+                    } label: {
+                        Image(systemName: "plus")
+                        Text("New")
+                    }
+                }
+                ToolbarItem {
+                    Button("Random") {
+                        _ = TnyByteMocks.generateRandomRecipe(
+                            context: self.viewContext,
+                            title: "Recipe \(DateUtils.compactPrintDate(Date.now))"
+                        )
                     }
                 }
             }
         }
+        .id(self.refreshId)
         .onAppear(perform: self.onAppear)
         .navigationViewStyle(StackNavigationViewStyle())
     }
 
-    func deleteRecipe(offsets: IndexSet) {
+    @ViewBuilder
+    func RecipeListMainView() -> some View {
+        ForEach(self.recipes, id: \.self) { recipe in
+            if self.isRecipeVisible(recipe: recipe) {
+                NavigationLink {
+                    // RecipeEditor(recipe: recipe)
+                    RecipeView(recipe: recipe)
+                } label: {
+                    Text(recipe.title ?? "-")
+                }
+            }
+        }.onDelete(perform: self.softDeleteRecipe)
+    }
+
+    // MARK: Helper functions
+
+    func softDeleteRecipe(offsets: IndexSet) {
         withAnimation {
             // Get the recipes from the offsets and soft delete them
             offsets.map { recipes[$0] }.forEach { recipeToDelete in
@@ -79,29 +93,32 @@ struct TnyByteView: View {
             }
         }
     }
-}
 
-func randomGenerate(vc: NSManagedObjectContext) {
-    _ = TnyByteMocks.generateRandomRecipe(
-        context: vc,
-        title: "Recipe \(DateUtils.compactPrintDate(Date.now))",
-        categoryName: "category"
-    )
-
-    do {
-        try vc.save()
-    } catch {}
+    func isRecipeVisible(recipe: RecipeRecord) -> Bool {
+        return (recipe.isSoftDeleted() && self.showSoftDeleted) || !recipe.isSoftDeleted()
+    }
 }
 
 struct TnyByteView_Previews: PreviewProvider {
     static var previews: some View {
-        let vc = PersistenceController.preview.container.viewContext
-        randomGenerate(vc: vc)
-
         return
             TnyByteView()
-                .environmentObject(KratosClient()).environmentObject(UserSettings())
-                .environmentObject(UserInfo())
-                .environment(\.managedObjectContext, vc)
+                .addMockEnvObjects()
+    }
+}
+
+extension View {
+    func addMockEnvObjects(skipMockingData: Bool = false) -> some View {
+        if !skipMockingData {
+            PersistenceController.mockPreviewData()
+        } else {
+            PersistenceController.usePreviewViewContext = true
+        }
+
+        return self
+            .environmentObject(KratosClient())
+            .environmentObject(UserSettings())
+            .environmentObject(UserInfo())
+            .environment(\.managedObjectContext, PersistenceController.getViewContext())
     }
 }

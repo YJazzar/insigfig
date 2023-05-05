@@ -248,23 +248,7 @@ struct CategorySelector: View {
 struct CategorySelector_Previews: PreviewProvider {
     @State private static var testOutput: CategoryRecord? = nil
     
-    static func setupCategories() -> [CategoryRecord] {
-        let vc = PersistenceController.preview.container.viewContext
-        let arr = ["one", "one two", "three", "okay", "one two", "three", "okay"]
-        var arr2: [CategoryRecord] = []
-        for test in arr {
-            let t = CategoryRecord(context: vc)
-            t.name = test
-            t.descriptor = CategoryDescriptors.TB_RecipeIngredient.rawValue
-            arr2.append(t)
-        }
-        return arr2
-    }
-    
     static var previews: some View {
-//        let selectValues =
-//            let currentText =
-        
         Form {
             List {
                 Section {
@@ -272,9 +256,10 @@ struct CategorySelector_Previews: PreviewProvider {
                         categoryDesc: .TB_RecipeCategory,
                         categoryInput: Self.$testOutput,
                         ghostText: "Category"
-                    )
+                    ).addMockEnvObjects()
                 }
             }
-        } // .onAppear(perform: Self.setupCategories)
+        }
+        
     }
 }

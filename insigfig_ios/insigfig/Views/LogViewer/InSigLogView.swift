@@ -123,23 +123,10 @@ struct InSigLogView: View {
 
 struct InSigLogView_Previews: PreviewProvider {
     static var previews: some View {
-        let vc = PersistenceController.preview.container.viewContext
-        let log = LoggerFactory("dsfsd")
-        for i in 1 ... 3 {
-            log.log(level: .info, "\(i): one", context: vc)
-            log.log(level: .debug, "\(i): HiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiii", context: vc)
-            log.log(level: .error, "\(i): two", context: vc)
-            log.log(level: .warning, "\(i): two", context: vc)
-            log.log(level: .unknown, "\(i): two", context: vc)
-        }
-
         return
             NavigationView {
                 InSigLogView()
-                    .environment(\.managedObjectContext, PersistenceController.preview.container.viewContext)
-                    .environmentObject(KratosClient())
-                    .environmentObject(UserSettings())
-                    .environmentObject(UserInfo())
+                    .addMockEnvObjects()
             }
     }
 }

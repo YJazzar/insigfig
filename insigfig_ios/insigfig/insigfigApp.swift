@@ -10,7 +10,7 @@ import SwiftUI
 
 @main
 struct insigfigApp: App {
-    @StateObject private var persistenceController = PersistenceController.shared
+//    @StateObject private var persistenceController = PersistenceController.shared
     @StateObject private var userState: UserInfo = .init()
     @StateObject private var kratosClient: KratosClient = .init()
     @StateObject private var userSettings: UserSettings = .init()
@@ -34,7 +34,7 @@ struct insigfigApp: App {
                     LoginView()
                 }
             }
-            .environment(\.managedObjectContext, self.persistenceController.container.viewContext)
+            .environment(\.managedObjectContext, PersistenceController.getViewContext())
             .environmentObject(self.userState)
             .environmentObject(self.kratosClient)
             .environmentObject(self.userSettings)

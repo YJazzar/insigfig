@@ -53,7 +53,6 @@
 		3BA94C1329D00A45005C9AE9 /* TnyByteAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */; };
 		3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */; };
 		3BAEFB8D292700D20047CBD2 /* insigfigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */; };
-		3BAEFB8F292700D20047CBD2 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8E292700D20047CBD2 /* ContentView.swift */; };
 		3BAEFB91292700D30047CBD2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB90292700D30047CBD2 /* Assets.xcassets */; };
 		3BAEFB94292700D30047CBD2 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB93292700D30047CBD2 /* Preview Assets.xcassets */; };
 		3BAEFB96292700D30047CBD2 /* Persistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB95292700D30047CBD2 /* Persistence.swift */; };
@@ -132,7 +131,6 @@
 		3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoUtils.swift; sourceTree = "<group>"; };
 		3BAEFB89292700D20047CBD2 /* insigfig.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = insigfig.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BAEFB8C292700D20047CBD2 /* insigfigApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = insigfigApp.swift; sourceTree = "<group>"; };
-		3BAEFB8E292700D20047CBD2 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		3BAEFB90292700D30047CBD2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3BAEFB93292700D30047CBD2 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		3BAEFB95292700D30047CBD2 /* Persistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Persistence.swift; sourceTree = "<group>"; };
@@ -238,7 +236,6 @@
 				3B26B4582973558C0000EBC7 /* TnyByte */,
 				3B2F8DCF296B3B0600BE7336 /* LogViewer */,
 				3B3C2D2029412B2F001D2E62 /* Gallery */,
-				3BAEFB8E292700D20047CBD2 /* ContentView.swift */,
 				3B5D46AC2930267F0012B3C8 /* HomeView.swift */,
 				3BEBBD9729271EDD008BC2CB /* LoginView.swift */,
 				3B3C2D17293D8550001D2E62 /* SettingsView.swift */,
@@ -546,7 +543,6 @@
 				3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */,
 				3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */,
 				3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */,
-				3BAEFB8F292700D20047CBD2 /* ContentView.swift in Sources */,
 				3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */,
 				3B4D542029F5AC21002FEDE0 /* SyncError.swift in Sources */,
 				3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */,
