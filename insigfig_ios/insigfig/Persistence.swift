@@ -63,7 +63,7 @@ extension PersistenceController {
         if PersistenceController.usePreviewViewContext {
             return PersistenceController.preview.container.viewContext
         }
-        Thread.callStackSymbols.forEach { print($0) }
+        // Thread.callStackSymbols.forEach { print($0) }
         return PersistenceController.shared.container.viewContext
     }
 

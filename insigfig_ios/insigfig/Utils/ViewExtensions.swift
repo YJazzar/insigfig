@@ -97,6 +97,38 @@ public extension View {
     }
 }
 
+extension View {
+    func addMockEnvObjects(skipMockingData: Bool = false) -> some View {
+        if !skipMockingData {
+            PersistenceController.mockPreviewData()
+        } else {
+            PersistenceController.usePreviewViewContext = true
+        }
+
+        return self
+            .environmentObject(KratosClient())
+            .environmentObject(UserSettings())
+            .environmentObject(UserInfo())
+            .environment(\.managedObjectContext, PersistenceController.getViewContext())
+    }
+}
+
+struct RoundedCorner: Shape {
+    var radius: CGFloat = .infinity
+    var corners: UIRectCorner = .allCorners
+
+    func path(in rect: CGRect) -> Path {
+        let path = UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: CGSize(width: radius, height: radius))
+        return Path(path.cgPath)
+    }
+}
+
+extension View {
+    func cornerRadius(_ radius: CGFloat, corners: UIRectCorner) -> some View {
+        clipShape(RoundedCorner(radius: radius, corners: corners))
+    }
+}
+
 //
 // extension Data {
 //    var prettyPrintedJSONString: String? { /// NSString gives us a nice sanitized debugDescription

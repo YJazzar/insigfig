@@ -22,13 +22,12 @@ struct TnyByteView: View {
 
     func onAppear() {
         // Force a re-render on the list because data could have changed (ex: recipe deleted)
-        self.refreshId = UUID()
+        // self.refreshId = UUID()
     }
 
     var body: some View {
         NavigationView {
-            VStack {
-                Text("tem \(self.recipes.count)")
+            ScrollView {
                 self.RecipeListMainView()
             }.toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
@@ -62,16 +61,17 @@ struct TnyByteView: View {
 
     @ViewBuilder
     func RecipeListMainView() -> some View {
-        ForEach(self.recipes, id: \.self) { recipe in
-            if self.isRecipeVisible(recipe: recipe) {
-                NavigationLink {
-                    // RecipeEditor(recipe: recipe)
-                    RecipeView(recipe: recipe)
-                } label: {
-                    Text(recipe.title ?? "-")
+        LazyVGrid(
+            //            columns: [.init(.adaptive(minimum: 100, maximum: .infinity), spacing: 3)]
+            columns: [GridItem(.flexible()), GridItem(.flexible())]
+        ) {
+            ForEach(self.recipes, id: \.self) { recipe in
+                if self.isRecipeVisible(recipe: recipe) {
+                    RecipeBlock(recipe: recipe)
                 }
             }
-        }.onDelete(perform: self.softDeleteRecipe)
+        }
+        .animation(.interactiveSpring(), value: 2)
     }
 
     // MARK: Helper functions
@@ -104,21 +104,5 @@ struct TnyByteView_Previews: PreviewProvider {
         return
             TnyByteView()
                 .addMockEnvObjects()
-    }
-}
-
-extension View {
-    func addMockEnvObjects(skipMockingData: Bool = false) -> some View {
-        if !skipMockingData {
-            PersistenceController.mockPreviewData()
-        } else {
-            PersistenceController.usePreviewViewContext = true
-        }
-
-        return self
-            .environmentObject(KratosClient())
-            .environmentObject(UserSettings())
-            .environmentObject(UserInfo())
-            .environment(\.managedObjectContext, PersistenceController.getViewContext())
     }
 }
