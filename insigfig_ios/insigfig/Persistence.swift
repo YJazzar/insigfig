@@ -74,20 +74,27 @@ extension PersistenceController {
         let vc = PersistenceController.getViewContext()
 
         let arr = ["one", "one two", "three", "okay", "something", "here", "boom"]
-        var tempCategory: CategoryRecord?
+
         for test in arr {
             print(test)
-            tempCategory = CategoryRecord(context: vc)
-            tempCategory?.name = test
-            tempCategory?.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
+            let temp = CategoryRecord(context: vc)
+            temp.name = test
+            temp.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
         }
 
-        for i in 0 ..< 3 {
-            _ = TnyByteMocks.generateRandomRecipe(
-                context: vc,
-                title: "Recipe [\(i)] \(DateUtils.compactPrintDate(Date.now))",
-                category: tempCategory
-            )
+        var tempCategory: CategoryRecord?
+        for j in 0 ... 4 {
+            tempCategory = CategoryRecord(context: vc)
+            tempCategory?.name = "Category \(j)"
+            tempCategory?.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
+
+            for i in 0 ... 3 {
+                _ = TnyByteMocks.generateRandomRecipe(
+                    context: vc,
+                    title: "Recipe [\(i)] \(DateUtils.compactPrintDate(Date.now))",
+                    category: tempCategory
+                )
+            }
         }
 
         let log = LoggerFactory("dsfsd")

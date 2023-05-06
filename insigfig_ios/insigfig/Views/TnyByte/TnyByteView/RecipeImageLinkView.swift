@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct RecipeBlock: View {
+struct RecipeImageLinkView: View {
     @ObservedObject public var recipe: RecipeRecord
     @State private var recipeThumbnailData: UIImage? = nil
 
@@ -15,16 +15,9 @@ struct RecipeBlock: View {
         NavigationLink {
             RecipeView(recipe: self.recipe)
         } label: {
-            ZStack(alignment: .bottom) {
-                // Figure out what style of block this is
-                if let image = self.recipeThumbnailData {
-                    self.RecipeBlockWithImage(image: image)
-                } else {
-                    self.RecipeBlockWithNoImage()
-                }
-            }
-            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 100)
-            .padding(.all, 10)
+            self.RecipeBlockWithImage()
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: 100)
+                .padding(.all, 5)
         }
         .onAppear { self.recipeWasChanged(to: self.recipe) }
         .onChange(of: self.recipe) { newRecipe in
@@ -33,17 +26,15 @@ struct RecipeBlock: View {
     }
 
     @ViewBuilder
-    private func RecipeBlockWithImage(image: UIImage) -> some View {
-        Group {
-            Image(uiImage: image)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
+    private func RecipeBlockWithImage() -> some View {
+        ZStack(alignment: .bottom) {
+            self.ThumbnailImage()
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity) // Fill as much space as the image can
                 .clipped()
                 .cornerRadius(10)
                 .shadow(color: Color.primary.opacity(0.3), radius: 1)
-            
-            Text(self.recipe.title ?? "-")
+
+            Text("\(self.recipe.objectID)" ?? "-")
                 .foregroundColor(.white)
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .padding([.bottom, .top], 5)
@@ -57,8 +48,16 @@ struct RecipeBlock: View {
     }
 
     @ViewBuilder
-    private func RecipeBlockWithNoImage() -> some View {
-        Text(self.recipe.title ?? "-")
+    private func ThumbnailImage() -> some View {
+        if let image = self.recipeThumbnailData {
+            Image(uiImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+        } else {
+            Image(systemName: "exclamationmark.octagon")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        }
     }
 
     func recipeWasChanged(to recipe: RecipeRecord) {
@@ -69,7 +68,7 @@ struct RecipeBlock: View {
     }
 }
 
-struct RecipeBlock_Previews: PreviewProvider {
+struct RecipeImageLinkView_Previews: PreviewProvider {
     static var previews: some View {
         PersistenceController.mockPreviewData()
         let vc = PersistenceController.getViewContext()
@@ -80,7 +79,7 @@ struct RecipeBlock_Previews: PreviewProvider {
         } catch {}
 
         return NavigationView {
-            RecipeBlock(recipe: recipe)
+            RecipeImageLinkView(recipe: recipe)
                 .addMockEnvObjects(skipMockingData: true)
         }
     }
