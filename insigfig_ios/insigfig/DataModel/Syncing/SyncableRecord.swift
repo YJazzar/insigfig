@@ -32,6 +32,15 @@ public class SyncableRecord: NSManagedObject {
             self.onSoftDelete()
         }
 
+        do {
+            try self.managedObjectContext?.save()
+        } catch {
+            _ = InSigError(
+                title: "Failed to soft delete record from the entity: \(self.entity)",
+                msg: "Maybe there was a previous validation error",
+                inner_err: String(describing: error)
+            )
+        }
 //        for (attributeName, description) in self.entity.propertiesByName {
 //            let value = self.value(forKey: attributeName)
 //            print("----------------------------------")

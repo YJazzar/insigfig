@@ -13,7 +13,7 @@ struct RecipeView: View {
 
     @ObservedObject var recipe: RecipeRecord
     private let logger = LoggerFactory("RecipeView")
-    @State var thumbnailImage: UIImage?
+    @State var thumbnailImage: UIImage? = nil
 
     var body: some View {
         ScrollView {
@@ -45,9 +45,7 @@ struct RecipeView: View {
         }
         .toolbar {
             ToolbarItem {
-                NavigationLink {
-                    RecipeEditor(recipe: self.recipe)
-                } label: {
+                NavigationLink(value: TnyByteNavDests.recipeEditor(recipe: self.recipe)) {
                     Text("Edit")
                 }
             }

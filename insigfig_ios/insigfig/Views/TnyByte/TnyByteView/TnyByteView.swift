@@ -8,64 +8,10 @@
 import CoreData
 import SwiftUI
 
-class TnyByteSortedData: ObservableObject {
-    class RecipeCategoryGroup: ObservableObject {
-        @Published public var category: CategoryRecord
-        @Published public var recipesWithImages: [RecipeRecord]
-        @Published public var recipesWithNoImages: [RecipeRecord]
-
-        init(category: CategoryRecord) {
-            self.category = category
-            self.recipesWithImages = []
-            self.recipesWithNoImages = []
-        }
-
-        func addRecipe(recipe: RecipeRecord) {
-            if recipe.thumbnail != nil {
-                self.recipesWithImages.append(recipe)
-            } else {
-                self.recipesWithNoImages.append(recipe)
-            }
-        }
-    }
-
-    @Published public var sortedCategoryGroups: [RecipeCategoryGroup]
-    @Published public var isLoading: Bool = true
-
-    init(sortedCategoryGroups: [RecipeCategoryGroup]) {
-        self.sortedCategoryGroups = sortedCategoryGroups
-    }
-
-    func resortRecipes(recipes: FetchedResults<RecipeRecord>) {
-        print("Starting sort")
-        self.isLoading = true
-        self.sortedCategoryGroups = []
-
-        // Create a map where we sort the recipes within each category group
-        // (We don't yet sort across category groups
-        var map: [CategoryRecord: RecipeCategoryGroup] = [:]
-        for recipe in recipes {
-            guard let category = recipe.category else { continue }
-            print("category: \(category.name), recipe: \(recipe.objectID)")
-            if map[category] == nil {
-                map[category] = RecipeCategoryGroup(category: category)
-            }
-            map[category]?.addRecipe(recipe: recipe)
-        }
-
-        print(map)
-
-        // Now sort the category groups and add save the data to the class properties
-        let sortedCategories = map.keys.sorted(by: { lhs, rhs in (lhs.name ?? "") > (rhs.name ?? "") })
-        for category in sortedCategories {
-            guard let sortedRecipeGroup = map[category] else { continue }
-            self.sortedCategoryGroups.append(sortedRecipeGroup)
-        }
-        print("finished sorting")
-        self.isLoading = false
-
-        print(String(describing: self))
-    }
+/// All the navigation destinations supported by TnyByteView
+public enum TnyByteNavDests: Hashable {
+    case recipeViewer(recipe: RecipeRecord)
+    case recipeEditor(recipe: RecipeRecord)
 }
 
 struct TnyByteView: View {
@@ -75,49 +21,54 @@ struct TnyByteView: View {
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false)]
     )
-    var recipes: FetchedResults<RecipeRecord>
+    var recipes: FetchedResults<RecipeRecord> {
+        didSet {
+            print("newData")
+        }
+    }
 
-    @State private var showSoftDeleted: Bool = false
-    @StateObject private var viewData: TnyByteSortedData = .init(sortedCategoryGroups: [])
+    @StateObject private var viewData: TnyByteViewData = .init(sortedCategoryGroups: [])
 
     var body: some View {
         NavigationView {
-            ScrollView {
-                if self.viewData.isLoading {
-                    ProgressView()
-                }
-
-                self.RecipeListMainView()
-            }.toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button(self.showSoftDeleted ? "Hide del" : "Show Del") {
-                        self.showSoftDeleted.toggle()
+            NavigationStack {
+                ScrollView {
+                    if self.viewData.isResorting {
+                        ProgressView()
                     }
-                }
 
-                ToolbarItem {
-                    NavigationLink {
-                        RecipeEditor(recipe: nil)
-                    } label: {
-                        Image(systemName: "plus")
-                        Text("New")
-                    }
+                    self.RecipeListMainView()
+                        .onAppear(perform: { self.viewData.resortRecipes(recipes: self.recipes) })
                 }
-                ToolbarItem {
-                    Button("Random") {
-                        _ = TnyByteMocks.generateRandomRecipe(
-                            context: self.viewContext,
-                            title: "Recipe \(DateUtils.compactPrintDate(Date.now))"
-                        )
+                .navigationDestination(for: TnyByteNavDests.self, destination: self.ViewToNavigate)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
+                            self.viewData.showHidden.toggle()
+                            self.viewData.resortRecipes(recipes: self.recipes)
+                        }
+                    }
+
+                    ToolbarItem {
+                        NavigationLink {
+                            RecipeEditor(recipe: nil)
+                        } label: {
+                            Image(systemName: "plus")
+                            Text("New")
+                        }
+                    }
+                    ToolbarItem {
+                        Button("Random") {
+                            _ = TnyByteMocks.generateRandomRecipe(
+                                context: self.viewContext,
+                                title: "Recipe \(DateUtils.compactPrintDate(Date.now))"
+                            )
+                        }
                     }
                 }
             }
         }
         .navigationViewStyle(StackNavigationViewStyle())
-        .onAppear(perform: { self.recipeListUpdated() })
-//        .onReceive(self.recipes.publisher, perform: { _ in self.recipeListUpdated() })
-        .onChange(of: self.recipes.count, perform: { _ in self.recipeListUpdated() })
-//        .onChange(of: self.recipes, perform: self.recipeListUpdated)
     }
 
     @ViewBuilder
@@ -127,40 +78,50 @@ struct TnyByteView: View {
             columns: [GridItem(.flexible()), GridItem(.flexible())]
         ) {
             ForEach(self.viewData.sortedCategoryGroups, id: \.category) { sortedCategory in
-                self.CategorySectionList(category: sortedCategory)
-
-            }.border(.red)
-        }
+                Section {
+                    self.CategorySectionList(category: sortedCategory)
+                } header: {
+                    Text(sortedCategory.category.name ?? "")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                }
+                Spacer(minLength: 35)
+            }
+        }.padding([.leading, .trailing], 5)
     }
 
     @ViewBuilder
-    func CategorySectionList(category: TnyByteSortedData.RecipeCategoryGroup) -> some View {
+    func CategorySectionList(category: TnyByteViewData.RecipeCategorySection) -> some View {
         ForEach(category.recipesWithImages, id: \.self) { recipe in
-            if self.isRecipeVisible(recipe: recipe) {
-                RecipeImageLinkView(recipe: recipe)
+            RecipeImageLinkView(recipe: recipe)
+        }
+        ForEach(category.recipesWithNoImages, id: \.self) { recipeGroup in
+            LazyVStack(pinnedViews: .sectionHeaders) {
+                ForEach(recipeGroup, id: \.self) { recipe in
+                    RecipeLinkView(recipe: recipe)
+                }
             }
         }
-        ForEach(category.recipesWithNoImages, id: \.self) { recipe in
-            if self.isRecipeVisible(recipe: recipe) {
-                Text("\(recipe.objectID)" ?? "-")
-                    .foregroundColor(.white)
-                    .frame(minWidth: 0, maxWidth: .infinity)
-                    .padding([.bottom, .top], 5)
-                    .background {
-                        // add a linear gradient. The bottom is black (with 50% transparency) and the top is black (with 100% transparency)
-                        LinearGradient(colors: [Color(white: 0, opacity: 0.5), Color(white: 0, opacity: 0)], startPoint: .bottom, endPoint: .top)
-                            .foregroundColor(Color(white: 0.1, opacity: 0.4))
-                            .cornerRadius(10, corners: [.bottomLeft, .bottomRight])
-                    }
-            }
+    }
+
+    /// Retrieves the correct view to push to the NavigationStack based on the destination
+    @ViewBuilder
+    func ViewToNavigate(_ destination: TnyByteNavDests) -> some View {
+        switch destination {
+        case .recipeEditor(let recipe):
+            RecipeEditor(recipe: recipe)
+
+        case .recipeViewer(recipe: let recipe):
+            RecipeView(recipe: recipe)
         }
     }
 
     // MARK: Helper functions
 
-    func recipeListUpdated() {
-        self.viewData.resortRecipes(recipes: self.recipes)
-    }
+//    func recipeListUpdated() {
+//        self.viewData.resortRecipes(recipes: self.recipes)
+//    }
 
     func softDeleteRecipe(offsets: IndexSet) {
         withAnimation {
@@ -178,10 +139,6 @@ struct TnyByteView: View {
                 _ = InSigError(title: "Could not soft delete recipe", msg: "Action was triggered by user", inner_err: String(describing: nsError))
             }
         }
-    }
-
-    func isRecipeVisible(recipe: RecipeRecord) -> Bool {
-        return (recipe.isSoftDeleted() && self.showSoftDeleted) || !recipe.isSoftDeleted()
     }
 }
 

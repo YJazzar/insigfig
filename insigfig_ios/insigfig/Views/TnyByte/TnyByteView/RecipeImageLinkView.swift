@@ -12,13 +12,11 @@ struct RecipeImageLinkView: View {
     @State private var recipeThumbnailData: UIImage? = nil
 
     var body: some View {
-        NavigationLink {
-            RecipeView(recipe: self.recipe)
-        } label: {
+        NavigationLink(value: TnyByteNavDests.recipeViewer(recipe: self.recipe)) {
             self.RecipeBlockWithImage()
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 100)
-                .padding(.all, 5)
         }
+        .contextMenu { RecipeContextMenu(recipe: self.recipe) }
         .onAppear { self.recipeWasChanged(to: self.recipe) }
         .onChange(of: self.recipe) { newRecipe in
             self.recipeWasChanged(to: newRecipe)
@@ -34,13 +32,13 @@ struct RecipeImageLinkView: View {
                 .cornerRadius(10)
                 .shadow(color: Color.primary.opacity(0.3), radius: 1)
 
-            Text("\(self.recipe.objectID)" ?? "-")
+            Text(self.recipe.title ?? "")
                 .foregroundColor(.white)
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .padding([.bottom, .top], 5)
                 .background {
-                    // add a linear gradient. The bottom is black (with 50% transparency) and the top is black (with 100% transparency)
-                    LinearGradient(colors: [Color(white: 0, opacity: 0.5), Color(white: 0, opacity: 0)], startPoint: .bottom, endPoint: .top)
+                    // add a linear gradient. The bottom is black (with 40% transparency) and the top is black (with 100% transparency)
+                    LinearGradient(colors: [Color(white: 0, opacity: 0.4), Color(white: 0, opacity: 0)], startPoint: .bottom, endPoint: .top)
                         .foregroundColor(Color(white: 0.1, opacity: 0.4))
                         .cornerRadius(10, corners: [.bottomLeft, .bottomRight])
                 }
@@ -73,10 +71,7 @@ struct RecipeImageLinkView_Previews: PreviewProvider {
         PersistenceController.mockPreviewData()
         let vc = PersistenceController.getViewContext()
         let recipe = TnyByteMocks.generateRandomRecipe(context: vc)
-
-        do {
-            try vc.save()
-        } catch {}
+        try? vc.save()
 
         return NavigationView {
             RecipeImageLinkView(recipe: recipe)
