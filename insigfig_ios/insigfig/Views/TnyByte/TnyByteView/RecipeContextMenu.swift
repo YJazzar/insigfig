@@ -15,14 +15,25 @@ struct RecipeContextMenu: View {
             Label("Edit", systemImage: "pencil")
         }
 
-        Button(role: .destructive, action: self.softDeleteRecipe) {
-            Label("Delete", systemImage: "trash")
+        if self.recipe.isSoftDeleted() {
+            Button(action: self.softDeleteRecipe) {
+                Label("Undo delete", systemImage: "arrow.uturn.backward")
+            }
+            Button(role: .destructive, action: self.softDeleteRecipe) {
+                Label("Permanently delete (TODO)", systemImage: "trash")
+            }
+        } else {
+            Button(role: .destructive, action: self.softDeleteRecipe) {
+                Label("Delete", systemImage: "trash")
+            }
         }
     }
 
     private func softDeleteRecipe() {
         self.recipe.softDelete()
     }
+
+    private func undoSoftDelete() {}
 }
 
 struct RecipeContextMenu_Previews: PreviewProvider {

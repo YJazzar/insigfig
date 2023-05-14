@@ -22,6 +22,7 @@ struct RecipeLinkView: View {
     private func LinkView() -> some View {
         // Make the text's width to be the max of what it can be
         Text(self.recipe.title ?? "-")
+            .foregroundColor(self.recipe.isSoftDeleted() ? .red : .accentColor)
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 }

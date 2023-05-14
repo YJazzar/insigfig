@@ -18,23 +18,23 @@ public class TnyByteViewData: ObservableObject {
     /// Controls the number of recipes to show in each block if recipes don't have a thumbnail
     /// Helps make it easy to squash multiple recipes into a smaller space
     @Published public var rowsInNoImage: Int
+    @Published public var columns: Int
     /// Controls whether soft deleted recipes should be hidden
     @Published public var showHidden: Bool
 
-    init(sortedCategoryGroups: [RecipeCategorySection], rowsInNoImage: Int = 4) {
+    init(sortedCategoryGroups: [RecipeCategorySection], rowsInNoImage: Int = 4, columns: Int = 2) {
         self.sortedCategoryGroups = sortedCategoryGroups
         self.isResorting = true
         self.rowsInNoImage = rowsInNoImage
+        self.columns = 2
         self.showHidden = false
     }
 
     /// When the list of recipes changes, this function can be used to re-compute the view data
-    func resortRecipes(recipes: FetchedResults<RecipeRecord>) {
+    public func resortRecipes(recipes: FetchedResults<RecipeRecord>) {
         withAnimation {
             self.isResorting = true
-//            self.sortedCategoryGroups = []
         }
-        print("Show hidden: \(self.showHidden)")
 
         Task {
             let newSortedData = self.resortRecipesBackgroundTask(recipes: recipes)
@@ -47,6 +47,7 @@ public class TnyByteViewData: ObservableObject {
         }
     }
 
+    /// Once we're in a background thread, this function will be used to actually sort the new recipes into the data structure we need
     private func resortRecipesBackgroundTask(recipes: FetchedResults<RecipeRecord>) -> [RecipeCategorySection] {
         // Create a map where we sort the recipes within each category group
         // (We don't yet sort across category groups
@@ -55,11 +56,8 @@ public class TnyByteViewData: ObservableObject {
             guard let category = recipe.category else { continue }
 
             // Don't do anything with the recipe if it was soft deleted and we aren't showing those
-            if recipe.isSoftDeleted() {
-                if !self.showHidden {
-                    print("skipped one")
-                    continue
-                }
+            if recipe.isSoftDeleted(), !self.showHidden {
+                continue
             }
 
             if map[category] == nil {
@@ -75,6 +73,7 @@ public class TnyByteViewData: ObservableObject {
         var sortedCategoryGroups: [RecipeCategorySection] = []
         for category in sortedCategoryKeys {
             guard let sortedRecipeGroup = map[category] else { continue }
+            sortedRecipeGroup.completeSort(columnsPerRow: self.columns)
             sortedCategoryGroups.append(sortedRecipeGroup)
         }
 
@@ -88,15 +87,52 @@ public class TnyByteViewData: ObservableObject {
         /// The category that this section belongs to
         public var category: CategoryRecord
         /// Any recipe that has an image is expected to take up a full block so we have a flat array
-        public var recipesWithImages: [RecipeRecord]
+        private var recipesWithImages: [RecipeRecord]
         /// Recipes with no thumbnails will share a block in the parent LazyVGrid. Each array at a given index represents all the recipes
         /// that're expected to share the save block
-        public var recipesWithNoImages: [[RecipeRecord]]
+        private var recipesWithNoImages: [[RecipeRecord]]
+
+        /// Once the category section is finalized, recipesWithImages and recipesWithNoImages will be combined into this final array
+        public var sortedCells: [[CellType?]]
+
+        public enum CellType: Hashable {
+            case hasImage(RecipeRecord)
+            case noImageCell([RecipeRecord])
+
+            public func hash(into hasher: inout Hasher) {
+                if case let .hasImage(recipe) = self {
+                    hasher.combine(recipe)
+                }
+                if case let .noImageCell(recipes) = self {
+                    recipes.forEach { hasher.combine($0) }
+                }
+            }
+        }
 
         init(category: CategoryRecord) {
             self.category = category
             self.recipesWithImages = []
             self.recipesWithNoImages = []
+            self.sortedCells = []
+        }
+
+        /// Call once we know we will no longer be adding new recipes (calling the addRecipe() function) so that the combined array (sortedCells) can be constructed
+        func completeSort(columnsPerRow: Int) {
+            var arr: [CellType] = self.recipesWithImages.map { .hasImage($0) }
+            arr.append(contentsOf: self.recipesWithNoImages.map { .noImageCell($0) })
+            self.sortedCells = []
+            for index in stride(from: 0, to: arr.count, by: columnsPerRow) {
+                var row: [CellType?] = []
+                for column in index ... (index + columnsPerRow) {
+                    if arr.count > column {
+                        row.append(arr[column])
+                    } else {
+                        row.append(nil)
+                    }
+                }
+
+                self.sortedCells.append(row)
+            }
         }
 
         func addRecipe(recipe: RecipeRecord, rowsInNoImage: Int) {

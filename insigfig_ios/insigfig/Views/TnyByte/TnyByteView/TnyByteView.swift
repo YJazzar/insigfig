@@ -48,6 +48,32 @@ struct TnyByteView: View {
                             self.viewData.resortRecipes(recipes: self.recipes)
                         }
                     }
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Menu(
+                            content: {
+                                Button("more rows no image") {
+                                    self.viewData.rowsInNoImage = self.viewData.rowsInNoImage + 1
+                                    self.viewData.resortRecipes(recipes: recipes)
+                                }
+                                Button("less rows no image") {
+                                    self.viewData.rowsInNoImage = max(self.viewData.rowsInNoImage - 1, 0)
+                                    self.viewData.resortRecipes(recipes: recipes)
+                                }
+
+                                Button("more cols") {
+                                    self.viewData.columns = self.viewData.columns + 1
+                                    self.viewData.resortRecipes(recipes: recipes)
+                                }
+                                Button("less cols") {
+                                    self.viewData.columns = max(self.viewData.columns - 1, 0)
+                                    self.viewData.resortRecipes(recipes: recipes)
+                                }
+                            },
+                            label: {
+                                Label("", systemImage: "list.bullet")
+                            }
+                        )
+                    }
 
                     ToolbarItem {
                         NavigationLink {
@@ -73,10 +99,7 @@ struct TnyByteView: View {
 
     @ViewBuilder
     func RecipeListMainView() -> some View {
-        LazyVGrid(
-            //            columns: [.init(.adaptive(minimum: 100, maximum: .infinity), spacing: 3)]
-            columns: [GridItem(.flexible()), GridItem(.flexible())]
-        ) {
+        LazyVStack {
             ForEach(self.viewData.sortedCategoryGroups, id: \.category) { sortedCategory in
                 Section {
                     self.CategorySectionList(category: sortedCategory)
@@ -93,14 +116,32 @@ struct TnyByteView: View {
 
     @ViewBuilder
     func CategorySectionList(category: TnyByteViewData.RecipeCategorySection) -> some View {
-        ForEach(category.recipesWithImages, id: \.self) { recipe in
-            RecipeImageLinkView(recipe: recipe)
-        }
-        ForEach(category.recipesWithNoImages, id: \.self) { recipeGroup in
-            LazyVStack(pinnedViews: .sectionHeaders) {
-                ForEach(recipeGroup, id: \.self) { recipe in
-                    RecipeLinkView(recipe: recipe)
+        ForEach(category.sortedCells, id: \.self) { row in
+            HStack {
+                ForEach(row, id: \.self) { cell in
+                    switch cell {
+                    case .hasImage(let recipe):
+                        self.ImageCell(recipe: recipe)
+                    case .noImageCell(let recipeStack):
+                        self.NoImageCell(recipeStack: recipeStack)
+                    case .none:
+                        EmptyView()
+                    }
                 }
+            }
+        }
+    }
+
+    @ViewBuilder
+    func ImageCell(recipe: RecipeRecord) -> some View {
+        RecipeImageLinkView(recipe: recipe)
+    }
+
+    @ViewBuilder
+    func NoImageCell(recipeStack: [RecipeRecord]) -> some View {
+        VStack {
+            ForEach(recipeStack, id: \.self) { recipe in
+                RecipeLinkView(recipe: recipe)
             }
         }
     }

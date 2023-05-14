@@ -33,12 +33,12 @@ struct RecipeImageLinkView: View {
                 .shadow(color: Color.primary.opacity(0.3), radius: 1)
 
             Text(self.recipe.title ?? "")
-                .foregroundColor(.white)
+                .foregroundColor(self.recipe.isSoftDeleted() ? .red : .white)
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .padding([.bottom, .top], 5)
                 .background {
                     // add a linear gradient. The bottom is black (with 40% transparency) and the top is black (with 100% transparency)
-                    LinearGradient(colors: [Color(white: 0, opacity: 0.4), Color(white: 0, opacity: 0)], startPoint: .bottom, endPoint: .top)
+                    LinearGradient(colors: [Color(white: 0, opacity: 1), Color(white: 0, opacity: 0)], startPoint: .bottom, endPoint: .top)
                         .foregroundColor(Color(white: 0.1, opacity: 0.4))
                         .cornerRadius(10, corners: [.bottomLeft, .bottomRight])
                 }
@@ -60,8 +60,14 @@ struct RecipeImageLinkView: View {
 
     func recipeWasChanged(to recipe: RecipeRecord) {
         // Get the image data first
-        if let asset = recipe.thumbnail, let data = TnyByteAsset.getAssetData(asset: asset) {
-            self.recipeThumbnailData = UIImage(data: data)
+        do {
+            if let asset = recipe.thumbnail, let data = TnyByteAsset.getAssetData(asset: asset) {
+                print(data)
+                print(asset)
+                self.recipeThumbnailData = UIImage(data: data)
+            }
+        } catch {
+            print("ERRORRRRR: \n\(String(describing: error))")
         }
     }
 }
