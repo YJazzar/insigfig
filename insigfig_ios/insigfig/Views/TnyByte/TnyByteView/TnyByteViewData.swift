@@ -54,7 +54,7 @@ public class TnyByteViewData: ObservableObject {
         var map: [CategoryRecord: RecipeCategorySection] = [:]
         for recipe in recipes {
             guard let category = recipe.category else { continue }
-//            guard recipe.syncToken?.hardDeletedAt == nil else { continue }
+            guard recipe.syncToken?.hardDeletedAt == nil else { continue }
 
             // Don't do anything with the recipe if it was soft deleted and we aren't showing those
             if recipe.isSoftDeleted(), !self.showHidden {

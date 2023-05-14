@@ -10,6 +10,7 @@ import SwiftUI
 struct RecipeContextMenu: View {
     @Environment(\.managedObjectContext) private var viewContext
     @ObservedObject public var recipe: RecipeRecord
+    public var onShouldRefresh: () -> Void
 
     var body: some View {
         NavigationLink(value: TnyByteNavDests.recipeEditor(recipe: recipe)) {
@@ -32,14 +33,17 @@ struct RecipeContextMenu: View {
 
     private func softDeleteRecipe() {
         self.recipe.softDelete()
+        self.onShouldRefresh()
     }
 
     private func hardDeleteRecipe() {
         self.recipe.hardDelete()
+        self.onShouldRefresh()
     }
 
     private func undoSoftDelete() {
         self.recipe.undoSoftDelete()
+        self.onShouldRefresh()
     }
 }
 
@@ -53,7 +57,7 @@ struct RecipeContextMenu_Previews: PreviewProvider {
         } catch {}
 
         return NavigationView {
-            RecipeContextMenu(recipe: recipe)
+            RecipeContextMenu(recipe: recipe, onShouldRefresh: {})
                 .addMockEnvObjects(skipMockingData: true)
         }
     }

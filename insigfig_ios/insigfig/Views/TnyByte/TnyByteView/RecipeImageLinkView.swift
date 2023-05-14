@@ -10,13 +10,14 @@ import SwiftUI
 struct RecipeImageLinkView: View {
     @ObservedObject public var recipe: RecipeRecord
     @State private var recipeThumbnailData: UIImage? = nil
+    public var onShouldRefresh: () -> Void
 
     var body: some View {
         NavigationLink(value: TnyByteNavDests.recipeViewer(recipe: self.recipe)) {
             self.RecipeBlockWithImage()
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 100)
         }
-        .contextMenu { RecipeContextMenu(recipe: self.recipe) }
+        .contextMenu { RecipeContextMenu(recipe: self.recipe, onShouldRefresh: self.onShouldRefresh) }
         .onAppear { self.recipeWasChanged(to: self.recipe) }
         .onChange(of: self.recipe) { newRecipe in
             self.recipeWasChanged(to: newRecipe)
@@ -76,7 +77,7 @@ struct RecipeImageLinkView_Previews: PreviewProvider {
         try? vc.save()
 
         return NavigationView {
-            RecipeImageLinkView(recipe: recipe)
+            RecipeImageLinkView(recipe: recipe, onShouldRefresh: {})
                 .addMockEnvObjects(skipMockingData: true)
         }
     }

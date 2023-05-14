@@ -29,12 +29,12 @@ struct TnyByteView: View {
         NavigationView {
             NavigationStack {
                 ScrollView {
+                    self.RecipeListMainView()
+                        .onAppear(perform: { self.viewData.resortRecipes(recipes: self.recipes) })
+
                     if self.viewData.isResorting {
                         ProgressView()
                     }
-
-                    self.RecipeListMainView()
-                        .onAppear(perform: { self.viewData.resortRecipes(recipes: self.recipes) })
                 }
                 .navigationDestination(for: TnyByteNavDests.self, destination: self.ViewToNavigate)
                 .toolbar {
@@ -130,14 +130,14 @@ struct TnyByteView: View {
 
     @ViewBuilder
     func ImageCell(recipe: RecipeRecord) -> some View {
-        RecipeImageLinkView(recipe: recipe)
+        RecipeImageLinkView(recipe: recipe, onShouldRefresh: self.refreshView)
     }
 
     @ViewBuilder
     func NoImageCell(recipeStack: [RecipeRecord]) -> some View {
         VStack {
             ForEach(recipeStack, id: \.self) { recipe in
-                RecipeLinkView(recipe: recipe)
+                RecipeLinkView(recipe: recipe, onShouldRefresh: self.refreshView)
             }
         }
     }
@@ -156,9 +156,9 @@ struct TnyByteView: View {
 
     // MARK: Helper functions
 
-//    func recipeListUpdated() {
-//        self.viewData.resortRecipes(recipes: self.recipes)
-//    }
+    func refreshView() {
+        self.viewData.resortRecipes(recipes: self.recipes)
+    }
 
     func softDeleteRecipe(offsets: IndexSet) {
         withAnimation {

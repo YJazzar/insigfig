@@ -4,7 +4,9 @@ use sea_orm::{
     QueryFilter,
 };
 
-use crate::{schema, utils::insigerror::InSigError, routers::sync_hub::sync_types::SyncPacketReply};
+use crate::{
+    routers::sync_hub::sync_types::SyncPacketReply, schema, utils::insigerror::InSigError,
+};
 
 use super::sync_types::{self};
 
@@ -27,8 +29,8 @@ pub async fn sync_records(
     };
 
     let mut reply = SyncPacketReply {
-        sync_tokens: Vec::new(), 
-        perf: None
+        sync_tokens: Vec::new(),
+        perf: None,
     };
 
     let start = std::time::Instant::now();
@@ -54,12 +56,11 @@ pub async fn sync_records(
     reply.perf = Some(sync_types::TimedResponse {
         update: update_duration,
         insert: insert_duration,
-        logic: logic_duration
+        logic: logic_duration,
     });
 
     Ok(reply)
 }
-
 
 async fn process_category_delta(
     params: &CommonParams<'_>,
@@ -329,6 +330,11 @@ async fn update_server_sync_token(
                 // Update the existing record
                 let new_model =
                     insert_or_update_sync_token(params, updated_sync_token, true).await?;
+
+                println!(
+                    "updating serverID token {:#?} to the timestamp {:#?}",
+                    new_model.server_id, new_model.last_synced_at
+                );
                 return Ok((false, new_model));
             }
         }
@@ -392,9 +398,11 @@ fn create_sync_token_from_client(
 
 async fn insert_or_update_sync_token(
     params: &CommonParams<'_>,
-    token: schema::sync_token::ActiveModel,
+    mut token:schema::sync_token::ActiveModel,
     is_update: bool,
 ) -> Result<schema::sync_token::Model, InSigError> {
+    token.last_synced_at = ActiveValue::Set(chrono::Utc::now().into());
+
     if is_update {
         return token.update(params.db).await.map_err(|err| {
             InSigError::build("Failed to update existing sync token into SyncToken table")

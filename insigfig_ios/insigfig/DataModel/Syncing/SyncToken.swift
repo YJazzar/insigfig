@@ -38,26 +38,26 @@ public class SyncToken: NSManagedObject {
     func softDelete() {
         self.setPrimitiveValue(Date.now, forKey: "softDeletedAt")
         self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
-        self.syncStatus = .hasChanges
+        self.silentUpdateSyncStatus(.hasChanges)
     }
 
     func undoSoftDelete() {
         self.setPrimitiveValue(nil, forKey: "softDeletedAt")
         self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
-        self.syncStatus = .hasChanges
+        self.silentUpdateSyncStatus(.hasChanges)
     }
 
     func mergeServerToken(serverToken: ServerSyncToken) {
         precondition(serverToken.clientId == self.clientId)
 
-        self.serverId = serverToken.serverId
-        self.syncStatus = .init(rawValue: serverToken.syncStatus) ?? self.syncStatus
-        self.clientId = serverToken.clientId
-        self.createdAt = serverToken.createdAt
-        self.softDeletedAt = serverToken.softDeletedAt
-        self.hardDeletedAt = serverToken.hardDeletedAt // TODO: if the server reports it as hard deleted, we should also hard delete it from here
-        self.lastSyncedAt = serverToken.lastSyncedAt
-        self.lastUpdatedAt = serverToken.lastUpdatedAt
+        self.setPrimitiveValue(serverToken.serverId, forKey: SyncToken.CodingKeys.serverId.rawValue)
+        self.setPrimitiveValue(serverToken.clientId, forKey: SyncToken.CodingKeys.clientId.rawValue)
+        self.setPrimitiveValue(serverToken.createdAt, forKey: SyncToken.CodingKeys.createdAt.rawValue)
+        self.setPrimitiveValue(serverToken.softDeletedAt, forKey: SyncToken.CodingKeys.softDeletedAt.rawValue)
+        self.setPrimitiveValue(serverToken.hardDeletedAt, forKey: SyncToken.CodingKeys.hardDeletedAt.rawValue)
+        self.setPrimitiveValue(serverToken.lastSyncedAt, forKey: SyncToken.CodingKeys.lastSyncedAt.rawValue)
+        self.setPrimitiveValue(serverToken.lastUpdatedAt, forKey: SyncToken.CodingKeys.lastUpdatedAt.rawValue)
+        self.silentUpdateSyncStatus(.init(rawValue: serverToken.syncStatus) ?? self.syncStatus)
     }
 
     public func canMarkForHardDeletion() -> Bool {
@@ -70,6 +70,10 @@ public class SyncToken: NSManagedObject {
             self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
             self.syncStatus = .hasChanges
         }
+    }
+
+    private func silentUpdateSyncStatus(_ newStatus: SyncStatus) {
+        self.setPrimitiveValue(newStatus.rawValue, forKey: "syncStatus_raw")
     }
 
     // MARK: SyncToken Core Data functions

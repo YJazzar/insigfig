@@ -9,13 +9,14 @@ import SwiftUI
 
 struct RecipeLinkView: View {
     @ObservedObject public var recipe: RecipeRecord
+    public var onShouldRefresh: () -> Void
 
     var body: some View {
         NavigationLink(value: TnyByteNavDests.recipeViewer(recipe: self.recipe)) {
             self.LinkView()
         }
         .buttonStyle(.bordered)
-        .contextMenu { RecipeContextMenu(recipe: self.recipe) }
+        .contextMenu { RecipeContextMenu(recipe: self.recipe, onShouldRefresh: self.onShouldRefresh) }
     }
 
     @ViewBuilder
@@ -40,7 +41,7 @@ struct RecipeLinkView_Previews: PreviewProvider {
         } catch {}
 
         return NavigationView {
-            RecipeLinkView(recipe: recipe)
+            RecipeLinkView(recipe: recipe, onShouldRefresh: {})
                 .addMockEnvObjects(skipMockingData: true)
         }
     }
