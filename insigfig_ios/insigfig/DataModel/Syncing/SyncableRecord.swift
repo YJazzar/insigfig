@@ -13,7 +13,7 @@ import Foundation
 public class SyncableRecord: NSManagedObject {
 //    private static let logger = LoggerFactory("SyncableRecord")
 
-    // MARK: Helper functions
+    // MARK: Overridable functions
 
     /// Function that other classes can override to hook into right after the syncToken attached to the current record
     /// is marked as deleted
@@ -21,6 +21,50 @@ public class SyncableRecord: NSManagedObject {
 
     /// Function that other classes can override to use as a hook to decide if the current record can be soft-deleted
     func canSoftDelete() -> Bool { return true }
+
+    /// Function that other classes can override to hook into right after the syncToken attached to the current record
+    /// is un-marked as soft deleted
+    func onUndoSoftDelete() {}
+
+    // MARK: Deletion/un-deletion logic
+
+    func hardDelete() {
+        guard let syncToken = self.syncToken else { return }
+        guard let viewContext = self.managedObjectContext else { return }
+
+        // Check ahead of time if the deletion is valid.
+        // For now, we will assume that records can only be hard deleted if the associated syncToken can also be hard deleted
+
+        do {
+            self.syncToken?.markForHardDeletion()
+            try viewContext.save()
+        } catch {
+            _ = InSigError(
+                title: "Could not hard delete a syncable record",
+                msg: "Maybe we assumed something about the syncToken state that wasn't satisfied",
+                inner_err: String(describing: error)
+            )
+        }
+    }
+
+    func undoSoftDelete() {
+        guard let syncToken = self.syncToken else { return }
+        guard syncToken.isSoftDeleted == true else { return }
+        guard syncToken.hardDeletedAt == nil else { return }
+
+        syncToken.undoSoftDelete()
+        self.onUndoSoftDelete()
+
+        do {
+            try self.managedObjectContext?.save()
+        } catch {
+            _ = InSigError(
+                title: "Failed to undo soft delete record from the entity: \(self.entity)",
+                msg: "Maybe there was a previous validation error",
+                inner_err: String(describing: error)
+            )
+        }
+    }
 
     /// Will mark the record for soft deletion
     func softDelete() {
@@ -79,23 +123,36 @@ public class SyncableRecord: NSManagedObject {
         set { fatalError("Did you forget to add and override 'syncToken' as a property inside of the parent CoreData model?") }
     }
 
-    override public func willSave() {
+    override public func awakeFromInsert() {
         if self.syncToken == nil {
-            self.syncToken = self.createNewToken()
+            setPrimitiveValue(self.createNewToken(), forKey: "syncToken")
         }
-        super.willSave()
     }
 
     override public func didChangeValue(forKey key: String) {
-        self.syncToken?.lastUpdatedAt = Date.now
-        self.syncToken?.syncStatus = .hasChanges
         print("Syncable record had changes in the property: \(key)")
-        super.didChangeValue(forKey: key)
+        if key != "syncToken" {
+            self.syncToken?.lastUpdatedAt = Date.now
+            self.syncToken?.syncStatus = .hasChanges
+            super.didChangeValue(forKey: key)
+        }
     }
 
     /// Throws an error because syncable records should not be hard deleted (until that's supported by the server at least)
     override public func validateForDelete() throws {
-        throw SyncError.illegalDeleteAttempt("Cannot delete a Syncable Record!")
+        // There are two cases where we allow a hard deletion
+        // Case 1: If the token/record has never been synced to the server (the server has no clue it exists)
+        // Case 2: When the token/record has been synced then make sure the token was soft deleted at some point
+
+        // Case 1
+        guard let syncToken = self.syncToken else { return }
+
+        // Case 2
+        if syncToken.isSoftDeleted {
+            return
+        }
+
+        throw SyncError.illegalDeleteAttempt("Cannot delete a Syncable Record without first soft deleting it!")
     }
 
     // MARK: Private helper functions

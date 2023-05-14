@@ -21,11 +21,7 @@ struct TnyByteView: View {
     @FetchRequest(
         sortDescriptors: [NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false)]
     )
-    var recipes: FetchedResults<RecipeRecord> {
-        didSet {
-            print("newData")
-        }
-    }
+    var recipes: FetchedResults<RecipeRecord>
 
     @StateObject private var viewData: TnyByteViewData = .init(sortedCategoryGroups: [])
 
@@ -51,20 +47,20 @@ struct TnyByteView: View {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Menu(
                             content: {
-                                Button("more rows no image") {
+                                Button("+ rows") {
                                     self.viewData.rowsInNoImage = self.viewData.rowsInNoImage + 1
                                     self.viewData.resortRecipes(recipes: recipes)
                                 }
-                                Button("less rows no image") {
+                                Button("- rows") {
                                     self.viewData.rowsInNoImage = max(self.viewData.rowsInNoImage - 1, 0)
                                     self.viewData.resortRecipes(recipes: recipes)
                                 }
 
-                                Button("more cols") {
+                                Button("+ cols") {
                                     self.viewData.columns = self.viewData.columns + 1
                                     self.viewData.resortRecipes(recipes: recipes)
                                 }
-                                Button("less cols") {
+                                Button("- cols") {
                                     self.viewData.columns = max(self.viewData.columns - 1, 0)
                                     self.viewData.resortRecipes(recipes: recipes)
                                 }

@@ -10,7 +10,8 @@ import Foundation
 extension SyncToken: Encodable {
     enum CodingKeys: String, CodingKey {
         case lastUpdatedAt
-        case deletedAt
+        case softDeletedAt
+        case hardDeletedAt
         case createdAt
         case lastSyncedAt
         case serverId
@@ -21,7 +22,8 @@ extension SyncToken: Encodable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(self.lastUpdatedAt, forKey: .lastUpdatedAt)
-        try container.encode(self.deletedAt, forKey: .deletedAt)
+        try container.encode(self.softDeletedAt, forKey: .softDeletedAt)
+        try container.encode(self.hardDeletedAt, forKey: .hardDeletedAt)
         try container.encode(self.createdAt, forKey: .createdAt)
         try container.encode(self.lastSyncedAt, forKey: .lastSyncedAt)
         try container.encode(self.serverId, forKey: .serverId)

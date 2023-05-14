@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct RecipeContextMenu: View {
+    @Environment(\.managedObjectContext) private var viewContext
     @ObservedObject public var recipe: RecipeRecord
 
     var body: some View {
@@ -16,10 +17,10 @@ struct RecipeContextMenu: View {
         }
 
         if self.recipe.isSoftDeleted() {
-            Button(action: self.softDeleteRecipe) {
+            Button(action: self.undoSoftDelete) {
                 Label("Undo delete", systemImage: "arrow.uturn.backward")
             }
-            Button(role: .destructive, action: self.softDeleteRecipe) {
+            Button(role: .destructive, action: self.hardDeleteRecipe) {
                 Label("Permanently delete (TODO)", systemImage: "trash")
             }
         } else {
@@ -33,7 +34,13 @@ struct RecipeContextMenu: View {
         self.recipe.softDelete()
     }
 
-    private func undoSoftDelete() {}
+    private func hardDeleteRecipe() {
+        self.recipe.hardDelete()
+    }
+
+    private func undoSoftDelete() {
+        self.recipe.undoSoftDelete()
+    }
 }
 
 struct RecipeContextMenu_Previews: PreviewProvider {

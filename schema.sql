@@ -16,7 +16,8 @@ CREATE TABLE insigfig."SyncToken" (
     last_synced_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
     last_updated_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
     created_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
-    deleted_at timestamptz,
+    soft_deleted_at timestamptz,
+    hard_deleted_at timestamptz,
     PRIMARY KEY(id)
 );
 

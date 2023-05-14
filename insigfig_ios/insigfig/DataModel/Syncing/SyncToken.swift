@@ -31,32 +31,75 @@ public class SyncToken: NSManagedObject {
 
     /// Computed property to determine if the object has been soft-deleted or not
     var isSoftDeleted: Bool {
-        return self.deletedAt != nil
+        return self.softDeletedAt != nil
     }
 
     // MARK: SyncToken helper functions
     func softDelete() {
-        self.deletedAt = Date.now
+        self.setPrimitiveValue(Date.now, forKey: "softDeletedAt")
+        self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
+        self.syncStatus = .hasChanges
+    }
+
+    func undoSoftDelete() {
+        self.setPrimitiveValue(nil, forKey: "softDeletedAt")
+        self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
         self.syncStatus = .hasChanges
     }
 
     func mergeServerToken(serverToken: ServerSyncToken) {
-        precondition(serverToken.clientId == serverToken.clientId)
+        precondition(serverToken.clientId == self.clientId)
 
         self.serverId = serverToken.serverId
         self.syncStatus = .init(rawValue: serverToken.syncStatus) ?? self.syncStatus
         self.clientId = serverToken.clientId
         self.createdAt = serverToken.createdAt
-        self.deletedAt = serverToken.deletedAt
+        self.softDeletedAt = serverToken.softDeletedAt
+        self.hardDeletedAt = serverToken.hardDeletedAt // TODO: if the server reports it as hard deleted, we should also hard delete it from here
         self.lastSyncedAt = serverToken.lastSyncedAt
         self.lastUpdatedAt = serverToken.lastUpdatedAt
+    }
+
+    public func canMarkForHardDeletion() -> Bool {
+        return self.isSoftDeleted
+    }
+
+    public func markForHardDeletion() {
+        if self.canMarkForHardDeletion() {
+            self.setPrimitiveValue(Date.now, forKey: "hardDeletedAt")
+            self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
+            self.syncStatus = .hasChanges
+        }
     }
 
     // MARK: SyncToken Core Data functions
 
     /// Prevents Core Data from ever deleting the object
     override public func validateForDelete() throws {
-        throw SyncError.illegalDeleteAttempt("Cannot delete a sync object! Check the call stack and investigate what's trying to delete it")
+        // We can only delete the syncToken in these cases:
+        // Case 1: The sync token was never synced to the server
+        // Case 2: The record that this sync token points to was hard deleted, and the server was informed of the hard deletion
+
+        // Case 1
+        if self.lastSyncedAt == nil, self.serverId == nil {
+            return
+        }
+
+        // Case 2
+        if let lastSyncedAt = self.lastSyncedAt,
+           let softDeletedAt = self.softDeletedAt,
+           let hardDeletedAt = self.hardDeletedAt,
+           lastSyncedAt > softDeletedAt,
+           lastSyncedAt > hardDeletedAt
+        {
+            return
+        }
+
+        throw SyncError.illegalDeleteAttempt("Cannot hard delete a sync token without the server being informed first!")
+    }
+
+    override public func didChangeValue(forKey key: String) {
+        print("Synctoken changed in the property: \(key) to value: \(self.primitiveValue(forKey: key))")
     }
 }
 

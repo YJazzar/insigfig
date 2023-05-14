@@ -81,12 +81,21 @@ class SyncActions {
         return nil
     }
 
+    /// Once we confirmed that a successful sync action happened, this function will parse the data returned by the server
+    /// This is where we update all the sync tokens to match the server, and we clean up data that should be deleted
     private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncMap: SyncPacketMap, vc: NSManagedObjectContext) {
         // For each syncToken passed back in the response, merge the changes in:
         for serverToken in syncResponse.syncTokens {
             // Get the SyncableRecord
             guard let record = syncMap[serverToken.clientId] else { _ = InSigError(title: "Client ID mismatch during sync", msg: "We got a sync token from the server, but the clientId returned by the sync token did not match one of the ones sent in this sync action.", inner_err: "The faulty sync token we got: \(String(describing: serverToken))"); continue }
             record.syncToken?.mergeServerToken(serverToken: serverToken)
+
+            // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
+            // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
+            // should actually finish off hard deleting the record from here
+            if record.syncToken?.hardDeletedAt != nil {
+                vc.delete(record)
+            }
         }
 
         do {
@@ -156,7 +165,8 @@ struct ServerSyncToken: Decodable {
     var syncStatus: String
     var clientId: UUID
     var createdAt: Date
-    var deletedAt: Date?
+    var softDeletedAt: Date?
+    var hardDeletedAt: Date?
     var lastSyncedAt: Date?
     var lastUpdatedAt: Date?
 }

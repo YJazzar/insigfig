@@ -54,6 +54,7 @@ public class TnyByteViewData: ObservableObject {
         var map: [CategoryRecord: RecipeCategorySection] = [:]
         for recipe in recipes {
             guard let category = recipe.category else { continue }
+//            guard recipe.syncToken?.hardDeletedAt == nil else { continue }
 
             // Don't do anything with the recipe if it was soft deleted and we aren't showing those
             if recipe.isSoftDeleted(), !self.showHidden {
@@ -123,7 +124,7 @@ public class TnyByteViewData: ObservableObject {
             self.sortedCells = []
             for index in stride(from: 0, to: arr.count, by: columnsPerRow) {
                 var row: [CellType?] = []
-                for column in index ... (index + columnsPerRow) {
+                for column in index ... (index + columnsPerRow - 1) {
                     if arr.count > column {
                         row.append(arr[column])
                     } else {

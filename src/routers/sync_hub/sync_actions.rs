@@ -323,7 +323,8 @@ async fn update_server_sync_token(
                     Some(updated_timestamp) => ActiveValue::Set(updated_timestamp),
                     None => ActiveValue::NotSet,
                 };
-                updated_sync_token.deleted_at = ActiveValue::Set(client_token.deleted_at);
+                updated_sync_token.soft_deleted_at = ActiveValue::Set(client_token.soft_deleted_at);
+                updated_sync_token.hard_deleted_at = ActiveValue::Set(client_token.hard_deleted_at);
 
                 // Update the existing record
                 let new_model =
@@ -349,7 +350,8 @@ async fn update_server_sync_token(
                 Some(updated_timestamp) => ActiveValue::Set(updated_timestamp),
                 None => ActiveValue::NotSet,
             };
-            updated_sync_token.deleted_at = ActiveValue::Set(client_token.deleted_at);
+            updated_sync_token.soft_deleted_at = ActiveValue::Set(client_token.soft_deleted_at);
+            updated_sync_token.hard_deleted_at = ActiveValue::Set(client_token.hard_deleted_at);
 
             // Update the existing record
             let new_model = insert_or_update_sync_token(params, updated_sync_token, true).await?;
@@ -375,7 +377,8 @@ fn create_sync_token_from_client(
         client_id: ActiveValue::Set(client_token.client_id.clone()),
         sync_status: ActiveValue::Set(client_token.sync_status.clone()),
         created_at: ActiveValue::Set(client_token.created_at.clone()),
-        deleted_at: ActiveValue::Set(client_token.deleted_at.clone()),
+        soft_deleted_at: ActiveValue::Set(client_token.soft_deleted_at.clone()),
+        hard_deleted_at: ActiveValue::Set(client_token.hard_deleted_at.clone()),
         last_synced_at: match client_token.last_synced_at.clone() {
             Some(timestamp) => ActiveValue::Set(timestamp),
             None => ActiveValue::NotSet,

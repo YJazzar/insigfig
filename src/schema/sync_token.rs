@@ -17,7 +17,8 @@ pub struct Model {
     pub last_synced_at: DateTimeWithTimeZone,
     pub last_updated_at: DateTimeWithTimeZone,
     pub created_at: DateTimeWithTimeZone,
-    pub deleted_at: Option<DateTimeWithTimeZone>,
+    pub soft_deleted_at: Option<DateTimeWithTimeZone>,
+    pub hard_deleted_at: Option<DateTimeWithTimeZone>,
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]

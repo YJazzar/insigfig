@@ -60,14 +60,10 @@ struct RecipeImageLinkView: View {
 
     func recipeWasChanged(to recipe: RecipeRecord) {
         // Get the image data first
-        do {
-            if let asset = recipe.thumbnail, let data = TnyByteAsset.getAssetData(asset: asset) {
-                print(data)
-                print(asset)
-                self.recipeThumbnailData = UIImage(data: data)
-            }
-        } catch {
-            print("ERRORRRRR: \n\(String(describing: error))")
+        if let asset = recipe.thumbnail, let data = TnyByteAsset.getAssetData(asset: asset) {
+            print(data)
+            print(asset)
+            self.recipeThumbnailData = UIImage(data: data)
         }
     }
 }

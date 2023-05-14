@@ -40,6 +40,16 @@ public class RecipeRecord: SyncableRecord {
         }
     }
 
+    override public func onUndoSoftDelete() {
+        // Delete the recipe category if needed
+        self.category?.undoSoftDelete()
+
+        // Delete any necessary ingredients too
+        for ingredient in self.ingredients?.array as? [Ingredient] ?? [] {
+            ingredient.category?.undoSoftDelete()
+        }
+    }
+
     static func getBackupFolders() -> (URL?, URL?, URL?) {
         let rootFolder = RecipeRecord.folderPath?.appending(component: "Recipes")
         let jsonBackupFolder = rootFolder?.appending(component: "json_backups")

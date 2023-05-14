@@ -12,7 +12,7 @@ struct TnySyncView: View {
 
     @FetchRequest(
         sortDescriptors: [
-            NSSortDescriptor(keyPath: \RecipeRecord.syncToken?.deletedAt, ascending: true),
+            NSSortDescriptor(keyPath: \RecipeRecord.syncToken?.softDeletedAt, ascending: true),
             NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false),
             NSSortDescriptor(keyPath: \RecipeRecord.title, ascending: false),
         ]
@@ -21,7 +21,7 @@ struct TnySyncView: View {
 
     @FetchRequest(
         sortDescriptors: [
-            NSSortDescriptor(keyPath: \CategoryRecord.syncToken?.deletedAt, ascending: true),
+            NSSortDescriptor(keyPath: \CategoryRecord.syncToken?.softDeletedAt, ascending: true),
             NSSortDescriptor(keyPath: \CategoryRecord.descriptor, ascending: true),
             NSSortDescriptor(keyPath: \CategoryRecord.name, ascending: true),
         ]
@@ -75,8 +75,8 @@ struct TnySyncView: View {
                                     Task {
                                         let response = await SyncActions.syncAllRecords(vc: self.viewContext)
                                         var result = String(describing: response)
-                                        if case let .success(response) = response {
-                                            result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].deletedAt))")
+                                        if case let .success(response) = response, response.payload.syncTokens.count > 1 {
+                                            result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
                                             result.append("\n createdAt: \(prettyDate(describing: response.payload.syncTokens[0].createdAt))")
                                             result.append("\n lastSyncedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
                                             result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
@@ -162,13 +162,13 @@ struct TnySyncView: View {
 
     @ViewBuilder
     func recipeRecordRow(_ recipe: RecipeRecord) -> some View {
-        let title = "recipe: \(recipe.title ?? "-") :: \(recipe.syncToken?.deletedAt == nil ? "here" : "goneeee")"
+        let title = "recipe: \(recipe.title ?? "-") :: \(recipe.syncToken?.softDeletedAt == nil ? "here" : "goneeee")"
         Text(title)
     }
 
     @ViewBuilder
     func categoryRecordRow(_ category: CategoryRecord) -> some View {
-        let title = "cate: \(category.name ?? "-") :: \(category.syncToken?.deletedAt == nil ? "here" : "goneeee")"
+        let title = "cate: \(category.name ?? "-") :: \(category.syncToken?.softDeletedAt == nil ? "here" : "goneeee")"
         Text(title)
     }
 
