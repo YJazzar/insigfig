@@ -1,8 +1,19 @@
--- CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 DROP SCHEMA insigfig CASCADE;
 
 CREATE SCHEMA insigfig;
+
+
+CREATE TABLE insigfig."DeviceSyncState" (
+    -- All the different IDs
+    id serial not null,
+    user_id varchar(255) not null,
+    server_device_id uuid unique not null,
+    client_device_id uuid not null,
+    -- All the different time stamps we care about
+    last_synced_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
+    created_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
+    PRIMARY KEY(id)
+);
 
 CREATE TABLE insigfig."SyncToken" (
     -- All the different IDs

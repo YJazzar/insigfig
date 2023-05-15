@@ -49,6 +49,21 @@
                   endingLineNumber = "102"
                   offsetFromSymbolStart = "2632">
                </Location>
+               <Location
+                  uuid = "DFA0DB3B-8B5F-46C2-9782-873D523A9336 - bb8dff4f7ae3ce15"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.SyncToken.validateForDelete() throws -&gt; ()"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/SyncToken.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "102"
+                  endingLineNumber = "102"
+                  offsetFromSymbolStart = "2252">
+               </Location>
             </Locations>
          </BreakpointContent>
       </BreakpointProxy>
@@ -65,6 +80,22 @@
             startingLineNumber = "99"
             endingLineNumber = "99"
             landmarkName = "validateForDelete()"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "9B34662C-3648-4E47-8280-F365BE042C48"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/Syncing/DeviceSyncState.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "46"
+            endingLineNumber = "46"
+            landmarkName = "updateFromServerDeviceState(serverDeviceStatus:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

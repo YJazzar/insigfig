@@ -3,12 +3,13 @@ use sea_orm::{
     ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, ModelTrait,
     QueryFilter,
 };
+use uuid::Uuid;
 
 use crate::{
     routers::sync_hub::sync_types::SyncPacketReply, schema, utils::insigerror::InSigError,
 };
 
-use super::sync_types::{self};
+use super::sync_types::{self, DeviceSyncState};
 
 struct CommonParams<'a> {
     user_id: String,
@@ -28,38 +29,120 @@ pub async fn sync_records(
         db: db,
     };
 
+    // Create the struct to hold the response payload
+    let device_start = std::time::Instant::now();
     let mut reply = SyncPacketReply {
+        device_sync_state: process_device_sync_state(&params, &sync_packet.device_sync_state).await?.into(),
         sync_tokens: Vec::new(),
         perf: None,
     };
+    let device_duration = device_start.elapsed();
 
-    let start = std::time::Instant::now();
+    let start_category = std::time::Instant::now();
     // add/update category records based on the category deltas
     for category_delta in sync_packet.category_deltas.iter() {
         let new_sync_token = process_category_delta(&params, category_delta).await?;
         reply.sync_tokens.push(new_sync_token.into());
     }
+    let category_duration = start_category.elapsed();
 
+    let start_recipe = std::time::Instant::now();
     // add/update recipe records based on the recipe deltas
     for recipe_delta in sync_packet.recipe_deltas.iter() {
         let new_sync_token = process_recipe_delta(&params, recipe_delta).await?;
         reply.sync_tokens.push(new_sync_token.into());
     }
-
-    let logic_duration = start.elapsed();
-    let start = std::time::Instant::now();
-    let insert_duration = start.elapsed();
-
-    let start = std::time::Instant::now();
-    let update_duration = start.elapsed();
+    let recipe_duration = start_recipe.elapsed();
 
     reply.perf = Some(sync_types::TimedResponse {
-        update: update_duration,
-        insert: insert_duration,
-        logic: logic_duration,
+        recipe_duration: recipe_duration,
+        category_duration: category_duration,
+        device_duration: device_duration,
     });
 
     Ok(reply)
+}
+
+async fn process_device_sync_state(
+    params: &CommonParams<'_>,
+    device_sync_state: &DeviceSyncState,
+) -> Result<schema::device_sync_state::Model, InSigError> {
+    let fetched_device_state = get_device_state(
+        params,
+        device_sync_state.client_device_id,
+        device_sync_state.server_device_id,
+    )
+    .await?;
+
+    if let Some(fetched_device_state) = fetched_device_state {
+        let mut updated_device_state: schema::device_sync_state::ActiveModel =
+            fetched_device_state.into();
+        updated_device_state.last_synced_at = ActiveValue::Set(chrono::Utc::now().into());
+
+        return updated_device_state.update(params.db).await.map_err(|err| {
+            InSigError::build("Failed to update device sync state into DeviceSyncState table")
+                .error_obj(err.into())
+        });
+    }
+
+    // If we reached this point, then we can assume that we could not find the correct device sync state record and we should instead create our own
+    let new_device = create_device_sync_state_from_client(
+        &params.user_id,
+        device_sync_state.client_device_id.to_owned(),
+    );
+    new_device.insert(params.db).await.map_err(|err| {
+        InSigError::build("Failed to insert device sync state into DeviceSyncState table")
+            .error_obj(err.into())
+    })
+}
+
+/// Returns the device state record
+async fn get_device_state(
+    params: &CommonParams<'_>,
+    client_device_id: Uuid,
+    server_device_id: Option<Uuid>,
+) -> Result<Option<schema::device_sync_state::Model>, InSigError> {
+    // If there is a server ID defined, then use it in the query
+    if let Some(server_device_id) = server_device_id {
+        if let Some(device_sync_state) = schema::device_sync_state::Entity::find()
+            .filter(schema::device_sync_state::Column::ServerDeviceId.eq(server_device_id))
+            .filter(schema::device_sync_state::Column::ClientDeviceId.eq(client_device_id))
+            .filter(schema::device_sync_state::Column::UserId.eq(params.user_id.to_owned()))
+            .one(params.db)
+            .await
+            .map_err(|err| {
+                InSigError::build(
+                    "Failed to fetch a device sync state record based on the client and server IDs",
+                )
+                .error_obj(err.into())
+            })?
+        {
+            return Ok(Some(device_sync_state));
+        }
+    }
+
+    // Otherwise, try to get it just based off of the client ID
+    let mut possible_records = schema::device_sync_state::Entity::find()
+        .filter(schema::device_sync_state::Column::ClientDeviceId.eq(client_device_id))
+        .filter(schema::device_sync_state::Column::UserId.eq(params.user_id.to_owned()))
+        .all(params.db)
+        .await
+        .map_err(|err| {
+            InSigError::build(
+                "Failed to fetch a device sync state record based on the client ID (no server ID was used in the query)",
+            )
+            .error_obj(err.into())
+        })?;
+
+    // Make sure we found only one match
+    if possible_records.len() == 1 {
+        if let Some(record) = possible_records.pop() {
+            return Ok(Some(record));
+        }
+    }
+
+    // If all else fails, return None so that the callee can create a new device records
+    return Ok(None);
 }
 
 async fn process_category_delta(
@@ -379,7 +462,7 @@ fn create_sync_token_from_client(
     schema::sync_token::ActiveModel {
         id: ActiveValue::NotSet,
         user_id: ActiveValue::Set(user_id.to_string()),
-        server_id: ActiveValue::Set(uuid::Uuid::new_v4()),
+        server_id: ActiveValue::Set(Uuid::new_v4()),
         client_id: ActiveValue::Set(client_token.client_id.clone()),
         sync_status: ActiveValue::Set(client_token.sync_status.clone()),
         created_at: ActiveValue::Set(client_token.created_at.clone()),
@@ -396,9 +479,23 @@ fn create_sync_token_from_client(
     }
 }
 
+fn create_device_sync_state_from_client(
+    user_id: &String,
+    client_device_id: Uuid,
+) -> schema::device_sync_state::ActiveModel {
+    schema::device_sync_state::ActiveModel {
+        id: ActiveValue::NotSet,
+        user_id: ActiveValue::Set(user_id.to_string()),
+        server_device_id: ActiveValue::Set(Uuid::new_v4()),
+        client_device_id: ActiveValue::Set(client_device_id),
+        last_synced_at: ActiveValue::Set(chrono::Utc::now().into()),
+        created_at: ActiveValue::Set(chrono::Utc::now().into()),
+    }
+}
+
 async fn insert_or_update_sync_token(
     params: &CommonParams<'_>,
-    mut token:schema::sync_token::ActiveModel,
+    mut token: schema::sync_token::ActiveModel,
     is_update: bool,
 ) -> Result<schema::sync_token::Model, InSigError> {
     token.last_synced_at = ActiveValue::Set(chrono::Utc::now().into());

@@ -8,8 +8,9 @@
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Cascade" destinationEntity="SyncToken" inverseName="parentCategory" inverseEntity="SyncToken"/>
     </entity>
     <entity name="DeviceSyncState" representedClassName="DeviceSyncState" syncable="YES" codeGenerationType="class">
-        <attribute name="deviceId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="clientDeviceId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="lastSyncedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="serverDeviceId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
     </entity>
     <entity name="Ingredient" representedClassName="Ingredient" syncable="YES" codeGenerationType="class">
         <attribute name="amount" attributeType="String" defaultValueString=""/>

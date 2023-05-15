@@ -14,7 +14,7 @@ class SyncActions {
     ///     - Recipe records
     static func syncAllRecords(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Create the sync packet
-        let (syncPacket, syncMap) = SyncActions.createSyncPacket(vc: vc)
+        let (syncPacket, syncActionCache) = SyncActions.createSyncPacket(vc: vc)
 
         // TODO: send to the server. Maybe the server should pass back a struct with info about that records where synced properly
         let result = await SyncActions.sendSyncPacket(packet: syncPacket)
@@ -26,7 +26,7 @@ class SyncActions {
             }
 
             if case .success(let syncResponse) = result {
-                await self.parseSyncResponse(syncResponse: syncResponse.payload, syncMap: syncMap, vc: vc)
+                await self.parseSyncResponse(syncResponse: syncResponse.payload, syncActionCache: syncActionCache, vc: vc)
             }
             print()
         }
@@ -34,9 +34,11 @@ class SyncActions {
         return result
     }
 
-    public static func createSyncPacket(vc: NSManagedObjectContext) -> (SyncPacket, SyncPacketMap) {
-        var syncPacket = SyncPacket()
-        var syncMap: SyncPacketMap = [:]
+    /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
+    public static func createSyncPacket(vc: NSManagedObjectContext) -> (SyncPacket, SyncActionCache) {
+        let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        var syncPacket = SyncPacket(deviceSyncState: deviceState)
+        var syncCache: SyncActionCache = .init(deviceSyncState: deviceState)
 
         // Sync all recipe objects that need syncing
         let allRecipes = SyncActions.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
@@ -46,7 +48,7 @@ class SyncActions {
             guard SyncActions.isRecordOutOfSync(token: syncToken) else { continue }
 
             syncPacket.recipeDeltas.append(recipeToSync)
-            syncMap[clientId] = recipeToSync
+            syncCache.syncableRecordsMap[clientId] = recipeToSync
         }
 
         // Sync all category objects that need syncing
@@ -57,11 +59,11 @@ class SyncActions {
             guard SyncActions.isRecordOutOfSync(token: syncToken) else { continue }
 
             syncPacket.categoryDeltas.append(categoryToSync)
-            syncMap[clientId] = categoryToSync
+            syncCache.syncableRecordsMap[clientId] = categoryToSync
         }
 
-        print(syncMap)
-        return (syncPacket, syncMap)
+        print(syncCache)
+        return (syncPacket, syncCache)
     }
 
     private static func sendSyncPacket(packet: SyncPacket) async -> InSigResult<SyncPacketResponse>? {
@@ -83,14 +85,15 @@ class SyncActions {
 
     /// Once we confirmed that a successful sync action happened, this function will parse the data returned by the server
     /// This is where we update all the sync tokens to match the server, and we clean up data that should be deleted
-    private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncMap: SyncPacketMap, vc: NSManagedObjectContext) async {
+    private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) async {
+        // TODO: merge the device state from the server (first must write the server logic for it)
+        syncActionCache.deviceSyncState.updateFromServerDeviceState(serverDeviceStatus: syncResponse.deviceSyncState)
+
         // For each syncToken passed back in the response, merge the changes in:
         for serverToken in syncResponse.syncTokens {
             // Get the SyncableRecord
-            guard let record = syncMap[serverToken.clientId] else { _ = InSigError(title: "Client ID mismatch during sync", msg: "We got a sync token from the server, but the clientId returned by the sync token did not match one of the ones sent in this sync action.", inner_err: "The faulty sync token we got: \(String(describing: serverToken))"); continue }
+            guard let record = syncActionCache.syncableRecordsMap[serverToken.clientId] else { _ = InSigError(title: "Client ID mismatch during sync", msg: "We got a sync token from the server, but the clientId returned by the sync token did not match one of the ones sent in this sync action.", inner_err: "The faulty sync token we got: \(String(describing: serverToken))"); continue }
             record.syncToken?.mergeServerToken(serverToken: serverToken)
-
-            await Self.midSave(vc: vc)
 
             // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
             // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
@@ -99,10 +102,11 @@ class SyncActions {
                 vc.delete(record)
             }
         }
-        await Self.midSave(vc: vc)
+
+        await Self.saveChanges(vc: vc)
     }
 
-    private static func midSave(vc: NSManagedObjectContext) async {
+    private static func saveChanges(vc: NSManagedObjectContext) async {
         await MainActor.run {
             do {
                 try vc.save()
@@ -155,16 +159,23 @@ class SyncActions {
 
 /// Represents what the server expects to receive when we want to sync records
 public struct SyncPacket: Encodable {
+    var deviceSyncState: DeviceSyncState
     var recipeDeltas: [RecipeRecord] = []
     var categoryDeltas: [CategoryRecord] = []
 }
 
 /// Represents the server response after a successful sync happens
 struct SyncPacketResponse: Decodable {
+    var deviceSyncState: ServerDeviceSyncState
     var syncTokens: [ServerSyncToken]
 }
 
-typealias SyncPacketMap = [UUID: SyncableRecord]
+struct SyncActionCache {
+    typealias SyncableRecordsMap = [UUID: SyncableRecord]
+
+    var deviceSyncState: DeviceSyncState
+    var syncableRecordsMap: SyncableRecordsMap = [:]
+}
 
 /// Represents a decodable version of sync token (so that we don't need to deal with CoreData and handling merging just yet
 struct ServerSyncToken: Decodable {
@@ -176,4 +187,11 @@ struct ServerSyncToken: Decodable {
     var hardDeletedAt: Date?
     var lastSyncedAt: Date?
     var lastUpdatedAt: Date?
+}
+
+/// Represents a device sync state response that we'd receive from the server
+public struct ServerDeviceSyncState: Decodable {
+    var clientDeviceId: UUID
+    var serverDeviceId: UUID
+    var lastSyncedAt: Date
 }
