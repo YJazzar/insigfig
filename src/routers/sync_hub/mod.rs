@@ -1,18 +1,21 @@
+
+mod sync_actions;
+mod client_types;
+mod response_types;
+
 use actix_web::{
     post,
     web::{self, Data},
     HttpRequest,
 };
 use sea_orm::DatabaseConnection;
-
 use crate::{
     authentication::authenticator,
     utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
+use client_types::ClientTypes;
+use response_types::ResponseTypes;
 
-mod sync_actions;
-mod sync_types;
-// mod recipe_actions;
 
 pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
     configurator.service(sync_recipe);
@@ -21,9 +24,9 @@ pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
 #[post("sync_hub/sync_recipe")]
 async fn sync_recipe(
     req: HttpRequest,
-    sync_packet: web::Json<sync_types::SyncPacket>,
+    sync_packet: web::Json<ClientTypes::SyncPacket>,
     db: Data<DatabaseConnection>,
-) -> Result<InSigSuccess<sync_types::SyncPacketReply>, Box<InSigError>> {
+) -> Result<InSigSuccess<ResponseTypes::SyncPacketReply>, Box<InSigError>> {
     let user_id = match authenticator::get_user(&req).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),

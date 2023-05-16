@@ -5,11 +5,9 @@ use sea_orm::{
 };
 use uuid::Uuid;
 
-use crate::{
-    routers::sync_hub::sync_types::SyncPacketReply, schema, utils::insigerror::InSigError,
-};
+use crate::{schema, utils::insigerror::InSigError};
 
-use super::sync_types::{self, DeviceSyncState};
+use super::{client_types::ClientTypes, response_types::ResponseTypes};
 
 struct CommonParams<'a> {
     user_id: String,
@@ -19,12 +17,13 @@ struct CommonParams<'a> {
 
 pub async fn sync_records(
     user_id: String,
-    sync_packet: web::Json<sync_types::SyncPacket>,
+    sync_packet: web::Json<ClientTypes::SyncPacket>,
     db: &DatabaseConnection,
-) -> Result<SyncPacketReply, Box<InSigError>> {
+) -> Result<ResponseTypes::SyncPacketReply, Box<InSigError>> {
     println!("The record: {:#?}", sync_packet);
 
-    let device_state = get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?;
+    let device_state =
+        get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?;
 
     // Array of all the updated sync tokens to insert
     let params = CommonParams {
@@ -35,7 +34,7 @@ pub async fn sync_records(
 
     // Create the struct to hold the response payload
     let device_start = std::time::Instant::now();
-    let mut reply = SyncPacketReply {
+    let mut reply = ResponseTypes::SyncPacketReply {
         device_sync_state: device_state.into(),
         sync_tokens: Vec::new(),
         perf: None,
@@ -58,7 +57,7 @@ pub async fn sync_records(
     }
     let recipe_duration = start_recipe.elapsed();
 
-    reply.perf = Some(sync_types::TimedResponse {
+    reply.perf = Some(ResponseTypes::TimedResponse {
         recipe_duration: recipe_duration,
         category_duration: category_duration,
         device_duration: device_duration,
@@ -67,11 +66,10 @@ pub async fn sync_records(
     Ok(reply)
 }
 
-
 async fn get_or_create_device_sync_state(
     user_id: &String,
     db: &DatabaseConnection,
-    device_sync_state: &DeviceSyncState,
+    device_sync_state: &ClientTypes::ClientDeviceSyncState,
 ) -> Result<schema::device_sync_state::Model, InSigError> {
     let fetched_device_state = get_device_state(
         user_id,
@@ -82,7 +80,7 @@ async fn get_or_create_device_sync_state(
     .await?;
 
     if let Some(fetched_device_state) = fetched_device_state {
-        return Ok( fetched_device_state)
+        return Ok(fetched_device_state);
     }
 
     // If we reached this point, then we can assume that we could not find the correct device sync state record and we should instead create our own
@@ -148,7 +146,7 @@ async fn get_device_state(
 
 async fn process_category_delta(
     params: &CommonParams<'_>,
-    category_delta: &sync_types::CategoryDelta,
+    category_delta: &ClientTypes::CategoryDelta,
 ) -> Result<schema::sync_token::Model, InSigError> {
     // Based on whether there was a new token created, we'll either insert a new record, up find and update the existing one
     let (is_new_category, sync_token) =
@@ -197,7 +195,7 @@ async fn process_category_delta(
 
 async fn process_recipe_delta(
     params: &CommonParams<'_>,
-    recipe_delta: &sync_types::RecipeDelta,
+    recipe_delta: &ClientTypes::RecipeDelta,
 ) -> Result<schema::sync_token::Model, InSigError> {
     // Based on whether there was a new token created,
     // we'll either insert a new record, up find and update the existing one
@@ -250,7 +248,7 @@ async fn delete_old_recipe(
 
 async fn create_new_recipe(
     params: &CommonParams<'_>,
-    new_recipe_data: &sync_types::RecipeDelta,
+    new_recipe_data: &ClientTypes::RecipeDelta,
     sync_token: &schema::sync_token::Model,
 ) -> Result<(), InSigError> {
     // Plan is to create the records in this order to make sure all FK are valid:
@@ -389,7 +387,7 @@ async fn get_category_ref(
 /// Returns: (<true when a new sync token was created>, <the sync token record>)
 async fn update_server_sync_token(
     params: &CommonParams<'_>,
-    client_token: &sync_types::SyncToken,
+    client_token: &ClientTypes::ClientSyncToken,
 ) -> Result<(bool, schema::sync_token::Model), InSigError> {
     if let Some(server_id) = client_token.server_id.clone() {
         // Query the database for an existing token based on the server token.
@@ -458,7 +456,7 @@ async fn update_server_sync_token(
 /// When a sync token is created by the client, this function will handle creating the equivalent server-side sync token
 fn create_sync_token_from_client(
     user_id: &String,
-    client_token: &sync_types::SyncToken,
+    client_token: &ClientTypes::ClientSyncToken,
 ) -> schema::sync_token::ActiveModel {
     schema::sync_token::ActiveModel {
         id: ActiveValue::NotSet,
