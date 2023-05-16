@@ -10,7 +10,7 @@ CREATE TABLE insigfig."DeviceSyncState" (
     server_device_id uuid unique not null,
     client_device_id uuid not null,
     -- All the different time stamps we care about
-    last_synced_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
+    last_synced_at timestamptz,
     created_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY(id)
 );
@@ -21,6 +21,7 @@ CREATE TABLE insigfig."SyncToken" (
     user_id varchar(255) not null,
     server_id uuid unique not null, -- default uuid_generate_v4(),
     client_id uuid not null,
+    synced_by_device_id uuid, -- The server ID of the device that last synced this token 
     -- The Sync status
     sync_status varchar(100) not null,
     -- All the different time stamps we care about

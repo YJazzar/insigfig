@@ -86,8 +86,11 @@ class SyncActions {
     /// Once we confirmed that a successful sync action happened, this function will parse the data returned by the server
     /// This is where we update all the sync tokens to match the server, and we clean up data that should be deleted
     private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) async {
-        // TODO: merge the device state from the server (first must write the server logic for it)
+        // Update the device state based on what the server says
         syncActionCache.deviceSyncState.updateFromServerDeviceState(serverDeviceStatus: syncResponse.deviceSyncState)
+
+        // TODO: Have the server search for all records that the device is not aware of, and to send them to the device
+        // The device should then create new entities based on the data received
 
         // For each syncToken passed back in the response, merge the changes in:
         for serverToken in syncResponse.syncTokens {
@@ -193,5 +196,5 @@ struct ServerSyncToken: Decodable {
 public struct ServerDeviceSyncState: Decodable {
     var clientDeviceId: UUID
     var serverDeviceId: UUID
-    var lastSyncedAt: Date
+    var lastSyncedAt: Date?
 }

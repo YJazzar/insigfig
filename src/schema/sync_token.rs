@@ -13,6 +13,7 @@ pub struct Model {
     #[sea_orm(unique)]
     pub server_id: Uuid,
     pub client_id: Uuid,
+    pub synced_by_device_id: Option<Uuid>,
     pub sync_status: String,
     pub last_synced_at: DateTimeWithTimeZone,
     pub last_updated_at: DateTimeWithTimeZone,
