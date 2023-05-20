@@ -5,7 +5,10 @@ use actix_web::{
 };
 use sea_orm::{ActiveValue, DatabaseConnection};
 
-use crate::{utils::misc::get_packet_header, schema::{tnydrm_asset, self}};
+use crate::{
+    schema::{self, tnydrm_asset},
+    utils::misc::get_packet_header,
+};
 use sea_orm::prelude::*;
 
 use crate::{

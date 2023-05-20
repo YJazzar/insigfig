@@ -10,8 +10,8 @@ use uuid::Uuid;
 use crate::{schema, utils::insigerror::InSigError};
 
 use super::{
-    client_types::ClientTypes::{self, ClientSyncToken},
-    response_types::ResponseTypes,
+    client_types,
+    response_types,
 };
 
 struct CommonParams<'a> {
@@ -23,9 +23,9 @@ struct CommonParams<'a> {
 
 pub async fn sync_records(
     user_id: String,
-    sync_packet: web::Json<ClientTypes::SyncPacket>,
+    sync_packet: web::Json<client_types::SyncPacket>,
     db: &DatabaseConnection,
-) -> Result<ResponseTypes::SyncPacketReply, Box<InSigError>> {
+) -> Result<response_types::SyncPacketReply, Box<InSigError>> {
     println!("The record: {:#?}", sync_packet);
 
     let device_state =
@@ -40,7 +40,7 @@ pub async fn sync_records(
     };
 
     // Create the struct to hold the response payload
-    let mut reply = ResponseTypes::SyncPacketReply {
+    let mut reply = response_types::SyncPacketReply {
         device_sync_state: device_state.into(),
         sync_tokens: Vec::new(),
         perf: None,
@@ -71,18 +71,20 @@ pub async fn sync_records(
 
 fn insert_into_map(
     params: &mut CommonParams,
-    client_token: &ClientSyncToken,
+    client_token: &client_types::ClientSyncToken,
     token: &schema::sync_token::Model,
 ) {
     if let Some(transient_id) = &client_token.id.transient_id {
-        params.record_ref_map.insert(transient_id.to_owned(), token.token_id);
+        params
+            .record_ref_map
+            .insert(transient_id.to_owned(), token.token_id);
     }
 }
 
 async fn get_or_create_device_sync_state(
     user_id: &String,
     db: &DatabaseConnection,
-    device_sync_state: &ClientTypes::ClientDeviceSyncState,
+    device_sync_state: &client_types::ClientDeviceSyncState,
 ) -> Result<schema::device_sync_state::Model, InSigError> {
     let fetched_device_state = get_device_state(user_id, db, device_sync_state.device_id).await?;
 
@@ -128,7 +130,7 @@ async fn get_device_state(
 
 async fn process_category_delta(
     params: &CommonParams<'_>,
-    category_delta: &ClientTypes::CategoryDelta,
+    category_delta: &client_types::CategoryDelta,
 ) -> Result<schema::sync_token::Model, InSigError> {
     // Based on whether there was a new token created, we'll either insert a new record, up find and update the existing one
     let (is_new_category, sync_token) =
@@ -177,7 +179,7 @@ async fn process_category_delta(
 
 async fn process_recipe_delta(
     params: &CommonParams<'_>,
-    recipe_delta: &ClientTypes::RecipeDelta,
+    recipe_delta: &client_types::RecipeDelta,
 ) -> Result<schema::sync_token::Model, InSigError> {
     // Based on whether there was a new token created,
     // we'll either insert a new record, up find and update the existing one
@@ -230,7 +232,7 @@ async fn delete_old_recipe(
 
 async fn create_new_recipe(
     params: &CommonParams<'_>,
-    new_recipe_data: &ClientTypes::RecipeDelta,
+    new_recipe_data: &client_types::RecipeDelta,
     sync_token: &schema::sync_token::Model,
 ) -> Result<(), InSigError> {
     // Plan is to create the records in this order to make sure all FK are valid:
@@ -344,7 +346,7 @@ async fn create_new_recipe(
 /// Returns an option for the category record found as the success variant
 async fn get_category_ref(
     params: &CommonParams<'_>,
-    sync_token_ref: &ClientTypes::SyncTokenRef,
+    sync_token_ref: &client_types::SyncTokenRef,
 ) -> Result<Option<i32>, InSigError> {
     let mut resolved_token_id: Option<Uuid> = None;
 
@@ -397,7 +399,7 @@ async fn get_category_ref(
 /// Returns: (<true when a new sync token was created>, <the sync token record>)
 async fn update_server_sync_token(
     params: &CommonParams<'_>,
-    client_token: &ClientTypes::ClientSyncToken,
+    client_token: &client_types::ClientSyncToken,
 ) -> Result<(bool, schema::sync_token::Model), InSigError> {
     if let Some(token_id) = client_token.id.token_id.clone() {
         // Query the database for an existing token based on the server token.
@@ -439,7 +441,7 @@ async fn update_server_sync_token(
 /// When a sync token is created by the client, this function will handle creating the equivalent server-side sync token
 fn create_sync_token_from_client(
     user_id: &String,
-    client_token: &ClientTypes::ClientSyncToken,
+    client_token: &client_types::ClientSyncToken,
 ) -> schema::sync_token::ActiveModel {
     schema::sync_token::ActiveModel {
         id: ActiveValue::NotSet,

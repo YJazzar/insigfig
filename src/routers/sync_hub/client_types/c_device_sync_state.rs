@@ -1,4 +1,4 @@
-use chrono::{FixedOffset, DateTime};
+use chrono::{DateTime, FixedOffset};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

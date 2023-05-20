@@ -1,4 +1,4 @@
-use super::ClientTypes::{ClientSyncToken, SyncTokenRef};
+use super::{ClientSyncToken, SyncTokenRef};
 use serde::{Deserialize, Serialize};
 
 /// The RecipeRecord, as defined by the iOS client

@@ -1,6 +1,5 @@
-use super::ClientTypes::ClientSyncToken;
+use super::ClientSyncToken;
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

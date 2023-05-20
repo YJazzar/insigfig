@@ -6,11 +6,10 @@ mod c_sync_packet;
 mod c_sync_token;
 mod c_sync_token_ref;
 
-pub mod ClientTypes {
-    pub use super::c_category_delta::*;
-    pub use super::c_device_sync_state::*;
-    pub use super::c_recipe_delta::*;
-    pub use super::c_sync_packet::*;
-    pub use super::c_sync_token::*;
-    pub use super::c_sync_token_ref::*;
-}
+// Re-export all the types to be contained within the module for easy imports
+pub use c_category_delta::*;
+pub use c_device_sync_state::*;
+pub use c_recipe_delta::*;
+pub use c_sync_packet::*;
+pub use c_sync_token::*;
+pub use c_sync_token_ref::*;

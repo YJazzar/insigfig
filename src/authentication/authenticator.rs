@@ -93,7 +93,6 @@ fn get_session_token(req: &HttpRequest) -> (bool, Option<String>) {
     (false, None)
 }
 
-
 fn get_is_guest_user(req: &HttpRequest) -> Option<WhoAmI> {
     // Check if the guest user flag was passed in using the packet's headers
     if req.headers().get(KRATOS_USE_GUEST_USER).is_some() {

@@ -3,7 +3,6 @@ use actix_web::http::header::ContentType;
 use actix_web::{HttpResponse, Responder};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
-use std::fmt;
 use std::time::SystemTime;
 
 #[derive(Serialize, Debug)]
@@ -22,10 +21,9 @@ impl<Generic: Serialize> InSigSuccess<Generic> {
 
         InSigSuccess {
             time: now,
-            payload: payload
+            payload: payload,
         }
     }
-
 }
 
 // impl<Generic: Serialize> fmt::Display for InSigSuccess<Generic> {

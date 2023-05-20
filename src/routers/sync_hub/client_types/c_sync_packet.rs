@@ -1,6 +1,6 @@
 use super::{
     c_device_sync_state::ClientDeviceSyncState,
-    ClientTypes::{CategoryDelta, RecipeDelta},
+    {CategoryDelta, RecipeDelta},
 };
 use serde::{Deserialize, Serialize};
 

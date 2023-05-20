@@ -1,7 +1,5 @@
 use actix_web::HttpRequest;
 
-
-
 use super::insigerror::InSigError;
 
 /// Given a request object, lookup a packet header and parse it as a string. \
