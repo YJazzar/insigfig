@@ -8,16 +8,14 @@ use crate::schema;
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClientDeviceSyncState {
-    pub client_device_id: Uuid,
-    pub server_device_id: Option<Uuid>,
+    pub device_id: Option<Uuid>,
     pub last_synced_at: Option<DateTime<FixedOffset>>,
 }
 
 impl From<schema::device_sync_state::Model> for ClientDeviceSyncState {
     fn from(value: schema::device_sync_state::Model) -> Self {
         ClientDeviceSyncState {
-            client_device_id: value.client_device_id,
-            server_device_id: Some(value.server_device_id),
+            device_id: Some(value.device_id),
             last_synced_at: value.last_synced_at,
         }
     }

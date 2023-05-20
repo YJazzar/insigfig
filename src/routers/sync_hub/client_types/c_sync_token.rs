@@ -1,38 +1,34 @@
 use chrono::{DateTime, FixedOffset};
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 
 use crate::schema;
+
+use super::c_sync_token_ref::SyncTokenRef;
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClientSyncToken {
-    pub server_id: Option<Uuid>,
+    pub id: SyncTokenRef,
     pub sync_status: String,
-    pub client_id: Uuid,
 
     // #[serde(with = "serialize_iso8601")]
     pub created_at: DateTime<FixedOffset>,
     // #[serde(default)]
     // #[serde(with = "serialize_iso8601_optional")]
     pub soft_deleted_at: Option<DateTime<FixedOffset>>,
-    // #[serde(default)]
-    // #[serde(with = "serialize_iso8601_optional")]
     pub hard_deleted_at: Option<DateTime<FixedOffset>>,
-    // #[serde(default)]
-    // #[serde(with = "serialize_iso8601_optional")]
     pub last_synced_at: Option<DateTime<FixedOffset>>,
-    // #[serde(default)]
-    // #[serde(with = "serialize_iso8601_optional")]
     pub last_updated_at: Option<DateTime<FixedOffset>>,
 }
 
 impl From<schema::sync_token::Model> for ClientSyncToken {
     fn from(value: schema::sync_token::Model) -> Self {
         ClientSyncToken {
-            server_id: Some(value.server_id),
+            id: SyncTokenRef {
+                token_id: Some(value.token_id),
+                transient_id: None,
+            },
             sync_status: value.sync_status,
-            client_id: value.client_id,
             created_at: value.created_at,
             soft_deleted_at: value.soft_deleted_at,
             hard_deleted_at: value.hard_deleted_at,

@@ -1,4 +1,4 @@
-use super::ClientTypes::{CategoryReference, ClientSyncToken};
+use super::ClientTypes::{ClientSyncToken, SyncTokenRef};
 use serde::{Deserialize, Serialize};
 
 /// The RecipeRecord, as defined by the iOS client
@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct RecipeDelta {
     pub title: Option<String>,
-    pub category: Option<CategoryReference>,
+    pub category: Option<SyncTokenRef>,
     pub ingredients: Option<Vec<Ingredient>>,
     pub sections: Option<Vec<Section>>,
     pub sync_token: ClientSyncToken,
@@ -16,7 +16,7 @@ pub struct RecipeDelta {
 #[serde(rename_all = "camelCase")]
 pub struct Ingredient {
     pub amount: String,
-    pub category: CategoryReference,
+    pub category: SyncTokenRef,
 }
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]

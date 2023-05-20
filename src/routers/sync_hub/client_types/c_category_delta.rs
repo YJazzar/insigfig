@@ -2,8 +2,6 @@ use super::ClientTypes::ClientSyncToken;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-pub type CategoryReference = Uuid;
-
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CategoryDelta {
