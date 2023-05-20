@@ -9,10 +9,7 @@ use uuid::Uuid;
 
 use crate::{schema, utils::insigerror::InSigError};
 
-use super::{
-    client_types,
-    response_types,
-};
+use super::{client_types, response_types};
 
 struct CommonParams<'a> {
     user_id: String,
@@ -50,14 +47,22 @@ pub async fn sync_records(
     for category_delta in sync_packet.category_deltas.iter() {
         let new_sync_token = process_category_delta(&params, category_delta).await?;
         insert_into_map(&mut params, &category_delta.sync_token, &new_sync_token);
-        reply.sync_tokens.push(new_sync_token.into());
+        reply
+            .sync_tokens
+            .push(client_types::ClientSyncToken::from_model(
+                new_sync_token,
+                category_delta.sync_token.id.transient_id.to_owned(),
+            ));
     }
 
     // add/update recipe records based on the recipe deltas
     for recipe_delta in sync_packet.recipe_deltas.iter() {
         let new_sync_token = process_recipe_delta(&params, recipe_delta).await?;
         insert_into_map(&mut params, &recipe_delta.sync_token, &new_sync_token);
-        reply.sync_tokens.push(new_sync_token.into());
+        reply.sync_tokens.push(client_types::ClientSyncToken::from_model(
+            new_sync_token,
+            recipe_delta.sync_token.id.transient_id.to_owned(),
+        ));
     }
 
     // reply.perf = Some(ResponseTypes::TimedResponse {

@@ -29,7 +29,7 @@ public class SyncableRecord: NSManagedObject {
     // MARK: Deletion/un-deletion logic
 
     func hardDelete() {
-        guard let syncToken = self.syncToken else { return }
+        guard self.syncToken != nil else { return }
         guard let viewContext = self.managedObjectContext else { return }
 
         // Check ahead of time if the deletion is valid.
@@ -162,15 +162,6 @@ public class SyncableRecord: NSManagedObject {
         let token = SyncToken(context: self.managedObjectContext!)
         token.createdAt = Date.now
         token.lastUpdatedAt = token.createdAt
-
-        // Throw stuff at the wall until a unique ID sticks haha
-        repeat {
-            do {
-                token.clientId = UUID()
-                try token.validateForInsert()
-                break // break if we found a unique ID
-            } catch {}
-        } while true
 
         return token
     }

@@ -48,10 +48,11 @@ public class SyncToken: NSManagedObject {
     }
 
     func mergeServerToken(serverToken: ServerSyncToken) {
-        precondition(serverToken.clientId == self.clientId)
+        if self.tokenId != nil {
+            precondition(serverToken.id.tokenId == self.tokenId)
+        }
 
-        self.setPrimitiveValue(serverToken.serverId, forKey: SyncToken.CodingKeys.serverId.rawValue)
-        self.setPrimitiveValue(serverToken.clientId, forKey: SyncToken.CodingKeys.clientId.rawValue)
+        self.setPrimitiveValue(serverToken.id.tokenId, forKey: SyncToken.CodingKeys.tokenId.rawValue)
         self.setPrimitiveValue(serverToken.createdAt, forKey: SyncToken.CodingKeys.createdAt.rawValue)
         self.setPrimitiveValue(serverToken.softDeletedAt, forKey: SyncToken.CodingKeys.softDeletedAt.rawValue)
         self.setPrimitiveValue(serverToken.hardDeletedAt, forKey: SyncToken.CodingKeys.hardDeletedAt.rawValue)
@@ -85,7 +86,7 @@ public class SyncToken: NSManagedObject {
         // Case 2: The record that this sync token points to was hard deleted, and the server was informed of the hard deletion
 
         // Case 1
-        if self.lastSyncedAt == nil, self.serverId == nil {
+        if self.lastSyncedAt == nil, self.tokenId == nil {
             return
         }
 

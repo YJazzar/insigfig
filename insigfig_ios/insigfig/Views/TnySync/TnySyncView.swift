@@ -89,6 +89,11 @@ struct TnySyncView: View {
                                     }
                                 }
                                 Text("Menu Item 3")
+                                Button("print preview") {
+                                    let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
+                                    let finalString = [self.getPrettyJson(content), "\n\n\n", String(reflecting: map)]  
+                                    print(finalString.joined())
+                                }
                             },
                             label: {
                                 Label("Sync", systemImage: "arrow.up.circle")

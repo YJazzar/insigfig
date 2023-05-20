@@ -51,22 +51,16 @@
         <relationship name="recipePart" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeSection" inverseName="steps" inverseEntity="RecipeSection"/>
     </entity>
     <entity name="SyncToken" representedClassName="SyncToken" syncable="YES" codeGenerationType="category">
-        <attribute name="clientId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="createdAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="hardDeletedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="lastSyncedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="lastUpdatedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
-        <attribute name="serverId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="softDeletedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="syncStatus_raw" optional="YES" attributeType="String"/>
+        <attribute name="tokenId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <relationship name="parentCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="syncToken" inverseEntity="CategoryRecord"/>
         <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="syncToken" inverseEntity="RecipeRecord"/>
         <relationship name="parentTnyByteAsset" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="TnyByteAsset" inverseName="syncToken" inverseEntity="TnyByteAsset"/>
-        <uniquenessConstraints>
-            <uniquenessConstraint>
-                <constraint value="clientId"/>
-            </uniquenessConstraint>
-        </uniquenessConstraints>
     </entity>
     <entity name="TnyByteAsset" representedClassName="TnyByteAsset" syncable="YES" codeGenerationType="class">
         <attribute name="fileName" optional="YES" attributeType="String"/>
