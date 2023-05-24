@@ -9,5 +9,5 @@ import Foundation
 
 public struct SyncTokenRef: Decodable, Encodable {
     var tokenId: UUID?
-    var transientId: URL?
+    var transientId: String?
 }

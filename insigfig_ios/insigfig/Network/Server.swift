@@ -23,7 +23,8 @@ enum ServerEP_GET: String {
 enum ServerEP_POST: String {
     case afterRegistrationHook = "/user/after_registration"
     case uploadImage = "/photos/upload_image"
-    case sendSyncPacket = "/sync_hub/sync_recipe"
+    case sendSyncPacket = "/sync_hub/upload/sync_packet"
+    case getDeviceUpdates = "/sync_hub/download/device_updates"
     case randomPayload = "/randomPayload"
 
     static func getAddr(_ type: Self) -> String {

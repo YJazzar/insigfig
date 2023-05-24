@@ -13,7 +13,7 @@ use super::{client_types, response_types};
 
 struct CommonParams<'a> {
     user_id: String,
-    device_id: Uuid,
+    device_id: i32,
     db: &'a DatabaseConnection,
     record_ref_map: HashMap<String, Uuid>,
 }
@@ -31,7 +31,7 @@ pub async fn sync_records(
     // Array of all the updated sync tokens to insert
     let mut params = CommonParams {
         user_id: user_id,
-        device_id: device_state.device_id,
+        device_id: device_state.id,
         db: db,
         record_ref_map: HashMap::new(),
     };
@@ -47,9 +47,7 @@ pub async fn sync_records(
     for category_delta in sync_packet.category_deltas.iter() {
         let new_sync_token = process_category_delta(&params, category_delta).await?;
         insert_into_map(&mut params, &category_delta.sync_token, &new_sync_token);
-        reply
-            .sync_tokens
-            .push(client_types::ClientSyncToken::from_model(
+        reply.sync_tokens.push(client_types::ClientSyncToken::from_model(
                 new_sync_token,
                 category_delta.sync_token.id.transient_id.to_owned(),
             ));
@@ -66,7 +64,7 @@ pub async fn sync_records(
     }
 
     // reply.perf = Some(ResponseTypes::TimedResponse {
-    //     recipe_duration: recipe_duration,
+    //     recipe_duration: recipe_duration,    
     //     category_duration: category_duration,
     //     device_duration: device_duration,
     // });
@@ -411,6 +409,7 @@ async fn update_server_sync_token(
         // If it errors out, assume we need to create a token
         if let Some(sync_token_model) = schema::sync_token::Entity::find()
             .filter(schema::sync_token::Column::TokenId.eq(token_id))
+            .filter(schema::sync_token::Column::UserId.eq(params.user_id.to_owned()))
             .one(params.db)
             .await
             .map_err(|err| {
@@ -435,6 +434,13 @@ async fn update_server_sync_token(
 
             return Ok((false, new_model));
         }
+
+        // Reaching here should be rare, but it might mean a few possibilities: 
+        //      1. The database somehow had the record deleted from it, and the client passed in the token that the deleted record contained
+        //      2. The database the user is connecting to right now is completely different from the one they used to create the record. 
+        // In this case, we will still treat it as if the client is trying to create a new record, though this means we'll need to create
+        //  a new token ID as it's not guaranteed that the one the client passed will actually be unique in this database too.
+        //  It is up to the client to use the transient ID that it passes here to ensure the server token is being updated there too
     }
 
     // Otherwise, create a new record

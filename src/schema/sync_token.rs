@@ -12,7 +12,7 @@ pub struct Model {
     pub user_id: String,
     #[sea_orm(unique)]
     pub token_id: Uuid,
-    pub synced_by_device_id: Option<Uuid>,
+    pub synced_by_device_id: Option<i32>,
     pub sync_status: String,
     pub last_synced_at: DateTimeWithTimeZone,
     pub last_updated_at: DateTimeWithTimeZone,
@@ -25,6 +25,14 @@ pub struct Model {
 pub enum Relation {
     #[sea_orm(has_many = "super::category_record::Entity")]
     CategoryRecord,
+    #[sea_orm(
+        belongs_to = "super::device_sync_state::Entity",
+        from = "Column::SyncedByDeviceId",
+        to = "super::device_sync_state::Column::Id",
+        on_update = "NoAction",
+        on_delete = "SetNull"
+    )]
+    DeviceSyncState,
     #[sea_orm(has_many = "super::recipe_record::Entity")]
     RecipeRecord,
 }
@@ -32,6 +40,12 @@ pub enum Relation {
 impl Related<super::category_record::Entity> for Entity {
     fn to() -> RelationDef {
         Relation::CategoryRecord.def()
+    }
+}
+
+impl Related<super::device_sync_state::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::DeviceSyncState.def()
     }
 }
 

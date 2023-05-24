@@ -34,8 +34,8 @@ extension SyncToken: Encodable {
         case tokenId
     }
 
-    var transientId: URL {
-        self.objectID.uriRepresentation()
+    var transientId: String {
+        self.id.hashValue.description
     }
 
     func getTokenRef() -> SyncTokenRef {

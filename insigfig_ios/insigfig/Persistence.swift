@@ -8,9 +8,15 @@
 import CoreData
 
 class PersistenceController: ObservableObject {
+    // Mocking related properties
+    static var usePreviewViewContext: Bool = false
+    private static var preview: PersistenceController = .getNewInMemoryContext()
+
+    // The actual persistence controller instance for the running app as a singleton
     private static let shared = PersistenceController()
 
-    let container: NSPersistentContainer
+    // Stores the container that has a reference to the main thread's view context
+    private let container: NSPersistentContainer
 
     init(inMemory: Bool = false) {
         container = NSPersistentContainer(name: "insigfig")
@@ -18,7 +24,7 @@ class PersistenceController: ObservableObject {
             container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
         }
 
-        container.loadPersistentStores(completionHandler: { _, error in
+        container.loadPersistentStores(completionHandler: { description, error in
             if let error = error as NSError? {
                 // Replace this implementation with code to handle the error appropriately.
                 // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
@@ -33,16 +39,28 @@ class PersistenceController: ObservableObject {
                  */
                 fatalError("Unresolved error \(error), \(error.userInfo)")
             }
+            description.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
+            description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
         })
         container.viewContext.automaticallyMergesChangesFromParent = true
-//        container.viewContext.concurrencyType
+
+        NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidSave, object: nil)
     }
-}
 
-extension PersistenceController {
-    static var usePreviewViewContext: Bool = false
+    @objc func backgroundContextDidSave(notification: Notification) {
+        guard let notificationContext = notification.object as? NSManagedObjectContext else { return }
 
-    private static var preview: PersistenceController = .getNewInMemoryContext()
+        let context = PersistenceController.getViewContext()
+
+        guard notificationContext !== context else {
+            return
+        }
+
+        context.perform {
+            context.mergeChanges(fromContextDidSave: notification)
+        }
+    }
+
     private static func getNewInMemoryContext() -> PersistenceController {
         let result = PersistenceController(inMemory: true)
         let viewContext = result.container.viewContext
@@ -67,6 +85,21 @@ extension PersistenceController {
         return PersistenceController.shared.container.viewContext
     }
 
+    static func getNewBackgroundContext() -> NSManagedObjectContext {
+        let context: NSManagedObjectContext
+        if PersistenceController.usePreviewViewContext {
+            context = PersistenceController.preview.container.newBackgroundContext()
+        } else {
+            context = PersistenceController.shared.container.newBackgroundContext()
+        }
+
+        context.automaticallyMergesChangesFromParent = true
+        return context
+    }
+}
+
+// Methods purely for mocking data
+extension PersistenceController {
     /// Called by SwiftUI view previews to setup a new in memory context and add mock data to it
     static func mockPreviewData() {
         PersistenceController.usePreviewViewContext = true

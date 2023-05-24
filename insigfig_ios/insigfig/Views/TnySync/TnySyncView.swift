@@ -71,9 +71,11 @@ struct TnySyncView: View {
                         Menu(
                             content: {
                                 self.quickSyncPreviewButton()
+                                Button("refresh", action: self.onAppear)
                                 Button("Quick Sync") {
+                                    let backgroundContext = PersistenceController.getNewBackgroundContext()
                                     Task {
-                                        let response = await SyncActions.syncAllRecords(vc: self.viewContext)
+                                        let response = await SyncActions.syncAllRecords(vc: backgroundContext)
                                         var result = String(describing: response)
                                         if case let .success(response) = response, response.payload.syncTokens.count > 1 {
                                             result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
@@ -91,7 +93,7 @@ struct TnySyncView: View {
                                 Text("Menu Item 3")
                                 Button("print preview") {
                                     let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
-                                    let finalString = [self.getPrettyJson(content), "\n\n\n", String(reflecting: map)]  
+                                    let finalString = [self.getPrettyJson(content), "\n\n\n", String(reflecting: map)]
                                     print(finalString.joined())
                                 }
                             },

@@ -14,11 +14,12 @@ use actix_web::{
 use sea_orm::DatabaseConnection;
 
 pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
-    configurator.service(sync_recipe);
+    configurator.service(upload_sync_packet);
+    // configurator.service(request_device_updates);
 }
 
-#[post("sync_hub/sync_recipe")]
-async fn sync_recipe(
+#[post("sync_hub/upload/sync_packet")]
+async fn upload_sync_packet(
     req: HttpRequest,
     sync_packet: web::Json<client_types::SyncPacket>,
     db: Data<DatabaseConnection>,
@@ -35,3 +36,22 @@ async fn sync_recipe(
     dbg!(sync_packet_clone);
     Ok(reply)
 }
+
+// #[post("sync_hub/download/device_updates")]
+// async fn request_device_updates(
+//     req: HttpRequest,
+//     device_state: web::Json<client_types::ClientDeviceSyncState>,
+//     db: Data<DatabaseConnection>,
+// ) -> Result<InSigSuccess<response_types::SyncPacketReply>, Box<InSigError>> {
+//     let user_id = match authenticator::get_user(&req).await {
+//         Ok(user) => user.get_id(),
+//         Err(err) => Err(err)?, // String::from("no_user"),
+//     };
+
+//     let sync_packet_clone = device_state.clone();
+//     let result = sync_actions::sync_records(user_id, sync_packet, db.as_ref()).await?;
+//     let reply = InSigSuccess::new(result);
+//     println!("{}", serde_json::to_string_pretty(&reply).unwrap());
+//     dbg!(sync_packet_clone);
+//     Ok(reply)
+// }

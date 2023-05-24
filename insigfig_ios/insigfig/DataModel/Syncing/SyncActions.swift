@@ -14,7 +14,9 @@ class SyncActions {
     ///     - Recipe records
     static func syncAllRecords(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Create the sync packet
-        let (syncPacket, syncActionCache) = SyncActions.createSyncPacket(vc: vc)
+        let (syncPacket, syncActionCache) = await vc.perform {
+            SyncActions.createSyncPacket(vc: vc)
+        }
 
         // TODO: send to the server. Maybe the server should pass back a struct with info about that records where synced properly
         let result = await SyncActions.sendSyncPacket(packet: syncPacket)
@@ -26,7 +28,9 @@ class SyncActions {
             }
 
             if case .success(let syncResponse) = result {
-                await self.parseSyncResponse(syncResponse: syncResponse.payload, syncActionCache: syncActionCache, vc: vc)
+                await vc.perform {
+                    self.parseSyncResponse(syncResponse: syncResponse.payload, syncActionCache: syncActionCache, vc: vc)
+                }
             }
             print()
         }
@@ -83,7 +87,7 @@ class SyncActions {
 
     /// Once we confirmed that a successful sync action happened, this function will parse the data returned by the server
     /// This is where we update all the sync tokens to match the server, and we clean up data that should be deleted
-    private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) async {
+    private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) {
         // Update the device state based on what the server says
         syncActionCache.deviceSyncState.updateFromServerDeviceState(serverDeviceStatus: syncResponse.deviceSyncState)
 
@@ -93,7 +97,10 @@ class SyncActions {
         // For each syncToken passed back in the response, merge the changes in:
         for serverToken in syncResponse.syncTokens {
             // Get the SyncableRecord
-            guard let record = syncActionCache.getRecordFromCache(tokenRefId: serverToken.id) else { _ = InSigError(title: "SyncTokenRef mismatch during sync", msg: "We got a sync token from the server, but the clientId returned by the sync token did not match one of the ones sent in this sync action.", inner_err: "The faulty sync token we got: \(String(describing: serverToken))"); continue }
+            guard let record = syncActionCache.getRecordFromCache(tokenRefId: serverToken.id) else {
+                _ = InSigError(title: "SyncTokenRef mismatch during sync", msg: "We got a sync token from the server, but the clientId returned by the sync token did not match one of the ones sent in this sync action.", inner_err: "The faulty sync token we got: \(String(describing: serverToken))")
+                continue
+            }
             record.syncToken?.mergeServerToken(serverToken: serverToken)
 
             // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
@@ -104,21 +111,21 @@ class SyncActions {
             }
         }
 
-        await Self.saveChanges(vc: vc)
+        Self.saveChanges(vc: vc)
     }
 
-    private static func saveChanges(vc: NSManagedObjectContext) async {
-        await MainActor.run {
-            do {
-                try vc.save()
-            } catch {
-                _ = InSigError(
-                    title: "Failed to save the new sync tokens",
-                    msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
-                    inner_err: String(describing: error.localizedDescription)
-                )
-            }
+    private static func saveChanges(vc: NSManagedObjectContext) {
+        do {
+            try vc.save()
+        } catch {
+            _ = InSigError(
+                title: "Failed to save the new sync tokens",
+                msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
+                inner_err: String(describing: error.localizedDescription)
+            )
         }
+        print("finished saving")
+        print("has changes: \(vc.hasChanges)")
     }
 
     private static func wrappedFetchRequest<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> [T] {

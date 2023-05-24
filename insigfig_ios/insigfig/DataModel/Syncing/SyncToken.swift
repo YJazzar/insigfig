@@ -48,17 +48,23 @@ public class SyncToken: NSManagedObject {
     }
 
     func mergeServerToken(serverToken: ServerSyncToken) {
-        if self.tokenId != nil {
-            precondition(serverToken.id.tokenId == self.tokenId)
-        }
+        precondition(serverToken.id.transientId == self.transientId)
 
-        self.setPrimitiveValue(serverToken.id.tokenId, forKey: SyncToken.CodingKeys.tokenId.rawValue)
-        self.setPrimitiveValue(serverToken.createdAt, forKey: SyncToken.CodingKeys.createdAt.rawValue)
-        self.setPrimitiveValue(serverToken.softDeletedAt, forKey: SyncToken.CodingKeys.softDeletedAt.rawValue)
-        self.setPrimitiveValue(serverToken.hardDeletedAt, forKey: SyncToken.CodingKeys.hardDeletedAt.rawValue)
-        self.setPrimitiveValue(serverToken.lastSyncedAt, forKey: SyncToken.CodingKeys.lastSyncedAt.rawValue)
-        self.setPrimitiveValue(serverToken.lastUpdatedAt, forKey: SyncToken.CodingKeys.lastUpdatedAt.rawValue)
-        self.silentUpdateSyncStatus(.init(rawValue: serverToken.syncStatus) ?? self.syncStatus)
+        self.tokenId = serverToken.id.tokenId
+        self.createdAt = serverToken.createdAt
+        self.softDeletedAt = serverToken.softDeletedAt
+        self.hardDeletedAt = serverToken.hardDeletedAt
+        self.lastSyncedAt = serverToken.lastSyncedAt
+        self.lastUpdatedAt = serverToken.lastUpdatedAt
+        self.syncStatus = .init(rawValue: serverToken.syncStatus) ?? self.syncStatus
+
+//        self.setPrimitiveValue(serverToken.id.tokenId, forKey: SyncToken.CodingKeys.tokenId.rawValue)
+//        self.setPrimitiveValue(serverToken.createdAt, forKey: SyncToken.CodingKeys.createdAt.rawValue)
+//        self.setPrimitiveValue(serverToken.softDeletedAt, forKey: SyncToken.CodingKeys.softDeletedAt.rawValue)
+//        self.setPrimitiveValue(serverToken.hardDeletedAt, forKey: SyncToken.CodingKeys.hardDeletedAt.rawValue)
+//        self.setPrimitiveValue(serverToken.lastSyncedAt, forKey: SyncToken.CodingKeys.lastSyncedAt.rawValue)
+//        self.setPrimitiveValue(serverToken.lastUpdatedAt, forKey: SyncToken.CodingKeys.lastUpdatedAt.rawValue)
+//        self.silentUpdateSyncStatus(.init(rawValue: serverToken.syncStatus) ?? self.syncStatus)
     }
 
     public func canMarkForHardDeletion() -> Bool {

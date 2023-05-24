@@ -2,7 +2,6 @@ DROP SCHEMA insigfig CASCADE;
 
 CREATE SCHEMA insigfig;
 
-
 CREATE TABLE insigfig."DeviceSyncState" (
     -- All the different IDs
     id serial not null,
@@ -19,7 +18,8 @@ CREATE TABLE insigfig."SyncToken" (
     id serial not null,
     user_id varchar(255) not null,
     token_id uuid unique not null,
-    synced_by_device_id uuid, -- The server ID of the device that last synced this token 
+    synced_by_device_id INT,
+    -- The server ID of the device that last synced this token 
     -- The Sync status
     sync_status varchar(100) not null,
     -- All the different time stamps we care about
@@ -28,7 +28,12 @@ CREATE TABLE insigfig."SyncToken" (
     created_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
     soft_deleted_at timestamptz,
     hard_deleted_at timestamptz,
-    PRIMARY KEY(id)
+
+    -- All the constraints
+    PRIMARY KEY(id),
+    CONSTRAINT fk_last_synced_by_device FOREIGN KEY(synced_by_device_id) REFERENCES insigfig."DeviceSyncState" ON DELETE
+    set
+        null
 );
 
 CREATE TABLE insigfig."CategoryRecord" (
@@ -42,8 +47,8 @@ CREATE TABLE insigfig."CategoryRecord" (
     -- Constraints 
     PRIMARY KEY(id),
     CONSTRAINT fk_sync_token FOREIGN KEY(sync_token_id) REFERENCES insigfig."SyncToken" ON DELETE
-    set
-        null
+    SET
+        NULL
 );
 
 CREATE TABLE insigfig."RecipeRecord" (

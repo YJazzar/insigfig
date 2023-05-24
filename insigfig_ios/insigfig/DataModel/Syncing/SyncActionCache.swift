@@ -10,7 +10,7 @@ import Foundation
 class SyncActionCache {
     public var deviceSyncState: DeviceSyncState
     private var tokenIdMap: [UUID: SyncableRecord] = [:]
-    private var transientIdMap: [URL: SyncableRecord] = [:]
+    private var transientIdMap: [String: SyncableRecord] = [:]
 
     init(deviceSyncState: DeviceSyncState) {
         self.deviceSyncState = deviceSyncState
@@ -20,14 +20,14 @@ class SyncActionCache {
 
     func addToCacheMap(syncableRecord: SyncableRecord) {
         guard let syncToken = syncableRecord.syncToken else { return }
+
         // If there's a tokenId (which comes from the server), use that as the ID to cache
         if let tokenId = syncToken.tokenId {
             self.tokenIdMap[tokenId] = syncableRecord
         }
-        // Otherwise, just use the core data object ID
-        else {
-            self.transientIdMap[syncToken.transientId] = syncableRecord
-        }
+
+        // Always add the record to the transientID map since we don't know if the server might want to change the tokenId
+        self.transientIdMap[syncToken.transientId] = syncableRecord
     }
 
     func getRecordFromCache(tokenRefId: SyncTokenRef) -> SyncableRecord? {
@@ -45,6 +45,7 @@ class SyncActionCache {
             return recordFound
         }
 
+        fatalError("We should never reach here")
         return nil
     }
 }
