@@ -36,14 +36,14 @@ public class SyncToken: NSManagedObject {
 
     // MARK: SyncToken helper functions
     func softDelete() {
-        self.setPrimitiveValue(Date.now, forKey: "softDeletedAt")
-        self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
+        self.softDeletedAt = .now
+        self.lastUpdatedAt = .now
         self.silentUpdateSyncStatus(.hasChanges)
     }
 
     func undoSoftDelete() {
-        self.setPrimitiveValue(nil, forKey: "softDeletedAt")
-        self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
+        self.softDeletedAt = nil
+        self.lastUpdatedAt = .now
         self.silentUpdateSyncStatus(.hasChanges)
     }
 
@@ -57,14 +57,6 @@ public class SyncToken: NSManagedObject {
         self.lastSyncedAt = serverToken.lastSyncedAt
         self.lastUpdatedAt = serverToken.lastUpdatedAt
         self.syncStatus = .init(rawValue: serverToken.syncStatus) ?? self.syncStatus
-
-//        self.setPrimitiveValue(serverToken.id.tokenId, forKey: SyncToken.CodingKeys.tokenId.rawValue)
-//        self.setPrimitiveValue(serverToken.createdAt, forKey: SyncToken.CodingKeys.createdAt.rawValue)
-//        self.setPrimitiveValue(serverToken.softDeletedAt, forKey: SyncToken.CodingKeys.softDeletedAt.rawValue)
-//        self.setPrimitiveValue(serverToken.hardDeletedAt, forKey: SyncToken.CodingKeys.hardDeletedAt.rawValue)
-//        self.setPrimitiveValue(serverToken.lastSyncedAt, forKey: SyncToken.CodingKeys.lastSyncedAt.rawValue)
-//        self.setPrimitiveValue(serverToken.lastUpdatedAt, forKey: SyncToken.CodingKeys.lastUpdatedAt.rawValue)
-//        self.silentUpdateSyncStatus(.init(rawValue: serverToken.syncStatus) ?? self.syncStatus)
     }
 
     public func canMarkForHardDeletion() -> Bool {
@@ -73,10 +65,30 @@ public class SyncToken: NSManagedObject {
 
     public func markForHardDeletion() {
         if self.canMarkForHardDeletion() {
-            self.setPrimitiveValue(Date.now, forKey: "hardDeletedAt")
-            self.setPrimitiveValue(Date.now, forKey: "lastUpdatedAt")
+            self.hardDeletedAt = .now
+            self.lastUpdatedAt = .now
             self.syncStatus = .hasChanges
         }
+    }
+
+    /// This function should be used to determine if a record needs to be sent to the server
+    public func isTokenOutOfDate() -> Bool {
+        // If there is no tokenId attached, assume it's never been synced
+        if self.tokenId == nil {
+            return true
+        }
+
+        // Check if the status was set to .hasChanges
+//        if token.syncStatus == .hasChanges {
+//            return true
+//        }
+
+        // Check if the last updated at time was after the last synced time
+        if let lastUpdatedAt = self.lastUpdatedAt, let lastSyncedAt = self.lastSyncedAt {
+            return lastUpdatedAt > lastSyncedAt
+        }
+
+        return true
     }
 
     private func silentUpdateSyncStatus(_ newStatus: SyncStatus) {

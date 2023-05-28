@@ -10,9 +10,26 @@ import Foundation
 
 /// A class handling all syncing logic
 class SyncActions {
+    private static func saveChanges(vc: NSManagedObjectContext) {
+        do {
+            try vc.save()
+        } catch {
+            _ = InSigError(
+                title: "Failed to save the new sync tokens",
+                msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
+                inner_err: String(describing: error.localizedDescription)
+            )
+        }
+        print("finished saving")
+        print("has changes: \(vc.hasChanges)")
+    }
+}
+
+// MARK: Quick Sync (delta upload
+extension SyncActions {
     /// Used to sync all records:
     ///     - Recipe records
-    static func syncAllRecords(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
+    static func quickSyncRecordDeltas(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Create the sync packet
         let (syncPacket, syncActionCache) = await vc.perform {
             SyncActions.createSyncPacket(vc: vc)
@@ -48,7 +65,7 @@ class SyncActions {
         let allRecipes = SyncActions.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
         for recipeToSync in allRecipes {
             guard let syncToken = recipeToSync.syncToken else { continue }
-            guard SyncActions.isRecordOutOfSync(token: syncToken) else { continue }
+            guard syncToken.isTokenOutOfDate() else { continue }
 
             syncPacket.recipeDeltas.append(recipeToSync)
             syncCache.addToCacheMap(syncableRecord: recipeToSync)
@@ -58,7 +75,7 @@ class SyncActions {
         let allCategories = SyncActions.wrappedFetchRequest(fetchRequest: CategoryRecord.fetchRequest(), vc: vc)
         for categoryToSync in allCategories {
             guard let syncToken = categoryToSync.syncToken else { continue }
-            guard SyncActions.isRecordOutOfSync(token: syncToken) else { continue }
+            guard syncToken.isTokenOutOfDate() else { continue }
 
             syncPacket.categoryDeltas.append(categoryToSync)
             syncCache.addToCacheMap(syncableRecord: categoryToSync)
@@ -114,20 +131,6 @@ class SyncActions {
         Self.saveChanges(vc: vc)
     }
 
-    private static func saveChanges(vc: NSManagedObjectContext) {
-        do {
-            try vc.save()
-        } catch {
-            _ = InSigError(
-                title: "Failed to save the new sync tokens",
-                msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
-                inner_err: String(describing: error.localizedDescription)
-            )
-        }
-        print("finished saving")
-        print("has changes: \(vc.hasChanges)")
-    }
-
     private static func wrappedFetchRequest<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> [T] {
         do {
             // Perform Fetch Request
@@ -142,26 +145,6 @@ class SyncActions {
             )
         }
         return []
-    }
-
-    /// This function should be used to determine if a record needs to be sent to the server
-    public static func isRecordOutOfSync(token: SyncToken) -> Bool {
-        // If there is no tokenId attached, assume it's never been synced
-        if token.tokenId == nil {
-            return true
-        }
-
-        // Check if the status was set to .hasChanges
-//        if token.syncStatus == .hasChanges {
-//            return true
-//        }
-
-        // Check if the last updated at time was after the last synced time
-        if let lastUpdatedAt = token.lastUpdatedAt, let lastSyncedAt = token.lastSyncedAt {
-            return lastUpdatedAt > lastSyncedAt
-        }
-
-        return false
     }
 }
 

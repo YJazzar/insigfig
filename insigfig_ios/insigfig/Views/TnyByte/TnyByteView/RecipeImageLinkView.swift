@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct RecipeImageLinkView: View {
+    
     @ObservedObject public var recipe: RecipeRecord
     @State private var recipeThumbnailData: UIImage? = nil
     public var onShouldRefresh: () -> Void

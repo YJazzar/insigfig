@@ -85,30 +85,6 @@ public class SyncableRecord: NSManagedObject {
                 inner_err: String(describing: error)
             )
         }
-//        for (attributeName, description) in self.entity.propertiesByName {
-//            let value = self.value(forKey: attributeName)
-//            print("----------------------------------")
-//            // print("\(value)")
-//            // Recursively soft delete
-//            if let syncableRecord = value as? SyncableRecord {
-//                print("Recursively deleting: \(attributeName)")
-//                syncableRecord.softDelete()
-//            } else if let arrSet = value as? NSOrderedSet {
-//                print("we found a set! \(attributeName)")
-//                print("value: \(arrSet.array)")
-//                if let arrValues = arrSet.array as? [SyncableRecord] {
-//                    print("Recursively deleting: \(attributeName)")
-//                    for value in arrValues {
-//                        value.softDelete()
-//                    }
-//                }
-//            } else {
-//                print("Not deleting: \(attributeName)")
-//            }
-        ////            print("value: \(value)")
-        ////            print("description: \(description)")
-//        }
-//        print("Done\n\n")
     }
 
     /// Returns whether the record was soft deleted

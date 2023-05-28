@@ -23,6 +23,7 @@ struct TnyByteView: View {
     )
     var recipes: FetchedResults<RecipeRecord>
 
+    @Namespace private var animation
     @StateObject private var viewData: TnyByteViewData = .init(sortedCategoryGroups: [])
 
     var body: some View {
@@ -30,12 +31,27 @@ struct TnyByteView: View {
             NavigationStack {
                 ScrollView {
                     self.RecipeListMainView()
-                        .onAppear(perform: { self.viewData.resortRecipes(recipes: self.recipes) })
 
                     if self.viewData.isResorting {
                         ProgressView()
                     }
                 }
+                .task {
+                    self.viewData.resortRecipes(recipes: self.recipes)
+                }
+                .refreshable {
+                    self.viewData.resortRecipes(recipes: self.recipes)
+                }
+                .gesture(MagnificationGesture().onEnded { amount in
+                    if amount < 0 {
+                        self.viewData.rowsInNoImage = max(self.viewData.rowsInNoImage - 1, 1)
+                        self.viewData.columns = max(self.viewData.columns - 1, 1)
+                    } else {
+                        self.viewData.rowsInNoImage = self.viewData.rowsInNoImage + 1
+                        self.viewData.columns = self.viewData.columns + 1
+                    }
+                    self.viewData.resortRecipes(recipes: recipes)
+                })
                 .navigationDestination(for: TnyByteNavDests.self, destination: self.ViewToNavigate)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
@@ -131,6 +147,7 @@ struct TnyByteView: View {
     @ViewBuilder
     func ImageCell(recipe: RecipeRecord) -> some View {
         RecipeImageLinkView(recipe: recipe, onShouldRefresh: self.refreshView)
+            .matchedGeometryEffect(id: recipe, in: self.animation)
     }
 
     @ViewBuilder
@@ -138,6 +155,7 @@ struct TnyByteView: View {
         VStack {
             ForEach(recipeStack, id: \.self) { recipe in
                 RecipeLinkView(recipe: recipe, onShouldRefresh: self.refreshView)
+                    .matchedGeometryEffect(id: recipe, in: self.animation)
             }
         }
     }
