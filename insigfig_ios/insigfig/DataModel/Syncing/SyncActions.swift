@@ -27,8 +27,16 @@ class SyncActions {
 
 // MARK: Quick Sync (delta upload
 extension SyncActions {
+    /// Represents what the server expects to receive when we want to sync records
+    public struct SyncDeltasPacket: Encodable {
+        var deviceSyncState: CR_DeviceSyncState
+        var recipeDeltas: [RecipeRecord] = []
+        var categoryDeltas: [CategoryRecord] = []
+    }
+
     /// Used to sync all records:
     ///     - Recipe records
+    ///     - Category records
     static func quickSyncRecordDeltas(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Create the sync packet
         let (syncPacket, syncActionCache) = await vc.perform {
@@ -56,9 +64,9 @@ extension SyncActions {
     }
 
     /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
-    public static func createSyncPacket(vc: NSManagedObjectContext) -> (SyncPacket, SyncActionCache) {
+    public static func createSyncPacket(vc: NSManagedObjectContext) -> (SyncDeltasPacket, SyncActionCache) {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
-        var syncPacket = SyncPacket(deviceSyncState: deviceState)
+        var syncPacket = SyncDeltasPacket(deviceSyncState: CR_DeviceSyncState.toCodable(fromRecord: deviceState))
         var syncCache: SyncActionCache = .init(deviceSyncState: deviceState)
 
         // Sync all recipe objects that need syncing
@@ -85,7 +93,7 @@ extension SyncActions {
         return (syncPacket, syncCache)
     }
 
-    private static func sendSyncPacket(packet: SyncPacket) async -> InSigResult<SyncPacketResponse>? {
+    private static func sendSyncPacket(packet: SyncDeltasPacket) async -> InSigResult<SyncPacketResponse>? {
         do {
             let jsonEncoder = Server.encoder
             let jsonData = try jsonEncoder.encode(packet)
@@ -106,7 +114,7 @@ extension SyncActions {
     /// This is where we update all the sync tokens to match the server, and we clean up data that should be deleted
     private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) {
         // Update the device state based on what the server says
-        syncActionCache.deviceSyncState.updateFromServerDeviceState(serverDeviceStatus: syncResponse.deviceSyncState)
+        _ = syncResponse.deviceSyncState.mergeToRecord(vc: vc, destRecord: syncActionCache.deviceSyncState)
 
         // TODO: Have the server search for all records that the device is not aware of, and to send them to the device
         // The device should then create new entities based on the data received
@@ -148,16 +156,15 @@ extension SyncActions {
     }
 }
 
-/// Represents what the server expects to receive when we want to sync records
-public struct SyncPacket: Encodable {
-    var deviceSyncState: DeviceSyncState
-    var recipeDeltas: [RecipeRecord] = []
-    var categoryDeltas: [CategoryRecord] = []
+extension SyncActions {
+    static func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
+        return nil
+    }
 }
 
 /// Represents the server response after a successful sync happens
 struct SyncPacketResponse: Decodable {
-    var deviceSyncState: ServerDeviceSyncState
+    var deviceSyncState: CR_DeviceSyncState
     var syncTokens: [ServerSyncToken]
 }
 
@@ -170,10 +177,4 @@ struct ServerSyncToken: Decodable {
     var hardDeletedAt: Date?
     var lastSyncedAt: Date?
     var lastUpdatedAt: Date?
-}
-
-/// Represents a device sync state response that we'd receive from the server
-public struct ServerDeviceSyncState: Decodable {
-    var deviceId: UUID
-    var lastSyncedAt: Date?
 }

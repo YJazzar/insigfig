@@ -70,6 +70,8 @@
 		3BE19E1D2A11870F00646C8C /* DeviceSyncState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E1C2A11870F00646C8C /* DeviceSyncState.swift */; };
 		3BE19E1F2A19503C00646C8C /* SyncTokenRef.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E1E2A19503C00646C8C /* SyncTokenRef.swift */; };
 		3BE19E212A19596F00646C8C /* SyncActionCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E202A19596F00646C8C /* SyncActionCache.swift */; };
+		3BE19E242A2400F700646C8C /* CodableRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E232A2400F700646C8C /* CodableRecords.swift */; };
+		3BE19E262A24012F00646C8C /* CR_DeviceSyncState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E252A24012F00646C8C /* CR_DeviceSyncState.swift */; };
 		3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEBBD9729271EDD008BC2CB /* LoginView.swift */; };
 /* End PBXBuildFile section */
 
@@ -157,6 +159,8 @@
 		3BE19E1C2A11870F00646C8C /* DeviceSyncState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSyncState.swift; sourceTree = "<group>"; };
 		3BE19E1E2A19503C00646C8C /* SyncTokenRef.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncTokenRef.swift; sourceTree = "<group>"; };
 		3BE19E202A19596F00646C8C /* SyncActionCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncActionCache.swift; sourceTree = "<group>"; };
+		3BE19E232A2400F700646C8C /* CodableRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodableRecords.swift; sourceTree = "<group>"; };
+		3BE19E252A24012F00646C8C /* CR_DeviceSyncState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_DeviceSyncState.swift; sourceTree = "<group>"; };
 		3BEBBD9729271EDD008BC2CB /* LoginView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; usesTabs = 0; wrapsLines = 1; };
 /* End PBXFileReference section */
 
@@ -233,6 +237,7 @@
 		3B2F8DD2296BC0CF00BE7336 /* DataModel */ = {
 			isa = PBXGroup;
 			children = (
+				3BE19E222A2400E700646C8C /* CodableRecords */,
 				3B4D541329F589AE002FEDE0 /* Backup */,
 				3B4D541229F58937002FEDE0 /* InSig */,
 				3B4D541129F58924002FEDE0 /* Syncing */,
@@ -412,6 +417,15 @@
 			path = insigfigUITests;
 			sourceTree = "<group>";
 		};
+		3BE19E222A2400E700646C8C /* CodableRecords */ = {
+			isa = PBXGroup;
+			children = (
+				3BE19E232A2400F700646C8C /* CodableRecords.swift */,
+				3BE19E252A24012F00646C8C /* CR_DeviceSyncState.swift */,
+			);
+			path = CodableRecords;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -557,12 +571,14 @@
 				3BE19E1D2A11870F00646C8C /* DeviceSyncState.swift in Sources */,
 				3B2B85A829B4EBCF0088FA96 /* TnyByteRequests.swift in Sources */,
 				3BE19E212A19596F00646C8C /* SyncActionCache.swift in Sources */,
+				3BE19E242A2400F700646C8C /* CodableRecords.swift in Sources */,
 				3B3C2D2629417910001D2E62 /* GalleryViewController.swift in Sources */,
 				3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */,
 				3BBE503129DA6549009088D6 /* RecipeReflection.swift in Sources */,
 				3B2BDA62296244A900148A5E /* InSigErrorRowView.swift in Sources */,
 				3BE19E152A07CF5E00646C8C /* TnyByteViewData.swift in Sources */,
 				3B2F8DDE296BCB7D00BE7336 /* LoggerFactory.swift in Sources */,
+				3BE19E262A24012F00646C8C /* CR_DeviceSyncState.swift in Sources */,
 				3B7797602941BBCB00269B16 /* TaskRunner.swift in Sources */,
 				3B2F8DD6296BC0FB00BE7336 /* InSigSuccess.swift in Sources */,
 				3BAEFB96292700D30047CBD2 /* Persistence.swift in Sources */,

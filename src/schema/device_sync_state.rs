@@ -11,7 +11,9 @@ pub struct Model {
     pub id: i32,
     pub user_id: String,
     #[sea_orm(unique)]
-    pub device_id: Uuid,
+    pub server_device_id: Uuid,
+    #[sea_orm(unique)]
+    pub client_device_id: Uuid,
     pub last_synced_at: Option<DateTimeWithTimeZone>,
     pub created_at: DateTimeWithTimeZone,
 }

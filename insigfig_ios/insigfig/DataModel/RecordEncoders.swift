@@ -7,20 +7,7 @@
 
 import Foundation
 
-extension DeviceSyncState: Encodable {
-    enum CodingKeys: String, CodingKey {
-        case clientDeviceId
-        case serverDeviceId
-        case lastSyncedAt
-    }
 
-    public func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(self.clientDeviceId, forKey: .clientDeviceId)
-        try container.encode(self.serverDeviceId, forKey: .serverDeviceId)
-        try container.encode(self.lastSyncedAt, forKey: .lastSyncedAt)
-    }
-}
 
 extension SyncToken: Encodable {
     enum CodingKeys: String, CodingKey {

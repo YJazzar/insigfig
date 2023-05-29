@@ -89,14 +89,14 @@ async fn get_or_create_device_sync_state(
     db: &DatabaseConnection,
     device_sync_state: &client_types::ClientDeviceSyncState,
 ) -> Result<schema::device_sync_state::Model, InSigError> {
-    let fetched_device_state = get_device_state(user_id, db, device_sync_state.device_id).await?;
+    let fetched_device_state = get_device_state(user_id, db, device_sync_state).await?;
 
     if let Some(fetched_device_state) = fetched_device_state {
         return Ok(fetched_device_state);
     }
 
     // If we reached this point, then we can assume that we could not find the correct device sync state record and we should instead create our own
-    let new_device = create_device_sync_state_from_client(&user_id);
+    let new_device = create_device_sync_state_from_client(&user_id, device_sync_state);
     new_device.insert(db).await.map_err(|err| {
         InSigError::build("Failed to insert device sync state into DeviceSyncState table")
             .error_obj(err.into())
@@ -107,12 +107,12 @@ async fn get_or_create_device_sync_state(
 async fn get_device_state(
     user_id: &String,
     db: &DatabaseConnection,
-    device_id: Option<Uuid>,
+    device_state: &client_types::ClientDeviceSyncState,
 ) -> Result<Option<schema::device_sync_state::Model>, InSigError> {
     // If there is a server ID defined, then use it in the query
-    if let Some(device_id) = device_id {
+    if let Some(server_device_id) = device_state.server_device_id {
         if let Some(device_sync_state) = schema::device_sync_state::Entity::find()
-            .filter(schema::device_sync_state::Column::DeviceId.eq(device_id))
+            .filter(schema::device_sync_state::Column::ServerDeviceId.eq(server_device_id))
             .filter(schema::device_sync_state::Column::UserId.eq(user_id.to_owned()))
             .one(db)
             .await
@@ -476,11 +476,13 @@ fn create_sync_token_from_client(
 
 fn create_device_sync_state_from_client(
     user_id: &String,
+    device_sync_state: &client_types::ClientDeviceSyncState,
 ) -> schema::device_sync_state::ActiveModel {
     schema::device_sync_state::ActiveModel {
         id: ActiveValue::NotSet,
         user_id: ActiveValue::Set(user_id.to_string()),
-        device_id: ActiveValue::Set(Uuid::new_v4()),
+        server_device_id: ActiveValue::Set(Uuid::new_v4()),
+        client_device_id: ActiveValue::Set(device_sync_state.client_device_id),
         last_synced_at: ActiveValue::Set(None),
         created_at: ActiveValue::Set(chrono::Utc::now().into()),
     }

@@ -39,9 +39,4 @@ public extension DeviceSyncState {
         }
         return []
     }
-
-    func updateFromServerDeviceState(serverDeviceStatus: ServerDeviceSyncState) {
-        self.serverDeviceId = serverDeviceStatus.deviceId
-        self.lastSyncedAt = serverDeviceStatus.lastSyncedAt
-    }
 }
