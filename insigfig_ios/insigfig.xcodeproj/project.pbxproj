@@ -72,6 +72,10 @@
 		3BE19E212A19596F00646C8C /* SyncActionCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E202A19596F00646C8C /* SyncActionCache.swift */; };
 		3BE19E242A2400F700646C8C /* CodableRecords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E232A2400F700646C8C /* CodableRecords.swift */; };
 		3BE19E262A24012F00646C8C /* CR_DeviceSyncState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E252A24012F00646C8C /* CR_DeviceSyncState.swift */; };
+		3BE19E282A243C4200646C8C /* CR_SyncToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E272A243C4200646C8C /* CR_SyncToken.swift */; };
+		3BE19E2A2A246AF600646C8C /* CoreDataUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E292A246AF600646C8C /* CoreDataUtils.swift */; };
+		3BE19E2C2A2509DC00646C8C /* CR_RecipeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */; };
+		3BE19E2E2A250AB300646C8C /* CR_CategoryRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */; };
 		3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEBBD9729271EDD008BC2CB /* LoginView.swift */; };
 /* End PBXBuildFile section */
 
@@ -161,6 +165,10 @@
 		3BE19E202A19596F00646C8C /* SyncActionCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncActionCache.swift; sourceTree = "<group>"; };
 		3BE19E232A2400F700646C8C /* CodableRecords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodableRecords.swift; sourceTree = "<group>"; };
 		3BE19E252A24012F00646C8C /* CR_DeviceSyncState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_DeviceSyncState.swift; sourceTree = "<group>"; };
+		3BE19E272A243C4200646C8C /* CR_SyncToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_SyncToken.swift; sourceTree = "<group>"; };
+		3BE19E292A246AF600646C8C /* CoreDataUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataUtils.swift; sourceTree = "<group>"; };
+		3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_RecipeRecord.swift; sourceTree = "<group>"; };
+		3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_CategoryRecord.swift; sourceTree = "<group>"; };
 		3BEBBD9729271EDD008BC2CB /* LoginView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; usesTabs = 0; wrapsLines = 1; };
 /* End PBXFileReference section */
 
@@ -244,6 +252,7 @@
 				3B26B45B2973560D0000EBC7 /* TnyByte */,
 				3B2B85A929B4EE1B0088FA96 /* CategoryRecord.swift */,
 				3BBE503629E32F97009088D6 /* RecordEncoders.swift */,
+				3BE19E292A246AF600646C8C /* CoreDataUtils.swift */,
 			);
 			path = DataModel;
 			sourceTree = "<group>";
@@ -422,6 +431,9 @@
 			children = (
 				3BE19E232A2400F700646C8C /* CodableRecords.swift */,
 				3BE19E252A24012F00646C8C /* CR_DeviceSyncState.swift */,
+				3BE19E272A243C4200646C8C /* CR_SyncToken.swift */,
+				3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */,
+				3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */,
 			);
 			path = CodableRecords;
 			sourceTree = "<group>";
@@ -564,11 +576,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3BE19E2A2A246AF600646C8C /* CoreDataUtils.swift in Sources */,
 				3B0AFE5D29576C27005F18AB /* EnvAddresses.swift in Sources */,
 				3B7797682944006300269B16 /* ViewExtensions.swift in Sources */,
 				3BA52FB12A05DDD300217473 /* RecipeImageLinkView.swift in Sources */,
 				3B5D46B429304C1C0012B3C8 /* DateUtils.swift in Sources */,
 				3BE19E1D2A11870F00646C8C /* DeviceSyncState.swift in Sources */,
+				3BE19E2E2A250AB300646C8C /* CR_CategoryRecord.swift in Sources */,
 				3B2B85A829B4EBCF0088FA96 /* TnyByteRequests.swift in Sources */,
 				3BE19E212A19596F00646C8C /* SyncActionCache.swift in Sources */,
 				3BE19E242A2400F700646C8C /* CodableRecords.swift in Sources */,
@@ -584,6 +598,7 @@
 				3BAEFB96292700D30047CBD2 /* Persistence.swift in Sources */,
 				3B7797642942CA3400269B16 /* DetailedImageView.swift in Sources */,
 				3BE19E192A07E3F600646C8C /* RecipeContextMenu.swift in Sources */,
+				3BE19E2C2A2509DC00646C8C /* CR_RecipeRecord.swift in Sources */,
 				3B4D541529F589C5002FEDE0 /* RecipeBackupManager.swift in Sources */,
 				3BA94C1329D00A45005C9AE9 /* TnyByteAsset.swift in Sources */,
 				3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */,
@@ -595,6 +610,7 @@
 				3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */,
 				3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */,
 				3B5627DD2A0739DB00059A05 /* RecipeLinkView.swift in Sources */,
+				3BE19E282A243C4200646C8C /* CR_SyncToken.swift in Sources */,
 				3B4D542029F5AC21002FEDE0 /* SyncError.swift in Sources */,
 				3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */,
 				3BBE503529DBA09F009088D6 /* RecipeRecord.swift in Sources */,

@@ -27,7 +27,9 @@ class SyncActionCache {
         }
 
         // Always add the record to the transientID map since we don't know if the server might want to change the tokenId
-        self.transientIdMap[syncToken.transientId] = syncableRecord
+        if let transientId = syncToken.transientId {
+            self.transientIdMap[transientId] = syncableRecord
+        }
     }
 
     func getRecordFromCache(tokenRefId: SyncTokenRef) -> SyncableRecord? {
@@ -46,6 +48,6 @@ class SyncActionCache {
         }
 
         fatalError("We should never reach here")
-        return nil
+//        return nil
     }
 }

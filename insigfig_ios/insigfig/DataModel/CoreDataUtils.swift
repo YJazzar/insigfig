@@ -1,0 +1,64 @@
+//
+//  CoreDataUtils.swift
+//  insigfig
+//
+//  Created by Yousuf Jazzar on 5/29/23.
+//
+
+import CoreData
+import Foundation
+
+class CoreDataUtils {
+    public static func wrappedFetchRequest<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> [T] {
+        do {
+            // Perform Fetch Request
+            let allObjects = try vc.fetch(fetchRequest)
+            return allObjects
+        } catch {
+            _ = InSigError(
+                title: "Unable to fetch an entity from CoreData",
+                msg: "We tried to fetch some records in CoreDataUtils.wrappedFetchRequest, but for some reason failed",
+                inner_err: String(describing: error),
+                context: vc
+            )
+        }
+        return []
+    }
+
+    public static func fetchSingleObject<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> T? {
+        let allObjects = CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
+        if allObjects.count == 1, let foundToken = allObjects.first {
+            return foundToken
+        }
+
+        if allObjects.count > 1 {
+            fatalError("We expected 0 or 1 record in this fetch request, but instead found \(allObjects.count) objects")
+        }
+
+        return nil
+    }
+
+    /// Fetches an existing sync token matching the current struct, or creates a new one
+    public static func fetchSyncToken(_ vc: NSManagedObjectContext, usingRef ref: SyncTokenRef) -> SyncToken {
+        // First check if we have a SyncToken with the same tokenId
+        if let tokenId = ref.tokenId {
+            let request: NSFetchRequest = SyncToken.fetchRequest()
+            request.predicate = NSPredicate(format: "tokenId == %@", tokenId as NSUUID)
+            if let foundToken = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
+                return foundToken
+            }
+        }
+
+        // Otherwise, check if there's a match with a transient ID
+        if let transientId = ref.transientId {
+            let request: NSFetchRequest = SyncToken.fetchRequest()
+            request.predicate = NSPredicate(format: "transientId == %@", transientId)
+            if let foundToken = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
+                return foundToken
+            }
+        }
+
+        // If that fails too, then just create a new token (we must be receiving a token that we don't know anything about just yet)
+        return SyncToken.createNewToken(vc: vc)
+    }
+}

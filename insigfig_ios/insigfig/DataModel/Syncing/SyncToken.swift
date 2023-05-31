@@ -29,6 +29,12 @@ public class SyncToken: NSManagedObject {
         }
     }
 
+    var tokenRef: SyncTokenRef {
+        SyncTokenRef(
+            tokenId: self.tokenId ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000"),
+            transientId: self.transientId)
+    }
+
     /// Computed property to determine if the object has been soft-deleted or not
     var isSoftDeleted: Bool {
         return self.softDeletedAt != nil
@@ -45,18 +51,6 @@ public class SyncToken: NSManagedObject {
         self.softDeletedAt = nil
         self.lastUpdatedAt = .now
         self.silentUpdateSyncStatus(.hasChanges)
-    }
-
-    func mergeServerToken(serverToken: ServerSyncToken) {
-        precondition(serverToken.id.transientId == self.transientId)
-
-        self.tokenId = serverToken.id.tokenId
-        self.createdAt = serverToken.createdAt
-        self.softDeletedAt = serverToken.softDeletedAt
-        self.hardDeletedAt = serverToken.hardDeletedAt
-        self.lastSyncedAt = serverToken.lastSyncedAt
-        self.lastUpdatedAt = serverToken.lastUpdatedAt
-        self.syncStatus = .init(rawValue: serverToken.syncStatus) ?? self.syncStatus
     }
 
     public func canMarkForHardDeletion() -> Bool {
@@ -89,6 +83,16 @@ public class SyncToken: NSManagedObject {
         }
 
         return true
+    }
+
+    /// Creates a new syncToken with the correct default values
+    public static func createNewToken(vc: NSManagedObjectContext) -> SyncToken {
+        let token = SyncToken(context: vc)
+        token.createdAt = Date.now
+        token.lastUpdatedAt = token.createdAt
+        token.transientId = "\(UUID())-\(Date.now)"
+
+        return token
     }
 
     private func silentUpdateSyncStatus(_ newStatus: SyncStatus) {
@@ -126,7 +130,7 @@ public class SyncToken: NSManagedObject {
     }
 }
 
-public enum SyncStatus: String {
+public enum SyncStatus: String, Encodable, Decodable {
     case synced
     case hasChanges
     case unknown

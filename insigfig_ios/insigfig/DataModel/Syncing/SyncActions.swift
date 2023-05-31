@@ -29,9 +29,9 @@ class SyncActions {
 extension SyncActions {
     /// Represents what the server expects to receive when we want to sync records
     public struct SyncDeltasPacket: Encodable {
-        var deviceSyncState: CR_DeviceSyncState
-        var recipeDeltas: [RecipeRecord] = []
-        var categoryDeltas: [CategoryRecord] = []
+        var deviceSyncState: CR_DeviceSyncState?
+        var recipeDeltas: [CR_RecipeRecord] = []
+        var categoryDeltas: [CR_CategoryRecord] = []
     }
 
     /// Used to sync all records:
@@ -70,22 +70,24 @@ extension SyncActions {
         var syncCache: SyncActionCache = .init(deviceSyncState: deviceState)
 
         // Sync all recipe objects that need syncing
-        let allRecipes = SyncActions.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
+        let allRecipes = CoreDataUtils.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
         for recipeToSync in allRecipes {
             guard let syncToken = recipeToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
 
-            syncPacket.recipeDeltas.append(recipeToSync)
+            guard let codedRecord = CR_RecipeRecord.toCodable(fromRecord: recipeToSync) else { continue }
+            syncPacket.recipeDeltas.append(codedRecord)
             syncCache.addToCacheMap(syncableRecord: recipeToSync)
         }
 
         // Sync all category objects that need syncing
-        let allCategories = SyncActions.wrappedFetchRequest(fetchRequest: CategoryRecord.fetchRequest(), vc: vc)
+        let allCategories = CoreDataUtils.wrappedFetchRequest(fetchRequest: CategoryRecord.fetchRequest(), vc: vc)
         for categoryToSync in allCategories {
             guard let syncToken = categoryToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
 
-            syncPacket.categoryDeltas.append(categoryToSync)
+            guard let codedRecord = CR_CategoryRecord.toCodable(fromRecord: categoryToSync) else { continue }
+            syncPacket.categoryDeltas.append(codedRecord)
             syncCache.addToCacheMap(syncableRecord: categoryToSync)
         }
 
@@ -121,38 +123,19 @@ extension SyncActions {
 
         // For each syncToken passed back in the response, merge the changes in:
         for serverToken in syncResponse.syncTokens {
-            // Get the SyncableRecord
-            guard let record = syncActionCache.getRecordFromCache(tokenRefId: serverToken.id) else {
-                _ = InSigError(title: "SyncTokenRef mismatch during sync", msg: "We got a sync token from the server, but the clientId returned by the sync token did not match one of the ones sent in this sync action.", inner_err: "The faulty sync token we got: \(String(describing: serverToken))")
-                continue
-            }
-            record.syncToken?.mergeServerToken(serverToken: serverToken)
+            // Get the SyncableRecord to avoid an extra fetch if possible
+            let record = syncActionCache.getRecordFromCache(tokenRefId: serverToken.id)
+            _ = serverToken.mergeToRecord(vc: vc, destRecord: record?.syncToken)
 
             // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
             // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
             // should actually finish off hard deleting the record from here
-            if record.syncToken?.hardDeletedAt != nil {
+            if let record, record.syncToken?.hardDeletedAt != nil {
                 vc.delete(record)
             }
         }
 
         Self.saveChanges(vc: vc)
-    }
-
-    private static func wrappedFetchRequest<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> [T] {
-        do {
-            // Perform Fetch Request
-            let allObjects = try vc.fetch(fetchRequest)
-            return allObjects
-        } catch {
-            _ = InSigError(
-                title: "Unable to fetch an entity from CoreData",
-                msg: "We tried to fetch some records in SyncActions.wrappedFetchRequest (probably during a sync), but for some reason failed",
-                inner_err: String(describing: error),
-                context: vc
-            )
-        }
-        return []
     }
 }
 
@@ -165,16 +148,5 @@ extension SyncActions {
 /// Represents the server response after a successful sync happens
 struct SyncPacketResponse: Decodable {
     var deviceSyncState: CR_DeviceSyncState
-    var syncTokens: [ServerSyncToken]
-}
-
-/// Represents a decodable version of sync token (so that we don't need to deal with CoreData and handling merging just yet
-struct ServerSyncToken: Decodable {
-    var id: SyncTokenRef
-    var syncStatus: String
-    var createdAt: Date
-    var softDeletedAt: Date?
-    var hardDeletedAt: Date?
-    var lastSyncedAt: Date?
-    var lastUpdatedAt: Date?
+    var syncTokens: [CR_SyncToken]
 }

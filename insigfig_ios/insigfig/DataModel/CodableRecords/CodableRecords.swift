@@ -16,7 +16,7 @@ public protocol CodableRecordProtocol: Encodable, Decodable {
     func mergeToRecord(vc: NSManagedObjectContext, destRecord: DestRecord?) -> DestRecord
 
     /// Given a Core Data record, we'll convert it to a decodable struct
-    static func toCodable(fromRecord: DestRecord) -> Self
+    static func toCodable(fromRecord: DestRecord?) -> Self?
 }
 
 /// A class that contains record reflections that can be used to encode and decode them as necessary

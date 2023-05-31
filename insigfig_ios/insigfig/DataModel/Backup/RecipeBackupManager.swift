@@ -25,16 +25,15 @@ class RecipeBackupManager {
         RecipeBackupManager.createJsonBackup(recipe: recipe, filePath: jsonBackupFile)
 
         // Generate the contents for the backup and the main output file
-        var textContents = RecipeBackupManager.createTextBackupContents(recipe: recipe) // .data(using: .utf8)
+        let textContents = RecipeBackupManager.createTextBackupContents(recipe: recipe) // .data(using: .utf8)
 
         let markdown = MarkdownParser.standard.parse(textContents)
-        print(markdown)
         let html = HtmlGenerator.standard.generate(doc: markdown)
 
         // Write the backup file
         let mdBackupFile = mdBackupFolder?.appending(component: fileName + ".md")
         if let path = mdBackupFile?.path, FileManager.default.createFile(atPath: path, contents: textContents.data(using: .utf8), attributes: nil) {
-            self.logger.info("Recipe text backup created successfully.")
+            self.logger.info("Recipe MD backup created successfully.")
         } else {
             _ = InSigError(
                 title: "Failed to save a backup in RecipeEditor",
@@ -46,7 +45,7 @@ class RecipeBackupManager {
         let mainBackupFileName = (recipe.title ?? "<No title>") + ".html"
         let mdFile = rootFolder?.appending(component: mainBackupFileName)
         if let path = mdFile?.path, FileManager.default.createFile(atPath: path, contents: html.data(using: .utf8), attributes: nil) {
-            self.logger.info("Recipe text backup created successfully.")
+            self.logger.info("Recipe html backup created successfully.")
         } else {
             _ = InSigError(
                 title: "Failed to save a backup in RecipeEditor",
@@ -87,7 +86,7 @@ class RecipeBackupManager {
         // First create a JSON backup since it's the easiest
         let jsonEncoder = Server.encoder
         do {
-            let jsonData = try jsonEncoder.encode(recipe)
+            let jsonData = try jsonEncoder.encode(CR_RecipeRecord.toCodable(fromRecord: recipe))
             guard let jsonBackupFilePath = filePath?.path else {
                 throw RecipeBackupError.JsonBackup_NilFilePath
             }

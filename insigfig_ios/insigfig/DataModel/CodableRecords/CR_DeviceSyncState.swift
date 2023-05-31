@@ -16,7 +16,7 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
     var lastSyncedAt: Date?
 
     public func mergeToRecord(vc: NSManagedObjectContext, destRecord: DestRecord?) -> DestRecord {
-        let existingRecord = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        let existingRecord = destRecord ?? DeviceSyncState.getOrCreateDeviceState(vc: vc)
 
         // Assert that the client and server IDs are what we expect them to.
         // DeviceSyncState is special in that there is only one record for each device
@@ -33,7 +33,8 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
         return existingRecord
     }
 
-    public static func toCodable(fromRecord: DestRecord) -> Self {
+    public static func toCodable(fromRecord: DeviceSyncState?) -> CR_DeviceSyncState? {
+        guard let fromRecord else { return nil }
         assert(fromRecord.clientDeviceId != nil, "Client ID should never be null")
 
         return CR_DeviceSyncState(

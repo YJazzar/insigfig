@@ -42,7 +42,8 @@ struct TnySyncView: View {
         NavigationView {
             ScrollView {
                 VStack {
-                    Text("thingy \(self.recipeRecords.count) - \(self.categoryRecords.count)")
+                    Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
+
                     // Create the list of recipes
                     self.recordListGenerator(
                         recordList: self.recipeRecords,
@@ -111,7 +112,8 @@ struct TnySyncView: View {
                                 }
                                 Button("print preview") {
                                     let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
-                                    let finalString = [self.getPrettyJson(content), "\n\n\n", String(reflecting: map)]
+
+                                    let finalString = [self.getPrettyJson(content.recipeDeltas.compactMap { $0.syncToken }), "\n\n\n", String(reflecting: map)]
                                     print(finalString.joined())
                                 }
                             },
@@ -204,6 +206,7 @@ struct TnySyncView: View {
             if let token = record.syncToken, token.isTokenOutOfDate() {
                 VStack {
                     rowFormatter(record)
+                    Text("\(String(describing: token.tokenId)) - \(String(describing: token.transientId))")
                 }.strikethrough(record.isSoftDeleted())
             }
         }.id(self.refreshId)

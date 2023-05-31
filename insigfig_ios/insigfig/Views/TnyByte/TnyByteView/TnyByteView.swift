@@ -30,6 +30,10 @@ struct TnyByteView: View {
         NavigationView {
             NavigationStack {
                 ScrollView {
+                    Button("save") {
+                        print("has changes: \(self.viewContext.hasChanges)")
+                        try? self.viewContext.save()
+                    }
                     self.RecipeListMainView()
 
                     if self.viewData.isResorting {
@@ -101,6 +105,7 @@ struct TnyByteView: View {
                                 context: self.viewContext,
                                 title: "Recipe \(DateUtils.compactPrintDate(Date.now))"
                             )
+                            try? self.viewContext.save()
                         }
                     }
                 }

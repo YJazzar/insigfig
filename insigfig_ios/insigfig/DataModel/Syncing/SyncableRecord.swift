@@ -92,6 +92,19 @@ public class SyncableRecord: NSManagedObject {
         return self.syncToken?.isSoftDeleted ?? false
     }
 
+    // MARK: Other helper functions
+
+    /// If we want to discard the sync token that was automatically created when a SyncableRecord is first
+    /// created, then this function can do the job (for example when we're saving a
+    func setSyncToken(newToken: SyncToken) {
+        if let oldToken = self.syncToken {
+            self.syncToken = newToken
+            self.managedObjectContext!.delete(oldToken)
+        } else {
+            self.syncToken = newToken
+        }
+    }
+
     // MARK: Overriding Core Data default behavior
 
     var syncToken: SyncToken? {
@@ -101,7 +114,8 @@ public class SyncableRecord: NSManagedObject {
 
     override public func awakeFromInsert() {
         if self.syncToken == nil {
-            setPrimitiveValue(self.createNewToken(), forKey: "syncToken")
+            self.syncToken = SyncToken.createNewToken(vc: self.managedObjectContext!)
+//            setPrimitiveValue(SyncToken.createNewToken(vc: self.managedObjectContext!), forKey: "syncToken")
         }
     }
 
@@ -129,16 +143,5 @@ public class SyncableRecord: NSManagedObject {
         }
 
         throw SyncError.illegalDeleteAttempt("Cannot delete a Syncable Record without first soft deleting it!")
-    }
-
-    // MARK: Private helper functions
-
-    /// Creates a new syncToken with the correct default values
-    private func createNewToken() -> SyncToken {
-        let token = SyncToken(context: self.managedObjectContext!)
-        token.createdAt = Date.now
-        token.lastUpdatedAt = token.createdAt
-
-        return token
     }
 }

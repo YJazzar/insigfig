@@ -9,15 +9,22 @@ import CoreData
 import Foundation
 
 class TnyByteMocks {
+    private static func getCategory(_ vc: NSManagedObjectContext) -> CategoryRecord {
+        let records = CoreDataUtils.wrappedFetchRequest(fetchRequest: CategoryRecord.fetchRequest(), vc: vc)
+        if let first = records.first(where: { $0.descriptor == CategoryDescriptors.TB_RecipeCategory.rawValue }) {
+            return first
+        }
+
+        let t = CategoryRecord(context: vc)
+        t.name = "category \(Int.random(in: 1 ... 100))"
+        t.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
+        return t
+    }
+
     static func generateRandomRecipe(context vc: NSManagedObjectContext, title: String? = nil, category: CategoryRecord? = nil) -> RecipeRecord {
         let recipe = RecipeRecord(context: vc)
         recipe.title = title ?? "Recipe name"
-        recipe.category = category ?? {
-            let t = CategoryRecord(context: vc)
-            t.name = "category \(Int.random(in: 1 ... 100))"
-            t.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
-            return t
-        }()
+        recipe.category = category ?? Self.getCategory(vc)
 
         // Create some sections and steps
         var sections: [RecipeSection] = []

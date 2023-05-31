@@ -58,6 +58,7 @@
         <attribute name="softDeletedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="syncStatus_raw" optional="YES" attributeType="String"/>
         <attribute name="tokenId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="transientId" optional="YES" attributeType="String"/>
         <relationship name="parentCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="syncToken" inverseEntity="CategoryRecord"/>
         <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="syncToken" inverseEntity="RecipeRecord"/>
         <relationship name="parentTnyByteAsset" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="TnyByteAsset" inverseName="syncToken" inverseEntity="TnyByteAsset"/>
