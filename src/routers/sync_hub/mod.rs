@@ -2,6 +2,9 @@ mod client_types;
 mod response_types;
 mod sync_actions;
 mod device_update;
+mod recipe_actions;
+mod sync_token_actions;
+mod category_actions;
 
 use crate::{
     authentication::authenticator,
