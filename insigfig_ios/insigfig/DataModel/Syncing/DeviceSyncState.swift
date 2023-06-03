@@ -11,7 +11,7 @@ import Foundation
 public extension DeviceSyncState {
     static func getOrCreateDeviceState(vc: NSManagedObjectContext) -> DeviceSyncState {
         let possibleRecords = CoreDataUtils.wrappedFetchRequest(fetchRequest: DeviceSyncState.fetchRequest(), vc: vc)
-//        assert(possibleRecords.count == 0 || possibleRecords.count == 1)
+        assert(possibleRecords.count == 0 || possibleRecords.count == 1)
 
         // We found an existing record
         if let deviceState = possibleRecords.first {

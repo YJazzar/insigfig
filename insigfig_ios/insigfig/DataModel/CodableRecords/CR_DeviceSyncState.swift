@@ -23,7 +23,7 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
         // If these asserts fail, then there is likely a bug
         assert(existingRecord.clientDeviceId == self.clientDeviceId, "The Client Device ID were currently decoding does not match what the device has stored")
         if self.serverDeviceId != nil, existingRecord.serverDeviceId != nil {
-            assert(self.serverDeviceId == existingRecord.serverDeviceId, "The Server Device ID were currently decoding does not match what the device has stored")
+            // assert(self.serverDeviceId == existingRecord.serverDeviceId, "The Server Device ID were currently decoding does not match what the device has stored")
         }
 
         // Update the record using the data we received from the server

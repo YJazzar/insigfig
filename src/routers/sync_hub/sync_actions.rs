@@ -7,7 +7,7 @@ use sea_orm::{
 };
 use uuid::Uuid;
 
-use crate::{schema, utils::insigerror::InSigError};
+use crate::{schema::{self, device_sync_state}, utils::insigerror::InSigError};
 
 use super::{client_types, response_types};
 
@@ -25,9 +25,16 @@ pub async fn sync_records(
 ) -> Result<response_types::SyncPacketReply, Box<InSigError>> {
     println!("The record: {:#?}", sync_packet);
 
-    let device_state =
-        get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?;
+    // TODO: figure this stuff out too
+    // let device_state =
+    //     get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?;
 
+    let mut device_state = get_device_state(&user_id, &db, &sync_packet.device_sync_state).await?;
+    if device_state.is_none() {
+        device_state = Some(get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?);
+    }
+    let device_state = device_state.unwrap();
+    
     // Array of all the updated sync tokens to insert
     let mut params = CommonParams {
         user_id: user_id,
@@ -48,7 +55,7 @@ pub async fn sync_records(
         let new_sync_token = process_category_delta(&params, category_delta).await?;
         insert_into_map(&mut params, &category_delta.sync_token, &new_sync_token);
         reply.sync_tokens.push(client_types::ClientSyncToken::from_model(
-                new_sync_token,
+                &new_sync_token,
                 category_delta.sync_token.id.transient_id.to_owned(),
             ));
     }
@@ -58,7 +65,7 @@ pub async fn sync_records(
         let new_sync_token = process_recipe_delta(&params, recipe_delta).await?;
         insert_into_map(&mut params, &recipe_delta.sync_token, &new_sync_token);
         reply.sync_tokens.push(client_types::ClientSyncToken::from_model(
-            new_sync_token,
+            &new_sync_token,
             recipe_delta.sync_token.id.transient_id.to_owned(),
         ));
     }

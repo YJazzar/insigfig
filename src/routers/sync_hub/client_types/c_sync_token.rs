@@ -21,13 +21,13 @@ pub struct ClientSyncToken {
     pub last_updated_at: Option<DateTime<FixedOffset>>,
 }
 impl ClientSyncToken {
-    pub fn from_model(value: schema::sync_token::Model, transient_id: Option<String>) -> Self {
+    pub fn from_model(value: &schema::sync_token::Model, transient_id: Option<String>) -> Self {
         ClientSyncToken {
             id: SyncTokenRef {
                 token_id: Some(value.token_id),
                 transient_id: transient_id,
             },
-            sync_status: value.sync_status,
+            sync_status: value.sync_status.to_owned(),
             created_at: value.created_at,
             soft_deleted_at: value.soft_deleted_at,
             hard_deleted_at: value.hard_deleted_at,

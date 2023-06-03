@@ -225,6 +225,21 @@
                   endingLineNumber = "22"
                   offsetFromSymbolStart = "360">
                </Location>
+               <Location
+                  uuid = "4CB622BF-85AC-46E1-A256-796B0E06687D - 3c03470f034a6e4a"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "static insigfig.DeviceSyncState.getOrCreateDeviceState(vc: __C.NSManagedObjectContext) -&gt; insigfig.DeviceSyncState"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/DeviceSyncState.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "22"
+                  endingLineNumber = "22"
+                  offsetFromSymbolStart = "632">
+               </Location>
             </Locations>
          </BreakpointContent>
       </BreakpointProxy>

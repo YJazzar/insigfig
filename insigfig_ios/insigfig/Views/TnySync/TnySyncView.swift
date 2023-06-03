@@ -12,6 +12,12 @@ struct TnySyncView: View {
 
     @FetchRequest(
         sortDescriptors: [
+            NSSortDescriptor(keyPath: \DeviceSyncState.clientDeviceId, ascending: false),
+        ])
+    private var deviceStateRecords: FetchedResults<DeviceSyncState>
+
+    @FetchRequest(
+        sortDescriptors: [
             NSSortDescriptor(keyPath: \RecipeRecord.syncToken?.softDeletedAt, ascending: true),
             NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false),
             NSSortDescriptor(keyPath: \RecipeRecord.title, ascending: false),
@@ -43,7 +49,17 @@ struct TnySyncView: View {
             ScrollView {
                 VStack {
                     Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
-
+                    Button("test get updates") {
+                        Task {
+                            let jsonEncoder = Server.encoder
+                            let jsonData = try? jsonEncoder.encode(CR_DeviceSyncState.toCodable(fromRecord: deviceStateRecords.first)!)
+                            print("struct: \(String(data: jsonData!, encoding: .utf8))")
+                            let result: InSigResult<Data> = await Server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
+                            print("----------------------DATAAAAAAAAA")
+                            print(String(describing: result))
+                            print("----------------------DATAAAAAAAAA")
+                        }
+                    }
                     // Create the list of recipes
                     self.recordListGenerator(
                         recordList: self.recipeRecords,
