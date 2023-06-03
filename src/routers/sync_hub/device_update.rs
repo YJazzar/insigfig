@@ -1,29 +1,27 @@
-use std::collections::HashMap;
+
 
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, Condition, DatabaseConnection, DbBackend,
-    EntityTrait, LoaderTrait, QueryFilter, QueryTrait,
+    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection,
+    EntityTrait, LoaderTrait, QueryFilter,
 };
 use uuid::Uuid;
 
 use crate::{
-    routers::user,
-    schema::{self, category_record},
+    schema::{self},
     utils::insigerror::InSigError,
 };
 
 use super::client_types;
-use crate::schema::recipe_section::Relation::RecipeStep;
+
 
 pub async fn get_device_state(
     db: &DatabaseConnection,
     user_id: &String,
     state: &client_types::ClientDeviceSyncState,
 ) -> Result<schema::device_sync_state::Model, InSigError> {
-
     let mut fetched_state: Option<schema::device_sync_state::Model> = None;
 
-    // Try to fetch using a server device ID and a client device ID 
+    // Try to fetch using a server device ID and a client device ID
     if let Some(server_device_id) = state.server_device_id {
         fetched_state = schema::device_sync_state::Entity::find()
             .filter(schema::device_sync_state::Column::ClientDeviceId.eq(state.client_device_id))
@@ -54,11 +52,11 @@ pub async fn get_device_state(
         //     .await
         //     .map_err(InSigError::map_db_err("Failed to update device state"))?;
         // return Ok(updated_state)
-        return Ok(fetched_state)
+        return Ok(fetched_state);
     }
 
     // Otherwise, create a new device state record
-    let mut new_state = schema::device_sync_state::ActiveModel {
+    let new_state = schema::device_sync_state::ActiveModel {
         id: ActiveValue::NotSet,
         user_id: ActiveValue::Set(user_id.to_owned()),
         server_device_id: ActiveValue::Set(Uuid::new_v4()),
@@ -71,13 +69,13 @@ pub async fn get_device_state(
         .await
         .map_err(InSigError::map_db_err("Failed to insert new device state"))?;
 
-    return Ok(inserted_state);
+    Ok(inserted_state)
 }
 
 pub async fn get_updated_recipes(
     db: &DatabaseConnection,
-    state: &schema::device_sync_state::Model,
-    user_id: &String,
+    _state: &schema::device_sync_state::Model,
+    _user_id: &String,
 ) -> Result<Vec<client_types::RecipeDelta>, Box<InSigError>> {
     // let query = schema::recipe_record::Entity::find()
     //     .find_also_related(schema::sync_token::Entity)
@@ -121,8 +119,7 @@ pub async fn get_updated_recipes(
         .await
         .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client"))?;
     dbg!(&recipes_and_sync_tokens);
-    
-    
+
     let mut recipes: Vec<schema::recipe_record::Model> = Vec::new();
     let mut tokens: Vec<Option<schema::sync_token::Model>> = Vec::new();
 
@@ -237,5 +234,5 @@ pub async fn get_updated_recipes(
     //     .await;
 
     // dbg!(temp);
-    return Ok(Vec::new());
+    Ok(Vec::new())
 }

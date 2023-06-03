@@ -116,7 +116,7 @@ fn get_is_guest_user(req: &HttpRequest) -> Option<WhoAmI> {
         });
     }
 
-    return None;
+    None
 }
 
 fn get_no_user_error() -> InSigError {

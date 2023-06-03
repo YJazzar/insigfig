@@ -25,7 +25,7 @@ impl ClientSyncToken {
         ClientSyncToken {
             id: SyncTokenRef {
                 token_id: Some(value.token_id),
-                transient_id: transient_id,
+                transient_id,
             },
             sync_status: value.sync_status.to_owned(),
             created_at: value.created_at,
@@ -35,7 +35,6 @@ impl ClientSyncToken {
             last_updated_at: Some(value.last_updated_at),
         }
     }
-
 }
 
 // impl From<schema::sync_token::Model> for ClientSyncToken {

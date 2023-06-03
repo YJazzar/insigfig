@@ -1,10 +1,10 @@
+mod category_actions;
 mod client_types;
-mod response_types;
-mod sync_actions;
 mod device_update;
 mod recipe_actions;
+mod response_types;
+mod sync_actions;
 mod sync_token_actions;
-mod category_actions;
 
 use crate::{
     authentication::authenticator,
@@ -52,7 +52,6 @@ async fn request_device_updates(
         Err(err) => Err(err)?, // String::from("no_user"),
     };
 
-
     let server_device_state = device_update::get_device_state(&db, &user_id, &device_state).await?;
 
     let deltas = device_update::get_updated_recipes(&db, &server_device_state, &user_id).await;
@@ -60,9 +59,9 @@ async fn request_device_updates(
 
     let ds: client_types::ClientDeviceSyncState = device_state.0;
 
-    let mut sync_packet = client_types::SyncPacket {
-        device_sync_state: ds,  // TODO: send an actual updated device state
-        category_deltas: Vec::new(), 
+    let sync_packet = client_types::SyncPacket {
+        device_sync_state: ds, // TODO: send an actual updated device state
+        category_deltas: Vec::new(),
         recipe_deltas: deltas?,
     };
 

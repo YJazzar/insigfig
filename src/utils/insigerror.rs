@@ -121,9 +121,8 @@ impl InSigError {
 
     // Returns a closure to map a DbErr easily
     pub fn map_db_err<S: AsRef<str>>(title: S) -> impl Fn(DbErr) -> InSigError {
-        return move |err: DbErr| {
-            InSigError::build(title.as_ref().to_string())
-                .error_obj(err.into())
+        move |err: DbErr| {
+            InSigError::build(title.as_ref()).error_obj(err.into())
         }
     }
 

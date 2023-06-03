@@ -1,17 +1,18 @@
-use std::collections::HashMap;
 
-use actix_web::web::{self};
+
+
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, ModelTrait,
+    ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait,
     QueryFilter,
 };
 use uuid::Uuid;
 
-use crate::{schema::{self, device_sync_state}, utils::insigerror::InSigError};
+use crate::{
+    schema::{self},
+    utils::insigerror::InSigError,
+};
 
-use super::{client_types, response_types, sync_actions::CommonParams};
-
-
+use super::{client_types, sync_actions::CommonParams};
 
 /// Given a client sync token, this function will either:
 /// 1. Fetch the equivalent server sync token (if it already exists)
@@ -21,7 +22,7 @@ pub async fn update_server_sync_token(
     params: &CommonParams<'_>,
     client_token: &client_types::ClientSyncToken,
 ) -> Result<(bool, schema::sync_token::Model), InSigError> {
-    if let Some(token_id) = client_token.id.token_id.clone() {
+    if let Some(token_id) = client_token.id.token_id {
         // Query the database for an existing token based on the server token.
         // If it errors out, assume we need to create a token
         if let Some(sync_token_model) = schema::sync_token::Entity::find()
@@ -52,9 +53,9 @@ pub async fn update_server_sync_token(
             return Ok((false, new_model));
         }
 
-        // Reaching here should be rare, but it might mean a few possibilities: 
+        // Reaching here should be rare, but it might mean a few possibilities:
         //      1. The database somehow had the record deleted from it, and the client passed in the token that the deleted record contained
-        //      2. The database the user is connecting to right now is completely different from the one they used to create the record. 
+        //      2. The database the user is connecting to right now is completely different from the one they used to create the record.
         // In this case, we will still treat it as if the client is trying to create a new record, though this means we'll need to create
         //  a new token ID as it's not guaranteed that the one the client passed will actually be unique in this database too.
         //  It is up to the client to use the transient ID that it passes here to ensure the server token is being updated there too
@@ -63,7 +64,7 @@ pub async fn update_server_sync_token(
     // Otherwise, create a new record
     let new_sync_token = create_sync_token_from_client(&params.user_id, client_token);
     let new_model = insert_or_update_sync_token(params, new_sync_token, false).await?;
-    return Ok((true, new_model));
+    Ok((true, new_model))
 }
 
 /// When a sync token is created by the client, this function will handle creating the equivalent server-side sync token
@@ -77,20 +78,19 @@ fn create_sync_token_from_client(
         token_id: ActiveValue::Set(Uuid::new_v4()),
         synced_by_device_id: ActiveValue::Set(None),
         sync_status: ActiveValue::Set(client_token.sync_status.clone()),
-        created_at: ActiveValue::Set(client_token.created_at.clone()),
-        soft_deleted_at: ActiveValue::Set(client_token.soft_deleted_at.clone()),
-        hard_deleted_at: ActiveValue::Set(client_token.hard_deleted_at.clone()),
-        last_synced_at: match client_token.last_synced_at.clone() {
+        created_at: ActiveValue::Set(client_token.created_at),
+        soft_deleted_at: ActiveValue::Set(client_token.soft_deleted_at),
+        hard_deleted_at: ActiveValue::Set(client_token.hard_deleted_at),
+        last_synced_at: match client_token.last_synced_at {
             Some(timestamp) => ActiveValue::Set(timestamp),
             None => ActiveValue::NotSet,
         },
-        last_updated_at: match client_token.last_updated_at.clone() {
+        last_updated_at: match client_token.last_updated_at {
             Some(timestamp) => ActiveValue::Set(timestamp),
             None => ActiveValue::NotSet,
         },
     }
 }
-
 
 async fn insert_or_update_sync_token(
     params: &CommonParams<'_>,

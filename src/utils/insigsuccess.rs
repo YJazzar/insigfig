@@ -21,7 +21,7 @@ impl<Generic: Serialize> InSigSuccess<Generic> {
 
         InSigSuccess {
             time: now,
-            payload: payload,
+            payload,
         }
     }
 }

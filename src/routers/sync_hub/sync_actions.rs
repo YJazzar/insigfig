@@ -2,12 +2,16 @@ use std::collections::HashMap;
 
 use actix_web::web::{self};
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, ModelTrait,
+    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait,
     QueryFilter,
 };
 use uuid::Uuid;
 
-use crate::{schema::{self}, utils::insigerror::InSigError, routers::sync_hub::{category_actions, recipe_actions}};
+use crate::{
+    routers::sync_hub::{category_actions, recipe_actions},
+    schema::{self},
+    utils::insigerror::InSigError,
+};
 
 use super::{client_types, response_types};
 
@@ -29,17 +33,19 @@ pub async fn sync_records(
     // let device_state =
     //     get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?;
 
-    let mut device_state = get_device_state(&user_id, &db, &sync_packet.device_sync_state).await?;
+    let mut device_state = get_device_state(&user_id, db, &sync_packet.device_sync_state).await?;
     if device_state.is_none() {
-        device_state = Some(get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?);
+        device_state = Some(
+            get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?,
+        );
     }
     let device_state = device_state.unwrap();
-    
+
     // Array of all the updated sync tokens to insert
     let mut params = CommonParams {
-        user_id: user_id,
+        user_id,
         device_id: device_state.id,
-        db: db,
+        db,
         record_ref_map: HashMap::new(),
     };
 
@@ -52,9 +58,12 @@ pub async fn sync_records(
 
     // add/update category records based on the category deltas
     for category_delta in sync_packet.category_deltas.iter() {
-        let new_sync_token = category_actions::process_category_delta(&params, category_delta).await?;
+        let new_sync_token =
+            category_actions::process_category_delta(&params, category_delta).await?;
         insert_into_map(&mut params, &category_delta.sync_token, &new_sync_token);
-        reply.sync_tokens.push(client_types::ClientSyncToken::from_model(
+        reply
+            .sync_tokens
+            .push(client_types::ClientSyncToken::from_model(
                 &new_sync_token,
                 category_delta.sync_token.id.transient_id.to_owned(),
             ));
@@ -64,14 +73,16 @@ pub async fn sync_records(
     for recipe_delta in sync_packet.recipe_deltas.iter() {
         let new_sync_token = recipe_actions::process_recipe_delta(&params, recipe_delta).await?;
         insert_into_map(&mut params, &recipe_delta.sync_token, &new_sync_token);
-        reply.sync_tokens.push(client_types::ClientSyncToken::from_model(
-            &new_sync_token,
-            recipe_delta.sync_token.id.transient_id.to_owned(),
-        ));
+        reply
+            .sync_tokens
+            .push(client_types::ClientSyncToken::from_model(
+                &new_sync_token,
+                recipe_delta.sync_token.id.transient_id.to_owned(),
+            ));
     }
 
     // reply.perf = Some(ResponseTypes::TimedResponse {
-    //     recipe_duration: recipe_duration,    
+    //     recipe_duration: recipe_duration,
     //     category_duration: category_duration,
     //     device_duration: device_duration,
     // });
@@ -103,7 +114,7 @@ async fn get_or_create_device_sync_state(
     }
 
     // If we reached this point, then we can assume that we could not find the correct device sync state record and we should instead create our own
-    let new_device = create_device_sync_state_from_client(&user_id, device_sync_state);
+    let new_device = create_device_sync_state_from_client(user_id, device_sync_state);
     new_device.insert(db).await.map_err(|err| {
         InSigError::build("Failed to insert device sync state into DeviceSyncState table")
             .error_obj(err.into())
@@ -135,7 +146,7 @@ async fn get_device_state(
     }
 
     // Otherwise, return None so that the callee can create a new device records
-    return Ok(None);
+    Ok(None)
 }
 
 fn create_device_sync_state_from_client(

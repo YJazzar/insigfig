@@ -1,16 +1,18 @@
-use std::collections::HashMap;
 
-use actix_web::web::{self};
+
+
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, ModelTrait,
+    ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, ModelTrait,
     QueryFilter,
 };
 use uuid::Uuid;
 
-use crate::{schema::{self}, utils::insigerror::InSigError};
+use crate::{
+    schema::{self},
+    utils::insigerror::InSigError,
+};
 
 use super::{client_types, sync_actions::CommonParams, sync_token_actions};
-
 
 pub async fn process_category_delta(
     params: &CommonParams<'_>,

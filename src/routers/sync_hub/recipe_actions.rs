@@ -1,15 +1,11 @@
+use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, ModelTrait, QueryFilter};
 
-use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, ModelTrait,
-    QueryFilter,
+use crate::{
+    schema::{self},
+    utils::insigerror::InSigError,
 };
 
-
-use crate::{schema::{self}, utils::insigerror::InSigError};
-
-use super::{client_types, sync_actions::CommonParams, sync_token_actions, category_actions};
-
-
+use super::{category_actions, client_types, sync_actions::CommonParams, sync_token_actions};
 
 pub async fn process_recipe_delta(
     params: &CommonParams<'_>,
@@ -82,9 +78,9 @@ async fn create_new_recipe(
         user_id: ActiveValue::Set(params.user_id.to_owned()),
         title: ActiveValue::Set(new_recipe_data.title.to_owned()),
         category_ref: match &new_recipe_data.category {
-            Some(category_transient_ref) => {
-                ActiveValue::Set(category_actions::get_category_ref(params, category_transient_ref).await?)
-            }
+            Some(category_transient_ref) => ActiveValue::Set(
+                category_actions::get_category_ref(params, category_transient_ref).await?,
+            ),
             None => ActiveValue::NotSet,
         },
     }
@@ -101,7 +97,8 @@ async fn create_new_recipe(
                 InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the ingredients in a recipe. Perhaps this recipe is too complicated...")
                 .error_obj(err.into())
             })?;
-            let category_ref = category_actions::get_category_ref(params, &ingredient.category).await?;
+            let category_ref =
+                category_actions::get_category_ref(params, &ingredient.category).await?;
 
             _ = schema::recipe_ingredient::ActiveModel {
                 id: ActiveValue::NotSet,
