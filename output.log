@@ -1,24 +1,7 @@
    Compiling insigfig v0.1.0 (/Users/yousufjazzar/Desktop/insigfig)
-warning: unused variable: `user_id`
-   --> src/routers/sync_hub/recipe_actions.rs:186:5
-    |
-186 |     user_id: &str,
-    |     ^^^^^^^ help: if this is intentional, prefix it with an underscore: `_user_id`
-    |
-    = note: `#[warn(unused_variables)]` on by default
-
-warning: function `update_device_state` is never used
-  --> src/routers/sync_hub/device_state_actions.rs:66:14
-   |
-66 | pub async fn update_device_state(
-   |              ^^^^^^^^^^^^^^^^^^^
-   |
-   = note: `#[warn(dead_code)]` on by default
-
-warning: `insigfig` (lib) generated 2 warnings
-    Finished dev [unoptimized + debuginfo] target(s) in 4.82s
+    Finished dev [unoptimized + debuginfo] target(s) in 6.43s
      Running `target/debug/insigfig`
-[2023-06-04T02:56:12Z INFO  insigfig] Configuration read in: ApplicationConfig {
+[2023-06-04T05:26:34Z INFO  insigfig] Configuration read in: ApplicationConfig {
         react_server: ServerConfig {
             application_port: 5173,
             host: "http://127.0.0.1",
@@ -49,20 +32,20 @@ warning: `insigfig` (lib) generated 2 warnings
             true,
         ),
     }
-[2023-06-04T02:56:12Z INFO  insigfig] Database URL: "postgresql://postgres:postgres@127.0.0.1:49153/postgres"
-[2023-06-04T02:56:12Z DEBUG hyper_rustls::config] with_native_roots processed 165 valid and 0 invalid certs
-[2023-06-04T02:56:12Z INFO  insigfig::core::application] Database connection string: postgres://postgres:postgres@127.0.0.1/postgres
-[2023-06-04T02:56:12Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 4.004ms
-[2023-06-04T02:56:13Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 11.923ms
-[2023-06-04T02:56:13Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 13.281ms
-[2023-06-04T02:56:13Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 1.432ms
-[2023-06-04T02:56:13Z INFO  actix_server::builder] Starting 8 workers
-[2023-06-04T02:56:13Z INFO  insigfig] Starting server at: http://localhost:5678
-[2023-06-04T02:56:13Z INFO  actix_server::server] Actix runtime found; starting in Actix runtime
-[2023-06-04T02:56:13Z INFO  tracing_actix_web::root_span_builder] HTTP request; http.method=POST http.route=/sync_hub/download/device_updates http.flavor=1.1 http.scheme=http http.host=localhost:5678 http.client_ip=127.0.0.1 http.user_agent=PostmanRuntime/7.32.2 http.target=/sync_hub/download/device_updates otel.name=HTTP POST /sync_hub/download/device_updates otel.kind="server" request_id=674a1fb0-071c-4a9b-90ae-02af55c868d1
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "DeviceSyncState"."id", "DeviceSyncState"."user_id", "DeviceSyncState"."server_device_id", "DeviceSyncState"."client_device_id", "DeviceSyncState"."last_synced_at", "DeviceSyncState"."created_at" FROM "insigfig"."DeviceSyncState" WHERE "DeviceSyncState"."client_device_id" = 'c9fe6154-f6a2-0000-8672-e8ca17d3127e' AND "DeviceSyncState"."server_device_id" = '2376993d-1174-0000-a3e7-083c5dc0159d' AND "DeviceSyncState"."user_id" = 'guest_user_id' LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 7.513ms
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "DeviceSyncState"."id", "DeviceSyncState"."user_id", "DeviceSyncState"."server_device_id", …; rows affected: 0, rows returned: 0, elapsed: 23.414ms
+[2023-06-04T05:26:34Z INFO  insigfig] Database URL: "postgresql://postgres:postgres@127.0.0.1:49153/postgres"
+[2023-06-04T05:26:35Z DEBUG hyper_rustls::config] with_native_roots processed 165 valid and 0 invalid certs
+[2023-06-04T05:26:35Z INFO  insigfig::core::application] Database connection string: postgres://postgres:postgres@127.0.0.1/postgres
+[2023-06-04T05:26:35Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 32.238ms
+[2023-06-04T05:26:35Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 15.300ms
+[2023-06-04T05:26:35Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 5.145ms
+[2023-06-04T05:26:35Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 3.202ms
+[2023-06-04T05:26:35Z INFO  sqlx::query] SET search_path = 'my_schema'; rows affected: 0, rows returned: 0, elapsed: 2.641ms
+[2023-06-04T05:26:35Z INFO  actix_server::builder] Starting 8 workers
+[2023-06-04T05:26:35Z INFO  insigfig] Starting server at: http://localhost:5678
+[2023-06-04T05:26:35Z INFO  actix_server::server] Actix runtime found; starting in Actix runtime
+[2023-06-04T05:26:38Z INFO  tracing_actix_web::root_span_builder] HTTP request; http.method=POST http.route=/sync_hub/download/device_updates http.flavor=1.1 http.scheme=http http.host=localhost:5678 http.client_ip=127.0.0.1 http.user_agent=PostmanRuntime/7.32.2 http.target=/sync_hub/download/device_updates otel.name=HTTP POST /sync_hub/download/device_updates otel.kind="server" request_id=3e7baa04-507f-49bd-a135-788e15a0271d
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "DeviceSyncState"."id", "DeviceSyncState"."user_id", "DeviceSyncState"."server_device_id", "DeviceSyncState"."client_device_id", "DeviceSyncState"."last_synced_at", "DeviceSyncState"."created_at" FROM "insigfig"."DeviceSyncState" WHERE "DeviceSyncState"."client_device_id" = 'c9fe6154-f6a2-0000-8672-e8ca17d3127e' AND "DeviceSyncState"."server_device_id" = '2376993d-1174-0000-a3e7-083c5dc0159d' AND "DeviceSyncState"."user_id" = 'guest_user_id' LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "DeviceSyncState"."id", "DeviceSyncState"."user_id", "DeviceSyncState"."server_device_id", …; rows affected: 0, rows returned: 0, elapsed: 26.028ms
     
     SELECT
       "DeviceSyncState"."id",
@@ -80,8 +63,8 @@ warning: `insigfig` (lib) generated 2 warnings
     LIMIT
       $4
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "DeviceSyncState"."id", "DeviceSyncState"."user_id", "DeviceSyncState"."server_device_id", "DeviceSyncState"."client_device_id", "DeviceSyncState"."last_synced_at", "DeviceSyncState"."created_at" FROM "insigfig"."DeviceSyncState" WHERE "DeviceSyncState"."client_device_id" = 'c9fe6154-f6a2-0000-8672-e8ca17d3127e' AND "DeviceSyncState"."user_id" = 'guest_user_id' LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "DeviceSyncState"."id", "DeviceSyncState"."user_id", "DeviceSyncState"."server_device_id", …; rows affected: 0, rows returned: 1, elapsed: 7.224ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "DeviceSyncState"."id", "DeviceSyncState"."user_id", "DeviceSyncState"."server_device_id", "DeviceSyncState"."client_device_id", "DeviceSyncState"."last_synced_at", "DeviceSyncState"."created_at" FROM "insigfig"."DeviceSyncState" WHERE "DeviceSyncState"."client_device_id" = 'c9fe6154-f6a2-0000-8672-e8ca17d3127e' AND "DeviceSyncState"."user_id" = 'guest_user_id' LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "DeviceSyncState"."id", "DeviceSyncState"."user_id", "DeviceSyncState"."server_device_id", …; rows affected: 0, rows returned: 1, elapsed: 16.465ms
     
     SELECT
       "DeviceSyncState"."id",
@@ -98,8 +81,38 @@ warning: `insigfig` (lib) generated 2 warnings
     LIMIT
       $3
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "RecipeRecord"."id" AS "A_id", "RecipeRecord"."sync_token_id" AS "A_sync_token_id", "RecipeRecord"."user_id" AS "A_user_id", "RecipeRecord"."title" AS "A_title", "RecipeRecord"."category_ref" AS "A_category_ref", "SyncToken"."id" AS "B_id", "SyncToken"."user_id" AS "B_user_id", "SyncToken"."token_id" AS "B_token_id", "SyncToken"."synced_by_device_id" AS "B_synced_by_device_id", "SyncToken"."sync_status" AS "B_sync_status", "SyncToken"."last_synced_at" AS "B_last_synced_at", "SyncToken"."last_updated_at" AS "B_last_updated_at", "SyncToken"."created_at" AS "B_created_at", "SyncToken"."soft_deleted_at" AS "B_soft_deleted_at", "SyncToken"."hard_deleted_at" AS "B_hard_deleted_at" FROM "insigfig"."RecipeRecord" LEFT JOIN "insigfig"."SyncToken" ON "RecipeRecord"."sync_token_id" = "SyncToken"."id" WHERE NOT ("SyncToken"."synced_by_device_id" = 1)
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "RecipeRecord"."id" AS "A_id", …; rows affected: 1, rows returned: 1, elapsed: 7.405ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] UPDATE "insigfig"."DeviceSyncState" SET "last_synced_at" = '2023-06-01 03:51:37 +00:00' WHERE "DeviceSyncState"."id" = 1 RETURNING "id", "user_id", "server_device_id", "client_device_id", "last_synced_at", "created_at"
+[2023-06-04T05:26:38Z INFO  sqlx::query] UPDATE "insigfig"."DeviceSyncState" SET "last_synced_at" …; rows affected: 0, rows returned: 1, elapsed: 14.364ms
+    
+    UPDATE
+      "insigfig"."DeviceSyncState"
+    SET
+      "last_synced_at" = $1
+    WHERE
+      "DeviceSyncState"."id" = $2 RETURNING "id",
+      "user_id",
+      "server_device_id",
+      "client_device_id",
+      "last_synced_at",
+      "created_at"
+    
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] UPDATE "insigfig"."DeviceSyncState" SET "last_synced_at" = '2023-06-04 05:26:38 +00:00' WHERE "DeviceSyncState"."id" = 1 RETURNING "id", "user_id", "server_device_id", "client_device_id", "last_synced_at", "created_at"
+[2023-06-04T05:26:38Z INFO  sqlx::query] UPDATE "insigfig"."DeviceSyncState" SET "last_synced_at" …; rows affected: 0, rows returned: 1, elapsed: 8.622ms
+    
+    UPDATE
+      "insigfig"."DeviceSyncState"
+    SET
+      "last_synced_at" = $1
+    WHERE
+      "DeviceSyncState"."id" = $2 RETURNING "id",
+      "user_id",
+      "server_device_id",
+      "client_device_id",
+      "last_synced_at",
+      "created_at"
+    
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "RecipeRecord"."id" AS "A_id", "RecipeRecord"."sync_token_id" AS "A_sync_token_id", "RecipeRecord"."user_id" AS "A_user_id", "RecipeRecord"."title" AS "A_title", "RecipeRecord"."category_ref" AS "A_category_ref", "SyncToken"."id" AS "B_id", "SyncToken"."user_id" AS "B_user_id", "SyncToken"."token_id" AS "B_token_id", "SyncToken"."synced_by_device_id" AS "B_synced_by_device_id", "SyncToken"."sync_status" AS "B_sync_status", "SyncToken"."last_synced_at" AS "B_last_synced_at", "SyncToken"."last_updated_at" AS "B_last_updated_at", "SyncToken"."created_at" AS "B_created_at", "SyncToken"."soft_deleted_at" AS "B_soft_deleted_at", "SyncToken"."hard_deleted_at" AS "B_hard_deleted_at" FROM "insigfig"."RecipeRecord" LEFT JOIN "insigfig"."SyncToken" ON "RecipeRecord"."sync_token_id" = "SyncToken"."id" WHERE (NOT ("SyncToken"."synced_by_device_id" = 1)) AND "SyncToken"."last_synced_at" >= '2023-06-01 03:51:37 +00:00'
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "RecipeRecord"."id" AS "A_id", …; rows affected: 1, rows returned: 1, elapsed: 11.354ms
     
     SELECT
       "RecipeRecord"."id" AS "A_id",
@@ -121,10 +134,11 @@ warning: `insigfig` (lib) generated 2 warnings
       "insigfig"."RecipeRecord"
       LEFT JOIN "insigfig"."SyncToken" ON "RecipeRecord"."sync_token_id" = "SyncToken"."id"
     WHERE
-      NOT ("SyncToken"."synced_by_device_id" = $1)
+      (NOT ("SyncToken"."synced_by_device_id" = $1))
+      AND "SyncToken"."last_synced_at" >= $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", "CategoryRecord"."name", "CategoryRecord"."descriptor" FROM "insigfig"."CategoryRecord" WHERE "insigfig"."CategoryRecord"."id" IN (6)
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", …; rows affected: 1, rows returned: 1, elapsed: 4.969ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", "CategoryRecord"."name", "CategoryRecord"."descriptor" FROM "insigfig"."CategoryRecord" WHERE "insigfig"."CategoryRecord"."id" IN (6)
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", …; rows affected: 1, rows returned: 1, elapsed: 4.045ms
     
     SELECT
       "CategoryRecord"."id",
@@ -137,8 +151,8 @@ warning: `insigfig` (lib) generated 2 warnings
     WHERE
       "insigfig"."CategoryRecord"."id" IN ($1)
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "RecipeIngredient"."id", "RecipeIngredient"."recipe_id", "RecipeIngredient"."user_id", "RecipeIngredient"."index", "RecipeIngredient"."amount", "RecipeIngredient"."category_ref" FROM "insigfig"."RecipeIngredient" WHERE "insigfig"."RecipeIngredient"."recipe_id" IN (1)
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "RecipeIngredient"."id", "RecipeIngredient"."recipe_id", "RecipeIngredient"."user_id", …; rows affected: 5, rows returned: 5, elapsed: 4.940ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "RecipeIngredient"."id", "RecipeIngredient"."recipe_id", "RecipeIngredient"."user_id", "RecipeIngredient"."index", "RecipeIngredient"."amount", "RecipeIngredient"."category_ref" FROM "insigfig"."RecipeIngredient" WHERE "insigfig"."RecipeIngredient"."recipe_id" IN (1)
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "RecipeIngredient"."id", "RecipeIngredient"."recipe_id", "RecipeIngredient"."user_id", …; rows affected: 5, rows returned: 5, elapsed: 4.046ms
     
     SELECT
       "RecipeIngredient"."id",
@@ -152,8 +166,8 @@ warning: `insigfig` (lib) generated 2 warnings
     WHERE
       "insigfig"."RecipeIngredient"."recipe_id" IN ($1)
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "RecipeSection"."id", "RecipeSection"."recipe_id", "RecipeSection"."index", "RecipeSection"."title" FROM "insigfig"."RecipeSection" WHERE "insigfig"."RecipeSection"."recipe_id" IN (1)
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "RecipeSection"."id", "RecipeSection"."recipe_id", "RecipeSection"."index", …; rows affected: 4, rows returned: 4, elapsed: 3.087ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "RecipeSection"."id", "RecipeSection"."recipe_id", "RecipeSection"."index", "RecipeSection"."title" FROM "insigfig"."RecipeSection" WHERE "insigfig"."RecipeSection"."recipe_id" IN (1)
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "RecipeSection"."id", "RecipeSection"."recipe_id", "RecipeSection"."index", …; rows affected: 4, rows returned: 4, elapsed: 5.196ms
     
     SELECT
       "RecipeSection"."id",
@@ -165,8 +179,8 @@ warning: `insigfig` (lib) generated 2 warnings
     WHERE
       "insigfig"."RecipeSection"."recipe_id" IN ($1)
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 6 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 4.440ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 6 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 5.584ms
     
     SELECT
       "SyncToken"."id",
@@ -187,8 +201,31 @@ warning: `insigfig` (lib) generated 2 warnings
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", "CategoryRecord"."name", "CategoryRecord"."descriptor" FROM "insigfig"."CategoryRecord" WHERE "insigfig"."CategoryRecord"."id" IN (5, 4, 3, 1, 2)
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", …; rows affected: 5, rows returned: 5, elapsed: 3.615ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 6 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 4.425ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+TOKEN_IDDDDD: 5f623e09-0fa5-4b7f-8929-b2ad2cda4d29
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", "CategoryRecord"."name", "CategoryRecord"."descriptor" FROM "insigfig"."CategoryRecord" WHERE "insigfig"."CategoryRecord"."id" IN (5, 4, 3, 1, 2)
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", …; rows affected: 5, rows returned: 5, elapsed: 5.008ms
     
     SELECT
       "CategoryRecord"."id",
@@ -201,8 +238,8 @@ warning: `insigfig` (lib) generated 2 warnings
     WHERE
       "insigfig"."CategoryRecord"."id" IN ($1, $2, $3, $4, $5)
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 5 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 4.123ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 5 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 6.624ms
     
     SELECT
       "SyncToken"."id",
@@ -223,8 +260,8 @@ warning: `insigfig` (lib) generated 2 warnings
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 4 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 3.975ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 5 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 6.884ms
     
     SELECT
       "SyncToken"."id",
@@ -245,8 +282,9 @@ warning: `insigfig` (lib) generated 2 warnings
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 3 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 4.530ms
+TOKEN_IDDDDD: d8dcaf57-2325-4552-8cd0-58b76a8e23e5
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 4 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 11.673ms
     
     SELECT
       "SyncToken"."id",
@@ -267,8 +305,8 @@ warning: `insigfig` (lib) generated 2 warnings
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 1 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.939ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 4 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 2.557ms
     
     SELECT
       "SyncToken"."id",
@@ -289,8 +327,9 @@ warning: `insigfig` (lib) generated 2 warnings
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 2 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 2.615ms
+TOKEN_IDDDDD: 3b4c0e9c-c2c1-4df1-9a0d-fcc39a8e0d82
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 3 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 5.641ms
     
     SELECT
       "SyncToken"."id",
@@ -311,8 +350,121 @@ warning: `insigfig` (lib) generated 2 warnings
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "RecipeStep"."id", "RecipeStep"."recipe_id", "RecipeStep"."recipe_section_id", "RecipeStep"."index", "RecipeStep"."instruction" FROM "insigfig"."RecipeStep" WHERE "insigfig"."RecipeStep"."recipe_section_id" IN (1, 2, 3, 4)
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "RecipeStep"."id", "RecipeStep"."recipe_id", "RecipeStep"."recipe_section_id", …; rows affected: 20, rows returned: 20, elapsed: 3.335ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 3 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 2.067ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+TOKEN_IDDDDD: 388f39c5-9466-4e2b-a935-23cad3ee8402
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 1 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.676ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 1 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 2.066ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+TOKEN_IDDDDD: 538352a9-f634-4e75-9972-22ad6ac4a825
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 2 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 2.296ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 2 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.880ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+TOKEN_IDDDDD: 75384fef-81fa-4295-87a2-987483222c9a
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "RecipeStep"."id", "RecipeStep"."recipe_id", "RecipeStep"."recipe_section_id", "RecipeStep"."index", "RecipeStep"."instruction" FROM "insigfig"."RecipeStep" WHERE "insigfig"."RecipeStep"."recipe_section_id" IN (1, 2, 3, 4)
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "RecipeStep"."id", "RecipeStep"."recipe_id", "RecipeStep"."recipe_section_id", …; rows affected: 20, rows returned: 20, elapsed: 4.763ms
     
     SELECT
       "RecipeStep"."id",
@@ -325,7 +477,7 @@ warning: `insigfig` (lib) generated 2 warnings
     WHERE
       "insigfig"."RecipeStep"."recipe_section_id" IN ($1, $2, $3, $4)
     
-[src/routers/sync_hub/recipe_actions.rs:360] &steps_in_section = [
+[src/routers/sync_hub/recipe_actions.rs:343] &steps_in_section = [
     Model {
         id: 1,
         recipe_id: 1,
@@ -372,7 +524,7 @@ warning: `insigfig` (lib) generated 2 warnings
         ),
     },
 ]
-[src/routers/sync_hub/recipe_actions.rs:360] &steps_in_section = [
+[src/routers/sync_hub/recipe_actions.rs:343] &steps_in_section = [
     Model {
         id: 6,
         recipe_id: 1,
@@ -419,7 +571,7 @@ warning: `insigfig` (lib) generated 2 warnings
         ),
     },
 ]
-[src/routers/sync_hub/recipe_actions.rs:360] &steps_in_section = [
+[src/routers/sync_hub/recipe_actions.rs:343] &steps_in_section = [
     Model {
         id: 11,
         recipe_id: 1,
@@ -466,7 +618,7 @@ warning: `insigfig` (lib) generated 2 warnings
         ),
     },
 ]
-[src/routers/sync_hub/recipe_actions.rs:360] &steps_in_section = [
+[src/routers/sync_hub/recipe_actions.rs:343] &steps_in_section = [
     Model {
         id: 16,
         recipe_id: 1,
@@ -514,8 +666,8 @@ warning: `insigfig` (lib) generated 2 warnings
     },
 ]
 TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", "CategoryRecord"."name", "CategoryRecord"."descriptor" FROM "insigfig"."CategoryRecord" WHERE "insigfig"."CategoryRecord"."id" IN (5, 4, 3, 1, 2)
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", …; rows affected: 5, rows returned: 5, elapsed: 2.741ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", "CategoryRecord"."name", "CategoryRecord"."descriptor" FROM "insigfig"."CategoryRecord" WHERE "insigfig"."CategoryRecord"."id" IN (5, 4, 3, 1, 2)
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "CategoryRecord"."id", "CategoryRecord"."sync_token_id", "CategoryRecord"."user_id", …; rows affected: 5, rows returned: 5, elapsed: 11.411ms
     
     SELECT
       "CategoryRecord"."id",
@@ -528,8 +680,8 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
     WHERE
       "insigfig"."CategoryRecord"."id" IN ($1, $2, $3, $4, $5)
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 5 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.426ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 5 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.632ms
     
     SELECT
       "SyncToken"."id",
@@ -550,8 +702,8 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 4 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.432ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 5 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.907ms
     
     SELECT
       "SyncToken"."id",
@@ -572,8 +724,9 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 3 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.242ms
+TOKEN_IDDDDD: d8dcaf57-2325-4552-8cd0-58b76a8e23e5
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 4 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.771ms
     
     SELECT
       "SyncToken"."id",
@@ -594,8 +747,8 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 1 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.624ms
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 4 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.596ms
     
     SELECT
       "SyncToken"."id",
@@ -616,8 +769,9 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
     LIMIT
       $2
     
-[2023-06-04T02:56:13Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 2 LIMIT 1
-[2023-06-04T02:56:13Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.321ms
+TOKEN_IDDDDD: 3b4c0e9c-c2c1-4df1-9a0d-fcc39a8e0d82
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 3 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.680ms
     
     SELECT
       "SyncToken"."id",
@@ -638,16 +792,128 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
     LIMIT
       $2
     
-[src/routers/sync_hub/recipe_actions.rs:266] convert_ingredient_model_to_client(ingredients.get(index), db).await? = [
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 3 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.614ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+TOKEN_IDDDDD: 388f39c5-9466-4e2b-a935-23cad3ee8402
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 1 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 2.435ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 1 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 15.383ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+TOKEN_IDDDDD: 538352a9-f634-4e75-9972-22ad6ac4a825
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 2 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 5.142ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+[2023-06-04T05:26:38Z DEBUG sea_orm::driver::sqlx_postgres] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", "SyncToken"."synced_by_device_id", "SyncToken"."sync_status", "SyncToken"."last_synced_at", "SyncToken"."last_updated_at", "SyncToken"."created_at", "SyncToken"."soft_deleted_at", "SyncToken"."hard_deleted_at" FROM "insigfig"."SyncToken" INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id" WHERE "CategoryRecord"."id" = 2 LIMIT 1
+[2023-06-04T05:26:38Z INFO  sqlx::query] SELECT "SyncToken"."id", "SyncToken"."user_id", "SyncToken"."token_id", …; rows affected: 0, rows returned: 1, elapsed: 1.800ms
+    
+    SELECT
+      "SyncToken"."id",
+      "SyncToken"."user_id",
+      "SyncToken"."token_id",
+      "SyncToken"."synced_by_device_id",
+      "SyncToken"."sync_status",
+      "SyncToken"."last_synced_at",
+      "SyncToken"."last_updated_at",
+      "SyncToken"."created_at",
+      "SyncToken"."soft_deleted_at",
+      "SyncToken"."hard_deleted_at"
+    FROM
+      "insigfig"."SyncToken"
+      INNER JOIN "insigfig"."CategoryRecord" ON "CategoryRecord"."sync_token_id" = "SyncToken"."id"
+    WHERE
+      "CategoryRecord"."id" = $1
+    LIMIT
+      $2
+    
+TOKEN_IDDDDD: 75384fef-81fa-4295-87a2-987483222c9a
+[src/routers/sync_hub/recipe_actions.rs:249] convert_ingredient_model_to_client(ingredients.get(index), db,
+            sync_packet).await? = [
     Ingredient {
         amount: "a lot",
         category: SyncTokenRef {
             token_id: Some(
                 d8dcaf57232545528cd058b76a8e23e5,
             ),
-            transient_id: Some(
-                "d8dcaf57-2325-4552-8cd0-58b76a8e23e5",
-            ),
+            transient_id: None,
         },
     },
     Ingredient {
@@ -656,9 +922,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
             token_id: Some(
                 3b4c0e9cc2c14df19a0dfcc39a8e0d82,
             ),
-            transient_id: Some(
-                "3b4c0e9c-c2c1-4df1-9a0d-fcc39a8e0d82",
-            ),
+            transient_id: None,
         },
     },
     Ingredient {
@@ -667,9 +931,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
             token_id: Some(
                 388f39c594664e2ba93523cad3ee8402,
             ),
-            transient_id: Some(
-                "388f39c5-9466-4e2b-a935-23cad3ee8402",
-            ),
+            transient_id: None,
         },
     },
     Ingredient {
@@ -678,9 +940,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
             token_id: Some(
                 538352a9f6344e75997222ad6ac4a825,
             ),
-            transient_id: Some(
-                "538352a9-f634-4e75-9972-22ad6ac4a825",
-            ),
+            transient_id: None,
         },
     },
     Ingredient {
@@ -689,247 +949,19 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
             token_id: Some(
                 75384fef81fa429587a2987483222c9a,
             ),
-            transient_id: Some(
-                "75384fef-81fa-4295-87a2-987483222c9a",
-            ),
+            transient_id: None,
         },
     },
 ]
-[src/routers/sync_hub/mod.rs:60] &deltas = Ok(
-    [
-        RecipeDelta {
-            title: Some(
-                "Recipe 9:51 PM",
-            ),
-            category: Some(
-                SyncTokenRef {
-                    token_id: Some(
-                        5f623e090fa54b7f8929b2ad2cda4d29,
-                    ),
-                    transient_id: Some(
-                        "5f623e09-0fa5-4b7f-8929-b2ad2cda4d29",
-                    ),
-                },
-            ),
-            ingredients: Some(
-                [
-                    Ingredient {
-                        amount: "a lot",
-                        category: SyncTokenRef {
-                            token_id: Some(
-                                d8dcaf57232545528cd058b76a8e23e5,
-                            ),
-                            transient_id: Some(
-                                "d8dcaf57-2325-4552-8cd0-58b76a8e23e5",
-                            ),
-                        },
-                    },
-                    Ingredient {
-                        amount: "a lot",
-                        category: SyncTokenRef {
-                            token_id: Some(
-                                3b4c0e9cc2c14df19a0dfcc39a8e0d82,
-                            ),
-                            transient_id: Some(
-                                "3b4c0e9c-c2c1-4df1-9a0d-fcc39a8e0d82",
-                            ),
-                        },
-                    },
-                    Ingredient {
-                        amount: "a lot",
-                        category: SyncTokenRef {
-                            token_id: Some(
-                                388f39c594664e2ba93523cad3ee8402,
-                            ),
-                            transient_id: Some(
-                                "388f39c5-9466-4e2b-a935-23cad3ee8402",
-                            ),
-                        },
-                    },
-                    Ingredient {
-                        amount: "a lot",
-                        category: SyncTokenRef {
-                            token_id: Some(
-                                538352a9f6344e75997222ad6ac4a825,
-                            ),
-                            transient_id: Some(
-                                "538352a9-f634-4e75-9972-22ad6ac4a825",
-                            ),
-                        },
-                    },
-                    Ingredient {
-                        amount: "a lot",
-                        category: SyncTokenRef {
-                            token_id: Some(
-                                75384fef81fa429587a2987483222c9a,
-                            ),
-                            transient_id: Some(
-                                "75384fef-81fa-4295-87a2-987483222c9a",
-                            ),
-                        },
-                    },
-                ],
-            ),
-            sections: Some(
-                [
-                    Section {
-                        title: Some(
-                            "Section 1",
-                        ),
-                        steps: [
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 1 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 2 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 3 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 4 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 5 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                        ],
-                    },
-                    Section {
-                        title: Some(
-                            "Section 2",
-                        ),
-                        steps: [
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 1 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 2 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 3 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 4 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 5 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                        ],
-                    },
-                    Section {
-                        title: Some(
-                            "Section 3",
-                        ),
-                        steps: [
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 1 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 2 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 3 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 4 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 5 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                        ],
-                    },
-                    Section {
-                        title: Some(
-                            "Section 4",
-                        ),
-                        steps: [
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 1 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 2 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 3 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 4 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                            Step {
-                                instruction: Some(
-                                    "Recipe step instruction 5 for recipe \njkjhkj\nsdsf\nsfsdf\n[End]",
-                                ),
-                            },
-                        ],
-                    },
-                ],
-            ),
-            sync_token: ClientSyncToken {
-                id: SyncTokenRef {
-                    token_id: Some(
-                        791b768927914d0880126cc6995a89d9,
-                    ),
-                    transient_id: None,
-                },
-                sync_status: "hasChanges",
-                created_at: 2023-06-04T02:51:30.474+00:00,
-                soft_deleted_at: None,
-                hard_deleted_at: None,
-                last_synced_at: Some(
-                    2023-06-04T02:51:46.552717+00:00,
-                ),
-                last_updated_at: Some(
-                    2023-06-04T02:51:37.382+00:00,
-                ),
-            },
-        },
-    ],
-)
-[src/routers/sync_hub/mod.rs:70] sync_packet.clone() = SyncPacket {
+[src/routers/sync_hub/mod.rs:68] sync_packet.clone() = SyncPacket {
     device_sync_state: ClientDeviceSyncState {
         client_device_id: c9fe6154f6a200008672e8ca17d3127e,
         server_device_id: Some(
-            2376993d11740000a3e7083c5dc0159d,
+            b8af8097614346a09d868cd59997c861,
         ),
-        last_synced_at: None,
+        last_synced_at: Some(
+            2023-06-04T05:26:38.521522+00:00,
+        ),
     },
     recipe_deltas: [
         RecipeDelta {
@@ -941,9 +973,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
                     token_id: Some(
                         5f623e090fa54b7f8929b2ad2cda4d29,
                     ),
-                    transient_id: Some(
-                        "5f623e09-0fa5-4b7f-8929-b2ad2cda4d29",
-                    ),
+                    transient_id: None,
                 },
             ),
             ingredients: Some(
@@ -954,9 +984,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
                             token_id: Some(
                                 d8dcaf57232545528cd058b76a8e23e5,
                             ),
-                            transient_id: Some(
-                                "d8dcaf57-2325-4552-8cd0-58b76a8e23e5",
-                            ),
+                            transient_id: None,
                         },
                     },
                     Ingredient {
@@ -965,9 +993,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
                             token_id: Some(
                                 3b4c0e9cc2c14df19a0dfcc39a8e0d82,
                             ),
-                            transient_id: Some(
-                                "3b4c0e9c-c2c1-4df1-9a0d-fcc39a8e0d82",
-                            ),
+                            transient_id: None,
                         },
                     },
                     Ingredient {
@@ -976,9 +1002,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
                             token_id: Some(
                                 388f39c594664e2ba93523cad3ee8402,
                             ),
-                            transient_id: Some(
-                                "388f39c5-9466-4e2b-a935-23cad3ee8402",
-                            ),
+                            transient_id: None,
                         },
                     },
                     Ingredient {
@@ -987,9 +1011,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
                             token_id: Some(
                                 538352a9f6344e75997222ad6ac4a825,
                             ),
-                            transient_id: Some(
-                                "538352a9-f634-4e75-9972-22ad6ac4a825",
-                            ),
+                            transient_id: None,
                         },
                     },
                     Ingredient {
@@ -998,9 +1020,7 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
                             token_id: Some(
                                 75384fef81fa429587a2987483222c9a,
                             ),
-                            transient_id: Some(
-                                "75384fef-81fa-4295-87a2-987483222c9a",
-                            ),
+                            transient_id: None,
                         },
                     },
                 ],
@@ -1157,5 +1177,248 @@ TOKEN_IDDDDD: 791b7689-2791-4d08-8012-6cc6995a89d9
             },
         },
     ],
-    category_deltas: [],
+    category_deltas: [
+        CategoryDelta {
+            name: "category 16",
+            descriptor: "TB_RecipeCategory",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        5f623e090fa54b7f8929b2ad2cda4d29,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.476+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.528255+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.477+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 1 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        d8dcaf57232545528cd058b76a8e23e5,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.482+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.515187+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.482+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 2 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        3b4c0e9cc2c14df19a0dfcc39a8e0d82,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.483+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.500391+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.483+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 3 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        388f39c594664e2ba93523cad3ee8402,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.483+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.477659+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.483+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 4 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        538352a9f6344e75997222ad6ac4a825,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.483+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:45.897077+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.484+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 5 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        75384fef81fa429587a2987483222c9a,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.484+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.282359+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.484+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 1 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        d8dcaf57232545528cd058b76a8e23e5,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.482+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.515187+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.482+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 2 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        3b4c0e9cc2c14df19a0dfcc39a8e0d82,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.483+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.500391+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.483+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 3 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        388f39c594664e2ba93523cad3ee8402,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.483+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.477659+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.483+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 4 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        538352a9f6344e75997222ad6ac4a825,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.483+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:45.897077+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.484+00:00,
+                ),
+            },
+        },
+        CategoryDelta {
+            name: "ingredient name 5 for recipe",
+            descriptor: "TB_RecipeIngredient",
+            sync_token: ClientSyncToken {
+                id: SyncTokenRef {
+                    token_id: Some(
+                        75384fef81fa429587a2987483222c9a,
+                    ),
+                    transient_id: None,
+                },
+                sync_status: "hasChanges",
+                created_at: 2023-06-04T02:51:30.484+00:00,
+                soft_deleted_at: None,
+                hard_deleted_at: None,
+                last_synced_at: Some(
+                    2023-06-04T02:51:46.282359+00:00,
+                ),
+                last_updated_at: Some(
+                    2023-06-04T02:51:30.484+00:00,
+                ),
+            },
+        },
+    ],
 }

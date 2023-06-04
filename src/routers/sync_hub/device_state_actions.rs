@@ -39,9 +39,18 @@ pub async fn get_device_state(
             .map_err(InSigError::map_db_err("Failed to fetch device state"))?;
     }
 
-    // If we found a matching record, update it and return it
+    // If we found a matching record and return it
     if let Some(fetched_state) = fetched_state {
-        return Ok(fetched_state);
+        // Before returning it, check if the client has specified a last_synced_at time. If so, save that (the client could have lost
+        // its data for all we know)
+        if let Some(last_synced_at) = state.last_synced_at {
+            let mut updated_record: schema::device_sync_state::ActiveModel = fetched_state.into();
+            updated_record.last_synced_at = ActiveValue::Set(Some(last_synced_at));
+            let updated_record = updated_record.update(db).await.map_err(InSigError::map_db_err("Could not update device sync state's last_synced_at column to match what the client is claiming it to be"))?;
+            return Ok(updated_record);
+        } else {
+            return Ok(fetched_state);
+        }
     }
 
     // Otherwise, create a new device state record

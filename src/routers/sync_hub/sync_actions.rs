@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use actix_web::web::{self};
 use sea_orm::DatabaseConnection;
-use uuid::Uuid;
+
 
 use crate::{
     routers::sync_hub::{category_actions, device_state_actions, recipe_actions},
@@ -10,32 +10,19 @@ use crate::{
     utils::insigerror::InSigError,
 };
 
-use super::{client_types, response_types};
-
-pub struct CommonParams<'a> {
-    pub user_id: String,
-    pub device_id: i32,
-    pub db: &'a DatabaseConnection,
-    pub record_ref_map: HashMap<String, Uuid>,
-}
+use super::{client_types, response_types, sync_types::SyncRecordParams};
 
 pub async fn sync_records(
     user_id: String,
     sync_packet: web::Json<client_types::SyncPacket>,
     db: &DatabaseConnection,
 ) -> Result<response_types::SyncPacketReply, Box<InSigError>> {
-    println!("The record: {:#?}", sync_packet);
-
-    // TODO: figure this stuff out too
-    // let device_state =
-    //     get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?;
-
     let device_state =
         device_state_actions::get_device_state(db, &user_id, &sync_packet.device_sync_state)
             .await?;
 
     // Array of all the updated sync tokens to insert
-    let mut params = CommonParams {
+    let mut params = SyncRecordParams {
         user_id,
         device_id: device_state.id,
         db,
@@ -84,7 +71,7 @@ pub async fn sync_records(
 }
 
 fn insert_into_map(
-    params: &mut CommonParams,
+    params: &mut SyncRecordParams,
     client_token: &client_types::ClientSyncToken,
     token: &schema::sync_token::Model,
 ) {

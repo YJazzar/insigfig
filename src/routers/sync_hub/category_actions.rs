@@ -1,4 +1,7 @@
-use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, QueryFilter};
+use sea_orm::{
+    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, ModelTrait,
+    QueryFilter,
+};
 use uuid::Uuid;
 
 use crate::{
@@ -6,10 +9,14 @@ use crate::{
     utils::insigerror::InSigError,
 };
 
-use super::{client_types, sync_actions::CommonParams, sync_token_actions};
+use super::{
+    client_types, sync_token_actions,
+    sync_types::SyncRecordParams,
+    sync_types::{UpdatedRecordRequestParams},
+};
 
 pub async fn process_category_delta(
-    params: &CommonParams<'_>,
+    params: &SyncRecordParams<'_>,
     category_delta: &client_types::CategoryDelta,
 ) -> Result<schema::sync_token::Model, InSigError> {
     // Based on whether there was a new token created, we'll either insert a new record, up find and update the existing one
@@ -61,7 +68,7 @@ pub async fn process_category_delta(
 ///
 /// Returns an option for the category record found as the success variant
 pub async fn get_category_ref(
-    params: &CommonParams<'_>,
+    params: &SyncRecordParams<'_>,
     sync_token_ref: &client_types::SyncTokenRef,
 ) -> Result<Option<i32>, InSigError> {
     let mut resolved_token_id: Option<Uuid> = None;
@@ -107,4 +114,29 @@ pub async fn get_category_ref(
     }
 
     Ok(None)
+}
+
+pub async fn category_model_to_client(
+    category: &schema::category_record::Model,
+    db: &DatabaseConnection,
+) -> Result<Option<client_types::CategoryDelta>, InSigError> {
+    let token = category
+    .find_related(schema::sync_token::Entity)
+    .one(db).await.map_err(InSigError::map_db_err("Failed to get the sync token associated with a category record while converting a category record to it's client equivalent type"))?;
+
+    if let Some(token) = token {
+        return Ok(Some(client_types::CategoryDelta {
+            name: category.name.to_owned(),
+            descriptor: category.descriptor.to_owned(),
+            sync_token: client_types::ClientSyncToken::from_model(&token, None),
+        }));
+    }
+
+    Ok(None)
+}
+
+pub async fn get_updated_categories(
+    _params: &mut UpdatedRecordRequestParams<'_>,
+) -> Result<(), Box<InSigError>> {
+    Ok(())
 }

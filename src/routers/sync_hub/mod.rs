@@ -5,9 +5,11 @@ mod recipe_actions;
 mod response_types;
 mod sync_actions;
 mod sync_token_actions;
+mod sync_types;
 
 use crate::{
     authentication::authenticator,
+    routers::sync_hub::sync_types::{SyncPacketCache, UpdatedRecordRequestParams},
     utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 use actix_web::{
@@ -52,20 +54,27 @@ async fn request_device_updates(
         Err(err) => Err(err)?,
     };
 
-    let server_device_state =
+    // Get the device state, which will dictate what records we'll need to fetch for this request
+    let old_device_state =
         device_state_actions::get_device_state(&db, &user_id, &device_state).await?;
 
-    let deltas = recipe_actions::get_updated_recipes(&db, &server_device_state, &user_id).await;
-    dbg!(&deltas);
-
-    let ds: client_types::ClientDeviceSyncState = device_state.0;
-
-    let sync_packet = client_types::SyncPacket {
-        device_sync_state: ds, // TODO: send an actual updated device state
-        category_deltas: Vec::new(),
-        recipe_deltas: deltas?,
+    // Create the sync packet cache, and start fetching all relevant records
+    let mut params = UpdatedRecordRequestParams {
+        db: &db,
+        user_id,
+        device_state: old_device_state,
+        response_cache: SyncPacketCache::new(),
     };
+    recipe_actions::get_updated_recipes(&mut params).await?;
+    category_actions::get_updated_categories(&mut params).await?;
 
-    dbg!(sync_packet.clone());
+    // Update the device state's last synced at time
+    let updated_device_state =
+        device_state_actions::update_device_state(&db, params.device_state, None).await?;
+
+    // Convert the sync packet cache to the actual sync packet structure and return it
+    let sync_packet = params
+        .response_cache
+        .convert_to_packet(updated_device_state);
     Ok(InSigSuccess::new(sync_packet))
 }

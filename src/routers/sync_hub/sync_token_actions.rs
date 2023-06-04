@@ -6,14 +6,15 @@ use crate::{
     utils::insigerror::InSigError,
 };
 
-use super::{client_types, sync_actions::CommonParams};
+use super::client_types;
+use super::sync_types::SyncRecordParams;
 
 /// Given a client sync token, this function will either:
 /// 1. Fetch the equivalent server sync token (if it already exists)
 /// 2. Creates a new token
 /// Returns: (<true when a new sync token was created>, <the sync token record>)
 pub async fn update_server_sync_token(
-    params: &CommonParams<'_>,
+    params: &SyncRecordParams<'_>,
     client_token: &client_types::ClientSyncToken,
 ) -> Result<(bool, schema::sync_token::Model), InSigError> {
     if let Some(token_id) = client_token.id.token_id {
@@ -87,7 +88,7 @@ fn create_sync_token_from_client(
 }
 
 async fn insert_or_update_sync_token(
-    params: &CommonParams<'_>,
+    params: &SyncRecordParams<'_>,
     mut token: schema::sync_token::ActiveModel,
     is_update: bool,
 ) -> Result<schema::sync_token::Model, InSigError> {
