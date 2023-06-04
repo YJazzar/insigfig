@@ -1,6 +1,6 @@
 mod category_actions;
 mod client_types;
-mod device_update;
+mod device_state_actions;
 mod recipe_actions;
 mod response_types;
 mod sync_actions;
@@ -49,12 +49,14 @@ async fn request_device_updates(
 ) -> Result<InSigSuccess<client_types::SyncPacket>, Box<InSigError>> {
     let user_id = match authenticator::get_user(&req).await {
         Ok(user) => user.get_id(),
-        Err(err) => Err(err)?, // String::from("no_user"),
+        Err(err) => Err(err)?,
     };
 
-    let server_device_state = device_update::get_device_state(&db, &user_id, &device_state).await?;
+    let server_device_state =
+        device_state_actions::get_device_state(&db, &user_id, &device_state).await?;
 
-    let deltas = device_update::get_updated_recipes(&db, &server_device_state, &user_id).await;
+    let deltas =
+        device_state_actions::get_updated_recipes(&db, &server_device_state, &user_id).await;
     dbg!(&deltas);
 
     let ds: client_types::ClientDeviceSyncState = device_state.0;

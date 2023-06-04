@@ -1,10 +1,4 @@
-
-
-
-use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait,
-    QueryFilter,
-};
+use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, QueryFilter};
 use uuid::Uuid;
 
 use crate::{

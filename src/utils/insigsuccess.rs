@@ -19,10 +19,7 @@ impl<Generic: Serialize> InSigSuccess<Generic> {
         let now: DateTime<Utc> = now.into();
         let now = now.to_rfc3339();
 
-        InSigSuccess {
-            time: now,
-            payload,
-        }
+        InSigSuccess { time: now, payload }
     }
 }
 

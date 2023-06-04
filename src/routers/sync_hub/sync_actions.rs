@@ -1,14 +1,11 @@
 use std::collections::HashMap;
 
 use actix_web::web::{self};
-use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait,
-    QueryFilter,
-};
+use sea_orm::DatabaseConnection;
 use uuid::Uuid;
 
 use crate::{
-    routers::sync_hub::{category_actions, recipe_actions},
+    routers::sync_hub::{category_actions, device_state_actions, recipe_actions},
     schema::{self},
     utils::insigerror::InSigError,
 };
@@ -33,13 +30,9 @@ pub async fn sync_records(
     // let device_state =
     //     get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?;
 
-    let mut device_state = get_device_state(&user_id, db, &sync_packet.device_sync_state).await?;
-    if device_state.is_none() {
-        device_state = Some(
-            get_or_create_device_sync_state(&user_id, db, &sync_packet.device_sync_state).await?,
-        );
-    }
-    let device_state = device_state.unwrap();
+    let device_state =
+        device_state_actions::get_device_state(db, &user_id, &sync_packet.device_sync_state)
+            .await?;
 
     // Array of all the updated sync tokens to insert
     let mut params = CommonParams {
@@ -99,66 +92,5 @@ fn insert_into_map(
         params
             .record_ref_map
             .insert(transient_id.to_owned(), token.token_id);
-    }
-}
-
-async fn get_or_create_device_sync_state(
-    user_id: &String,
-    db: &DatabaseConnection,
-    device_sync_state: &client_types::ClientDeviceSyncState,
-) -> Result<schema::device_sync_state::Model, InSigError> {
-    let fetched_device_state = get_device_state(user_id, db, device_sync_state).await?;
-
-    if let Some(fetched_device_state) = fetched_device_state {
-        return Ok(fetched_device_state);
-    }
-
-    // If we reached this point, then we can assume that we could not find the correct device sync state record and we should instead create our own
-    let new_device = create_device_sync_state_from_client(user_id, device_sync_state);
-    new_device.insert(db).await.map_err(|err| {
-        InSigError::build("Failed to insert device sync state into DeviceSyncState table")
-            .error_obj(err.into())
-    })
-}
-
-/// Returns the device state record
-async fn get_device_state(
-    user_id: &String,
-    db: &DatabaseConnection,
-    device_state: &client_types::ClientDeviceSyncState,
-) -> Result<Option<schema::device_sync_state::Model>, InSigError> {
-    // If there is a server ID defined, then use it in the query
-    if let Some(server_device_id) = device_state.server_device_id {
-        if let Some(device_sync_state) = schema::device_sync_state::Entity::find()
-            .filter(schema::device_sync_state::Column::ServerDeviceId.eq(server_device_id))
-            .filter(schema::device_sync_state::Column::UserId.eq(user_id.to_owned()))
-            .one(db)
-            .await
-            .map_err(|err| {
-                InSigError::build(
-                    "Failed to fetch a device sync state record based on the client and server IDs",
-                )
-                .error_obj(err.into())
-            })?
-        {
-            return Ok(Some(device_sync_state));
-        }
-    }
-
-    // Otherwise, return None so that the callee can create a new device records
-    Ok(None)
-}
-
-fn create_device_sync_state_from_client(
-    user_id: &String,
-    device_sync_state: &client_types::ClientDeviceSyncState,
-) -> schema::device_sync_state::ActiveModel {
-    schema::device_sync_state::ActiveModel {
-        id: ActiveValue::NotSet,
-        user_id: ActiveValue::Set(user_id.to_string()),
-        server_device_id: ActiveValue::Set(Uuid::new_v4()),
-        client_device_id: ActiveValue::Set(device_sync_state.client_device_id),
-        last_synced_at: ActiveValue::Set(None),
-        created_at: ActiveValue::Set(chrono::Utc::now().into()),
     }
 }

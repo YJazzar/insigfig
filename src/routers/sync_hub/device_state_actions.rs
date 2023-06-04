@@ -1,8 +1,7 @@
-
-
+use chrono::{DateTime, FixedOffset};
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection,
-    EntityTrait, LoaderTrait, QueryFilter,
+    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, LoaderTrait,
+    QueryFilter,
 };
 use uuid::Uuid;
 
@@ -12,7 +11,6 @@ use crate::{
 };
 
 use super::client_types;
-
 
 pub async fn get_device_state(
     db: &DatabaseConnection,
@@ -44,14 +42,6 @@ pub async fn get_device_state(
 
     // If we found a matching record, update it and return it
     if let Some(fetched_state) = fetched_state {
-        // TODO: figure out updating the time stamp
-        // let mut updated_state: schema::device_sync_state::ActiveModel = fetched_state.into();
-        // updated_state.last_synced_at = ActiveValue::Set(Some(chrono::Utc::now().into()));
-        // let updated_state = updated_state
-        //     .update(db)
-        //     .await
-        //     .map_err(InSigError::map_db_err("Failed to update device state"))?;
-        // return Ok(updated_state)
         return Ok(fetched_state);
     }
 
@@ -62,8 +52,9 @@ pub async fn get_device_state(
         server_device_id: ActiveValue::Set(Uuid::new_v4()),
         client_device_id: ActiveValue::Set(state.client_device_id),
         last_synced_at: ActiveValue::NotSet, // TODO: figure out updating the time stamp
-        created_at: ActiveValue::NotSet,
+        created_at: ActiveValue::Set(chrono::Utc::now().into()),
     };
+
     let inserted_state = new_state
         .insert(db)
         .await
@@ -72,10 +63,54 @@ pub async fn get_device_state(
     Ok(inserted_state)
 }
 
+pub async fn update_device_state(
+    db: &DatabaseConnection,
+    prev_state: schema::device_sync_state::Model,
+    using_last_synced_at: Option<DateTime<FixedOffset>>,
+) -> Result<schema::device_sync_state::Model, InSigError> {
+    let mut updated_state: schema::device_sync_state::ActiveModel = prev_state.into();
+
+    if using_last_synced_at.is_some() {
+        updated_state.last_synced_at = ActiveValue::Set(using_last_synced_at);
+    } else {
+        updated_state.last_synced_at = ActiveValue::Set(Some(chrono::Utc::now().into()));
+    }
+
+    let updated_state = updated_state
+        .update(db)
+        .await
+        .map_err(InSigError::map_db_err("Failed to update device state"))?;
+    Ok(updated_state)
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 pub async fn get_updated_recipes(
     db: &DatabaseConnection,
     _state: &schema::device_sync_state::Model,
-    _user_id: &String,
+    _user_id: &str,
 ) -> Result<Vec<client_types::RecipeDelta>, Box<InSigError>> {
     // let query = schema::recipe_record::Entity::find()
     //     .find_also_related(schema::sync_token::Entity)
