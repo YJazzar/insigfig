@@ -18,11 +18,16 @@ struct CR_SyncToken: CodableRecordProtocol {
     var softDeletedAt: Date?
     var hardDeletedAt: Date?
     var createdAt: Date?
-    
+
     /// Fetches and merges an existing sync token matching the current struct, or creates a new one
     func mergeToRecord(vc: NSManagedObjectContext, destRecord: SyncToken?) -> SyncToken {
-        let token = destRecord ?? CoreDataUtils.fetchSyncToken(vc, usingRef: self.id)
-        precondition(token.transientId == self.id.transientId)
+        let token = destRecord ?? CoreDataUtils.fetchSyncTokenOrCreateNew(vc, usingRef: self.id)
+
+        // Make sure that if there's a transient ID attached to the codable object, that it matches the record we're merging into
+        // We check against nil to make sure new SyncToken records are exempt from this check
+        if let transientIdFromCodable = self.id.transientId {
+            precondition(token.transientId == transientIdFromCodable)
+        }
 
         token.tokenId = self.id.tokenId
         token.createdAt = self.createdAt

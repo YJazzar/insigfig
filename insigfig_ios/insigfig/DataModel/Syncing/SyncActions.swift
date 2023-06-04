@@ -25,10 +25,10 @@ class SyncActions {
     }
 }
 
-// MARK: Quick Sync (delta upload
+// MARK: Quick Sync (delta upload)
 extension SyncActions {
     /// Represents what the server expects to receive when we want to sync records
-    public struct SyncDeltasPacket: Encodable {
+    public struct SyncDeltasPacket: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
         var recipeDeltas: [CR_RecipeRecord] = []
         var categoryDeltas: [CR_CategoryRecord] = []
@@ -140,8 +140,58 @@ extension SyncActions {
 }
 
 extension SyncActions {
-    static func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
+    static func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncDeltasPacket>? {
+        guard let deviceState = CR_DeviceSyncState.toCodable(fromRecord: DeviceSyncState.getOrCreateDeviceState(vc: vc)) else { return nil }
+        guard let serverResponse = await SyncActions.sendDownloadRequest(withState: deviceState) else { return nil }
+
+//        switch serverResponse {
+//        case .failure(let inSigError):
+//        case .success(s)
+//        }
+
+        if case .failure(let inSigError) = serverResponse {
+            print(inSigError)
+            print()
+            print((inSigError.call_stack ?? []).joined(separator: "\n"))
+        }
+
+        if case .success(let inSigSuccess) = serverResponse {
+            await SyncActions.mergeNewDeltas(using: inSigSuccess.payload, vc)
+        }
+        print()
+
+        return serverResponse
+    }
+
+    private static func sendDownloadRequest(withState state: CR_DeviceSyncState) async -> InSigResult<SyncDeltasPacket>? {
+        do {
+            let jsonData = try Server.encoder.encode(state)
+            let result: InSigResult<SyncDeltasPacket> = await Server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
+            return result
+        } catch {
+            _ = InSigError(
+                title: "Could not send a download sync request.",
+                msg: "Maybe we failed to encode the sync packet into JSON?",
+                inner_err: String(describing: error)
+            )
+        }
+
         return nil
+    }
+
+    private static func mergeNewDeltas(using response: SyncDeltasPacket, _ vc: NSManagedObjectContext) async {
+        await vc.perform {
+            // Merge each category as necessary:
+            response.categoryDeltas.forEach { categoryToSave in
+                _ = categoryToSave.mergeToRecord(vc: vc, destRecord: nil)
+            }
+
+            response.recipeDeltas.forEach { recipeToSave in
+                _ = recipeToSave.mergeToRecord(vc: vc, destRecord: nil)
+            }
+
+            SyncActions.saveChanges(vc: vc)
+        }
     }
 }
 

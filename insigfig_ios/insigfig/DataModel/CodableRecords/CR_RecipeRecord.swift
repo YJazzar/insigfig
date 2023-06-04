@@ -22,19 +22,20 @@ struct CR_RecipeRecord: CodableRecordProtocol {
     /// Create/merge into Recipe Records. It's expected that all the category records have been processed at this point
     /// (otherwise ref lookups will fail silently)
     func mergeToRecord(vc: NSManagedObjectContext, destRecord: RecipeRecord?) -> RecipeRecord {
-        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: destRecord?.syncToken)
+        let recipeRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: RecipeRecord.fetchRequest(), vc)
+        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: recipeRecord?.syncToken) // Update the sync token record
 
         // If we found an existing recipe linked to the token, then merge with the record
-        if let recipeRecord = destRecord ?? token.parentRecipe {
+        if let recipeRecord {
             self.doMerge(vc: vc, destRecord: recipeRecord)
             return recipeRecord
         }
 
         // Otherwise, we need to create a new recipe record
-        let recipeRecord = RecipeRecord(context: vc)
-        recipeRecord.setSyncToken(newToken: token)
-        self.doMerge(vc: vc, destRecord: recipeRecord)
-        return recipeRecord
+        let newRecipeRecord = RecipeRecord(context: vc)
+        newRecipeRecord.setSyncToken(newToken: token)
+        self.doMerge(vc: vc, destRecord: newRecipeRecord)
+        return newRecipeRecord
     }
 
     static func toCodable(fromRecord: RecipeRecord?) -> CR_RecipeRecord? {
@@ -72,7 +73,8 @@ struct CR_RecipeRecord: CodableRecordProtocol {
 
         if let categoryRef = self.category {
             // Look up the category based on the ref
-            destRecord.category = CoreDataUtils.fetchSyncToken(vc, usingRef: categoryRef).parentCategory
+            let categoryRecord = CoreDataUtils.fetchRecord(usingRef: categoryRef, usingRequest: CategoryRecord.fetchRequest(), vc)
+            destRecord.category = categoryRecord
         }
     }
 }
@@ -90,7 +92,9 @@ struct CR_Ingredient: CodableRecordProtocol {
         ingredient.amount = self.amount
         if let categoryRef = self.category {
             // Look up the category based on the ref
-            ingredient.category = CoreDataUtils.fetchSyncToken(vc, usingRef: categoryRef).parentCategory
+//            ingredient.category = CoreDataUtils.fetchSyncToken(vc, usingRef: categoryRef).parentCategory
+            let categoryRecord = CoreDataUtils.fetchRecord(usingRef: categoryRef, usingRequest: CategoryRecord.fetchRequest(), vc)
+            ingredient.category = categoryRecord
         }
         return ingredient
     }

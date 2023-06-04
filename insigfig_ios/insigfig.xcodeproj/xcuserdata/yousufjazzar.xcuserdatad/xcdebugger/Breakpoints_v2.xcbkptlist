@@ -7,336 +7,49 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "97DF04C5-87C1-4996-A107-13C80952AEE3"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Views/TnyByte/TnyByteView/TnyByteViewData.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "35"
-            endingLineNumber = "35"
-            landmarkName = "resortRecipes(recipes:)"
-            landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "97DF04C5-87C1-4996-A107-13C80952AEE3 - 565593c110c1dbd"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "insigfig.TnyByteViewData.resortRecipes(recipes: SwiftUI.FetchedResults&lt;insigfig.RecipeRecord&gt;) -&gt; ()"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyByte/TnyByteView/TnyByteViewData.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "35"
-                  endingLineNumber = "35"
-                  offsetFromSymbolStart = "196">
-               </Location>
-               <Location
-                  uuid = "97DF04C5-87C1-4996-A107-13C80952AEE3 - bfe7ba523b2e2ecf"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 () -&gt; () in insigfig.TnyByteViewData.resortRecipes(recipes: SwiftUI.FetchedResults&lt;insigfig.RecipeRecord&gt;) -&gt; ()"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyByte/TnyByteView/TnyByteViewData.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "36"
-                  endingLineNumber = "36"
-                  offsetFromSymbolStart = "36">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "576D3F52-5F84-4A28-A646-B97B3F6E84DF"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Views/TnyByte/TnyByteView/TnyByteViewData.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "42"
-            endingLineNumber = "42"
-            landmarkName = "resortRecipes(recipes:)"
-            landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "576D3F52-5F84-4A28-A646-B97B3F6E84DF - 723de2d18a01c14a"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 @Swift.MainActor @Sendable () -&gt; () in closure #2 @Sendable () async -&gt; () in insigfig.TnyByteViewData.resortRecipes(recipes: SwiftUI.FetchedResults&lt;insigfig.RecipeRecord&gt;) -&gt; ()"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyByte/TnyByteView/TnyByteViewData.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "42"
-                  endingLineNumber = "42"
-                  offsetFromSymbolStart = "108">
-               </Location>
-               <Location
-                  uuid = "576D3F52-5F84-4A28-A646-B97B3F6E84DF - 6b5e30eabffc448a"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #1 () -&gt; () in closure #1 @Swift.MainActor @Sendable () -&gt; () in closure #2 @Sendable () async -&gt; () in insigfig.TnyByteViewData.resortRecipes(recipes: SwiftUI.FetchedResults&lt;insigfig.RecipeRecord&gt;) -&gt; ()"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyByte/TnyByteView/TnyByteViewData.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "43"
-                  endingLineNumber = "43"
-                  offsetFromSymbolStart = "60">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "3C33A684-6195-46CF-A5E6-4DFA63C634D9"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/DataModel/TnyByte/TnyByteMocks.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "25"
-            endingLineNumber = "25"
-            landmarkName = "generateRandomRecipe(context:title:category:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "3BE2919E-50D9-4503-849E-A9B659CC094E"
+            uuid = "0094C403-DAD6-4F08-A9BB-1405C696819C"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "insigfig/DataModel/CodableRecords/CR_RecipeRecord.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "48"
-            endingLineNumber = "48"
-            landmarkName = "toCodable(fromRecord:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "066BB823-50C4-4B6E-8123-00B84F9429D9"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/DataModel/Syncing/SyncableRecord.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "118"
-            endingLineNumber = "118"
-            landmarkName = "awakeFromInsert()"
-            landmarkType = "7">
+            startingLineNumber = "88"
+            endingLineNumber = "88"
+            landmarkName = "CR_Ingredient"
+            landmarkType = "14">
             <Locations>
                <Location
-                  uuid = "066BB823-50C4-4B6E-8123-00B84F9429D9 - 7784b48950c7d9bb"
+                  uuid = "0094C403-DAD6-4F08-A9BB-1405C696819C - 1123d3a39d969ce6"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "insigfig.SyncableRecord.awakeFromInsert() -&gt; ()"
+                  symbolName = "insigfig.CR_RecipeRecord.doMerge(vc: __C.NSManagedObjectContext, destRecord: insigfig.RecipeRecord) -&gt; ()"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/SyncableRecord.swift"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/CodableRecords/CR_RecipeRecord.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "118"
-                  endingLineNumber = "118"
-                  offsetFromSymbolStart = "492">
+                  startingLineNumber = "84"
+                  endingLineNumber = "84"
+                  offsetFromSymbolStart = "1740">
                </Location>
                <Location
-                  uuid = "066BB823-50C4-4B6E-8123-00B84F9429D9 - 7784b48950c7d9d8"
+                  uuid = "0094C403-DAD6-4F08-A9BB-1405C696819C - 1123d3a39d969ce6"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "insigfig.SyncableRecord.awakeFromInsert() -&gt; ()"
+                  symbolName = "insigfig.CR_RecipeRecord.doMerge(vc: __C.NSManagedObjectContext, destRecord: insigfig.RecipeRecord) -&gt; ()"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/SyncableRecord.swift"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/CodableRecords/CR_RecipeRecord.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "119"
-                  endingLineNumber = "119"
-                  offsetFromSymbolStart = "448">
+                  startingLineNumber = "84"
+                  endingLineNumber = "84"
+                  offsetFromSymbolStart = "1840">
                </Location>
             </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "4CB622BF-85AC-46E1-A256-796B0E06687D"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/DataModel/Syncing/DeviceSyncState.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "22"
-            endingLineNumber = "22"
-            landmarkName = "getOrCreateDeviceState(vc:)"
-            landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "4CB622BF-85AC-46E1-A256-796B0E06687D - 3c03470f034a6e4a"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "static insigfig.DeviceSyncState.getOrCreateDeviceState(vc: __C.NSManagedObjectContext) -&gt; insigfig.DeviceSyncState"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/DeviceSyncState.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "22"
-                  endingLineNumber = "22"
-                  offsetFromSymbolStart = "612">
-               </Location>
-               <Location
-                  uuid = "4CB622BF-85AC-46E1-A256-796B0E06687D - 3c03470f034a6e4a"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "static insigfig.DeviceSyncState.getOrCreateDeviceState(vc: __C.NSManagedObjectContext) -&gt; insigfig.DeviceSyncState"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/DeviceSyncState.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "22"
-                  endingLineNumber = "22"
-                  offsetFromSymbolStart = "360">
-               </Location>
-               <Location
-                  uuid = "4CB622BF-85AC-46E1-A256-796B0E06687D - 3c03470f034a6e4a"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "static insigfig.DeviceSyncState.getOrCreateDeviceState(vc: __C.NSManagedObjectContext) -&gt; insigfig.DeviceSyncState"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/DeviceSyncState.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "22"
-                  endingLineNumber = "22"
-                  offsetFromSymbolStart = "632">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "A86935A0-7ABA-4D91-924F-E9CA8867B844"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/DataModel/Syncing/SyncableRecord.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "100"
-            endingLineNumber = "100"
-            landmarkName = "setSyncToken(newToken:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "84D45DA1-AD6A-47CA-AE14-233E42E261BD"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/DataModel/Syncing/SyncToken.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "129"
-            endingLineNumber = "129"
-            landmarkName = "didChangeValue(forKey:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "CC0039AB-3E0D-4C67-81BD-53AF43FB9A8C"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/DataModel/Syncing/SyncableRecord.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "124"
-            endingLineNumber = "124"
-            landmarkName = "didChangeValue(forKey:)"
-            landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "CC0039AB-3E0D-4C67-81BD-53AF43FB9A8C - 7085881851c0cc10"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "insigfig.SyncableRecord.didChangeValue(forKey: Swift.String) -&gt; ()"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/SyncableRecord.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "124"
-                  endingLineNumber = "124"
-                  offsetFromSymbolStart = "604">
-               </Location>
-               <Location
-                  uuid = "CC0039AB-3E0D-4C67-81BD-53AF43FB9A8C - 7085881851c0cf6b"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "insigfig.SyncableRecord.didChangeValue(forKey: Swift.String) -&gt; ()"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/Syncing/SyncableRecord.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "129"
-                  endingLineNumber = "129"
-                  offsetFromSymbolStart = "424">
-               </Location>
-            </Locations>
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "DF110BB5-6E5B-441E-AA56-8C2CC342305A"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/DataModel/Syncing/SyncToken.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "95"
-            endingLineNumber = "95"
-            landmarkName = "createNewToken(vc:)"
-            landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

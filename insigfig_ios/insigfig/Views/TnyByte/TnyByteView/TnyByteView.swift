@@ -44,6 +44,7 @@ struct TnyByteView: View {
                     self.viewData.resortRecipes(recipes: self.recipes)
                 }
                 .refreshable {
+                    print("refreshing with recipes: \(self.recipes)")
                     self.viewData.resortRecipes(recipes: self.recipes)
                 }
                 .gesture(MagnificationGesture().onEnded { amount in

@@ -50,16 +50,24 @@ struct TnySyncView: View {
                 VStack {
                     Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
                     Button("test get updates") {
+                        let backgroundContext = PersistenceController.getNewBackgroundContext()
                         Task {
-                            let jsonEncoder = Server.encoder
-                            let jsonData = try? jsonEncoder.encode(CR_DeviceSyncState.toCodable(fromRecord: deviceStateRecords.first)!)
-                            print("struct: \(String(data: jsonData!, encoding: .utf8))")
-                            let result: InSigResult<Data> = await Server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
-                            print("----------------------DATAAAAAAAAA")
-                            print(String(describing: result))
-                            print("----------------------DATAAAAAAAAA")
+                            let response = await SyncActions.downloadNewServerChanges(vc: backgroundContext)
+                            var result = String(describing: response)
+//                            if case let .success(response) = response {
+//                                result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
+//                                result.append("\n createdAt: \(prettyDate(describing: response.payload.syncTokens[0].createdAt))")
+//                                result.append("\n lastSyncedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
+//                                result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
+//                            }
+
+                            await MainActor.run {
+                                self.refreshId = UUID()
+                                self.syncResponse = result
+                            }
                         }
                     }
+
                     // Create the list of recipes
                     self.recordListGenerator(
                         recordList: self.recipeRecords,
@@ -205,27 +213,32 @@ struct TnySyncView: View {
 
     @ViewBuilder
     func recipeRecordRow(_ recipe: RecipeRecord) -> some View {
-        let title = "recipe: \(recipe.title ?? "-") :: \(recipe.syncToken?.softDeletedAt == nil ? "here" : "goneeee")"
-        Text(title)
+//        let title = "recipe: \(recipe.title ?? "-") :: \(recipe.syncToken?.softDeletedAt == nil ? "here" : "goneeee")"
+        Text(recipe.title ?? "Nil Recipe title")
     }
 
     @ViewBuilder
     func categoryRecordRow(_ category: CategoryRecord) -> some View {
-        let title = "cate: \(category.name ?? "-") :: \(category.syncToken?.softDeletedAt == nil ? "here" : "goneeee")"
-        Text(title)
+//        let title = "cate: \(category.name ?? "-") :: \(category.syncToken?.softDeletedAt == nil ? "here" : "goneeee")"
+//        Text(title)
+        Text(category.name ?? "Nil category title")
     }
 
     // Given a list of records and a row formatter, this function will create a UI list of the syncable records
     @ViewBuilder
     private func recordListGenerator<T: SyncableRecord>(recordList: FetchedResults<T>, rowFormatter: @escaping (T) -> some View) -> some View {
-        ForEach(recordList, id: \.objectID) { record in
-            if let token = record.syncToken, token.isTokenOutOfDate() {
-                VStack {
-                    rowFormatter(record)
-                    Text("\(String(describing: token.tokenId)) - \(String(describing: token.transientId))")
-                }.strikethrough(record.isSoftDeleted())
-            }
-        }.id(self.refreshId)
+        Text(recordList.first?.entity.name ?? "-")
+        GroupBox {
+            ForEach(recordList, id: \.objectID) { record in
+                if let token = record.syncToken, token.isTokenOutOfDate() {
+                    VStack(alignment: .leading) {
+                        rowFormatter(record)
+//                        Text("\(String(describing: token.tokenId)) - \(String(describing: token.transientId))")
+                    }.strikethrough(record.isSoftDeleted())
+                    Divider()
+                }
+            }.id(self.refreshId)
+        }
     }
 }
 

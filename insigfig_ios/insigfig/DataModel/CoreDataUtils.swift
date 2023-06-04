@@ -39,7 +39,7 @@ class CoreDataUtils {
     }
 
     /// Fetches an existing sync token matching the current struct, or creates a new one
-    public static func fetchSyncToken(_ vc: NSManagedObjectContext, usingRef ref: SyncTokenRef) -> SyncToken {
+    public static func fetchSyncTokenOrCreateNew(_ vc: NSManagedObjectContext, usingRef ref: SyncTokenRef) -> SyncToken {
         // First check if we have a SyncToken with the same tokenId
         if let tokenId = ref.tokenId {
             let request: NSFetchRequest = SyncToken.fetchRequest()
@@ -60,5 +60,27 @@ class CoreDataUtils {
 
         // If that fails too, then just create a new token (we must be receiving a token that we don't know anything about just yet)
         return SyncToken.createNewToken(vc: vc)
+    }
+
+    /// Fetches a record with a sync token matching the passed in ref
+    public static func fetchRecord<T: SyncableRecord>(usingRef ref: SyncTokenRef, usingRequest request: NSFetchRequest<T>, _ vc: NSManagedObjectContext) -> T? {
+        // First check if we have a SyncToken with the same tokenId
+        if let tokenId = ref.tokenId {
+            request.predicate = NSPredicate(format: "syncToken.tokenId == %@", tokenId as NSUUID)
+            if let foundRecord = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
+                return foundRecord
+            }
+        }
+
+        // Otherwise, check if there's a match with a transient ID
+        if let transientId = ref.transientId {
+            request.predicate = NSPredicate(format: "syncToken.transientId == %@", transientId)
+            if let foundRecord = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
+                return foundRecord
+            }
+        }
+
+        // If that fails too, then just create a new token (we must be receiving a token that we don't know anything about just yet)
+        return nil // SyncToken.createNewToken(vc: vc)
     }
 }

@@ -18,19 +18,20 @@ struct CR_CategoryRecord: CodableRecordProtocol {
     // TODO: add thumbnail stuffs
 
     func mergeToRecord(vc: NSManagedObjectContext, destRecord: CategoryRecord?) -> CategoryRecord {
-        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: destRecord?.syncToken) // Update the sync token record
+        let categoryRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: CategoryRecord.fetchRequest(), vc)
+        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: categoryRecord?.syncToken) // Update the sync token record
 
         // If we found an existing category linked to the token, then merge with the record
-        if let categoryRecord = destRecord ?? token.parentCategory {
+        if let categoryRecord {
             self.doMerge(destRecord: categoryRecord)
             return categoryRecord
         }
 
         // Otherwise, we need to create a new recipe record
-        let categoryRecord = CategoryRecord(context: vc)
-        categoryRecord.setSyncToken(newToken: token)
-        self.doMerge(destRecord: categoryRecord)
-        return categoryRecord
+        let newCategoryRecord = CategoryRecord(context: vc)
+        newCategoryRecord.setSyncToken(newToken: token)
+        self.doMerge(destRecord: newCategoryRecord)
+        return newCategoryRecord
     }
 
     public static func toCodable(fromRecord: CategoryRecord?) -> CR_CategoryRecord? {
