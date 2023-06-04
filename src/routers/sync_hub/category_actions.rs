@@ -1,6 +1,6 @@
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, DatabaseConnection, EntityTrait, ModelTrait,
-    QueryFilter,
+    ActiveModelTrait, ActiveValue, ColumnTrait, Condition, EntityTrait, ModelTrait, QueryFilter,
+    QueryTrait,
 };
 use uuid::Uuid;
 
@@ -10,9 +10,8 @@ use crate::{
 };
 
 use super::{
-    client_types, sync_token_actions,
-    sync_types::SyncRecordParams,
-    sync_types::{UpdatedRecordRequestParams},
+    client_types, sync_token_actions, sync_types::SyncRecordParams,
+    sync_types::UpdatedRecordRequestParams,
 };
 
 pub async fn process_category_delta(
@@ -116,27 +115,38 @@ pub async fn get_category_ref(
     Ok(None)
 }
 
-pub async fn category_model_to_client(
-    category: &schema::category_record::Model,
-    db: &DatabaseConnection,
-) -> Result<Option<client_types::CategoryDelta>, InSigError> {
-    let token = category
-    .find_related(schema::sync_token::Entity)
-    .one(db).await.map_err(InSigError::map_db_err("Failed to get the sync token associated with a category record while converting a category record to it's client equivalent type"))?;
+pub async fn get_updated_categories(
+    params: &mut UpdatedRecordRequestParams<'_>,
+) -> Result<(), Box<InSigError>> {
+    // First get all the recipe records that the device is missing (aka should be sent)
+    // Note to future self: We load the sync token in its entirety because we need to filter by SyncedByDeviceId and LastSyncedAt columns
+    let categories_and_tokens = schema::category_record::Entity::find()
+        .find_also_related(schema::sync_token::Entity)
+        // Filter by user_id to make sure we're only sending this users data back to them
+        //.filter(schema::sync_token::Column::UserId.eq(user_id.to_owned()))
+        // Filter any records that had been last synced by this device
+        .filter(Condition::all().not().add(schema::sync_token::Column::SyncedByDeviceId.eq(params.device_state.id)))
+        // filter any records where the last_synced_at column is before the device's last synced at time stamp
+        .apply_if(params.device_state.last_synced_at, | query, v| {
+            query.filter(schema::sync_token::Column::LastSyncedAt.gte(v))
+        })
+        .all(params.db)
+        .await
+        .map_err(
+            InSigError::map_db_err(
+                "Failed to query while attempting to find all category records that should be sent to the client"
+            )
+        )?;
 
-    if let Some(token) = token {
-        return Ok(Some(client_types::CategoryDelta {
-            name: category.name.to_owned(),
-            descriptor: category.descriptor.to_owned(),
-            sync_token: client_types::ClientSyncToken::from_model(&token, None),
-        }));
+    for (category_model, token_model) in categories_and_tokens {
+        if let Some(sync_token) = token_model {
+            // Add the category record to the list of things to send to the client
+            let client_category_record =
+                client_types::CategoryDelta::from_model(&category_model, sync_token);
+
+            params.response_cache.add_category(client_category_record);
+        }
     }
 
-    Ok(None)
-}
-
-pub async fn get_updated_categories(
-    _params: &mut UpdatedRecordRequestParams<'_>,
-) -> Result<(), Box<InSigError>> {
     Ok(())
 }

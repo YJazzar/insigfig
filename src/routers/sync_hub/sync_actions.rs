@@ -3,7 +3,6 @@ use std::collections::HashMap;
 use actix_web::web::{self};
 use sea_orm::DatabaseConnection;
 
-
 use crate::{
     routers::sync_hub::{category_actions, device_state_actions, recipe_actions},
     schema::{self},

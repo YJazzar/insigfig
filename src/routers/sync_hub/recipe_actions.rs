@@ -1,6 +1,6 @@
 use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, Condition, EntityTrait,
-    LoaderTrait, ModelTrait, QueryFilter, QueryTrait,
+    ActiveModelTrait, ActiveValue, ColumnTrait, Condition, EntityTrait, LoaderTrait, ModelTrait,
+    QueryFilter, QueryTrait,
 };
 
 use crate::{
@@ -264,15 +264,14 @@ async fn convert_category_model_to_token_ref(
                 "Could not get the sync token associated with a category",
             ))?
         {
+            let saved_token_id = sync_token.token_id;
             // Add the category record to the list of things to send to the client
-            if let Some(client_category_record) =
-                category_actions::category_model_to_client(category, params.db).await?
-            {
-                params.response_cache.add_category(client_category_record);
-            }
+            let client_category_record =
+                client_types::CategoryDelta::from_model(category, sync_token);
+            params.response_cache.add_category(client_category_record);
 
             return Ok(Some(client_types::SyncTokenRef {
-                token_id: Some(sync_token.token_id),
+                token_id: Some(saved_token_id),
                 transient_id: None,
             }));
         }
