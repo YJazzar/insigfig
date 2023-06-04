@@ -31,7 +31,7 @@ public class SyncToken: NSManagedObject {
 
     var tokenRef: SyncTokenRef {
         SyncTokenRef(
-            tokenId: self.tokenId ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000"),
+            tokenId: self.tokenId, // ?? UUID(uuidString: "00000000-0000-0000-0000-000000000000"),
             transientId: self.transientId)
     }
 

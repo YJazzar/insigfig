@@ -55,8 +55,7 @@ async fn request_device_updates(
     let server_device_state =
         device_state_actions::get_device_state(&db, &user_id, &device_state).await?;
 
-    let deltas =
-        device_state_actions::get_updated_recipes(&db, &server_device_state, &user_id).await;
+    let deltas = recipe_actions::get_updated_recipes(&db, &server_device_state, &user_id).await;
     dbg!(&deltas);
 
     let ds: client_types::ClientDeviceSyncState = device_state.0;

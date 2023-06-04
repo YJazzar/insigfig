@@ -22,6 +22,7 @@ pub struct ClientSyncToken {
 }
 impl ClientSyncToken {
     pub fn from_model(value: &schema::sync_token::Model, transient_id: Option<String>) -> Self {
+        println!("TOKEN_IDDDDD: {}", value.token_id);
         ClientSyncToken {
             id: SyncTokenRef {
                 token_id: Some(value.token_id),
