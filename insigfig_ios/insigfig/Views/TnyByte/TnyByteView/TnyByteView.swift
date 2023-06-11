@@ -8,12 +8,6 @@
 import CoreData
 import SwiftUI
 
-/// All the navigation destinations supported by TnyByteView
-public enum TnyByteNavDests: Hashable {
-    case recipeViewer(recipe: RecipeRecord)
-    case recipeEditor(recipe: RecipeRecord)
-}
-
 struct TnyByteView: View {
     @Environment(\.managedObjectContext) private var viewContext
     private var log = LoggerFactory("TnyByteView")
@@ -57,7 +51,7 @@ struct TnyByteView: View {
                     }
                     self.viewData.resortRecipes(recipes: recipes)
                 })
-                .navigationDestination(for: TnyByteNavDests.self, destination: self.ViewToNavigate)
+                .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.ViewToNavigate)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
@@ -163,18 +157,6 @@ struct TnyByteView: View {
                 RecipeLinkView(recipe: recipe, onShouldRefresh: self.refreshView)
                     .matchedGeometryEffect(id: recipe, in: self.animation)
             }
-        }
-    }
-
-    /// Retrieves the correct view to push to the NavigationStack based on the destination
-    @ViewBuilder
-    func ViewToNavigate(_ destination: TnyByteNavDests) -> some View {
-        switch destination {
-        case .recipeEditor(let recipe):
-            RecipeEditor(recipe: recipe)
-
-        case .recipeViewer(recipe: let recipe):
-            RecipeView(recipe: recipe)
         }
     }
 

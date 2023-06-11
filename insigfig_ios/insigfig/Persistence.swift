@@ -44,7 +44,9 @@ class PersistenceController: ObservableObject {
         })
         container.viewContext.automaticallyMergesChangesFromParent = true
 
-        NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidSave, object: nil)
+        if !inMemory {
+            NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidSave, object: nil)
+        }
     }
 
     @objc func backgroundContextDidSave(notification: Notification) {

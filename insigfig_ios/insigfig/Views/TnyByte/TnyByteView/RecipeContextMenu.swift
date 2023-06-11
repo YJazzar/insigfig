@@ -13,7 +13,7 @@ struct RecipeContextMenu: View {
     public var onShouldRefresh: () -> Void
 
     var body: some View {
-        NavigationLink(value: TnyByteNavDests.recipeEditor(recipe: recipe)) {
+        NavigationLink(value: InSigFigNavDests.recipeEditor(recipe: recipe)) {
             Label("Edit", systemImage: "pencil")
         }
 

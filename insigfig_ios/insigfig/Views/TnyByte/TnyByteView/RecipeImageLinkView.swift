@@ -14,7 +14,7 @@ struct RecipeImageLinkView: View {
     public var onShouldRefresh: () -> Void
 
     var body: some View {
-        NavigationLink(value: TnyByteNavDests.recipeViewer(recipe: self.recipe)) {
+        NavigationLink(value: InSigFigNavDests.recipeViewer(recipe: self.recipe)) {
             self.RecipeBlockWithImage()
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 100)
         }

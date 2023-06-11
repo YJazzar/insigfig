@@ -104,12 +104,13 @@ extension View {
         } else {
             PersistenceController.usePreviewViewContext = true
         }
+        let context = PersistenceController.getViewContext()
 
         return self
             .environmentObject(KratosClient())
             .environmentObject(UserSettings())
             .environmentObject(UserInfo())
-            .environment(\.managedObjectContext, PersistenceController.getViewContext())
+            .environment(\.managedObjectContext, context)
     }
 }
 

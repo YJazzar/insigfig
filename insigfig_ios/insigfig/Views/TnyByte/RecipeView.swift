@@ -45,7 +45,7 @@ struct RecipeView: View {
         }
         .toolbar {
             ToolbarItem {
-                NavigationLink(value: TnyByteNavDests.recipeEditor(recipe: self.recipe)) {
+                NavigationLink(value: InSigFigNavDests.recipeEditor(recipe: self.recipe)) {
                     Text("Edit")
                 }
             }
