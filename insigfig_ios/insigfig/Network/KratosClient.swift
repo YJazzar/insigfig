@@ -68,6 +68,10 @@ class KratosClient: ObservableObject {
     // A static version of the session token variable (avoids needing to pass around a reference of this class around)
     private static var static_session_token: String?
 
+    static func signOut() {
+        KratosClient.static_session_token = nil
+    }
+
     func signIn(_ username: String, _ password: String) async {
         guard await self.refreshFlow(.login) else { return }
         guard let url = URL(string: self.activeFlow?.ui.action ?? "") else { return }

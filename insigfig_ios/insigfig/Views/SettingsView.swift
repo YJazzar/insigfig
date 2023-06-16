@@ -17,23 +17,23 @@ import SwiftUI
 class UserSettings: ObservableObject {
     // Default values should only apply if the user doesn't already have their defaults saved
     @Published var enableAutoLogin: Bool = true { didSet { self.saveSetting(.enableAutoLogin) }}
-    @Published var serverEnvID: Int = EnvironmentManager.getDefaultEnvID() { didSet { self.saveSetting(.serverEnvID) }}
+    @Published var serverEnvId: Int = EnvironmentManager.getDefaultEnvId() { didSet { self.saveSetting(.serverEnvId) }}
 
     let userDefaults = UserDefaults.standard
 
-    // Key used to inidicate if default values have already been saved to the device (ex: first startup)
+    // Key used to indicate if default values have already been saved to the device (ex: first startup)
     let isSavedKey = "isSaved"
     var isLoading = false // Prevents a recursive load/save when reading saved settings
 
     /** Defines all the 'keys' used to read from NSUserDefaults  */
-    private enum Keys: String, CaseIterable {
+    public enum Keys: String, CaseIterable {
         case enableAutoLogin
-        case serverEnvID
+        case serverEnvId
 
         func getKeyPath() -> PartialKeyPath<UserSettings> {
             switch self {
             case .enableAutoLogin: return \.enableAutoLogin
-            case .serverEnvID: return \.serverEnvID
+            case .serverEnvId: return \.serverEnvId
             }
         }
     }
@@ -54,7 +54,7 @@ class UserSettings: ObservableObject {
     func loadSettings() {
         self.isLoading = true
         self.enableAutoLogin = self.userDefaults.bool(forKey: Keys.enableAutoLogin.rawValue)
-        self.serverEnvID = self.userDefaults.integer(forKey: Keys.serverEnvID.rawValue)
+        self.serverEnvId = self.userDefaults.integer(forKey: Keys.serverEnvId.rawValue)
         self.isLoading = false
     }
 
@@ -84,14 +84,13 @@ class UserSettings: ObservableObject {
     }
 
     /** When a property changes, this function should be called to flush changes to the device
-
-     * @param 'key': The enum key representing the property that changed
+     * - Parameter key: The enum key representing the property that changed
      */
     private func saveSetting(_ key: Keys) {
         if self.isLoading { return }
         self.userDefaults.set(self[keyPath: key.getKeyPath()], forKey: key.rawValue)
-        
-        // Note: If you are debugging something around the serverID changing, then note that there is
+
+        // Note: If you are debugging something around the serverId changing, then note that there is
         // logic handling the actual ServerEnvironment changes in insigfigApp.swift
     }
 }
@@ -119,13 +118,7 @@ struct SettingsView: View {
                     Button(action: self.logOutAndClearCredentials, label: getText("Logout permanently", .red))
                 }
 
-                Section("Environment") {
-                    Picker("Environment", selection: self.$userSettings.serverEnvID) {
-                        ForEach(EnvironmentManager.EnvList, id: \.EnvironmentID) { env in
-                            Text(env.EnvironmentName)
-                        }
-                    }.pickerStyle(SegmentedPickerStyle())
-                }
+                EnvironmentPickerView()
             }
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))
             .navigationTitle("Settings")

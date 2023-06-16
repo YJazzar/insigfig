@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		3B04984429E39BC3002BE88F /* MarkdownKit in Frameworks */ = {isa = PBXBuildFile; productRef = 3B04984329E39BC3002BE88F /* MarkdownKit */; };
 		3B086F452A2D46EB0094EBE1 /* InSigFigNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B086F442A2D46EB0094EBE1 /* InSigFigNavigator.swift */; };
+		3B086F482A3BF1F80094EBE1 /* EnvironmentPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B086F472A3BF1F80094EBE1 /* EnvironmentPickerView.swift */; };
 		3B0AFE5D29576C27005F18AB /* EnvAddresses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5C29576C27005F18AB /* EnvAddresses.swift */; };
 		3B0AFE5F295941E5005F18AB /* InSigErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */; };
 		3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B459297355B50000EBC7 /* TnyByteView.swift */; };
@@ -99,6 +100,7 @@
 
 /* Begin PBXFileReference section */
 		3B086F442A2D46EB0094EBE1 /* InSigFigNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigFigNavigator.swift; sourceTree = "<group>"; };
+		3B086F472A3BF1F80094EBE1 /* EnvironmentPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnvironmentPickerView.swift; sourceTree = "<group>"; };
 		3B0AFE5C29576C27005F18AB /* EnvAddresses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnvAddresses.swift; sourceTree = "<group>"; };
 		3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigErrorView.swift; sourceTree = "<group>"; };
 		3B26B459297355B50000EBC7 /* TnyByteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteView.swift; sourceTree = "<group>"; };
@@ -270,6 +272,7 @@
 				3BEBBD9729271EDD008BC2CB /* LoginView.swift */,
 				3B3C2D17293D8550001D2E62 /* SettingsView.swift */,
 				3B086F442A2D46EB0094EBE1 /* InSigFigNavigator.swift */,
+				3B086F472A3BF1F80094EBE1 /* EnvironmentPickerView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -613,6 +616,7 @@
 				3B3C2D2629417910001D2E62 /* GalleryViewController.swift in Sources */,
 				3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */,
 				3BBE503129DA6549009088D6 /* RecipeReflection.swift in Sources */,
+				3B086F482A3BF1F80094EBE1 /* EnvironmentPickerView.swift in Sources */,
 				3B086F452A2D46EB0094EBE1 /* InSigFigNavigator.swift in Sources */,
 				3B2BDA62296244A900148A5E /* InSigErrorRowView.swift in Sources */,
 				3BE19E152A07CF5E00646C8C /* TnyByteViewData.swift in Sources */,

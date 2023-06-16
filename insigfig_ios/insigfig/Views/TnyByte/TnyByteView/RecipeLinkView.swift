@@ -21,10 +21,8 @@ struct RecipeLinkView: View {
 
     @ViewBuilder
     private func LinkView() -> some View {
-        // Make the text's width to be the max of what it can be
-        let isSoftDeleted = self.recipe.isSoftDeleted()
-
         SharedRecipeLinkView.getTitleView(for: self.recipe)
+            // Make the text's width to be the max of what it can be
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 }

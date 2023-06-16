@@ -16,8 +16,8 @@ struct RecipeImageLinkView: View {
         NavigationLink(value: InSigFigNavDests.recipeViewer(recipe: self.recipe)) {
             self.RecipeBlockWithImage()
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 100)
+                .contextMenu { RecipeContextMenu(recipe: self.recipe, onShouldRefresh: self.onShouldRefresh) }
         }
-        .contextMenu { RecipeContextMenu(recipe: self.recipe, onShouldRefresh: self.onShouldRefresh) }
         .onAppear { self.recipeWasChanged(to: self.recipe) }
         .onChange(of: self.recipe) { newRecipe in
             self.recipeWasChanged(to: newRecipe)

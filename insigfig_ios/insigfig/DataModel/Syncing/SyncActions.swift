@@ -201,11 +201,13 @@ extension SyncActions {
     /// If we expect the app to switch to a different environment, then this function should be run to make sure things get saved
     ///  off to the server we're switching away from
     ///  - Returns true if we successfully saved off all the data, false if an error occurred
-    public static func PrepareDataForEnvironmentSwitch(vc: NSManagedObjectContext) async -> Bool {
+    public static func PrepareDataForEnvironmentSwitch(vc: NSManagedObjectContext) async throws {
+//        throw EnvironmentManagerError.invalidEnvironmentID
+        
         let response = await SyncActions.quickSyncRecordDeltas(vc: vc)
 
         if case .failure = response {
-            return false
+            throw EnvironmentManagerError.invalidEnvironmentID
         }
 
         // Clear the server ID on the device token
@@ -220,8 +222,6 @@ extension SyncActions {
             CoreDataUtils.deleteEntity(using: SyncToken.fetchRequest(), vc)
             SyncActions.saveChanges(vc: vc)
         }
-
-        return true
     }
 }
 

@@ -10,21 +10,12 @@ import SwiftUI
 
 class UserInfo: ObservableObject {
 //    @Published var username: String
-    @Published var status: SignInStatus {
+    @Published var status: SignInStatus = .autoSignInNotStarted {
         didSet {
-            self.onStatusChange()
+            if self.status == .notSignedIn {
+                KratosClient.signOut()
+            }
         }
-    }
-
-    var onStatusChange: () -> Void
-
-    init() {
-        self.status = .autoSignInNotStarted
-        self.onStatusChange = {}
-    }
-
-    func setOnStatusChange(_ onChange: @escaping () -> Void) {
-        self.onStatusChange = onChange
     }
 }
 

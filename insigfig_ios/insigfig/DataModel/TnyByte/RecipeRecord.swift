@@ -27,7 +27,7 @@ public class RecipeRecord: SyncableRecord {
     @NSManaged public var thumbnail: TnyByteAsset?
 
     override public func didSave() {
-        RecipeBackupManager.saveRecipeBackup(recipe: self)
+//        RecipeBackupManager.saveRecipeBackup(recipe: self)
     }
 
     override public func onSoftDelete() {
