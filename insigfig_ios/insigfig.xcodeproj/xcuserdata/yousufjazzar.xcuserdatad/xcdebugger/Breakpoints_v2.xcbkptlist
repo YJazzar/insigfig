@@ -7,49 +7,191 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "0094C403-DAD6-4F08-A9BB-1405C696819C"
+            uuid = "C9D38D2A-1DCD-4869-87AC-2071524D446C"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "insigfig/DataModel/CodableRecords/CR_RecipeRecord.swift"
+            filePath = "insigfig/insigfigApp.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "88"
-            endingLineNumber = "88"
-            landmarkName = "CR_Ingredient"
-            landmarkType = "14">
+            startingLineNumber = "44"
+            endingLineNumber = "44"
+            landmarkName = "body"
+            landmarkType = "24">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "A3A66718-AD4A-4A28-A149-55FF5A28EB31"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Views/LoginView.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "138"
+            endingLineNumber = "138"
+            landmarkName = "checkAutoLogin()"
+            landmarkType = "7">
             <Locations>
                <Location
-                  uuid = "0094C403-DAD6-4F08-A9BB-1405C696819C - 1123d3a39d969ce6"
+                  uuid = "A3A66718-AD4A-4A28-A149-55FF5A28EB31 - 1742831df251d6cd"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "insigfig.CR_RecipeRecord.doMerge(vc: __C.NSManagedObjectContext, destRecord: insigfig.RecipeRecord) -&gt; ()"
+                  symbolName = "(3) suspend resume partial function for closure #1 @Sendable () async -&gt; () in insigfig.LoginView.checkAutoLogin() -&gt; ()"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/CodableRecords/CR_RecipeRecord.swift"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/LoginView.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "84"
-                  endingLineNumber = "84"
-                  offsetFromSymbolStart = "1740">
+                  startingLineNumber = "138"
+                  endingLineNumber = "138"
+                  offsetFromSymbolStart = "272">
                </Location>
                <Location
-                  uuid = "0094C403-DAD6-4F08-A9BB-1405C696819C - 1123d3a39d969ce6"
+                  uuid = "A3A66718-AD4A-4A28-A149-55FF5A28EB31 - 9213dff231bf57aa"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "insigfig.CR_RecipeRecord.doMerge(vc: __C.NSManagedObjectContext, destRecord: insigfig.RecipeRecord) -&gt; ()"
+                  symbolName = "(4) await resume partial function for closure #1 @Sendable () async -&gt; () in insigfig.LoginView.checkAutoLogin() -&gt; ()"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/DataModel/CodableRecords/CR_RecipeRecord.swift"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/LoginView.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "84"
-                  endingLineNumber = "84"
-                  offsetFromSymbolStart = "1840">
+                  startingLineNumber = "138"
+                  endingLineNumber = "138"
+                  offsetFromSymbolStart = "80">
+               </Location>
+               <Location
+                  uuid = "A3A66718-AD4A-4A28-A149-55FF5A28EB31 - dbe1a0c2563712cf"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(5) suspend resume partial function for closure #1 @Sendable () async -&gt; () in insigfig.LoginView.checkAutoLogin() -&gt; ()"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/LoginView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "138"
+                  endingLineNumber = "138"
+                  offsetFromSymbolStart = "44">
+               </Location>
+               <Location
+                  uuid = "A3A66718-AD4A-4A28-A149-55FF5A28EB31 - f5d69ad4f4ab9b06"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 @Swift.MainActor @Sendable () -&gt; () in closure #1 @Sendable () async -&gt; () in insigfig.LoginView.checkAutoLogin() -&gt; ()"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/LoginView.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "139"
+                  endingLineNumber = "139"
+                  offsetFromSymbolStart = "36">
                </Location>
             </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "1A6E6B28-5457-467D-9520-2FA0532E9135"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Views/LoginView.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "139"
+            endingLineNumber = "139"
+            landmarkName = "checkAutoLogin()"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "513C6C0B-47F7-4E3D-AD77-0D5B17F76156"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/Syncing/SyncActions.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "219"
+            endingLineNumber = "219"
+            landmarkName = "PrepareDataForEnvironmentSwitch(vc:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "CB9693B3-8604-4BA7-9B62-A317A2CD0C1F"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/CoreDataUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "94"
+            endingLineNumber = "94"
+            landmarkName = "deleteEntity(using:_:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "660BE82B-6E5E-438C-9887-A9799F7173DA"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/CoreDataUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "96"
+            endingLineNumber = "96"
+            landmarkName = "deleteEntity(using:_:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "46FD3CC0-2BF7-4F54-8476-37C66826A83F"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/DataModel/CoreDataUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "102"
+            endingLineNumber = "102"
+            landmarkName = "deleteEntity(using:_:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "5EFA80B5-10F0-419C-9A0A-3952C840BFC3"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Persistence.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "62"
+            endingLineNumber = "62"
+            landmarkName = "backgroundContextDidSave(notification:)"
+            landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

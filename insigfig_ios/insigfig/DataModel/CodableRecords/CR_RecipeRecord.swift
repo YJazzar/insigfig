@@ -23,18 +23,20 @@ struct CR_RecipeRecord: CodableRecordProtocol {
     /// (otherwise ref lookups will fail silently)
     func mergeToRecord(vc: NSManagedObjectContext, destRecord: RecipeRecord?) -> RecipeRecord {
         let recipeRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: RecipeRecord.fetchRequest(), vc)
-        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: recipeRecord?.syncToken) // Update the sync token record
 
         // If we found an existing recipe linked to the token, then merge with the record
         if let recipeRecord {
             self.doMerge(vc: vc, destRecord: recipeRecord)
+            // Update the sync token record after the merge to ensure the lastUpdatedAt timestamp is accurate
+            let token = self.syncToken.mergeToRecord(vc: vc, destRecord: recipeRecord.syncToken)
             return recipeRecord
         }
 
         // Otherwise, we need to create a new recipe record
         let newRecipeRecord = RecipeRecord(context: vc)
-        newRecipeRecord.setSyncToken(newToken: token)
+        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: nil)
         self.doMerge(vc: vc, destRecord: newRecipeRecord)
+        newRecipeRecord.setSyncToken(newToken: token)
         return newRecipeRecord
     }
 

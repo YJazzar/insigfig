@@ -33,7 +33,7 @@ enum KratosUrl: String {
     case registrationFlowInit = "/self-service/registration/api"
 
     static func getAddr(_ type: KratosUrl) -> String {
-        return EnvAddresses.KratosUrl + type.rawValue
+        return EnvironmentManager.activeEnvironment.KratosUrl + type.rawValue
     }
 }
 

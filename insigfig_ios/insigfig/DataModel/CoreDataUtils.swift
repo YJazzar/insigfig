@@ -83,4 +83,25 @@ class CoreDataUtils {
         // If that fails too, then just create a new token (we must be receiving a token that we don't know anything about just yet)
         return nil // SyncToken.createNewToken(vc: vc)
     }
+
+    public static func deleteEntity(using request: NSFetchRequest<NSFetchRequestResult>, _ vc: NSManagedObjectContext) {
+        let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
+        deleteRequest.resultType = .resultTypeObjectIDs
+
+        // Perform the batch delete
+        let batchDelete = try? vc.execute(deleteRequest) as? NSBatchDeleteResult
+        guard let deleteResult = batchDelete?.result as? [NSManagedObjectID]
+        else { return }
+
+        let deletedObjects: [AnyHashable: Any] = [
+            NSDeletedObjectsKey: deleteResult
+        ]
+
+        // Merge the delete changes into the managed
+        // object context
+        NSManagedObjectContext.mergeChanges(
+            fromRemoteContextSave: deletedObjects,
+            into: [vc]
+        )
+    }
 }

@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct RecipeImageLinkView: View {
-    
     @ObservedObject public var recipe: RecipeRecord
     @State private var recipeThumbnailData: UIImage? = nil
     public var onShouldRefresh: () -> Void
@@ -34,8 +33,7 @@ struct RecipeImageLinkView: View {
                 .cornerRadius(10)
                 .shadow(color: Color.primary.opacity(0.3), radius: 1)
 
-            Text(self.recipe.title ?? "")
-                .foregroundColor(self.recipe.isSoftDeleted() ? .red : .white)
+            SharedRecipeLinkView.getTitleView(for: self.recipe)
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .padding([.bottom, .top], 5)
                 .background {
@@ -81,5 +79,34 @@ struct RecipeImageLinkView_Previews: PreviewProvider {
             RecipeImageLinkView(recipe: recipe, onShouldRefresh: {})
                 .addMockEnvObjects(skipMockingData: true)
         }
+    }
+}
+
+enum SharedRecipeLinkView {
+    private static func getTitleForegroundColor(for recipe: RecipeRecord) -> Color {
+        if recipe.isSoftDeleted() {
+            return .red
+        }
+
+        if recipe.syncToken?.isTokenOutOfDate() ?? true {
+            return .orange
+        }
+
+        return .green
+    }
+
+    @ViewBuilder
+    static func getTitleView(for recipe: RecipeRecord) -> some View {
+        HStack(alignment: .center) {
+            Group {
+                if recipe.syncToken?.isTokenOutOfDate() ?? true {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                } else {
+                    Image(systemName: "checkmark")
+                }
+            }
+
+            Text(recipe.title ?? "")
+        }.foregroundColor(SharedRecipeLinkView.getTitleForegroundColor(for: recipe))
     }
 }

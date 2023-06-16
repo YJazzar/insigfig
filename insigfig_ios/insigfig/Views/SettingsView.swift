@@ -17,6 +17,7 @@ import SwiftUI
 class UserSettings: ObservableObject {
     // Default values should only apply if the user doesn't already have their defaults saved
     @Published var enableAutoLogin: Bool = true { didSet { self.saveSetting(.enableAutoLogin) }}
+    @Published var serverEnvID: Int = EnvironmentManager.getDefaultEnvID() { didSet { self.saveSetting(.serverEnvID) }}
 
     let userDefaults = UserDefaults.standard
 
@@ -27,10 +28,12 @@ class UserSettings: ObservableObject {
     /** Defines all the 'keys' used to read from NSUserDefaults  */
     private enum Keys: String, CaseIterable {
         case enableAutoLogin
+        case serverEnvID
 
         func getKeyPath() -> PartialKeyPath<UserSettings> {
             switch self {
             case .enableAutoLogin: return \.enableAutoLogin
+            case .serverEnvID: return \.serverEnvID
             }
         }
     }
@@ -51,6 +54,7 @@ class UserSettings: ObservableObject {
     func loadSettings() {
         self.isLoading = true
         self.enableAutoLogin = self.userDefaults.bool(forKey: Keys.enableAutoLogin.rawValue)
+        self.serverEnvID = self.userDefaults.integer(forKey: Keys.serverEnvID.rawValue)
         self.isLoading = false
     }
 
@@ -86,8 +90,13 @@ class UserSettings: ObservableObject {
     private func saveSetting(_ key: Keys) {
         if self.isLoading { return }
         self.userDefaults.set(self[keyPath: key.getKeyPath()], forKey: key.rawValue)
+        
+        // Note: If you are debugging something around the serverID changing, then note that there is
+        // logic handling the actual ServerEnvironment changes in insigfigApp.swift
     }
 }
+
+extension UserSettings {}
 
 struct SettingsView: View {
     @State private var alertTitle: String = ""
@@ -108,6 +117,14 @@ struct SettingsView: View {
                     Button(action: self.userSettings.clearUserSettings, label: getText("Reset settings", .orange))
                     Button(action: self.logOut, label: getText("Logout", .red))
                     Button(action: self.logOutAndClearCredentials, label: getText("Logout permanently", .red))
+                }
+
+                Section("Environment") {
+                    Picker("Environment", selection: self.$userSettings.serverEnvID) {
+                        ForEach(EnvironmentManager.EnvList, id: \.EnvironmentID) { env in
+                            Text(env.EnvironmentName)
+                        }
+                    }.pickerStyle(SegmentedPickerStyle())
                 }
             }
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))

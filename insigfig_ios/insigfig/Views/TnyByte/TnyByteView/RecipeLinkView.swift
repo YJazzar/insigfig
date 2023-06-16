@@ -24,8 +24,7 @@ struct RecipeLinkView: View {
         // Make the text's width to be the max of what it can be
         let isSoftDeleted = self.recipe.isSoftDeleted()
 
-        Text(self.recipe.title ?? "-")
-            .foregroundColor(isSoftDeleted ? .red : .accentColor)
+        SharedRecipeLinkView.getTitleView(for: self.recipe)
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }
 }

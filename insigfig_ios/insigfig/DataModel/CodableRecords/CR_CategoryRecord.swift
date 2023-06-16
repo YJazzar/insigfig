@@ -19,18 +19,20 @@ struct CR_CategoryRecord: CodableRecordProtocol {
 
     func mergeToRecord(vc: NSManagedObjectContext, destRecord: CategoryRecord?) -> CategoryRecord {
         let categoryRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: CategoryRecord.fetchRequest(), vc)
-        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: categoryRecord?.syncToken) // Update the sync token record
 
         // If we found an existing category linked to the token, then merge with the record
         if let categoryRecord {
             self.doMerge(destRecord: categoryRecord)
+            // Update the sync token record after the merge to ensure the lastUpdatedAt timestamp is accurate
+            let token = self.syncToken.mergeToRecord(vc: vc, destRecord: categoryRecord.syncToken)
             return categoryRecord
         }
 
         // Otherwise, we need to create a new recipe record
+        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: nil)
         let newCategoryRecord = CategoryRecord(context: vc)
-        newCategoryRecord.setSyncToken(newToken: token)
         self.doMerge(destRecord: newCategoryRecord)
+        newCategoryRecord.setSyncToken(newToken: token)
         return newCategoryRecord
     }
 

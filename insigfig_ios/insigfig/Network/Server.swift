@@ -16,7 +16,7 @@ enum ServerEP_GET: String {
     case whoamitest = "/user/whoami_test"
 
     static func getAddr(_ type: Self) -> String {
-        return EnvAddresses.ServerUrl + type.rawValue
+        return EnvironmentManager.activeEnvironment.ServerUrl + type.rawValue
     }
 }
 
@@ -28,7 +28,7 @@ enum ServerEP_POST: String {
     case randomPayload = "/randomPayload"
 
     static func getAddr(_ type: Self) -> String {
-        return EnvAddresses.ServerUrl + type.rawValue
+        return EnvironmentManager.activeEnvironment.ServerUrl + type.rawValue
     }
 }
 

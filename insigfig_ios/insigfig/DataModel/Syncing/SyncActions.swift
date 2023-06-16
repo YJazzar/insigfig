@@ -139,6 +139,8 @@ extension SyncActions {
     }
 }
 
+// MARK: Download updates
+
 extension SyncActions {
     static func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncDeltasPacket>? {
         guard let deviceState = CR_DeviceSyncState.toCodable(fromRecord: DeviceSyncState.getOrCreateDeviceState(vc: vc)) else { return nil }
@@ -192,6 +194,34 @@ extension SyncActions {
 
             SyncActions.saveChanges(vc: vc)
         }
+    }
+}
+
+extension SyncActions {
+    /// If we expect the app to switch to a different environment, then this function should be run to make sure things get saved
+    ///  off to the server we're switching away from
+    ///  - Returns true if we successfully saved off all the data, false if an error occurred
+    public static func PrepareDataForEnvironmentSwitch(vc: NSManagedObjectContext) async -> Bool {
+        let response = await SyncActions.quickSyncRecordDeltas(vc: vc)
+
+        if case .failure = response {
+            return false
+        }
+
+        // Clear the server ID on the device token
+        let device = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        device.serverDeviceId = nil
+        device.lastSyncedAt = nil
+
+        // Delete all relevant records
+        await vc.perform {
+            CoreDataUtils.deleteEntity(using: RecipeRecord.fetchRequest(), vc)
+            CoreDataUtils.deleteEntity(using: CategoryRecord.fetchRequest(), vc)
+            CoreDataUtils.deleteEntity(using: SyncToken.fetchRequest(), vc)
+            SyncActions.saveChanges(vc: vc)
+        }
+
+        return true
     }
 }
 

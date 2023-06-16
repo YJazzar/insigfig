@@ -38,6 +38,7 @@ struct insigfigApp: App {
             .environmentObject(self.userState)
             .environmentObject(self.kratosClient)
             .environmentObject(self.userSettings)
+            .onReceive(self.userSettings.$serverEnvID, perform: self.onServerEnvironmentChange)
             .onAppear(perform: self.subscribeToUserStatusChanges)
             .popup(isPresented: self.$signInStatusToastShowing) {
                 Text(self.userState.status.getText())
@@ -49,6 +50,23 @@ struct insigfigApp: App {
                     .position(.bottom)
                     .autohideIn(2)
             }
+        }
+    }
+
+    func onServerEnvironmentChange(_ newID: Int) {
+        // self.userSettings.serverEnvID contains the old ID
+        print("new ID : \(newID)")
+        print("old ID : \(self.userSettings.serverEnvID)")
+        print()
+        let context = PersistenceController.getNewBackgroundContext()
+        Task {
+            guard await SyncActions.PrepareDataForEnvironmentSwitch(vc: context) else {
+                // TODO: reset the server user settings (might need to do it manually
+                return
+            }
+
+            // For the active environment, make sure we actually change the environment reference in its respective manager
+            try? EnvironmentManager.switchToEnvironment(usingID: newID)
         }
     }
 }
