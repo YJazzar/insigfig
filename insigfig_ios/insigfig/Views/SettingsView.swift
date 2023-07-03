@@ -15,9 +15,16 @@ import SwiftUI
  3. Include the new property in loadSettings()
  */
 class UserSettings: ObservableObject {
+    // "State" variables related to any fail states involving changing some of these settings
+    @Published var failedToSwitchServerShowing: Bool = false
+    @Published var isSwitchingEnvironmentInProgress: Bool = false
+
     // Default values should only apply if the user doesn't already have their defaults saved
     @Published var enableAutoLogin: Bool = true { didSet { self.saveSetting(.enableAutoLogin) }}
-    @Published var serverEnvId: Int = EnvironmentManager.getDefaultEnvId() { didSet { self.saveSetting(.serverEnvId) }}
+    @Published var serverEnvId: Int = EnvironmentManager.getDefaultEnvId() {
+        willSet(newServerId) { self.onServerEnvironmentWillChangeTo(newServerId) }
+        didSet { self.saveSetting(.serverEnvId) }
+    }
 
     let userDefaults = UserDefaults.standard
 
@@ -93,6 +100,51 @@ class UserSettings: ObservableObject {
         // Note: If you are debugging something around the serverId changing, then note that there is
         // logic handling the actual ServerEnvironment changes in insigfigApp.swift
     }
+
+    func onServerEnvironmentWillChangeTo(_ newId: Int) {
+        // self.userSettings.serverEnvID should not have been mutated yet
+        let oldId = self.serverEnvId
+        guard newId != oldId else { return }
+
+        // If the environment we're switching to is the same one that's currently active, then there's nothing to do
+        guard newId != EnvironmentManager.activeEnvironmentId else { return }
+
+        let context = PersistenceController.getNewBackgroundContext()
+        Task {
+            self.animateIsSwitchingEnvInProgress(true)
+            do {
+                // Sync all changes to the server
+                try await SyncActions.PrepareDataForEnvironmentSwitch(backgroundContext: context)
+
+                // For the active environment, make sure we actually change the environment reference in its respective manager
+                try EnvironmentManager.switchToEnvironment(usingId: newId)
+            } catch {
+                // If we failed to make the switch, then just revert back the switch
+                self.revertServerUserDefaultAndShowFailure()
+                _ = InSigError(
+                    title: "Couldn't switch from the environment ID [\(oldId)] to the ID [\(newId)]",
+                    msg: "It's possible that the pre-switch sync failed, or we were trying to switch to a non-valid server ID. Check what exception was thrown",
+                    inner_err: String(describing: error)
+                )
+            }
+            self.animateIsSwitchingEnvInProgress(false)
+        }
+    }
+
+    private func revertServerUserDefaultAndShowFailure() {
+        Task { @MainActor in
+            withAnimation {
+                self.serverEnvId = EnvironmentManager.activeEnvironmentId
+                self.failedToSwitchServerShowing = true
+            }
+        }
+    }
+
+    private func animateIsSwitchingEnvInProgress(_ newValue: Bool) {
+        Task { @MainActor in
+            withAnimation { self.isSwitchingEnvironmentInProgress = newValue }
+        }
+    }
 }
 
 extension UserSettings {}
@@ -123,6 +175,7 @@ struct SettingsView: View {
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
+            .viewLoadingShield(isLoading: self.$userSettings.isSwitchingEnvironmentInProgress)
         }.navigationViewStyle(StackNavigationViewStyle())
     }
 

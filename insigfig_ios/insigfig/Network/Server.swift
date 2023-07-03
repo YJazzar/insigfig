@@ -126,6 +126,7 @@ enum Server {
             KratosClient.addAuthHeaders(&request)
 
             let (data, _) = try await URLSession.shared.data(for: request)
+            try? await Task.sleep(for: .seconds(2))
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
 

@@ -33,7 +33,7 @@ struct RecipeImageLinkView: View {
                 .cornerRadius(10)
                 .shadow(color: Color.primary.opacity(0.3), radius: 1)
 
-            SharedRecipeLinkView.getTitleView(for: self.recipe)
+            RecipeLinkTitleView(recipe: self.recipe)
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .padding([.bottom, .top], 5)
                 .background {
@@ -82,24 +82,47 @@ struct RecipeImageLinkView_Previews: PreviewProvider {
     }
 }
 
-enum SharedRecipeLinkView {
-    private static func getTitleForegroundColor(for recipe: RecipeRecord) -> Color {
-        if recipe.isSoftDeleted() {
-            return .red
-        }
+// enum SharedRecipeLinkView {
+//    private static func getTitleForegroundColor(for recipe: RecipeRecord) -> Color {
+//        if recipe.isSoftDeleted() {
+//            return .red
+//        }
+//
+//        if recipe.syncToken?.isTokenOutOfDate() ?? true {
+//            return .orange
+//        }
+//
+//        return .green
+//    }
+//
+//    @ViewBuilder
+//    static func getTitleView(for recipe: RecipeRecord) -> some View {
+//        HStack(alignment: .center) {
+//            Group {
+//                if false {
+//                    SpinningSyncIcon()
+//                } else if recipe.syncToken?.isTokenOutOfDate() ?? true {
+//                    Image(systemName: "arrow.triangle.2.circlepath")
+//                } else {
+//                    Image(systemName: "checkmark")
+//                }
+//            }
+//
+//            Text(recipe.title ?? "")
+//        }.foregroundColor(SharedRecipeLinkView.getTitleForegroundColor(for: recipe))
+//    }
+// }
 
-        if recipe.syncToken?.isTokenOutOfDate() ?? true {
-            return .orange
-        }
+struct RecipeLinkTitleView: View {
+    @ObservedObject var recipe: RecipeRecord
+    @EnvironmentObject var syncContext: SyncContextInfo
 
-        return .green
-    }
-
-    @ViewBuilder
-    static func getTitleView(for recipe: RecipeRecord) -> some View {
+    var body: some View {
         HStack(alignment: .center) {
             Group {
-                if recipe.syncToken?.isTokenOutOfDate() ?? true {
+                if syncContext.isSyncInProgress {
+                    SpinningSyncIcon()
+                } else if self.recipe.syncToken?.isTokenOutOfDate() ?? true {
                     Image(systemName: "arrow.triangle.2.circlepath")
                 } else {
                     Image(systemName: "checkmark")
@@ -107,6 +130,18 @@ enum SharedRecipeLinkView {
             }
 
             Text(recipe.title ?? "")
-        }.foregroundColor(SharedRecipeLinkView.getTitleForegroundColor(for: recipe))
+        }.foregroundColor(self.getTitleForegroundColor())
+    }
+
+    private func getTitleForegroundColor() -> Color {
+        if self.recipe.isSoftDeleted() {
+            return .red
+        }
+
+        if self.recipe.syncToken?.isTokenOutOfDate() ?? true {
+            return .orange
+        }
+
+        return .green
     }
 }

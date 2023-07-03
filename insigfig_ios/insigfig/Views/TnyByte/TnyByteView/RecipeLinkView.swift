@@ -21,7 +21,7 @@ struct RecipeLinkView: View {
 
     @ViewBuilder
     private func LinkView() -> some View {
-        SharedRecipeLinkView.getTitleView(for: self.recipe)
+        RecipeLinkTitleView(recipe: self.recipe)
             // Make the text's width to be the max of what it can be
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
     }

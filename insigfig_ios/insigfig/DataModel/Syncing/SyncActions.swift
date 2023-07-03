@@ -37,7 +37,7 @@ extension SyncActions {
     /// Used to sync all records:
     ///     - Recipe records
     ///     - Category records
-    static func quickSyncRecordDeltas(vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
+    static func quickSyncRecordDeltas(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Create the sync packet
         let (syncPacket, syncActionCache) = await vc.perform {
             SyncActions.createSyncPacket(vc: vc)
@@ -125,7 +125,7 @@ extension SyncActions {
         for serverToken in syncResponse.syncTokens {
             // Get the SyncableRecord to avoid an extra fetch if possible
             let record = syncActionCache.getRecordFromCache(tokenRefId: serverToken.id)
-            _ = serverToken.mergeToRecord(vc: vc, destRecord: record?.syncToken)
+            let syncedToken = serverToken.mergeToRecord(vc: vc, destRecord: record?.syncToken)
 
             // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
             // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
@@ -200,11 +200,11 @@ extension SyncActions {
 extension SyncActions {
     /// If we expect the app to switch to a different environment, then this function should be run to make sure things get saved
     ///  off to the server we're switching away from
-    ///  - Returns true if we successfully saved off all the data, false if an error occurred
-    public static func PrepareDataForEnvironmentSwitch(vc: NSManagedObjectContext) async throws {
-//        throw EnvironmentManagerError.invalidEnvironmentID
-        
-        let response = await SyncActions.quickSyncRecordDeltas(vc: vc)
+    ///  - Returns true if we successfully saved off all the data to the active server (before the switch), false if an error occurred
+    public static func PrepareDataForEnvironmentSwitch(backgroundContext vc: NSManagedObjectContext) async throws {
+//        throw EnvironmentManagerError.invalidEnvironmentID // test code to show the failure message when something wrong happens here.
+
+        let response = await SyncActions.quickSyncRecordDeltas(backgroundContext: vc)
 
         if case .failure = response {
             throw EnvironmentManagerError.invalidEnvironmentID

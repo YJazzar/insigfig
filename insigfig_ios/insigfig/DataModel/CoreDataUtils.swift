@@ -84,6 +84,8 @@ class CoreDataUtils {
         return nil // SyncToken.createNewToken(vc: vc)
     }
 
+    /// Deletes all records from an entity (using the provided request). It does so using an NSBatchDeleteRequest, which operates on the persistence layer,
+    /// rather than the context layer, and then merges all the changes to the view context.
     public static func deleteEntity(using request: NSFetchRequest<NSFetchRequestResult>, _ vc: NSManagedObjectContext) {
         let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
         deleteRequest.resultType = .resultTypeObjectIDs

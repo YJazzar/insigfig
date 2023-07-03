@@ -31,7 +31,7 @@ public class TnyByteViewData: ObservableObject {
     }
 
     /// When the list of recipes changes, this function can be used to re-compute the view data
-    public func resortRecipes(recipes: FetchedResults<RecipeRecord>) {
+    @MainActor public func resortRecipes(recipes: FetchedResults<RecipeRecord>) {
         withAnimation {
             self.isResorting = true
         }

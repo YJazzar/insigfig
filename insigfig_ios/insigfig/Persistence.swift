@@ -45,7 +45,10 @@ class PersistenceController: ObservableObject {
         container.viewContext.automaticallyMergesChangesFromParent = true
 
         if !inMemory {
+            // Properly handle regular saves from child contexts
             NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidSave, object: nil)
+            // Properly handle NSBatchDeleteRequest merges (like the one in `CoreDataUtils.deleteEntity()`)
+            NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidMergeChangesObjectIDs, object: nil)
         }
     }
 

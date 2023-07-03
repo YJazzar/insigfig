@@ -102,7 +102,7 @@ struct TnySyncView: View {
                                     Button("Quick Sync") {
                                         let backgroundContext = PersistenceController.getNewBackgroundContext()
                                         Task {
-                                            let response = await SyncActions.quickSyncRecordDeltas(vc: backgroundContext)
+                                            let response = await SyncActions.quickSyncRecordDeltas(backgroundContext: backgroundContext)
                                             var result = String(describing: response)
                                             if case let .success(response) = response, response.payload.syncTokens.count > 1 {
                                                 result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
@@ -121,7 +121,7 @@ struct TnySyncView: View {
                                     Button("Download updates") {
                                         let backgroundContext = PersistenceController.getNewBackgroundContext()
                                         Task {
-                                            let response = await SyncActions.quickSyncRecordDeltas(vc: backgroundContext)
+                                            let response = await SyncActions.quickSyncRecordDeltas(backgroundContext: backgroundContext)
                                             var result = String(describing: response)
                                             if case let .success(response) = response, response.payload.syncTokens.count > 1 {
                                                 result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")

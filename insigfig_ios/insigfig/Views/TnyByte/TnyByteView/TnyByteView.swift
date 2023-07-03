@@ -19,16 +19,14 @@ struct TnyByteView: View {
 
     @Namespace private var animation
     @StateObject private var viewData: TnyByteViewData = .init(sortedCategoryGroups: [])
+    @State private var viewID = UUID()
 
     var body: some View {
         NavigationView {
             NavigationStack {
                 ScrollView {
-                    Button("save") {
-                        print("has changes: \(self.viewContext.hasChanges)")
-                        try? self.viewContext.save()
-                    }
                     self.RecipeListMainView()
+                        .id(self.viewID)
 
                     if self.viewData.isResorting {
                         ProgressView()
@@ -38,8 +36,8 @@ struct TnyByteView: View {
                     self.viewData.resortRecipes(recipes: self.recipes)
                 }
                 .refreshable {
-                    print("refreshing with recipes: \(self.recipes)")
                     self.viewData.resortRecipes(recipes: self.recipes)
+                    self.viewID = UUID()
                 }
                 .gesture(MagnificationGesture().onEnded { amount in
                     if amount < 0 {
@@ -62,6 +60,14 @@ struct TnyByteView: View {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Menu(
                             content: {
+                                Button("Gen random recipe") {
+                                    _ = TnyByteMocks.generateRandomRecipe(
+                                        context: self.viewContext,
+                                        title: "Recipe \(DateUtils.compactPrintDate(Date.now))"
+                                    )
+                                    try? self.viewContext.save()
+                                }
+
                                 Button("+ rows") {
                                     self.viewData.rowsInNoImage = self.viewData.rowsInNoImage + 1
                                     self.viewData.resortRecipes(recipes: recipes)
@@ -81,7 +87,8 @@ struct TnyByteView: View {
                                 }
                             },
                             label: {
-                                Label("", systemImage: "list.bullet")
+                                Label("", systemImage: "ladybug")
+                                    .foregroundColor(.green)
                             }
                         )
                     }
@@ -95,12 +102,16 @@ struct TnyByteView: View {
                         }
                     }
                     ToolbarItem {
-                        Button("Random") {
-                            _ = TnyByteMocks.generateRandomRecipe(
-                                context: self.viewContext,
-                                title: "Recipe \(DateUtils.compactPrintDate(Date.now))"
-                            )
-                            try? self.viewContext.save()
+                        Button("Sync") {
+                            let backgroundContext = PersistenceController.getNewBackgroundContext()
+                            Task {
+                                let response = await SyncActions.quickSyncRecordDeltas(backgroundContext: backgroundContext)
+                                var result = String(describing: response)
+
+//                                await MainActor.run {
+                                self.viewData.resortRecipes(recipes: self.recipes)
+//                                }
+                            }
                         }
                     }
                 }
