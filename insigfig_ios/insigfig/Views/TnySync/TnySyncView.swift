@@ -9,6 +9,7 @@ import SwiftUI
 
 struct TnySyncView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    @EnvironmentObject var syncContext: SyncContext
 
     @FetchRequest(
         entity: DeviceSyncState.entity(),
@@ -55,22 +56,13 @@ struct TnySyncView: View {
                     VStack {
                         Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
                         Button("test get updates") {
-                            let backgroundContext = PersistenceController.getNewBackgroundContext()
-                            Task {
-                                let response = await SyncActions.downloadNewServerChanges(vc: backgroundContext)
+                            self.syncContext.requestUpdatesFromServer(onComplete: { response in
                                 var result = String(describing: response)
-                                //                            if case let .success(response) = response {
-                                //                                result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
-                                //                                result.append("\n createdAt: \(prettyDate(describing: response.payload.syncTokens[0].createdAt))")
-                                //                                result.append("\n lastSyncedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
-                                //                                result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
-                                //                            }
-
-                                await MainActor.run {
+                                Task { @MainActor in
                                     self.refreshId = UUID()
                                     self.syncResponse = result
                                 }
-                            }
+                            })
                         }
 
                         // Create the list of recipes
@@ -100,9 +92,7 @@ struct TnySyncView: View {
                                     self.quickSyncPreviewButton()
                                     Button("refresh", action: self.onAppear)
                                     Button("Quick Sync") {
-                                        let backgroundContext = PersistenceController.getNewBackgroundContext()
-                                        Task {
-                                            let response = await SyncActions.quickSyncRecordDeltas(backgroundContext: backgroundContext)
+                                        self.syncContext.sendChangesToServer(onComplete: { response in
                                             var result = String(describing: response)
                                             if case let .success(response) = response, response.payload.syncTokens.count > 1 {
                                                 result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
@@ -111,37 +101,18 @@ struct TnySyncView: View {
                                                 result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
                                             }
 
-                                            await MainActor.run {
+                                            Task { @MainActor in
                                                 self.refreshId = UUID()
                                                 self.syncResponse = result
                                             }
-                                        }
+                                        })
                                     }
-                                    Text("Menu Item 3")
-                                    Button("Download updates") {
-                                        let backgroundContext = PersistenceController.getNewBackgroundContext()
-                                        Task {
-                                            let response = await SyncActions.quickSyncRecordDeltas(backgroundContext: backgroundContext)
-                                            var result = String(describing: response)
-                                            if case let .success(response) = response, response.payload.syncTokens.count > 1 {
-                                                result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
-                                                result.append("\n createdAt: \(prettyDate(describing: response.payload.syncTokens[0].createdAt))")
-                                                result.append("\n lastSyncedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
-                                                result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
-                                            }
-
-                                            await MainActor.run {
-                                                self.refreshId = UUID()
-                                                self.syncResponse = result
-                                            }
-                                        }
-                                    }
-                                    Button("print preview") {
-                                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
-
-                                        let finalString = [self.getPrettyJson(content.recipeDeltas.compactMap { $0.syncToken }), "\n\n\n", String(reflecting: map)]
-                                        print(finalString.joined())
-                                    }
+//                                    Button("print preview") {
+//                                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
+//
+//                                        let finalString = [self.getPrettyJson(content.recipeDeltas.compactMap { $0.syncToken }), "\n\n\n", String(reflecting: map)]
+//                                        print(finalString.joined())
+//                                    }
                                 },
                                 label: {
                                     Label("Sync", systemImage: "arrow.up.circle")
@@ -178,12 +149,13 @@ struct TnySyncView: View {
             ScrollView(.horizontal) {
                 LazyVStack {
                     GroupBox {
-                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
-                        let finalString = [self.getPrettyJson(content), "\n\n\n", String(reflecting: map)]
+                        Text("is this really needed?")
+//                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
+//                        let finalString = [self.getPrettyJson(content), "\n\n\n", String(reflecting: map)]
 //                        Text(self.getPrettyJson(content))
 
-                        Text(finalString.joined())
-                            .fixedSize()
+//                        Text(finalString.joined())
+//                            .fixedSize()
                     }
                 }
             }

@@ -13,7 +13,7 @@ struct insigfigApp: App {
     @StateObject private var userState: UserInfo = .init()
     @StateObject private var kratosClient: KratosClient = .init()
     @StateObject private var userSettings: UserSettings = .init()
-    @StateObject private var syncContextInfo: SyncContextInfo = .init(mainObjectContext: PersistenceController.getViewContext())
+    @StateObject private var syncContextInfo: SyncContext = .init()
     @State private var signInStatusToastShowing: Bool = false
 
     var body: some Scene {

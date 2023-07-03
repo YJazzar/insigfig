@@ -1,50 +1,93 @@
 //
-//  SyncActions.swift
+//  SyncContextInfo.swift
 //  insigfig
 //
-//  Created by Yousuf Jazzar on 4/23/23.
+//  Created by Yousuf Jazzar on 7/2/23.
 //
 
 import CoreData
 import Foundation
 
-/// A class handling all syncing logic
-class SyncActions {
-    private static func saveChanges(vc: NSManagedObjectContext) {
-        do {
-            try vc.save()
-        } catch {
-            _ = InSigError(
-                title: "Failed to save the new sync tokens",
-                msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
-                inner_err: String(describing: error.localizedDescription)
-            )
+class SyncContext: ObservableObject {
+    public var mainObjectContext: NSManagedObjectContext
+
+    @Published private(set) var isUploadInProgress: Bool
+    @Published private(set) var isDownloadInProgress: Bool
+
+    init() {
+        self.mainObjectContext = PersistenceController.getViewContext()
+        self.isUploadInProgress = false
+        self.isDownloadInProgress = false
+    }
+
+    public func sendChangesToServer(onComplete: @escaping (InSigResult<SyncPacketResponse>?) -> Void) {
+        let backgroundContext = PersistenceController.getNewBackgroundContext()
+        self.isUploadInProgress = true
+
+        Task {
+            let response = await self.quickSyncRecordChanges(backgroundContext: backgroundContext)
+
+            await MainActor.run {
+                self.isUploadInProgress = false
+                onComplete(response)
+            }
         }
-        print("finished saving")
-        print("has changes: \(vc.hasChanges)")
+    }
+
+    public func requestUpdatesFromServer(onComplete: @escaping (InSigResult<SyncDeltasPacket>?) -> Void) {
+        let backgroundContext = PersistenceController.getNewBackgroundContext()
+        self.isDownloadInProgress = true
+
+        Task {
+            let response = await self.downloadNewServerChanges(vc: backgroundContext)
+            await MainActor.run {
+                self.isDownloadInProgress = false
+                onComplete(response)
+            }
+        }
+    }
+
+    /// If we expect the app to switch to a different environment, then this function should be run to make sure things get saved
+    ///  off to the server we're switching away from
+    ///  - Returns true if we successfully saved off all the data to the active server (before the switch), false if an error occurred
+    public func PrepareDataForEnvironmentSwitch(backgroundContext vc: NSManagedObjectContext) async throws {
+//        throw EnvironmentManagerError.invalidEnvironmentID // test code to show the failure message when something wrong happens here.
+
+        let response = await self.quickSyncRecordChanges(backgroundContext: vc)
+
+        if case .failure = response {
+            throw EnvironmentManagerError.invalidEnvironmentID
+        }
+
+        // Clear the server ID on the device token
+        let device = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        device.serverDeviceId = nil
+        device.lastSyncedAt = nil
+
+        // Delete all relevant records
+        await vc.perform {
+            CoreDataUtils.deleteEntity(using: RecipeRecord.fetchRequest(), vc)
+            CoreDataUtils.deleteEntity(using: CategoryRecord.fetchRequest(), vc)
+            CoreDataUtils.deleteEntity(using: SyncToken.fetchRequest(), vc)
+            self.saveChanges(vc: vc)
+        }
     }
 }
 
 // MARK: Quick Sync (delta upload)
-extension SyncActions {
-    /// Represents what the server expects to receive when we want to sync records
-    public struct SyncDeltasPacket: Encodable, Decodable {
-        var deviceSyncState: CR_DeviceSyncState?
-        var recipeDeltas: [CR_RecipeRecord] = []
-        var categoryDeltas: [CR_CategoryRecord] = []
-    }
 
+private extension SyncContext {
     /// Used to sync all records:
     ///     - Recipe records
     ///     - Category records
-    static func quickSyncRecordDeltas(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
+    private func quickSyncRecordChanges(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Create the sync packet
         let (syncPacket, syncActionCache) = await vc.perform {
-            SyncActions.createSyncPacket(vc: vc)
+            self.createSyncPacket(vc: vc)
         }
 
         // TODO: send to the server. Maybe the server should pass back a struct with info about that records where synced properly
-        let result = await SyncActions.sendSyncPacket(packet: syncPacket)
+        let result = await self.sendSyncPacket(packet: syncPacket)
         if let result = result {
             if case .failure(let inSigError) = result {
                 print(inSigError)
@@ -57,14 +100,13 @@ extension SyncActions {
                     self.parseSyncResponse(syncResponse: syncResponse.payload, syncActionCache: syncActionCache, vc: vc)
                 }
             }
-            print()
         }
 
         return result
     }
 
     /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
-    public static func createSyncPacket(vc: NSManagedObjectContext) -> (SyncDeltasPacket, SyncActionCache) {
+    func createSyncPacket(vc: NSManagedObjectContext) -> (SyncDeltasPacket, SyncActionCache) {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
         var syncPacket = SyncDeltasPacket(deviceSyncState: CR_DeviceSyncState.toCodable(fromRecord: deviceState))
         var syncCache: SyncActionCache = .init(deviceSyncState: deviceState)
@@ -91,11 +133,11 @@ extension SyncActions {
             syncCache.addToCacheMap(syncableRecord: categoryToSync)
         }
 
-//        print(syncCache)
+        //        print(syncCache)
         return (syncPacket, syncCache)
     }
 
-    private static func sendSyncPacket(packet: SyncDeltasPacket) async -> InSigResult<SyncPacketResponse>? {
+    private func sendSyncPacket(packet: SyncDeltasPacket) async -> InSigResult<SyncPacketResponse>? {
         do {
             let jsonEncoder = Server.encoder
             let jsonData = try jsonEncoder.encode(packet)
@@ -114,7 +156,7 @@ extension SyncActions {
 
     /// Once we confirmed that a successful sync action happened, this function will parse the data returned by the server
     /// This is where we update all the sync tokens to match the server, and we clean up data that should be deleted
-    private static func parseSyncResponse(syncResponse: SyncPacketResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) {
+    private func parseSyncResponse(syncResponse: SyncPacketResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) {
         // Update the device state based on what the server says
         _ = syncResponse.deviceSyncState.mergeToRecord(vc: vc, destRecord: syncActionCache.deviceSyncState)
 
@@ -135,16 +177,16 @@ extension SyncActions {
             }
         }
 
-        Self.saveChanges(vc: vc)
+        self.saveChanges(vc: vc)
     }
 }
 
 // MARK: Download updates
 
-extension SyncActions {
-    static func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncDeltasPacket>? {
+private extension SyncContext {
+    private func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncDeltasPacket>? {
         guard let deviceState = CR_DeviceSyncState.toCodable(fromRecord: DeviceSyncState.getOrCreateDeviceState(vc: vc)) else { return nil }
-        guard let serverResponse = await SyncActions.sendDownloadRequest(withState: deviceState) else { return nil }
+        guard let serverResponse = await self.sendDownloadRequest(withState: deviceState) else { return nil }
 
 //        switch serverResponse {
 //        case .failure(let inSigError):
@@ -158,14 +200,13 @@ extension SyncActions {
         }
 
         if case .success(let inSigSuccess) = serverResponse {
-            await SyncActions.mergeNewDeltas(using: inSigSuccess.payload, vc)
+            await self.mergeNewDeltas(using: inSigSuccess.payload, vc)
         }
-        print()
 
         return serverResponse
     }
 
-    private static func sendDownloadRequest(withState state: CR_DeviceSyncState) async -> InSigResult<SyncDeltasPacket>? {
+    private func sendDownloadRequest(withState state: CR_DeviceSyncState) async -> InSigResult<SyncDeltasPacket>? {
         do {
             let jsonData = try Server.encoder.encode(state)
             let result: InSigResult<SyncDeltasPacket> = await Server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
@@ -181,7 +222,7 @@ extension SyncActions {
         return nil
     }
 
-    private static func mergeNewDeltas(using response: SyncDeltasPacket, _ vc: NSManagedObjectContext) async {
+    private func mergeNewDeltas(using response: SyncDeltasPacket, _ vc: NSManagedObjectContext) async {
         await vc.perform {
             // Merge each category as necessary:
             response.categoryDeltas.forEach { categoryToSave in
@@ -192,35 +233,7 @@ extension SyncActions {
                 _ = recipeToSave.mergeToRecord(vc: vc, destRecord: nil)
             }
 
-            SyncActions.saveChanges(vc: vc)
-        }
-    }
-}
-
-extension SyncActions {
-    /// If we expect the app to switch to a different environment, then this function should be run to make sure things get saved
-    ///  off to the server we're switching away from
-    ///  - Returns true if we successfully saved off all the data to the active server (before the switch), false if an error occurred
-    public static func PrepareDataForEnvironmentSwitch(backgroundContext vc: NSManagedObjectContext) async throws {
-//        throw EnvironmentManagerError.invalidEnvironmentID // test code to show the failure message when something wrong happens here.
-
-        let response = await SyncActions.quickSyncRecordDeltas(backgroundContext: vc)
-
-        if case .failure = response {
-            throw EnvironmentManagerError.invalidEnvironmentID
-        }
-
-        // Clear the server ID on the device token
-        let device = DeviceSyncState.getOrCreateDeviceState(vc: vc)
-        device.serverDeviceId = nil
-        device.lastSyncedAt = nil
-
-        // Delete all relevant records
-        await vc.perform {
-            CoreDataUtils.deleteEntity(using: RecipeRecord.fetchRequest(), vc)
-            CoreDataUtils.deleteEntity(using: CategoryRecord.fetchRequest(), vc)
-            CoreDataUtils.deleteEntity(using: SyncToken.fetchRequest(), vc)
-            SyncActions.saveChanges(vc: vc)
+            self.saveChanges(vc: vc)
         }
     }
 }
@@ -229,4 +242,31 @@ extension SyncActions {
 struct SyncPacketResponse: Decodable {
     var deviceSyncState: CR_DeviceSyncState
     var syncTokens: [CR_SyncToken]
+}
+
+// MARK: Helper extensions
+extension SyncContext {
+    private func saveChanges(vc: NSManagedObjectContext) {
+        do {
+            try vc.save()
+        } catch {
+            _ = InSigError(
+                title: "Failed to save the new sync tokens",
+                msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
+                inner_err: String(describing: error.localizedDescription)
+            )
+        }
+        print("finished saving")
+        print("has changes: \(vc.hasChanges)")
+    }
+}
+
+// MARK: Nested SyncContext types:
+extension SyncContext {
+    /// Represents what the server expects to receive when we want to sync records
+    struct SyncDeltasPacket: Encodable, Decodable {
+        var deviceSyncState: CR_DeviceSyncState?
+        var recipeDeltas: [CR_RecipeRecord] = []
+        var categoryDeltas: [CR_CategoryRecord] = []
+    }
 }

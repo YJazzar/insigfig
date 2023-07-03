@@ -115,15 +115,12 @@ struct RecipeImageLinkView_Previews: PreviewProvider {
 
 struct RecipeLinkTitleView: View {
     @ObservedObject var recipe: RecipeRecord
-    @EnvironmentObject var syncContext: SyncContextInfo
 
     var body: some View {
         HStack(alignment: .center) {
             Group {
-                if syncContext.isSyncInProgress {
+                if self.recipe.syncToken?.isTokenOutOfDate() ?? true {
                     SpinningSyncIcon()
-                } else if self.recipe.syncToken?.isTokenOutOfDate() ?? true {
-                    Image(systemName: "arrow.triangle.2.circlepath")
                 } else {
                     Image(systemName: "checkmark")
                 }

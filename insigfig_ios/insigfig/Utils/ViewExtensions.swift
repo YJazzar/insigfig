@@ -110,7 +110,7 @@ extension View {
             .environmentObject(KratosClient())
             .environmentObject(UserSettings())
             .environmentObject(UserInfo())
-            .environmentObject(SyncContextInfo(mainObjectContext: PersistenceController.getViewContext()))
+            .environmentObject(SyncContext())
             .environment(\.managedObjectContext, context)
     }
 }

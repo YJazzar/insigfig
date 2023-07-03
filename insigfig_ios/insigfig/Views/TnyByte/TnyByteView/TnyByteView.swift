@@ -10,6 +10,7 @@ import SwiftUI
 
 struct TnyByteView: View {
     @Environment(\.managedObjectContext) private var viewContext
+    @EnvironmentObject var syncContext: SyncContext
     private var log = LoggerFactory("TnyByteView")
 
     @FetchRequest(
@@ -103,15 +104,9 @@ struct TnyByteView: View {
                     }
                     ToolbarItem {
                         Button("Sync") {
-                            let backgroundContext = PersistenceController.getNewBackgroundContext()
-                            Task {
-                                let response = await SyncActions.quickSyncRecordDeltas(backgroundContext: backgroundContext)
-                                var result = String(describing: response)
-
-//                                await MainActor.run {
+                            self.syncContext.sendChangesToServer(onComplete: { _ in
                                 self.viewData.resortRecipes(recipes: self.recipes)
-//                                }
-                            }
+                            })
                         }
                     }
                 }

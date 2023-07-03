@@ -9,16 +9,21 @@ import SwiftUI
 
 struct SpinningSyncIcon: View {
     @State private var isRotating = 0.0
+    @EnvironmentObject var syncContext: SyncContext
 
     var body: some View {
-        Image(systemName: "arrow.2.circlepath")
-            .rotationEffect(.degrees(isRotating))
-            .onAppear {
-                withAnimation(.linear(duration: 1)
-                    .speed(1).repeatForever(autoreverses: false)) {
-                        isRotating = 360.0
-                    }
-            }
+        if syncContext.isUploadInProgress {
+            Image(systemName: "arrow.2.circlepath")
+                .rotationEffect(.degrees(isRotating))
+                .onAppear {
+                    withAnimation(.linear(duration: 1)
+                        .speed(1).repeatForever(autoreverses: false)) {
+                            isRotating = syncContext.isUploadInProgress ? 360.0 : 0
+                        }
+                }
+        } else {
+            Image(systemName: "arrow.2.circlepath")
+        }
     }
 }
 

@@ -26,6 +26,8 @@ class UserSettings: ObservableObject {
         didSet { self.saveSetting(.serverEnvId) }
     }
 
+    @EnvironmentObject var syncContext: SyncContext
+
     let userDefaults = UserDefaults.standard
 
     // Key used to indicate if default values have already been saved to the device (ex: first startup)
@@ -114,7 +116,7 @@ class UserSettings: ObservableObject {
             self.animateIsSwitchingEnvInProgress(true)
             do {
                 // Sync all changes to the server
-                try await SyncActions.PrepareDataForEnvironmentSwitch(backgroundContext: context)
+                try await self.syncContext.PrepareDataForEnvironmentSwitch(backgroundContext: context)
 
                 // For the active environment, make sure we actually change the environment reference in its respective manager
                 try EnvironmentManager.switchToEnvironment(usingId: newId)
