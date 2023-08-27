@@ -107,10 +107,8 @@ extension View {
         let context = PersistenceController.getViewContext()
 
         return self
-            .environmentObject(KratosClient())
-            .environmentObject(UserSettings())
-            .environmentObject(UserInfo())
-            .environmentObject(SyncContext())
+            .environmentObject(InSigSession())
+//            .environment(\.inSigSession, InSigSession())
             .environment(\.managedObjectContext, context)
     }
 }

@@ -17,6 +17,10 @@ class UserInfo: ObservableObject {
             }
         }
     }
+
+    init() {
+        self.status = .autoSignInNotStarted
+    }
 }
 
 enum SignInStatus: String {

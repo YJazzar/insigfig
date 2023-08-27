@@ -37,9 +37,6 @@ enum KratosUrl: String {
     }
 }
 
-// username
-// thisisarandom
-
 class KratosClient: ObservableObject {
     // Variables that will be defined once we have a session
     @Published var session_token: String? {

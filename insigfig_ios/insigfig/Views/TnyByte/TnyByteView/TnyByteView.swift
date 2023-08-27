@@ -10,7 +10,7 @@ import SwiftUI
 
 struct TnyByteView: View {
     @Environment(\.managedObjectContext) private var viewContext
-    @EnvironmentObject var syncContext: SyncContext
+    @EnvironmentObject var inSigSession: InSigSession
     private var log = LoggerFactory("TnyByteView")
 
     @FetchRequest(
@@ -104,7 +104,7 @@ struct TnyByteView: View {
                     }
                     ToolbarItem {
                         Button("Sync") {
-                            self.syncContext.sendChangesToServer(onComplete: { _ in
+                            self.inSigSession.syncContext.sendChangesToServer(onComplete: { _ in
                                 self.viewData.resortRecipes(recipes: self.recipes)
                             })
                         }

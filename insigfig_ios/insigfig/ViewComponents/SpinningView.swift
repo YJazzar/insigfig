@@ -9,16 +9,16 @@ import SwiftUI
 
 struct SpinningSyncIcon: View {
     @State private var isRotating = 0.0
-    @EnvironmentObject var syncContext: SyncContext
+    @EnvironmentObject var inSigSession: InSigSession
 
     var body: some View {
-        if syncContext.isUploadInProgress {
+        if self.inSigSession.syncContext.isUploadInProgress {
             Image(systemName: "arrow.2.circlepath")
                 .rotationEffect(.degrees(isRotating))
                 .onAppear {
                     withAnimation(.linear(duration: 1)
                         .speed(1).repeatForever(autoreverses: false)) {
-                            isRotating = syncContext.isUploadInProgress ? 360.0 : 0
+                            isRotating = self.inSigSession.syncContext.isUploadInProgress ? 360.0 : 0
                         }
                 }
         } else {

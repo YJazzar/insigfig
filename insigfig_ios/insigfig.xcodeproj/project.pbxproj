@@ -29,7 +29,7 @@
 		3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */; };
 		3B2F8DDE296BCB7D00BE7336 /* LoggerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */; };
 		3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D17293D8550001D2E62 /* SettingsView.swift */; };
-		3B3C2D1C293DBD0C001D2E62 /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D1B293DBD0C001D2E62 /* User.swift */; };
+		3B3C2D1C293DBD0C001D2E62 /* UserInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D1B293DBD0C001D2E62 /* UserInfo.swift */; };
 		3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D2329412B92001D2E62 /* GalleryView.swift */; };
 		3B3C2D2629417910001D2E62 /* GalleryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D2529417910001D2E62 /* GalleryViewController.swift */; };
 		3B4D541529F589C5002FEDE0 /* RecipeBackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541429F589C5002FEDE0 /* RecipeBackupManager.swift */; };
@@ -46,6 +46,8 @@
 		3B5D46B429304C1C0012B3C8 /* DateUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5D46B329304C1C0012B3C8 /* DateUtils.swift */; };
 		3B64E7352A5240FA00EF1AFC /* SpinningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B64E7342A5240FA00EF1AFC /* SpinningView.swift */; };
 		3B64E7372A52534100EF1AFC /* SyncContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B64E7362A52534100EF1AFC /* SyncContext.swift */; };
+		3B69890E2A6C942300A3678F /* InSigSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69890D2A6C942300A3678F /* InSigSession.swift */; };
+		3B6989112A6C95B900A3678F /* UserSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6989102A6C95B900A3678F /* UserSettings.swift */; };
 		3B7797602941BBCB00269B16 /* TaskRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B77975F2941BBCB00269B16 /* TaskRunner.swift */; };
 		3B7797622941C69700269B16 /* GalleryCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7797612941C69700269B16 /* GalleryCell.swift */; };
 		3B7797642942CA3400269B16 /* DetailedImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7797632942CA3400269B16 /* DetailedImageView.swift */; };
@@ -122,7 +124,7 @@
 		3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigLogView.swift; sourceTree = "<group>"; };
 		3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggerFactory.swift; sourceTree = "<group>"; };
 		3B3C2D17293D8550001D2E62 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		3B3C2D1B293DBD0C001D2E62 /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
+		3B3C2D1B293DBD0C001D2E62 /* UserInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInfo.swift; sourceTree = "<group>"; };
 		3B3C2D2329412B92001D2E62 /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryView.swift; sourceTree = "<group>"; };
 		3B3C2D2529417910001D2E62 /* GalleryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryViewController.swift; sourceTree = "<group>"; };
 		3B4D541429F589C5002FEDE0 /* RecipeBackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeBackupManager.swift; sourceTree = "<group>"; };
@@ -140,6 +142,8 @@
 		3B5D46B329304C1C0012B3C8 /* DateUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DateUtils.swift; sourceTree = "<group>"; };
 		3B64E7342A5240FA00EF1AFC /* SpinningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpinningView.swift; sourceTree = "<group>"; };
 		3B64E7362A52534100EF1AFC /* SyncContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncContext.swift; sourceTree = "<group>"; };
+		3B69890D2A6C942300A3678F /* InSigSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigSession.swift; sourceTree = "<group>"; };
+		3B6989102A6C95B900A3678F /* UserSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettings.swift; sourceTree = "<group>"; };
 		3B77975F2941BBCB00269B16 /* TaskRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRunner.swift; sourceTree = "<group>"; };
 		3B7797612941C69700269B16 /* GalleryCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryCell.swift; sourceTree = "<group>"; };
 		3B7797632942CA3400269B16 /* DetailedImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailedImageView.swift; sourceTree = "<group>"; };
@@ -304,7 +308,6 @@
 				3BE19E1C2A11870F00646C8C /* DeviceSyncState.swift */,
 				3BE19E1E2A19503C00646C8C /* SyncTokenRef.swift */,
 				3BE19E202A19596F00646C8C /* SyncActionCache.swift */,
-				3B64E7362A52534100EF1AFC /* SyncContext.swift */,
 			);
 			path = Syncing;
 			sourceTree = "<group>";
@@ -339,7 +342,6 @@
 		3B5D46A729295C880012B3C8 /* Network */ = {
 			isa = PBXGroup;
 			children = (
-				3B5D46AA2929A4950012B3C8 /* KratosClient.swift */,
 				3B5D46A829299CB30012B3C8 /* KratosTypes.swift */,
 				3B5D46AE293028430012B3C8 /* Server.swift */,
 				3B77976929441BFD00269B16 /* PhotoActions.swift */,
@@ -353,13 +355,24 @@
 			children = (
 				3B4F2A652933F8D600B5211E /* KeychainManager.swift */,
 				3B5D46B329304C1C0012B3C8 /* DateUtils.swift */,
-				3B3C2D1B293DBD0C001D2E62 /* User.swift */,
 				3B77975F2941BBCB00269B16 /* TaskRunner.swift */,
 				3B7797672944006300269B16 /* ViewExtensions.swift */,
 				3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */,
 				3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */,
 			);
 			path = Utils;
+			sourceTree = "<group>";
+		};
+		3B69890F2A6C959300A3678F /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				3B64E7362A52534100EF1AFC /* SyncContext.swift */,
+				3B69890D2A6C942300A3678F /* InSigSession.swift */,
+				3B6989102A6C95B900A3678F /* UserSettings.swift */,
+				3B3C2D1B293DBD0C001D2E62 /* UserInfo.swift */,
+				3B5D46AA2929A4950012B3C8 /* KratosClient.swift */,
+			);
+			path = Session;
 			sourceTree = "<group>";
 		};
 		3BA52FB22A060F7500217473 /* TnyByteView */ = {
@@ -397,6 +410,7 @@
 		3BAEFB8B292700D20047CBD2 /* insigfig */ = {
 			isa = PBXGroup;
 			children = (
+				3B69890F2A6C959300A3678F /* Session */,
 				3B2B859C29B191600088FA96 /* ViewComponents */,
 				3B2F8DD2296BC0CF00BE7336 /* DataModel */,
 				3B3C2D12293D3ABC001D2E62 /* Views */,
@@ -628,6 +642,7 @@
 				3BE19E152A07CF5E00646C8C /* TnyByteViewData.swift in Sources */,
 				3B2F8DDE296BCB7D00BE7336 /* LoggerFactory.swift in Sources */,
 				3B64E7372A52534100EF1AFC /* SyncContext.swift in Sources */,
+				3B69890E2A6C942300A3678F /* InSigSession.swift in Sources */,
 				3BE19E262A24012F00646C8C /* CR_DeviceSyncState.swift in Sources */,
 				3B7797602941BBCB00269B16 /* TaskRunner.swift in Sources */,
 				3B2F8DD6296BC0FB00BE7336 /* InSigSuccess.swift in Sources */,
@@ -653,7 +668,7 @@
 				3BBE503529DBA09F009088D6 /* RecipeRecord.swift in Sources */,
 				3B4D541E29F5ABEF002FEDE0 /* SyncableRecord.swift in Sources */,
 				3BE19E1F2A19503C00646C8C /* SyncTokenRef.swift in Sources */,
-				3B3C2D1C293DBD0C001D2E62 /* User.swift in Sources */,
+				3B3C2D1C293DBD0C001D2E62 /* UserInfo.swift in Sources */,
 				3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */,
 				3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */,
 				3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */,
@@ -669,6 +684,7 @@
 				3BA52FAF2A0487CC00217473 /* insigfig.xcdatamodeld in Sources */,
 				3BAEFB8D292700D20047CBD2 /* insigfigApp.swift in Sources */,
 				3B2B859E29B191780088FA96 /* ExpandableTextEditor.swift in Sources */,
+				3B6989112A6C95B900A3678F /* UserSettings.swift in Sources */,
 				3B2B85AA29B4EE1B0088FA96 /* CategoryRecord.swift in Sources */,
 				3B5D46AF293028430012B3C8 /* Server.swift in Sources */,
 				3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */,

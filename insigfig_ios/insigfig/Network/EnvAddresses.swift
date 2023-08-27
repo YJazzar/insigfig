@@ -56,14 +56,14 @@ enum EnvironmentManager {
         return [
             ServerEnvironment(
                 EnvironmentId: 1,
-                EnvironmentName: "Test",
-                KratosUrl: "http://192.168.0.102:4433",
-                ServerUrl: "http://192.168.0.102:5678"),
+                EnvironmentName: "Localhost",
+                KratosUrl: "http://127.0.0.1:4433",
+                ServerUrl: "http://127.0.0.1:5678"),
             ServerEnvironment(
                 EnvironmentId: 2,
-                EnvironmentName: "Production",
+                EnvironmentName: "Home DNS (192.168.0.102)",
                 KratosUrl: "http://192.168.0.102:4433",
-                ServerUrl: "http://192.168.0.102:5678")
+                ServerUrl: "http://192.168.0.102:5678"),
         ]
     }
 }

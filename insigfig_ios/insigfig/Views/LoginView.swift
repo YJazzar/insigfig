@@ -32,9 +32,7 @@ struct LoginView: View {
     @State private var showAlert: Bool = false
     @State private var alertMessage: String = ""
 
-    @EnvironmentObject var kratosClient: KratosClient
-    @EnvironmentObject var userInfo: UserInfo
-    @EnvironmentObject var userSettings: UserSettings
+    @EnvironmentObject var inSigSession: InSigSession
 
     var body: some View {
         VStack(spacing: 0) {
@@ -70,10 +68,10 @@ struct LoginView: View {
                     }
                 }
 
-                if self.userInfo.status == .autoSignInDisabled {
+                if self.inSigSession.userState.status == .autoSignInDisabled {
                     Section(footer:
                         Button(action: {
-                            self.userInfo.status = .offlineOnly
+                            self.inSigSession.userState.status = .offlineOnly
                         }, label: {
                             Text("Trust me bro... I have a legit account").frame(maxWidth: .infinity)
                         })
@@ -112,13 +110,13 @@ struct LoginView: View {
         _ = KeychainManager.searchCredsInKeyChain(&self.username, &self.password)
 
         // Only auto-login if autoSignInNotStarted
-        if self.userInfo.status != .autoSignInNotStarted {
+        if self.inSigSession.userState.status != .autoSignInNotStarted {
             return
         }
 
         // Double check user setting haven't disabled auto-login
-        if !self.userSettings.enableAutoLogin {
-            self.userInfo.status = .autoSignInDisabled
+        if !self.inSigSession.userSettings.enableAutoLogin {
+            self.inSigSession.userState.status = .autoSignInDisabled
             return
         }
 
@@ -130,23 +128,23 @@ struct LoginView: View {
 //        }
 
         if self.username != "", self.password != "" {
-            self.userInfo.status = .pendingAutoSignIn
+            self.inSigSession.userState.status = .pendingAutoSignIn
 
             let usernameClone = self.username, passwordClone = self.password
             Task { [usernameClone, passwordClone] in
                 // Start the async authentication
-                await self.kratosClient.signIn(usernameClone, passwordClone)
-                if self.kratosClient.session_token != nil {
+                await self.inSigSession.kratosClient.signIn(usernameClone, passwordClone)
+                if self.inSigSession.kratosClient.session_token != nil {
                     await MainActor.run {
-                        self.userInfo.status = .authenticated
+                        self.inSigSession.userState.status = .authenticated
                     }
-                } else if self.kratosClient.session_token == nil, self.kratosClient.isServerOffline {
+                } else if self.inSigSession.kratosClient.session_token == nil, self.inSigSession.kratosClient.isServerOffline {
                     await MainActor.run {
-                        self.userInfo.status = .offlineOnly
+                        self.inSigSession.userState.status = .offlineOnly
                     }
                 } else { // Assume something went wrong with signing in
                     await MainActor.run {
-                        self.userInfo.status = .notSignedIn
+                        self.inSigSession.userState.status = .notSignedIn
                     }
                 }
             }
@@ -178,7 +176,7 @@ struct LoginView: View {
 
     func getTextError(_ type: FieldValidationErrorType) -> some View {
         return Group {
-            let validationErrArr = self.kratosClient.errorMessages
+            let validationErrArr = self.inSigSession.kratosClient.errorMessages
             let errsToDisplay: [FieldValidationErrors] = validationErrArr.filter { $0.type == type }
 
             ForEach(errsToDisplay, id: \.errorMsg) { msg in
@@ -193,18 +191,18 @@ struct LoginView: View {
     func formSubmit() {
         NSLog("Submit pressed")
         self.isLoading = true
-        self.kratosClient.errorMessages = []
+        self.inSigSession.kratosClient.errorMessages = []
 
         Task {
             if self.workflow == .login {
-                await self.kratosClient.signIn(self.username, self.password)
+                await self.inSigSession.kratosClient.signIn(self.username, self.password)
                 await self.switchViewIfSuccess()
             }
 
             if self.workflow == .register {
                 // Register and run post reg hooks
-                await self.kratosClient.register(self.email, self.username, self.password)
-                if self.kratosClient.errorMessages.count == 0 {
+                await self.inSigSession.kratosClient.register(self.email, self.username, self.password)
+                if self.inSigSession.kratosClient.errorMessages.count == 0 {
                     await self.runPostRegHook()
                 }
 
@@ -235,16 +233,16 @@ struct LoginView: View {
      */
     func switchViewIfSuccess() async {
         // If we had confirmation that the creds were correct authenticated
-        if self.kratosClient.session_token != nil, !self.showAlert {
+        if self.inSigSession.kratosClient.session_token != nil, !self.showAlert {
             let result = KeychainManager.saveCredentialsToKeyChain(self.username, self.password)
             if let err = result {
-                self.kratosClient.errorMessages.append(err)
+                self.inSigSession.kratosClient.errorMessages.append(err)
                 print("User was authenticated, but couldn't save their creds to Keychain: \(err.errorMsg)")
             }
 
             await MainActor.run {
                 self.isLoading = false
-                self.userInfo.status = .authenticated
+                self.inSigSession.userState.status = .authenticated
             }
             return
         }
@@ -267,7 +265,7 @@ struct LoginView: View {
 
 struct LoginView_Previews: PreviewProvider {
     static var previews: some View {
-        LoginView().environmentObject(KratosClient()).environmentObject(UserSettings())
-            .environmentObject(UserInfo())
+        LoginView()
+            .environmentObject(InSigSession())
     }
 }
