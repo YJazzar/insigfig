@@ -83,6 +83,7 @@
 		3BE19E2C2A2509DC00646C8C /* CR_RecipeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */; };
 		3BE19E2E2A250AB300646C8C /* CR_CategoryRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */; };
 		3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEBBD9729271EDD008BC2CB /* LoginView.swift */; };
+		3BFAF1BC2A9BF0210090088B /* CategorySelector_Old.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -182,6 +183,7 @@
 		3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_RecipeRecord.swift; sourceTree = "<group>"; };
 		3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_CategoryRecord.swift; sourceTree = "<group>"; };
 		3BEBBD9729271EDD008BC2CB /* LoginView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; usesTabs = 0; wrapsLines = 1; };
+		3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySelector_Old.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -240,6 +242,7 @@
 				3B2B859D29B191780088FA96 /* ExpandableTextEditor.swift */,
 				3B2B85A529B4E0820088FA96 /* CategorySelector.swift */,
 				3B64E7342A5240FA00EF1AFC /* SpinningView.swift */,
+				3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */,
 			);
 			path = ViewComponents;
 			sourceTree = "<group>";
@@ -273,6 +276,7 @@
 		3B3C2D12293D3ABC001D2E62 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				3B2B859C29B191600088FA96 /* ViewComponents */,
 				3B4D541829F58F0C002FEDE0 /* TnySync */,
 				3B26B4582973558C0000EBC7 /* TnyByte */,
 				3B2F8DCF296B3B0600BE7336 /* LogViewer */,
@@ -411,7 +415,6 @@
 			isa = PBXGroup;
 			children = (
 				3B69890F2A6C959300A3678F /* Session */,
-				3B2B859C29B191600088FA96 /* ViewComponents */,
 				3B2F8DD2296BC0CF00BE7336 /* DataModel */,
 				3B3C2D12293D3ABC001D2E62 /* Views */,
 				3B4F2A632933CA1400B5211E /* insigfig.entitlements */,
@@ -656,6 +659,7 @@
 				3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */,
 				3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */,
 				3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */,
+				3BFAF1BC2A9BF0210090088B /* CategorySelector_Old.swift in Sources */,
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
 				3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */,
 				3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */,

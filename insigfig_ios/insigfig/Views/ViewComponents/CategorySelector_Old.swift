@@ -1,5 +1,5 @@
 //
-//  CategorySelector.swift
+//  CategorySelector_Old.swift
 //  insigfig
 //
 //  Created by Yousuf Jazzar on 3/5/23.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct CategorySelector: View {
+struct CategorySelector_Old: View {
     @Environment(\.managedObjectContext) private var viewContext
     
     /// All possible predictable values from the table of category definitions
@@ -34,7 +34,7 @@ struct CategorySelector: View {
     /// Placeholder in empty TextField
     var ghostText: String?
     
-    private let logger = LoggerFactory("CategorySelector")
+    private let logger = LoggerFactory("CategorySelector_Old")
     
     init(categoryDesc: CategoryDescriptors,
          categoryInput: Binding<CategoryRecord?>,
@@ -245,14 +245,14 @@ struct CategorySelector: View {
     }
 }
 
-struct CategorySelector_Previews: PreviewProvider {
+struct CategorySelector_Old_Previews: PreviewProvider {
     @State private static var testOutput: CategoryRecord? = nil
     
     static var previews: some View {
         Form {
             List {
                 Section {
-                    CategorySelector(
+                    CategorySelector_Old(
                         categoryDesc: .TB_RecipeCategory,
                         categoryInput: Self.$testOutput,
                         ghostText: "Category"
