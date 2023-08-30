@@ -1,6 +1,6 @@
 use insigfig::core::{
     application::Application,
-    config::{get_configuration, ApplicationConfig},
+    config::{read_configuration, ApplicationConfig},
 };
 
 pub struct TestApp {
@@ -11,9 +11,11 @@ pub struct TestApp {
 }
 impl TestApp {}
 
+pub static UNIT_TEST_CONFIG_FILE_NAME: &str = "unit_test_config";
+
 pub async fn spawn_app() -> TestApp {
     // Randomize configuration to ensure tests isolation
-    let configuration = get_configuration(true).clone();
+    let configuration = read_configuration(UNIT_TEST_CONFIG_FILE_NAME.to_owned(), true).clone();
 
     // Create and migrate the database
     // create_database(&configuration.database).await;

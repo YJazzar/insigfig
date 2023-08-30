@@ -1,10 +1,9 @@
-use actix_web::HttpRequest;
+use actix_web::{HttpRequest, web::Data};
 use reqwest::header::{self};
 
 use crate::{
     authentication::auth_types::KratosIdentity,
-    core::config::get_configuration,
-    utils::{insigerror::InSigError, request_helper::RequestHelper},
+    utils::{insigerror::InSigError, request_helper::RequestHelper}, core::config::ApplicationConfig,
 };
 
 use super::auth_types::WhoAmI;
@@ -13,7 +12,7 @@ const KRATOS_COOKIE: &str = "ory_kratos_session";
 const KRATOS_SESSION_TOKEN: &str = "x-session-token";
 const KRATOS_USE_GUEST_USER: &str = "use-guest-user";
 
-pub async fn get_user(req: &HttpRequest) -> Result<WhoAmI, InSigError> {
+pub async fn get_user(req: &HttpRequest, config: Data<ApplicationConfig>) -> Result<WhoAmI, InSigError> {
     if let Some(guest_user) = get_is_guest_user(req) {
         return Ok(guest_user);
     }
@@ -46,7 +45,7 @@ pub async fn get_user(req: &HttpRequest) -> Result<WhoAmI, InSigError> {
 
     let kratos_url = format!(
         "{:}/sessions/whoami",
-        get_configuration(false).kratos.public_address
+        config.kratos.public_address
     );
     let response = match RequestHelper::make_get_request(kratos_url, Some(request_headers)).await {
         Ok(res) => res,

@@ -2,7 +2,8 @@ use insigfig::core::{application::Application, config, logger};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    let config_settings = config::get_configuration(false);
+    let config_file_name = std::env::args().nth(1).unwrap_or("local_config".to_owned());
+    let config_settings = config::read_configuration(config_file_name, false);
 
     logger::setup_logger(config_settings.use_fancy_json_logging);
 
@@ -16,6 +17,7 @@ async fn main() -> std::io::Result<()> {
     let application = Application::build(config_settings.clone())
         .await
         .expect("Failed to build application.");
+
     tracing::info!(
         "Starting server at: http://localhost:{}",
         config_settings.rust_server.application_port

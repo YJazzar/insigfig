@@ -7,7 +7,7 @@ use sea_orm::{ActiveValue, DatabaseConnection};
 
 use crate::{
     schema::{self, tnydrm_asset},
-    utils::misc::get_packet_header,
+    utils::misc::get_packet_header, core::config::ApplicationConfig,
 };
 use sea_orm::prelude::*;
 
@@ -26,8 +26,9 @@ async fn upload_image(
     req: HttpRequest,
     body: web::Payload,
     db: Data<DatabaseConnection>,
+    config: Data<ApplicationConfig>,
 ) -> Result<InSigSuccess<schema::tnydrm_asset::Model>, Box<InSigError>> {
-    let user_id = match authenticator::get_user(&req).await {
+    let user_id = match authenticator::get_user(&req, config).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),
     };

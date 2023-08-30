@@ -11,7 +11,7 @@ use crate::{
     },
     blob_server::BlobServer,
     file_server::FileServer,
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess}, core::config::ApplicationConfig,
 };
 
 pub fn user_router(configurator: &mut web::ServiceConfig) {
@@ -20,8 +20,8 @@ pub fn user_router(configurator: &mut web::ServiceConfig) {
 }
 
 #[get("/user/whoami_test")]
-async fn whoami_test(req: HttpRequest) -> Result<HttpResponse, Error> {
-    let user = authenticator::get_user(&req).await?;
+async fn whoami_test(req: HttpRequest, config: Data<ApplicationConfig>) -> Result<HttpResponse, Error> {
+    let user = authenticator::get_user(&req, config).await?;
 
     let parsed_body = serde_json::to_value(user).map_err(|err| {
         InSigError::build("Could not parse Kratos' WhoAmI body.")
@@ -36,13 +36,14 @@ async fn whoami_test(req: HttpRequest) -> Result<HttpResponse, Error> {
 async fn after_registration(
     req: HttpRequest,
     _blob: Data<BlobServer>,
+    config: Data<ApplicationConfig>,
 ) -> Result<InSigSuccess<String>, Box<InSigError>> {
     tracing::info!("New user registration was reported. Checking if any resources should be initialized for them");
 
-    let user_session = authenticator::get_user(&req).await?;
+    let user_session = authenticator::get_user(&req, config.clone()).await?;
     let user_id = user_session.identity.id.clone();
 
-    let mut admin_metadata = get_user_admin_metadata(&user_id).await?;
+    let mut admin_metadata = get_user_admin_metadata(&user_id, config.clone()).await?;
 
     // Return early if resources have already been initialized for the user
     if let Some(resources_status) = admin_metadata.resources_initialized {
@@ -60,7 +61,7 @@ async fn after_registration(
 
     // Update resource flag and send to kratos
     admin_metadata.resources_initialized = Some(true);
-    update_user_admin_metadata(&user_session.identity, admin_metadata).await?;
+    update_user_admin_metadata(&user_session.identity, admin_metadata, config).await?;
 
     return Ok(InSigSuccess::new(format!(
         "New user bucket created: {}",

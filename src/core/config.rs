@@ -1,6 +1,8 @@
 use config::{Config, File, FileFormat};
 use uuid::Uuid;
 
+use std::sync::Mutex;
+
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct ApplicationConfig {
     pub react_server: ServerConfig,
@@ -58,15 +60,14 @@ impl DatabaseSettings {
     }
 }
 
-lazy_static::lazy_static! {
-    static ref CONFIGURATION: ApplicationConfig = read_configuration(false);
-    static ref CONFIGURATION_RAND: ApplicationConfig = read_configuration(true);
-}
+// lazy_static::lazy_static! {
+//     static ref CONFIGURATION: Mutex<Option<ApplicationConfig>> = Mutex::new(None);
+// }
 
 /// Reads in the config file.
-/// * `randomize`: randomizes the SQL's db's name and the HTTP server's port (TODO: use this for unit tests)
-fn read_configuration(randomize: bool) -> ApplicationConfig {
-    let builder = Config::builder().add_source(File::new("configuration", FileFormat::Yaml));
+/// * `is_running_unit_tests`: randomizes the SQL's db's name and the HTTP server's port (TODO: use this for unit tests)
+pub fn read_configuration(config_file_name: String, is_running_unit_tests: bool) -> ApplicationConfig {
+    let builder = Config::builder().add_source(File::new(&config_file_name, FileFormat::Yaml));
     let config = builder
         .build()
         .expect("Could not create a configuration builder for some reason");
@@ -75,7 +76,7 @@ fn read_configuration(randomize: bool) -> ApplicationConfig {
     let mut config: ApplicationConfig =
         config.expect("Could not parse the configuration information");
 
-    if randomize {
+    if is_running_unit_tests {
         config.database.database_name = Uuid::new_v4().to_string(); // Different database for each tests case
         config.rust_server.application_port = 0; // Use a random OS port
     }
@@ -83,10 +84,10 @@ fn read_configuration(randomize: bool) -> ApplicationConfig {
     config
 }
 
-pub fn get_configuration(randomize: bool) -> ApplicationConfig {
-    if randomize {
-        return CONFIGURATION_RAND.clone();
-    }
-
-    CONFIGURATION.clone()
-}
+// // Retrieves the configuration file that was read in when the server was first starting up.
+// // If this function is called before setup_configuration() is called, this function WILL panic
+// pub fn get_configuration() -> ApplicationConfig {
+//     CONFIGURATION
+//         .expect("The server was somehow started without a configuration file (or perhaps a corrupted one). Terminating server...")
+//         .clone()
+// }

@@ -1,20 +1,20 @@
+use actix_web::web::Data;
 use serde_json::json;
 
 use crate::{
     authentication::auth_types::KratosIdentity,
-    core::config::get_configuration,
-    utils::{insigerror::InSigError, request_helper::RequestHelper},
+    utils::{insigerror::InSigError, request_helper::RequestHelper}, core::config::ApplicationConfig,
 };
 
 use super::auth_types::KratosAdminMetadata;
 
 //user.identity.id
-pub async fn get_user_admin_metadata(user_id: &String) -> Result<KratosAdminMetadata, InSigError> {
+pub async fn get_user_admin_metadata(user_id: &String, config: Data<ApplicationConfig>) -> Result<KratosAdminMetadata, InSigError> {
     tracing::debug!("Getting admin metadata for the user: {:}", user_id);
 
     let kratos_url = format!(
         "{:}/admin/identities/{:}",
-        get_configuration(false).kratos.admin_address,
+        config.kratos.admin_address,
         user_id
     );
 
@@ -55,6 +55,7 @@ pub async fn get_user_admin_metadata(user_id: &String) -> Result<KratosAdminMeta
 pub async fn update_user_admin_metadata(
     user_identity: &KratosIdentity,
     new_metadata: KratosAdminMetadata,
+    config: Data<ApplicationConfig>,
 ) -> Result<(), InSigError> {
     let user_id = user_identity.id.clone();
 
@@ -66,7 +67,7 @@ pub async fn update_user_admin_metadata(
 
     let kratos_url = format!(
         "{:}/admin/identities/{:}",
-        get_configuration(false).kratos.admin_address,
+        config.kratos.admin_address,
         user_id
     );
 

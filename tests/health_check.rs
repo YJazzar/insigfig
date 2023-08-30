@@ -1,6 +1,6 @@
 mod common;
 
-use crate::common::spawn_app;
+use crate::common::{spawn_app, UNIT_TEST_CONFIG_FILE_NAME};
 
 #[tokio::test]
 async fn health_check_works() {
@@ -51,7 +51,7 @@ async fn health_check_works() {
 
 #[test]
 fn test_get_config() {
-    let result = insigfig::core::config::get_configuration(true);
+    let result = insigfig::core::config::read_configuration(UNIT_TEST_CONFIG_FILE_NAME.to_owned(), true);
     assert!(!result.database.get_connection_string(false).is_empty());
     assert_ne!(!result.rust_server.application_port, 0);
 }

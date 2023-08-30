@@ -23,7 +23,7 @@ impl Application {
         let port = listener.local_addr().unwrap().port();
 
         // Create the rest of the server
-        let server = Application::create_server(listener, config.clone()).await?;
+        let server = Application::create_server(listener, config).await?;
 
         Ok(Self {
             _port: port,
@@ -58,6 +58,7 @@ impl Application {
         let postgres_client = Data::new(Application::get_database_connection(&config).await.expect(
             "Something went wrong when trying to connect to the database. Check your configuration",
         ));
+        let application_config = Data::new(config.clone());
 
         // Capture `connection` from the surrounding environment
         let server = HttpServer::new(move || {
@@ -66,6 +67,7 @@ impl Application {
             // Set up DB pool to be used with web::Data<Pool> extractor
             let app_factory = app_factory.app_data(minio_client.clone());
             let app_factory = app_factory.app_data(postgres_client.clone());
+            let app_factory = app_factory.app_data(application_config.clone());
 
             // Setup middleware layers
             let mut app_factory = app_factory

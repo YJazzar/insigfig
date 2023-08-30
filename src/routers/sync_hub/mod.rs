@@ -10,7 +10,7 @@ mod sync_types;
 use crate::{
     authentication::authenticator,
     routers::sync_hub::sync_types::{SyncPacketCache, UpdatedRecordRequestParams},
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess}, core::config::ApplicationConfig,
 };
 use actix_web::{
     post,
@@ -29,8 +29,9 @@ async fn upload_sync_packet(
     req: HttpRequest,
     sync_packet: web::Json<client_types::SyncPacket>,
     db: Data<DatabaseConnection>,
+    config: Data<ApplicationConfig>,
 ) -> Result<InSigSuccess<response_types::SyncPacketReply>, Box<InSigError>> {
-    let user_id = match authenticator::get_user(&req).await {
+    let user_id = match authenticator::get_user(&req, config).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),
     };
@@ -48,8 +49,9 @@ async fn request_device_updates(
     req: HttpRequest,
     device_state: web::Json<client_types::ClientDeviceSyncState>,
     db: Data<DatabaseConnection>,
+    config: Data<ApplicationConfig>,
 ) -> Result<InSigSuccess<client_types::SyncPacket>, Box<InSigError>> {
-    let user_id = match authenticator::get_user(&req).await {
+    let user_id = match authenticator::get_user(&req, config).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?,
     };
