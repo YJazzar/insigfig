@@ -16,6 +16,7 @@ class InSigSession: ObservableObject {
     @Published public var kratosClient: KratosClient
     @Published public var userSettings: UserSettings
     @Published public var syncContext: SyncContext
+    @Published public var inSigAlerts: InSigAlerts
 
     init() {
         let syncContext = SyncContext()
@@ -24,5 +25,6 @@ class InSigSession: ObservableObject {
         self.kratosClient = .init()
         self.userSettings = .init(syncContext: syncContext)
         self.syncContext = syncContext
+        self.inSigAlerts = .init()
     }
 }

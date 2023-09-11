@@ -64,6 +64,11 @@ enum EnvironmentManager {
                 EnvironmentName: "Home DNS (192.168.0.102)",
                 KratosUrl: "http://192.168.0.102:4433",
                 ServerUrl: "http://192.168.0.102:5678"),
+            ServerEnvironment(
+                EnvironmentId: 3,
+                EnvironmentName: "Main PC (192.168.0.162)",
+                KratosUrl: "http://192.168.0.162:4433",
+                ServerUrl: "http://192.168.0.162:5678"),
         ]
     }
 }

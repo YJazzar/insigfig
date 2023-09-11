@@ -107,7 +107,7 @@ class UserSettings: ObservableObject {
     }
 
     func onServerEnvironmentWillChangeTo(_ newId: Int) {
-        // self.userSettings.serverEnvID should not have been mutated yet
+        // userSettings.serverEnvID should not have been mutated yet
         let oldId = self.serverEnvId
         guard newId != oldId else { return }
 

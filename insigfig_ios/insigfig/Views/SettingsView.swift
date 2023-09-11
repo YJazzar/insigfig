@@ -32,7 +32,6 @@ struct SettingsView: View {
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
-            .viewLoadingShield(isLoading: self.$inSigSession.userSettings.isSwitchingEnvironmentInProgress)
         }.navigationViewStyle(StackNavigationViewStyle())
     }
 

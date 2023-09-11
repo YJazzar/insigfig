@@ -37,7 +37,7 @@ struct LoginView: View {
     var body: some View {
         VStack(spacing: 0) {
             Form {
-//                EnvironmentPickerView() // Note: I can't put this here till I figure out syncing with a non-authenticated user
+//                EnvironmentPickerView(userSettings: self.inSigSession.userSettings) // Note: I can't put this here till I figure out syncing with a non-authenticated user
 
                 Section {
                     // Create the three textfields
