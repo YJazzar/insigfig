@@ -13,12 +13,15 @@ class UserInfo: ObservableObject {
     @Published var status: SignInStatus = .autoSignInNotStarted {
         didSet {
             if self.status == .notSignedIn {
-                KratosClient.signOut()
+                self.kratosClient.signOut()
             }
         }
     }
 
-    init() {
+    let kratosClient: KratosClient
+
+    init(kratosClient: KratosClient) {
+        self.kratosClient = kratosClient
         self.status = .autoSignInNotStarted
     }
 }

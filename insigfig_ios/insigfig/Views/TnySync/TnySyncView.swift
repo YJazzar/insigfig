@@ -178,7 +178,7 @@ struct TnySyncView: View {
 
     func getPrettyJson<T: Encodable>(_ value: T) -> String {
         do {
-            let jsonEncoder = Server.encoder
+            let jsonEncoder = ServerConnection.createEncoder()
             jsonEncoder.outputFormatting = .prettyPrinted
             let jsonData = try jsonEncoder.encode(value)
             return String(data: jsonData, encoding: .utf8) ?? "no data"

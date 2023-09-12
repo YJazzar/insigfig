@@ -7,145 +7,81 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "852A0823-5BB3-4796-865B-79EDC1329165"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/KratosClient.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "197"
-            endingLineNumber = "197"
-            landmarkName = "refreshFlow(_:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "132B9E6C-4E99-4DB3-B164-003421061A50"
+            uuid = "A2015BEA-97BE-41A6-8544-AFEC23AD32B0"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "insigfig/insigfigApp.swift"
+            filePath = "insigfig/Session/SyncContext.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "16"
-            endingLineNumber = "16"
-            landmarkName = "body"
-            landmarkType = "24">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "C441E3FC-9465-41CD-B685-F16E0ACCD36E"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/KratosClient.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "155"
-            endingLineNumber = "155"
-            landmarkName = "addAuthHeaders(_:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "7D9C160D-58E3-4C33-995A-72BF0BF4CA81"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/KratosClient.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "44"
-            endingLineNumber = "44"
-            landmarkName = "session_token"
-            landmarkType = "24">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "7AD82250-7327-451D-BA0B-9A32DFA6B93A"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/KratosClient.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "95"
-            endingLineNumber = "95"
-            landmarkName = "signIn(_:_:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "2D153E58-E07E-4D47-AF1E-C2ED00377769"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/KratosClient.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "135"
-            endingLineNumber = "135"
-            landmarkName = "register(_:_:_:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "BAA82429-10D6-43DB-9108-FEE841D964A7"
-            shouldBeEnabled = "Yes"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/KratosClient.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "129"
-            endingLineNumber = "129"
-            landmarkName = "register(_:_:_:)"
+            startingLineNumber = "365"
+            endingLineNumber = "365"
+            landmarkName = "askOfflineEnvironmentSwitch(_:_:)"
             landmarkType = "7">
             <Locations>
                <Location
-                  uuid = "BAA82429-10D6-43DB-9108-FEE841D964A7 - 3611b53aaa125b5a"
+                  uuid = "A2015BEA-97BE-41A6-8544-AFEC23AD32B0 - 7d2a7a68dc73d6d5"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(4) suspend resume partial function for insigfig.KratosClient.register(Swift.String, Swift.String, Swift.String) async -&gt; ()"
+                  symbolName = "insigfig.SyncContext.continueOfflineEnvironmentSwitch(Swift.Int, Swift.Int) -&gt; ()"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/KratosClient.swift"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncContext.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "129"
-                  endingLineNumber = "129"
-                  offsetFromSymbolStart = "764">
+                  startingLineNumber = "367"
+                  endingLineNumber = "367"
+                  offsetFromSymbolStart = "144">
                </Location>
                <Location
-                  uuid = "BAA82429-10D6-43DB-9108-FEE841D964A7 - d4e51d59247b1f58"
+                  uuid = "A2015BEA-97BE-41A6-8544-AFEC23AD32B0 - 9662e4e362cae4ec"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(6) suspend resume partial function for insigfig.KratosClient.register(Swift.String, Swift.String, Swift.String) async -&gt; ()"
+                  symbolName = "insigfig.SyncContext.askOfflineEnvironmentSwitch(Swift.Int, Swift.Int) -&gt; ()"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/KratosClient.swift"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncContext.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "129"
-                  endingLineNumber = "129"
-                  offsetFromSymbolStart = "88">
+                  startingLineNumber = "365"
+                  endingLineNumber = "365"
+                  offsetFromSymbolStart = "228">
                </Location>
             </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "5E5F23C8-01DE-4FD0-B66F-FE1C83AEE8AB"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/SyncContext.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "357"
+            endingLineNumber = "357"
+            landmarkName = "askOfflineEnvironmentSwitch(_:_:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "7F2D3B59-066F-42A0-B769-39739B58989F"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/SyncContext.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "308"
+            endingLineNumber = "308"
+            landmarkName = "trySwitchEnvironment(oldServerId:newServerId:)"
+            landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

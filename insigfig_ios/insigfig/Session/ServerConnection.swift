@@ -1,0 +1,201 @@
+//
+//  ServerConnection.swift
+//  insigfig
+//
+//  Created by Yousuf Jazzar on 9/11/23.
+//
+
+import Foundation
+import Photos
+import PopupView
+import SwiftUI
+
+// All the endpoints for the actix server
+enum ServerEndpoints_GET: String {
+    case whoamitest = "/user/whoami_test"
+}
+
+enum ServerEndpoints_POST: String {
+    case afterRegistrationHook = "/user/after_registration"
+    case uploadImage = "/photos/upload_image"
+    case sendSyncPacket = "/sync_hub/upload/sync_packet"
+    case getDeviceUpdates = "/sync_hub/download/device_updates"
+    case randomPayload = "/randomPayload"
+}
+
+class ServerConnection: ObservableObject {
+    // Dependencies
+    private var envManager: EnvironmentManager
+    private var kratosClient: KratosClient
+
+    init(_ env: EnvironmentManager, _ kratos: KratosClient) {
+        self.envManager = env
+        self.kratosClient = kratos
+    }
+
+    func getAddress<EndpointEnum: RawRepresentable>(for type: EndpointEnum) -> String where EndpointEnum.RawValue == String {
+        return envManager.activeEnvironment.ServerUrl + type.rawValue
+    }
+}
+
+extension ServerConnection {
+    /// Configures a JSONDecoder so that all dates are parsed using  the correct server date format
+    public static func createDecoder() -> JSONDecoder {
+        let formatterWithMs = ISO8601DateFormatter()
+        formatterWithMs.timeZone = TimeZone(identifier: "UTC")
+        formatterWithMs.formatOptions = [.withFullDate, .withFullTime, .withFractionalSeconds]
+        let iso8601Formatter = ISO8601DateFormatter()
+        iso8601Formatter.timeZone = TimeZone(identifier: "UTC")
+
+        let d = JSONDecoder()
+//        d.dateDecodingStrategy = .formatted(DateUtils.iso8601DateFormatter)
+        d.dateDecodingStrategy = .custom { decoder in
+            let container = try decoder.singleValueContainer()
+            let dateString = try container.decode(String.self)
+
+            if let date = iso8601Formatter.date(from: dateString) {
+                return date
+            }
+            if let date = formatterWithMs.date(from: dateString) {
+                return date
+            }
+
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Cannot decode date string \(dateString)")
+        }
+
+        return d
+    }
+
+    /// Configures a JSONEncoder so that all dates are parsed using  the correct server date format
+    public static func createEncoder() -> JSONEncoder {
+        let formatterWithMs = ISO8601DateFormatter()
+        formatterWithMs.timeZone = TimeZone(identifier: "UTC")
+        formatterWithMs.formatOptions = [.withFullDate, .withFullTime, .withFractionalSeconds]
+
+        let e = JSONEncoder()
+//        e.dateEncodingStrategy = .iso8601
+        e.dateEncodingStrategy = .custom { date, encoder in
+            var container = encoder.singleValueContainer()
+            let dateString = formatterWithMs.string(from: date)
+            try container.encode(dateString)
+        }
+
+        return e
+    }
+
+    func sendGetReq<Payload: Decodable>(_ type: ServerEndpoints_GET) async -> InSigResult<Payload> {
+        guard let url = URL(string: getAddress(for: type)) else {
+            return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: "Check if URL config is right"))
+        }
+
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "GET"
+            kratosClient.addAuthHeaders(&request)
+
+            let (data, _) = try await URLSession.shared.data(for: request)
+            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
+            print(outputStr)
+
+            if let inSigErr = try? Self.createDecoder().decode(InSigError.self, from: data) {
+                return .failure(inSigErr)
+            }
+
+            if let inSigSuccess = try? Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data) {
+                return .success(inSigSuccess)
+            }
+
+        } catch {
+            print("HTTP Request Failed \(error)")
+            return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "", inner_err: String(describing: error)))
+        }
+
+        return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: ""))
+    }
+
+    func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, body bodyData: Data? = nil, isJsonData: Bool = false) async -> InSigResult<Payload> {
+        guard let url = URL(string: getAddress(for: type)) else {
+            return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: ""))
+        }
+
+        do {
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.httpBody = bodyData
+            print("Sending body data: \(String(data: bodyData ?? Data(), encoding: .utf8))")
+            if isJsonData {
+                request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type") // the request is JSON
+                request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Accept") // the expected response is also JSON
+            }
+
+            addHeaderToRequest(request: &request, headers: headers)
+            kratosClient.addAuthHeaders(&request)
+
+            let (data, _) = try await URLSession.shared.data(for: request)
+            try? await Task.sleep(for: .seconds(2))
+            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
+            print(outputStr)
+
+            if let inSigErr = try? Self.createDecoder().decode(InSigError.self, from: data) {
+                return .failure(inSigErr)
+            }
+
+            let inSigSuccess = try Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data)
+            return .success(inSigSuccess)
+
+        } catch {
+            print("HTTP Request Failed \(error)")
+            return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is the main server running?", inner_err: String(describing: error)))
+        }
+
+        return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is something wrong with the decodable object? Is the main server running?"))
+    }
+
+    private func addHeaderToRequest(request: inout URLRequest, headers: [String: String]?) {
+        guard let headers else { return }
+
+        for key in headers.keys {
+            let value = headers[key] ?? ""
+            request.addValue(value, forHTTPHeaderField: key)
+        }
+    }
+}
+
+extension ServerConnection {
+    func sendImage(asset: PHAsset, metaData: [String: Any], imageUrl: URL?) async {
+//        // image.pngData()
+//        image.loadData(withTypeIdentifier: UTType.image.identifier, forItemProviderCompletionHandler: {
+//            data, err in
+//            Task {
+//                print("Data: ", data)
+//                let result = await Server.sendPostReq(.uploadImage, body: data)
+//                print("Checking any errs: ", err)
+//            }
+//        })
+
+//        let imageData = image.pngData()
+
+        var headers: [String: String] = [:]
+        if let date = asset.creationDate?.ISO8601Format() {
+            headers["creation_date"] = date
+        }
+        if let date = asset.modificationDate?.ISO8601Format() {
+            headers["modification_date"] = date
+        }
+
+//        let temp = try? JSONSerialization.data(withJSONObject: metaData)
+        headers["metadata"] = "{}" // String(decoding: temp!, as: Unicode.UTF8.self)
+        headers["device_path"] = String(describing: imageUrl!)
+        headers["image_name"] = imageUrl!.lastPathComponent
+
+        let newData = try? Data(contentsOf: imageUrl!)
+        let result: InSigResult<String> = await sendPostReq(.uploadImage, headers: headers, body: newData)
+        print("Response from image upload: ")
+        print(result)
+
+//        let jsonData = try? JSONSerialization.data(withJSONObject: metaData)
+//        let result = await Server.sendPostReq(.uploadImage, body: jsonData)
+//        print("Response: ")
+//        print(result)
+    }
+}

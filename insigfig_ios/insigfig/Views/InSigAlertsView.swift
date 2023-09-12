@@ -14,6 +14,9 @@ struct InSigAlertsView: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .viewLoadingShield(isLoading: self.$alerts.isSwitchingEnvironmentInProgress.isVisible)
+
+            // Pill view showing when a user's status changes
             .popup(isPresented: self.$alerts.signInStatusToast.isVisible) {
                 Text(self.userState.status.getText())
                     .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
@@ -36,11 +39,49 @@ struct InSigAlertsView: ViewModifier {
                     .position(.bottom)
                     .autohideIn(4)
             }
+
+            .alertPatched(isPresented: self.$alerts.forceSwitchEnvironment.isVisible) {
+                Alert(
+                    title: Text("Continue switch?"),
+                    message: Text("You are currently offline. Attempting to switch to a different environment without connecting to the current one will permanently delete any un-synced changes"),
+                    primaryButton: .default(Text("Don't switch")) {
+                        self.alerts.forceSwitchEnvironment.returnValue = .stopAction
+                    },
+                    secondaryButton: .destructive(Text("Switch anyways")) {
+                        self.alerts.forceSwitchEnvironment.returnValue = .continueAction
+                    }
+                )
+            }.onReceive(self.alerts.forceSwitchEnvironment.$isVisible) {
+                print("visibility changed: \($0)")
+            }
+//            .alert("Continue switch?", isPresented: self.$alerts.forceSwitchEnvironment.isVisible) {
+//                Button("Don't switch", role: .cancel) {
+//                    self.alerts.forceSwitchEnvironment.returnValue = .stopAction
+//                }
+//
+//                Button("Switch anyways", role: .destructive) {
+//                    self.alerts.forceSwitchEnvironment.returnValue = .continueAction
+//                }
+//
+//            } message: {
+//                Text("You are currently offline. Attempting to switch to a different environment without connecting to the current one will permanently delete any un-synced changes")
+//            }.onReceive(self.alerts.forceSwitchEnvironment.$isVisible) {
+//                print("visibility changed: \($0)")
+//            }
     }
 }
 
 extension View {
     func addInSigAlertsView(inSigAlerts: Binding<InSigAlerts>) -> some View {
         modifier(InSigAlertsView(alerts: inSigAlerts))
+    }
+}
+
+public extension View {
+    func alertPatched(isPresented: Binding<Bool>, content: () -> Alert) -> some View {
+        self.overlay(
+            EmptyView().alert(isPresented: isPresented, content: content),
+            alignment: .bottomTrailing
+        )
     }
 }

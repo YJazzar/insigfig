@@ -1,11 +1,12 @@
 //
-//  Addresses.swift
+//  EnvironmentManager.swift
 //  insigfig
 //
 //  Created by Yousuf Jazzar on 12/24/22.
 //
 
 import Foundation
+import SwiftUI
 
 enum EnvironmentManagerError: Error {
     /// In case the calling code tries to change to an environment that we don't recognize that ID of
@@ -15,23 +16,13 @@ enum EnvironmentManagerError: Error {
     case serverSyncFailed
 }
 
-enum EnvironmentManager {
+class EnvironmentManager: ObservableObject {
     /// The master list of all environments we know of
     public static let EnvList: [ServerEnvironment] = EnvironmentManager.createEnvironmentList()
 
     /// Keeps track of what environment requests should be made to. We store the ID and object separately because we envID is what gets stored in device's UserPreferences
-    private(set) static var activeEnvironmentId: ServerEnvironment.EnvironmentId = EnvironmentManager.getDefaultEnvId()
-    private(set) static var activeEnvironment: ServerEnvironment = EnvironmentManager.EnvList[0]
-
-    /// Given an environment ID, the environment reference stored in the EnvironmentManager singleton will be swapped
-    public static func switchToEnvironment(usingId id: ServerEnvironment.EnvironmentId) throws {
-        guard let chosenEnvironment = EnvironmentManager.EnvList.first(where: { $0.EnvironmentId == id }) else {
-            throw EnvironmentManagerError.invalidEnvironmentID
-        }
-
-        self.activeEnvironmentId = id
-        self.activeEnvironment = chosenEnvironment
-    }
+    @Published private(set) var activeEnvironmentId: ServerEnvironment.EnvironmentId = EnvironmentManager.getDefaultEnvId()
+    @Published private(set) var activeEnvironment: ServerEnvironment = EnvironmentManager.EnvList[0]
 
     public static func isEnvironmentValid(forId id: ServerEnvironment.EnvironmentId) -> Bool {
         return EnvironmentManager.EnvList.contains(where: { $0.EnvironmentId == id })
@@ -70,6 +61,17 @@ enum EnvironmentManager {
                 KratosUrl: "http://192.168.0.162:4433",
                 ServerUrl: "http://192.168.0.162:5678"),
         ]
+    }
+
+    /// Will update the static references to `activeEnvironmentId` and `activeEnvironment` using a new environment ID
+    /// - Parameter id: The ID of the environment that the device should now reference
+    public func switchToEnvironment(usingId id: ServerEnvironment.EnvironmentId) throws {
+        guard let chosenEnvironment = EnvironmentManager.EnvList.first(where: { $0.EnvironmentId == id }) else {
+            throw EnvironmentManagerError.invalidEnvironmentID
+        }
+
+        self.activeEnvironmentId = id
+        self.activeEnvironment = chosenEnvironment
     }
 }
 

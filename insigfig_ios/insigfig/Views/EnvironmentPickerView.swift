@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct EnvironmentPickerView: View {
-    @ObservedObject var userSettings: UserSettings
+    @EnvironmentObject var userSettings: UserSettings
 
     var body: some View {
         Section("Environment") {
@@ -16,13 +16,14 @@ struct EnvironmentPickerView: View {
                 ForEach(EnvironmentManager.EnvList, id: \.EnvironmentId) { env in
                     Text(env.EnvironmentName)
                 }
-            }.pickerStyle(SegmentedPickerStyle())
+            }
         }
     }
 }
 
 struct EnvironmentPickerView_Previews: PreviewProvider {
     static var previews: some View {
-        EnvironmentPickerView(userSettings: InSigSession().userSettings)
+        EnvironmentPickerView()
+            .addMockEnvObjects(skipMockingData: true)
     }
 }

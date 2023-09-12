@@ -133,6 +133,7 @@ class SelectedImageData: ObservableObject {
 }
 
 struct DetailedImageView: View {
+    @EnvironmentObject var server: ServerConnection
     @State var isMetaDataShowing: Bool = false
     @ObservedObject var viewData: SelectedImageData
 
@@ -206,7 +207,7 @@ struct DetailedImageView: View {
         print("Testing upload")
         TaskHelper.background(background: {
             Task {
-                await PhotoActions.sendImage(
+                await self.server.sendImage(
                     asset: self.viewData.imageAsset!,
                     metaData: self.viewData.metadata!,
                     imageUrl: self.viewData.imageURL

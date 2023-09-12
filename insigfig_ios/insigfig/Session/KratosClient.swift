@@ -31,20 +31,11 @@ enum KratosUrl: String {
     case whoami = "/sessions/whoami"
     case loginFlowInit = "/self-service/login/api"
     case registrationFlowInit = "/self-service/registration/api"
-
-    static func getAddr(_ type: KratosUrl) -> String {
-        return EnvironmentManager.activeEnvironment.KratosUrl + type.rawValue
-    }
 }
 
 class KratosClient: ObservableObject {
     // Variables that will be defined once we have a session
-    @Published var session_token: String? {
-        didSet {
-            KratosClient.static_session_token = self.session_token
-        }
-    }
-
+    @Published var session_token: String?
     @Published var identity: KratosIdentity?
     @Published var isServerOffline: Bool = false // set to true when we can't communicate to kratos for some reason
     @Published var errorMessages: [FieldValidationErrors] = []
@@ -53,20 +44,24 @@ class KratosClient: ObservableObject {
     var activeFlow: FlowResponse?
     var activeFlowType: WorkflowType?
 
+    // Dependencies
+    let envManager: EnvironmentManager
+
+    init(envManager: EnvironmentManager) {
+        self.envManager = envManager
+    }
+
     /**
      * Configures a JSONDecoder so that all dates are parsed using ISO 8601
      */
-    var decoder: JSONDecoder {
+    private func createDecoder() -> JSONDecoder {
         let d = JSONDecoder()
         d.dateDecodingStrategy = .iso8601
         return d
     }
 
-    // A static version of the session token variable (avoids needing to pass around a reference of this class around)
-    private static var static_session_token: String?
-
-    static func signOut() {
-        KratosClient.static_session_token = nil
+    func signOut() {
+        self.session_token = nil // TODO: see if there's another function that sets this to null during a signOut
     }
 
     func signIn(_ username: String, _ password: String) async {
@@ -85,10 +80,10 @@ class KratosClient: ObservableObject {
             let (data, _) = try await URLSession.shared.data(for: request)
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
-            if let flowResponse = try? decoder.decode(FlowResponse.self, from: data) {
+            if let flowResponse = try? createDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow response")
                 await self.extractFlowErrors(response: flowResponse)
-            } else if let session = try? decoder.decode(FlowSuccessComplete.self, from: data) {
+            } else if let session = try? createDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
 
                 await MainActor.run {
@@ -97,7 +92,7 @@ class KratosClient: ObservableObject {
                     self.invalidateKratosErrors()
                 }
 
-            } else if let sessionErr = try? decoder.decode(KratosSessionError.self, from: data) {
+            } else if let sessionErr = try? createDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
@@ -126,17 +121,17 @@ class KratosClient: ObservableObject {
             let (data, _) = try await URLSession.shared.data(for: request)
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
-            if let flowResponse = try? decoder.decode(FlowResponse.self, from: data) {
+            if let flowResponse = try? createDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow response")
                 await self.extractFlowErrors(response: flowResponse)
-            } else if let session = try? decoder.decode(FlowSuccessComplete.self, from: data) {
+            } else if let session = try? createDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
                 await MainActor.run {
                     self.session_token = session.session_token
                     self.identity = session.session.identity
                     self.invalidateKratosErrors()
                 }
-            } else if let sessionErr = try? decoder.decode(KratosSessionError.self, from: data) {
+            } else if let sessionErr = try? createDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
@@ -150,9 +145,9 @@ class KratosClient: ObservableObject {
     }
 
     /** Given an Http request objects, adds the necessary headers to authenticate with the server */
-    static func addAuthHeaders(_ request: inout URLRequest) {
-        NSLog("Session: " + (KratosClient.static_session_token ?? ""))
-        request.addValue(KratosClient.static_session_token ?? "", forHTTPHeaderField: "X-Session-Token")
+    func addAuthHeaders(_ request: inout URLRequest) {
+        NSLog("Session: " + (self.session_token ?? ""))
+        request.addValue(self.session_token ?? "", forHTTPHeaderField: "X-Session-Token")
     }
 
     /**
@@ -168,9 +163,9 @@ class KratosClient: ObservableObject {
 
         let url: String
         if flowType == .login {
-            url = KratosUrl.getAddr(.loginFlowInit)
+            url = self.getAddress(.loginFlowInit)
         } else {
-            url = KratosUrl.getAddr(.registrationFlowInit)
+            url = self.getAddress(.registrationFlowInit)
         }
 
         guard let url = URL(string: url) else { return false }
@@ -179,12 +174,12 @@ class KratosClient: ObservableObject {
 
         do {
             let (data, _) = try await URLSession.shared.data(from: url)
-            if let flowResponse = try? decoder.decode(FlowResponse.self, from: data) {
+            if let flowResponse = try? createDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow Response received")
                 self.activeFlow = flowResponse
                 self.activeFlowType = flowType
                 return true
-            } else if let sessionErr = try? decoder.decode(KratosSessionError.self, from: data) {
+            } else if let sessionErr = try? createDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
                 print(sessionErr)
                 await self.extractKratosSessionError(response: sessionErr)
@@ -267,5 +262,9 @@ class KratosClient: ObservableObject {
         }
 
         return false
+    }
+
+    private func getAddress(_ type: KratosUrl) -> String {
+        return self.envManager.activeEnvironment.KratosUrl + type.rawValue
     }
 }

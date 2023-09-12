@@ -27,7 +27,7 @@ struct SettingsView: View {
                     Button(action: self.logOutAndClearCredentials, label: getText("Logout permanently", .red))
                 }
 
-                EnvironmentPickerView(userSettings: self.inSigSession.userSettings)
+                EnvironmentPickerView()
             }
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))
             .navigationTitle("Settings")

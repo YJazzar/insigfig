@@ -84,7 +84,7 @@ class RecipeBackupManager {
 
     private static func createJsonBackup(recipe: RecipeRecord, filePath: URL?) {
         // First create a JSON backup since it's the easiest
-        let jsonEncoder = Server.encoder
+        let jsonEncoder = ServerConnection.createEncoder()
         do {
             let jsonData = try jsonEncoder.encode(CR_RecipeRecord.toCodable(fromRecord: recipe))
             guard let jsonBackupFilePath = filePath?.path else {

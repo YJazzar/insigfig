@@ -33,18 +33,19 @@ struct insigfigApp: App {
             Group {
                 TestView()
             }
-            .viewLoadingShield(isLoading: self.$inSigSession.userSettings.isSwitchingEnvironmentInProgress)
             .addInSigAlertsView(inSigAlerts: self.$inSigSession.inSigAlerts)
             .environment(\.managedObjectContext, PersistenceController.getViewContext())
             .environmentObject(self.inSigSession)
             .environmentObject(self.inSigSession.userState)
-            .environmentObject(self.inSigSession.userState)
+            .environmentObject(self.inSigSession.userSettings)
             .environmentObject(self.inSigSession.syncContext)
             .environmentObject(self.inSigSession.kratosClient)
+            .environmentObject(self.inSigSession.serverConnection)
+            .environmentObject(self.inSigSession.envManager)
             // User online connection change toast
             .onReceive(self.inSigSession.userState.$status, perform: { _ in
 //                self.signInStatusToastShowing = true
-                self.inSigSession.inSigAlerts.signInStatusToast = .visible
+                self.inSigSession.inSigAlerts.signInStatusToast.isVisible = true
             })
         }
     }

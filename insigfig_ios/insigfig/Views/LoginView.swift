@@ -33,11 +33,12 @@ struct LoginView: View {
     @State private var alertMessage: String = ""
 
     @EnvironmentObject var inSigSession: InSigSession
+    @EnvironmentObject var server: ServerConnection
 
     var body: some View {
         VStack(spacing: 0) {
             Form {
-//                EnvironmentPickerView(userSettings: self.inSigSession.userSettings) // Note: I can't put this here till I figure out syncing with a non-authenticated user
+                EnvironmentPickerView() // Note: I can't put this here till I figure out syncing with a non-authenticated user
 
                 Section {
                     // Create the three textfields
@@ -215,7 +216,7 @@ struct LoginView: View {
     }
 
     func runPostRegHook() async {
-        let afterRegHook: InSigResult<String> = await Server.sendPostReq(.afterRegistrationHook)
+        let afterRegHook: InSigResult<String> = await self.server.sendPostReq(.afterRegistrationHook)
         switch afterRegHook {
         case .success(let success):
             self.showAlert = false
