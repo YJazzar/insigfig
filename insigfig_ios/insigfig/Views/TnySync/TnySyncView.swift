@@ -10,6 +10,7 @@ import SwiftUI
 struct TnySyncView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var syncContext: SyncContext
+    @EnvironmentObject var userState: UserInfo
 
     @FetchRequest(
         entity: DeviceSyncState.entity(),
@@ -54,6 +55,8 @@ struct TnySyncView: View {
             NavigationView {
                 ScrollView {
                     VStack {
+                        self.ShowConnectionState()
+
                         Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
                         Button("test get updates") {
                             self.syncContext.requestUpdatesFromServer(onComplete: { response in
@@ -127,6 +130,23 @@ struct TnySyncView: View {
         .sheet(isPresented: self.$isSyncResponseShown, content: { self.syncResponseView() })
         .onAppear(perform: self.onAppear)
         .navigationViewStyle(StackNavigationViewStyle())
+    }
+
+    @ViewBuilder
+    func ShowConnectionState() -> some View {
+        HStack {
+            Button {
+                print("should recheck")
+                self.userState.recheckLoginStatus()
+            } label: {
+                Image(systemName: "repeat")
+            }.padding()
+
+            Text("Connection: \(self.userState.status.getText())")
+                .foregroundColor(self.userState.status.getColor())
+
+            Spacer()
+        }
     }
 
     func prettyDate(describing: Date?) -> String {

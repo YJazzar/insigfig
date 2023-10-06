@@ -78,6 +78,7 @@ extension View {
 }
 
 public extension View {
+    // TODO: figure out if these popups still need this hack (or if this hack is even working in the first place)
     func alertPatched(isPresented: Binding<Bool>, content: () -> Alert) -> some View {
         self.overlay(
             EmptyView().alert(isPresented: isPresented, content: content),

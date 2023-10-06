@@ -19,10 +19,66 @@ class UserInfo: ObservableObject {
     }
 
     let kratosClient: KratosClient
+    let userSettings: UserSettings
 
-    init(kratosClient: KratosClient) {
+    init(kratosClient: KratosClient, userSettings: UserSettings) {
         self.kratosClient = kratosClient
+        self.userSettings = userSettings
         self.status = .autoSignInNotStarted
+    }
+
+    func getSavedUserCredentials() -> (String, String) {
+        var username = ""
+        var password = ""
+        _ = KeychainManager.searchCredsInKeyChain(&username, &password)
+        return (username, password)
+    }
+
+    func startAutoLogin(username: String, password: String) {
+        // Only auto-login if autoSignInNotStarted
+        if self.status != .autoSignInNotStarted {
+            return
+        }
+
+        // Double check user setting haven't disabled auto-login
+        if !self.userSettings.enableAutoLogin {
+            self.status = .autoSignInDisabled
+            return
+        }
+
+        // After 2 seconds, if we're still pending authentication, assume the server is offline
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+//            if self.userInfo.status == .pendingAutoSignIn {
+//                self.userInfo.status = .offlineOnly
+//            }
+//        }
+        self.recheckLoginStatus(credentials: (username, password))
+    }
+
+    func recheckLoginStatus(credentials: (String, String)? = nil) {
+        let (username, password) = credentials ?? self.getSavedUserCredentials()
+
+        if username != "", password != "" {
+            self.status = .pendingAutoSignIn
+
+            Task { [username, password] in
+                // Start the async authentication
+                await self.kratosClient.signIn(username, password)
+                if self.kratosClient.session_token != nil {
+                    await MainActor.run {
+                        self.status = .authenticated
+                    }
+                } else if self.kratosClient.session_token == nil, self.kratosClient.isServerOffline {
+                    await MainActor.run {
+                        self.status = .offlineOnly
+                    }
+                } else { // Assume something went wrong with signing in
+                    await MainActor.run {
+                        self.status = .notSignedIn
+                    }
+                }
+            }
+        }
     }
 }
 

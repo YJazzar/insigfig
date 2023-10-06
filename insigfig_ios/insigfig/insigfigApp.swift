@@ -8,7 +8,7 @@
 import PopupView
 import SwiftUI
 
-struct TestView: View {
+struct AppRoot: View {
     @EnvironmentObject var userState: UserInfo
 
     var body: some View {
@@ -31,7 +31,7 @@ struct insigfigApp: App {
     var body: some Scene {
         WindowGroup {
             Group {
-                TestView()
+                AppRoot()
             }
             .addInSigAlertsView(inSigAlerts: self.$inSigSession.inSigAlerts)
             .environment(\.managedObjectContext, PersistenceController.getViewContext())

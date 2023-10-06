@@ -78,7 +78,6 @@ struct LoginView: View {
                         })
                         .buttonStyle(.borderedProminent)
                         .tint(.red)
-
                         .disabled(self.isLoading)
                     ) {
                         EmptyView()
@@ -104,52 +103,15 @@ struct LoginView: View {
                 }
             )
         }
-        .onAppear { self.checkAutoLogin() }
+        .onAppear { self.setDefaultCredentialsAndStartAutoLogin() }
     }
 
-    func checkAutoLogin() {
-        _ = KeychainManager.searchCredsInKeyChain(&self.username, &self.password)
+    func setDefaultCredentialsAndStartAutoLogin() {
+        let (username, password) = self.inSigSession.userState.getSavedUserCredentials()
+        self.username = username
+        self.password = password
 
-        // Only auto-login if autoSignInNotStarted
-        if self.inSigSession.userState.status != .autoSignInNotStarted {
-            return
-        }
-
-        // Double check user setting haven't disabled auto-login
-        if !self.inSigSession.userSettings.enableAutoLogin {
-            self.inSigSession.userState.status = .autoSignInDisabled
-            return
-        }
-
-        // After 2 seconds, if we're still pending authentication, assume the server is offline
-//        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-//            if self.userInfo.status == .pendingAutoSignIn {
-//                self.userInfo.status = .offlineOnly
-//            }
-//        }
-
-        if self.username != "", self.password != "" {
-            self.inSigSession.userState.status = .pendingAutoSignIn
-
-            let usernameClone = self.username, passwordClone = self.password
-            Task { [usernameClone, passwordClone] in
-                // Start the async authentication
-                await self.inSigSession.kratosClient.signIn(usernameClone, passwordClone)
-                if self.inSigSession.kratosClient.session_token != nil {
-                    await MainActor.run {
-                        self.inSigSession.userState.status = .authenticated
-                    }
-                } else if self.inSigSession.kratosClient.session_token == nil, self.inSigSession.kratosClient.isServerOffline {
-                    await MainActor.run {
-                        self.inSigSession.userState.status = .offlineOnly
-                    }
-                } else { // Assume something went wrong with signing in
-                    await MainActor.run {
-                        self.inSigSession.userState.status = .notSignedIn
-                    }
-                }
-            }
-        }
+        self.inSigSession.userState.startAutoLogin(username: username, password: password)
     }
 
     /** Creates the actual text field (username/password/email  entry) and the accompanying text error message */
@@ -194,6 +156,7 @@ struct LoginView: View {
         self.isLoading = true
         self.inSigSession.kratosClient.errorMessages = []
 
+        // TODO: Can I put this logic in UserInfo as helper functions?
         Task {
             if self.workflow == .login {
                 await self.inSigSession.kratosClient.signIn(self.username, self.password)
