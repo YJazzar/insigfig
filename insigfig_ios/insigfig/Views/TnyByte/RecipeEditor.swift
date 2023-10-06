@@ -273,7 +273,8 @@ struct RecipeEditor: View {
             CategorySelector(
                 categoryDesc: .TB_RecipeCategory,
                 categoryInput: self.$recipeReflection.category,
-                ghostText: "Category"
+                ghostText: "Category",
+                searchSheetTitle: "Recipe Category"
             ).focused(self.$categoryIsFocused)
                 
         } header: {
@@ -304,7 +305,8 @@ struct RecipeEditor: View {
                         CategorySelector(
                             categoryDesc: .TB_RecipeIngredient,
                             categoryInput: ingredient.category,
-                            ghostText: "Ingredient"
+                            ghostText: "Ingredient",
+                            searchSheetTitle: "Ingredient Category"
                         ).focused(self.$categoryIsFocused)
                     }
                     if let errorText = self.validationErrors.ingredientErrors[index]?.joined(separator: ", ") {
