@@ -14,7 +14,7 @@ struct InSigAlertsView: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .viewLoadingShield(isLoading: self.$alerts.isSwitchingEnvironmentInProgress.isVisible)
+//            .viewLoadingShield(isLoading: self.$alerts.isSwitchingEnvironmentInProgress.isVisible)
 
             // Pill view showing when a user's status changes
             .popup(isPresented: self.$alerts.signInStatusToast.isVisible) {

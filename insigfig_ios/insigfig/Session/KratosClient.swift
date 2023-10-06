@@ -173,7 +173,7 @@ class KratosClient: ObservableObject {
         request.httpMethod = "GET"
 
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
+            let (data, _) = try await URLSession.shared.data(for: request)
             if let flowResponse = try? createDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow Response received")
                 self.activeFlow = flowResponse
