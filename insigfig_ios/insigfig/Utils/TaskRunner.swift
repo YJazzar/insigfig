@@ -13,8 +13,7 @@ struct TaskHelper {
         delay: Double = 0.0,
         background: (() -> Void)? = nil,
         completion: (() -> Void)? = nil,
-        qos level: DispatchQoS.QoSClass = .background)
-    {
+        qos level: DispatchQoS.QoSClass = .background) {
         // Schedule the background task
         DispatchQueue.global(qos: level).async {
             // Run the background task

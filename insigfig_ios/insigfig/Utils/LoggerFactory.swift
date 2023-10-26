@@ -51,8 +51,7 @@ class LoggerFactory {
             if vc.hasChanges {
                 try vc.save()
             }
-        }
-        catch {
+        } catch {
             _ = InSigError(
                 title: "Couldn't save InSigLog entities using core data",
                 msg: "The log object that we couldn't save: \(newLog). \nCheck inner error for more info",

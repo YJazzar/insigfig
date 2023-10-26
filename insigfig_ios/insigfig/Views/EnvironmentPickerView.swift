@@ -13,8 +13,8 @@ struct EnvironmentPickerView: View {
     var body: some View {
         Section("Environment") {
             Picker("Environment", selection: self.$userSettings.serverEnvId) {
-                ForEach(EnvironmentManager.EnvList, id: \.EnvironmentId) { env in
-                    Text(env.EnvironmentName)
+                ForEach(EnvironmentManager.EnvList, id: \.environmentId) { env in
+                    Text(env.environmentName)
                 }
             }
         }

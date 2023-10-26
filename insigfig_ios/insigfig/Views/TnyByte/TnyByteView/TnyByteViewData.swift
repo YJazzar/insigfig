@@ -51,7 +51,7 @@ public class TnyByteViewData: ObservableObject {
     private func resortRecipesBackgroundTask(recipes: FetchedResults<RecipeRecord>) -> [RecipeCategorySection] {
         // Create a map where we sort the recipes within each category group
         // (We don't yet sort across category groups
-        var map: [CategoryRecord: RecipeCategorySection] = [:]
+        var recipeCategoryMap: [CategoryRecord: RecipeCategorySection] = [:]
         for recipe in recipes {
             guard let category = recipe.category else { continue }
             guard recipe.syncToken?.hardDeletedAt == nil else { continue }
@@ -61,19 +61,19 @@ public class TnyByteViewData: ObservableObject {
                 continue
             }
 
-            if map[category] == nil {
-                map[category] = RecipeCategorySection(category: category)
+            if recipeCategoryMap[category] == nil {
+                recipeCategoryMap[category] = RecipeCategorySection(category: category)
             }
-            map[category]?.addRecipe(recipe: recipe, rowsInNoImage: self.rowsInNoImage)
+            recipeCategoryMap[category]?.addRecipe(recipe: recipe, rowsInNoImage: self.rowsInNoImage)
         }
 
         // Created the list of sorted keys to sort the data in the map
-        let sortedCategoryKeys = map.keys.sorted(by: { lhs, rhs in (lhs.name ?? "") > (rhs.name ?? "") })
+        let sortedCategoryKeys = recipeCategoryMap.keys.sorted(by: { ($0.name ?? "") > ($1.name ?? "") })
 
         // Now sort the category groups and add save the data to the class properties
         var sortedCategoryGroups: [RecipeCategorySection] = []
         for category in sortedCategoryKeys {
-            guard let sortedRecipeGroup = map[category] else { continue }
+            guard let sortedRecipeGroup = recipeCategoryMap[category] else { continue }
             sortedRecipeGroup.completeSort(columnsPerRow: self.columns)
             sortedCategoryGroups.append(sortedRecipeGroup)
         }
@@ -117,16 +117,19 @@ public class TnyByteViewData: ObservableObject {
             self.sortedCells = []
         }
 
-        /// Call once we know we will no longer be adding new recipes (calling the addRecipe() function) so that the combined array (sortedCells) can be constructed
+        /// Call once we know we will no longer be adding new recipes (calling the addRecipe() function)
+        /// so that the combined array (sortedCells) can be constructed
         func completeSort(columnsPerRow: Int) {
-            var arr: [CellType] = self.recipesWithImages.map { .hasImage($0) }
-            arr.append(contentsOf: self.recipesWithNoImages.map { .noImageCell($0) })
+            var recipeArray: [CellType] = self.recipesWithImages.map { .hasImage($0) }
+            recipeArray.append(contentsOf: self.recipesWithNoImages.map { .noImageCell($0) })
+
             self.sortedCells = []
-            for index in stride(from: 0, to: arr.count, by: columnsPerRow) {
+
+            for index in stride(from: 0, to: recipeArray.count, by: columnsPerRow) {
                 var row: [CellType?] = []
                 for column in index ... (index + columnsPerRow - 1) {
-                    if arr.count > column {
-                        row.append(arr[column])
+                    if recipeArray.count > column {
+                        row.append(recipeArray[column])
                     } else {
                         row.append(nil)
                     }

@@ -9,7 +9,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @State private var alertTitle: String = ""
-    @State private var alertMessage: (() -> Text)? = nil
+    @State private var alertMessage: (() -> Text)?
     @State private var showAlert: Bool = false
 
     @EnvironmentObject var inSigSession: InSigSession

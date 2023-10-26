@@ -14,7 +14,7 @@ struct InSigErrorView: View {
     var savedErrors: FetchedResults<InSigError>
 
     @State private var detailedSheetShown: Bool = false
-    @State private var errorSelected: InSigError? = nil
+    @State private var errorSelected: InSigError?
 
     var body: some View {
         List {
@@ -29,7 +29,7 @@ struct InSigErrorView: View {
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                self.DeleteAllButton()
+                self.deleteAllButton()
             }
 //            ToolbarItem(placement: .navigationBarTrailing) {
 //                EditButton()
@@ -40,7 +40,7 @@ struct InSigErrorView: View {
         }
     }
 
-    func DeleteAllButton() -> some View {
+    func deleteAllButton() -> some View {
         Button {
             for error in self.savedErrors {
                 self.viewContext.delete(error)

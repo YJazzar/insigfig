@@ -27,17 +27,15 @@ class SelectedImageData: ObservableObject {
         // Fetch metadata and URL
         if newAsset.mediaType == .image {
             self.loadImage()
-        }
-        else if newAsset.mediaType == .video {
+        } else if newAsset.mediaType == .video {
             self.loadVideo()
-        }
-        else {
+        } else {
             print("Error! Could not load the asset. Most likely it's an unknown type. Debug for more")
         }
     }
 
-    func onNewImageLoaded(_ img: UIImage?, _ m: [AnyHashable: Any]?) {
-        self.image = img
+    func onNewImageLoaded(_ image: UIImage?, _ metadata: [AnyHashable: Any]?) {
+        self.image = image
         self.showExpandedImage = true
         self.loadMetadata()
     }
@@ -83,8 +81,7 @@ class SelectedImageData: ObservableObject {
                             self.imageURL = localVideoUrl
                             self.loadMetadata()
                             self.showExpandedImage = true
-                        }
-                        else {
+                        } else {
                             self.imageURL = nil
                         }
                     }
@@ -96,18 +93,16 @@ class SelectedImageData: ObservableObject {
         // Load metadata
         let options = PHContentEditingInputRequestOptions()
         options.isNetworkAccessAllowed = true
-        self.imageAsset?.requestContentEditingInput(with: options)
-            { (contentEditingInput: PHContentEditingInput?, _) in
+        self.imageAsset?.requestContentEditingInput(with: options) { (contentEditingInput: PHContentEditingInput?, _) in
 
-                if contentEditingInput?.mediaType == .image {
-                    let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
-                    self.metadata = fullImage?.properties
-                    self.imageURL = contentEditingInput!.fullSizeImageURL
-                }
-                else {
-                    self.loadVideoMetadata(contentEditingInput)
-                }
+            if contentEditingInput?.mediaType == .image {
+                let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
+                self.metadata = fullImage?.properties
+                self.imageURL = contentEditingInput!.fullSizeImageURL
+            } else {
+                self.loadVideoMetadata(contentEditingInput)
             }
+        }
     }
 
     private func loadVideoMetadata(_ contentEditingInput: PHContentEditingInput?) {
@@ -118,14 +113,13 @@ class SelectedImageData: ObservableObject {
                 var index = 0
                 for format in try await contentEditingInput!.audiovisualAsset!.load(.availableMetadataFormats) {
                     videoMetadata[String(describing: index)] = String(describing: try await contentEditingInput!.audiovisualAsset!.loadMetadata(for: format))
-                    index = index + 1
+                    index += 1
                 }
 
                 Task { @MainActor [videoMetadata] in
                     self.metadata = videoMetadata
                 }
-            }
-            catch {
+            } catch {
                 print("Error occurred while retrieving video metadata and URL: \(error)")
             }
         }
@@ -140,18 +134,18 @@ struct DetailedImageView: View {
     var body: some View {
         VStack {
             ZoomableScrollView {
-                self.FormattedImage()
+                self.formattedImage()
             }
-            self.ImageToolbar()
+            self.imageToolbar()
         }
 
         .onSwipeGesture(handler: self.onSwipeGesture)
         .sheet(isPresented: self.$isMetaDataShowing) {
-            self.MetaDataSheetView()
+            self.metaDataSheetView()
         }
     }
 
-    func ImageToolbar() -> some View {
+    func imageToolbar() -> some View {
         return HStack {
             Button("Test Backup", action: self.testUpload).foregroundColor(.green)
         }
@@ -159,7 +153,7 @@ struct DetailedImageView: View {
     }
 
     /** Contents of the sheet when a swipeUp gesture is detected */
-    func MetaDataSheetView() -> some View {
+    func metaDataSheetView() -> some View {
         NavigationView {
             VStack {
                 ScrollView {
@@ -174,7 +168,7 @@ struct DetailedImageView: View {
     }
 
     /** Returns a view of the image component */
-    func FormattedImage() -> some View {
+    func formattedImage() -> some View {
         return Group {
             // Show the image if it exists (should almost always be the case)
             if let imgFound = self.viewData.image {

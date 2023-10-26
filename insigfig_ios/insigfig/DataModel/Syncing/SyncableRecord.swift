@@ -108,8 +108,10 @@ public class SyncableRecord: NSManagedObject {
     // MARK: Overriding Core Data default behavior
 
     var syncToken: SyncToken? {
+        // swiftlint: disable unused_setter_value
         get { fatalError("Did you forget to add and override 'syncToken' as a property inside of the parent CoreData model?") }
         set { fatalError("Did you forget to add and override 'syncToken' as a property inside of the parent CoreData model?") }
+        // swiftlint: enable unused_setter_value
     }
 
     override public func awakeFromInsert() {

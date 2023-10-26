@@ -35,15 +35,13 @@ class SyncActionCache {
     func getRecordFromCache(tokenRefId: SyncTokenRef) -> SyncableRecord? {
         // If there's a token ID and the tokenId was previously cached, return that.
         if let tokenId = tokenRefId.tokenId,
-           let recordFound = self.tokenIdMap[tokenId]
-        {
+           let recordFound = self.tokenIdMap[tokenId] {
             return recordFound
         }
 
         // Otherwise, use the transient ID to get the cached record
         if let transientId = tokenRefId.transientId,
-           let recordFound = self.transientIdMap[transientId]
-        {
+           let recordFound = self.transientIdMap[transientId] {
             return recordFound
         }
 

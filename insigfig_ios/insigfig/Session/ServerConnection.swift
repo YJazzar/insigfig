@@ -34,7 +34,7 @@ class ServerConnection: ObservableObject {
     }
 
     func getAddress<EndpointEnum: RawRepresentable>(for type: EndpointEnum) -> String where EndpointEnum.RawValue == String {
-        return envManager.activeEnvironment.ServerUrl + type.rawValue
+        return envManager.activeEnvironment.serverUrl + type.rawValue
     }
 }
 
@@ -47,9 +47,9 @@ extension ServerConnection {
         let iso8601Formatter = ISO8601DateFormatter()
         iso8601Formatter.timeZone = TimeZone(identifier: "UTC")
 
-        let d = JSONDecoder()
-//        d.dateDecodingStrategy = .formatted(DateUtils.iso8601DateFormatter)
-        d.dateDecodingStrategy = .custom { decoder in
+        let decoder = JSONDecoder()
+//        decoder.dateDecodingStrategy = .formatted(DateUtils.iso8601DateFormatter)
+        decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
             let dateString = try container.decode(String.self)
 
@@ -63,7 +63,7 @@ extension ServerConnection {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Cannot decode date string \(dateString)")
         }
 
-        return d
+        return decoder
     }
 
     /// Configures a JSONEncoder so that all dates are parsed using  the correct server date format
@@ -72,15 +72,15 @@ extension ServerConnection {
         formatterWithMs.timeZone = TimeZone(identifier: "UTC")
         formatterWithMs.formatOptions = [.withFullDate, .withFullTime, .withFractionalSeconds]
 
-        let e = JSONEncoder()
-//        e.dateEncodingStrategy = .iso8601
-        e.dateEncodingStrategy = .custom { date, encoder in
+        let encoder = JSONEncoder()
+//        encoder.dateEncodingStrategy = .iso8601
+        encoder.dateEncodingStrategy = .custom { date, encoder in
             var container = encoder.singleValueContainer()
             let dateString = formatterWithMs.string(from: date)
             try container.encode(dateString)
         }
 
-        return e
+        return encoder
     }
 
     func sendGetReq<Payload: Decodable>(_ type: ServerEndpoints_GET) async -> InSigResult<Payload> {

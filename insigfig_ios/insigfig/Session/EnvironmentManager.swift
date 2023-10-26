@@ -25,7 +25,7 @@ class EnvironmentManager: ObservableObject {
     @Published private(set) var activeEnvironment: ServerEnvironment = EnvironmentManager.EnvList[0]
 
     public static func isEnvironmentValid(forId id: ServerEnvironment.EnvironmentId) -> Bool {
-        return EnvironmentManager.EnvList.contains(where: { $0.EnvironmentId == id })
+        return EnvironmentManager.EnvList.contains(where: { $0.environmentId == id })
     }
 
     /// Looks up the server ID stored in UserDefaults or returns the Test environment
@@ -46,27 +46,32 @@ class EnvironmentManager: ObservableObject {
         // default value by UserDefaults.standard.integer() for anything that is not yet set
         return [
             ServerEnvironment(
-                EnvironmentId: 1,
-                EnvironmentName: "Localhost",
-                KratosUrl: "http://127.0.0.1:4433",
-                ServerUrl: "http://127.0.0.1:5678"),
+                environmentId: 1,
+                environmentName: "Localhost",
+                kratosUrl: "http://127.0.0.1:4433",
+                serverUrl: "http://127.0.0.1:5678"),
             ServerEnvironment(
-                EnvironmentId: 2,
-                EnvironmentName: "Home DNS (192.168.0.102)",
-                KratosUrl: "http://192.168.0.102:4433",
-                ServerUrl: "http://192.168.0.102:5678"),
+                environmentId: 2,
+                environmentName: "Home DNS (192.168.0.102)",
+                kratosUrl: "http://192.168.0.102:4433",
+                serverUrl: "http://192.168.0.102:5678"),
             ServerEnvironment(
-                EnvironmentId: 3,
-                EnvironmentName: "Main PC (192.168.0.162)",
-                KratosUrl: "http://192.168.0.162:4433",
-                ServerUrl: "http://192.168.0.162:5678"),
+                environmentId: 3,
+                environmentName: "Main PC (192.168.0.162)",
+                kratosUrl: "http://192.168.0.162:4433",
+                serverUrl: "http://192.168.0.162:5678"),
+            ServerEnvironment(
+                environmentId: 4,
+                environmentName: "Actual localhost",
+                kratosUrl: "http://localhost:4433",
+                serverUrl: "http://localhost:5678")
         ]
     }
 
     /// Will update the static references to `activeEnvironmentId` and `activeEnvironment` using a new environment ID
     /// - Parameter id: The ID of the environment that the device should now reference
     public func switchToEnvironment(usingId id: ServerEnvironment.EnvironmentId) throws {
-        guard let chosenEnvironment = EnvironmentManager.EnvList.first(where: { $0.EnvironmentId == id }) else {
+        guard let chosenEnvironment = EnvironmentManager.EnvList.first(where: { $0.environmentId == id }) else {
             throw EnvironmentManagerError.invalidEnvironmentID
         }
 
@@ -80,15 +85,15 @@ struct ServerEnvironment: Hashable {
     // the user setting is loaded in UserSettings.loadSettings() (from integer to whatever the new type is)
     public typealias EnvironmentId = Int
 
-    public let EnvironmentId: EnvironmentId
-    public let EnvironmentName: String
-    public let KratosUrl: String
-    public let ServerUrl: String
+    public let environmentId: EnvironmentId
+    public let environmentName: String
+    public let kratosUrl: String
+    public let serverUrl: String
 
-    init(EnvironmentId: EnvironmentId, EnvironmentName: String, KratosUrl: String, ServerUrl: String) {
-        self.EnvironmentId = EnvironmentId
-        self.EnvironmentName = EnvironmentName
-        self.KratosUrl = KratosUrl
-        self.ServerUrl = ServerUrl
+    init(environmentId: EnvironmentId, environmentName: String, kratosUrl: String, serverUrl: String) {
+        self.environmentId = environmentId
+        self.environmentName = environmentName
+        self.kratosUrl = kratosUrl
+        self.serverUrl = serverUrl
     }
 }

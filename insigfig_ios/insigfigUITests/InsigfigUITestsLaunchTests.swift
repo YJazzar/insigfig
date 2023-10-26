@@ -7,8 +7,7 @@
 
 import XCTest
 
-class insigfigUITestsLaunchTests: XCTestCase {
-
+class InsigfigUITestsLaunchTests: XCTestCase {
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true
     }
@@ -18,8 +17,8 @@ class insigfigUITestsLaunchTests: XCTestCase {
     }
 
     func testLaunch() throws {
-        let app = XCUIApplication()
-        app.launch()
+        let application = XCUIApplication()
+        application.launch()
 
         // Insert steps here to perform after app launch but before taking a screenshot,
         // such as logging into a test account or navigating somewhere in the app

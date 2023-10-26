@@ -25,7 +25,7 @@ struct InSigLogView: View {
                     GroupBox {
                         VStack(alignment: .leading) {
                             ForEach(logs, id: \.self) { line in
-                                self.RenderLogLine(logLine: line)
+                                self.renderLogLine(logLine: line)
                             }
                         }
                     }
@@ -50,17 +50,17 @@ struct InSigLogView: View {
         }.navigationViewStyle(StackNavigationViewStyle())
     }
 
-    func RenderLogLine(logLine: InSigLog) -> some View {
+    func renderLogLine(logLine: InSigLog) -> some View {
         HStack {
-            self.LogTimeText(logLine)
-            self.LogLevelText(logLine)
+            self.logTimeText(logLine)
+            self.logLevelText(logLine)
             Text(logLine.msg ?? "-")
                 .fontDesign(.monospaced)
                 .frame(alignment: .leading)
         }
     }
 
-    func LogLevelText(_ logLine: InSigLog) -> some View {
+    func logLevelText(_ logLine: InSigLog) -> some View {
         var color = Color.gray
 
         var text = "[" + logLine.level.rawValue + "]"
@@ -86,7 +86,7 @@ struct InSigLogView: View {
             .frame(alignment: .trailing)
     }
 
-    func LogTimeText(_ logLine: InSigLog) -> some View {
+    func logTimeText(_ logLine: InSigLog) -> some View {
         if let time = logLine.timestamp {
             let timeText = self.showLongDate ?
                 DateUtils.prettyPrintDate(time) :

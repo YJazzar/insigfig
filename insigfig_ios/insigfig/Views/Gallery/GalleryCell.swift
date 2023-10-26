@@ -27,7 +27,7 @@ class GalleryCell: UICollectionViewCell {
             imageView.topAnchor.constraint(equalTo: self.contentView.topAnchor),
             imageView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor),
             imageView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor)
         ])
 
         self.imageView = imageView
@@ -89,7 +89,7 @@ class GalleryCellVideo: UICollectionViewCell {
             imageView.topAnchor.constraint(equalTo: self.contentView.topAnchor),
             imageView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor),
             imageView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor)
         ])
 
         self.imageView = imageView

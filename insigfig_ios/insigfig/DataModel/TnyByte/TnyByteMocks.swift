@@ -15,10 +15,10 @@ class TnyByteMocks {
             return first
         }
 
-        let t = CategoryRecord(context: vc)
-        t.name = "category \(Int.random(in: 1 ... 100))"
-        t.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
-        return t
+        let testRecord = CategoryRecord(context: vc)
+        testRecord.name = "category \(Int.random(in: 1 ... 100))"
+        testRecord.descriptor = CategoryDescriptors.TB_RecipeCategory.rawValue
+        return testRecord
     }
 
     static func generateRandomRecipe(context vc: NSManagedObjectContext, title: String? = nil, category: CategoryRecord? = nil) -> RecipeRecord {
@@ -35,10 +35,10 @@ class TnyByteMocks {
                 step.instruction = "Recipe step instruction \(j) for recipe \njkjhkj\nsdsf\nsfsdf\n[End]"
                 steps.append(step)
             }
-            let sec = RecipeSection(context: vc)
-            sec.title = "Section \(i)"
-            sec.steps = NSOrderedSet(array: steps)
-            sections.append(sec)
+            let section = RecipeSection(context: vc)
+            section.title = "Section \(i)"
+            section.steps = NSOrderedSet(array: steps)
+            sections.append(section)
         }
         recipe.sections = NSOrderedSet(array: sections)
 
@@ -46,10 +46,10 @@ class TnyByteMocks {
         for j in 1 ... 5 {
             let ingredient = Ingredient(context: vc)
             ingredient.category = {
-                let t = CategoryRecord(context: vc)
-                t.name = "ingredient name \(j) for recipe"
-                t.descriptor = CategoryDescriptors.TB_RecipeIngredient.rawValue
-                return t
+                let tempCat = CategoryRecord(context: vc)
+                tempCat.name = "ingredient name \(j) for recipe"
+                tempCat.descriptor = CategoryDescriptors.TB_RecipeIngredient.rawValue
+                return tempCat
             }()
             ingredient.amount = "a lot"
             ingredients.append(ingredient)

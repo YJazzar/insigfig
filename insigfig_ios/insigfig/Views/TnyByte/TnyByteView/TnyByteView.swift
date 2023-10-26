@@ -26,7 +26,7 @@ struct TnyByteView: View {
         NavigationView {
             NavigationStack {
                 ScrollView {
-                    self.RecipeListMainView()
+                    self.recipeListMainView()
                         .id(self.viewID)
 
                     if self.viewData.isResorting {
@@ -45,12 +45,12 @@ struct TnyByteView: View {
                         self.viewData.rowsInNoImage = max(self.viewData.rowsInNoImage - 1, 1)
                         self.viewData.columns = max(self.viewData.columns - 1, 1)
                     } else {
-                        self.viewData.rowsInNoImage = self.viewData.rowsInNoImage + 1
-                        self.viewData.columns = self.viewData.columns + 1
+                        self.viewData.rowsInNoImage += 1
+                        self.viewData.columns += 1
                     }
                     self.viewData.resortRecipes(recipes: recipes)
                 })
-                .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.ViewToNavigate)
+                .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
@@ -70,7 +70,7 @@ struct TnyByteView: View {
                                 }
 
                                 Button("+ rows") {
-                                    self.viewData.rowsInNoImage = self.viewData.rowsInNoImage + 1
+                                    self.viewData.rowsInNoImage += 1
                                     self.viewData.resortRecipes(recipes: recipes)
                                 }
                                 Button("- rows") {
@@ -79,7 +79,7 @@ struct TnyByteView: View {
                                 }
 
                                 Button("+ cols") {
-                                    self.viewData.columns = self.viewData.columns + 1
+                                    self.viewData.columns += 1
                                     self.viewData.resortRecipes(recipes: recipes)
                                 }
                                 Button("- cols") {
@@ -116,11 +116,11 @@ struct TnyByteView: View {
     }
 
     @ViewBuilder
-    func RecipeListMainView() -> some View {
+    func recipeListMainView() -> some View {
         LazyVStack {
             ForEach(self.viewData.sortedCategoryGroups, id: \.category) { sortedCategory in
                 Section {
-                    self.CategorySectionList(category: sortedCategory)
+                    self.categorySectionList(category: sortedCategory)
                 } header: {
                     Text(sortedCategory.category.name ?? "")
                         .font(.subheadline)
@@ -133,15 +133,15 @@ struct TnyByteView: View {
     }
 
     @ViewBuilder
-    func CategorySectionList(category: TnyByteViewData.RecipeCategorySection) -> some View {
+    func categorySectionList(category: TnyByteViewData.RecipeCategorySection) -> some View {
         ForEach(category.sortedCells, id: \.self) { row in
             HStack {
                 ForEach(row, id: \.self) { cell in
                     switch cell {
                     case .hasImage(let recipe):
-                        self.ImageCell(recipe: recipe)
+                        self.imageCell(recipe: recipe)
                     case .noImageCell(let recipeStack):
-                        self.NoImageCell(recipeStack: recipeStack)
+                        self.noImageCell(recipeStack: recipeStack)
                     case .none:
                         EmptyView()
                     }
@@ -151,13 +151,13 @@ struct TnyByteView: View {
     }
 
     @ViewBuilder
-    func ImageCell(recipe: RecipeRecord) -> some View {
+    func imageCell(recipe: RecipeRecord) -> some View {
         RecipeImageLinkView(recipe: recipe, onShouldRefresh: self.refreshView)
             .matchedGeometryEffect(id: recipe, in: self.animation)
     }
 
     @ViewBuilder
-    func NoImageCell(recipeStack: [RecipeRecord]) -> some View {
+    func noImageCell(recipeStack: [RecipeRecord]) -> some View {
         VStack {
             ForEach(recipeStack, id: \.self) { recipe in
                 RecipeLinkView(recipe: recipe, onShouldRefresh: self.refreshView)

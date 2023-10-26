@@ -24,7 +24,7 @@ struct CR_CategoryRecord: CodableRecordProtocol {
         if let categoryRecord {
             self.doMerge(destRecord: categoryRecord)
             // Update the sync token record after the merge to ensure the lastUpdatedAt timestamp is accurate
-            let token = self.syncToken.mergeToRecord(vc: vc, destRecord: categoryRecord.syncToken)
+            _ = self.syncToken.mergeToRecord(vc: vc, destRecord: categoryRecord.syncToken)
             return categoryRecord
         }
 

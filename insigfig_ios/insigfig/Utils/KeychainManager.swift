@@ -64,7 +64,8 @@ struct KeychainManager {
      */
     static func saveCredentialsToKeyChain(_ username: String, _ password: String) -> FieldValidationErrors? {
         // Note to future me:
-        // If this starts failing because the username/password is invalid, look into workflows that update the keychain properly: https://developer.apple.com/documentation/security/keychain_services/keychain_items/updating_and_deleting_keychain_items
+        // If this starts failing because the username/password is invalid, look into workflows that update the keychain properly:
+        // https://developer.apple.com/documentation/security/keychain_services/keychain_items/updating_and_deleting_keychain_items
 
         // First delete any old username and passwords
         print("username: \(username), password: \(password)")

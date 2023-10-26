@@ -30,6 +30,7 @@ struct FieldValidationErrors {
 enum KratosUrl: String {
     case whoami = "/sessions/whoami"
     case loginFlowInit = "/self-service/login/api"
+    case loginSubmit = "/self-service/login"
     case registrationFlowInit = "/self-service/registration/api"
 }
 
@@ -55,9 +56,9 @@ class KratosClient: ObservableObject {
      * Configures a JSONDecoder so that all dates are parsed using ISO 8601
      */
     private func createDecoder() -> JSONDecoder {
-        let d = JSONDecoder()
-        d.dateDecodingStrategy = .iso8601
-        return d
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
     }
 
     func signOut() {
@@ -66,7 +67,11 @@ class KratosClient: ObservableObject {
 
     func signIn(_ username: String, _ password: String) async {
         guard await self.refreshFlow(.login) else { return }
-        guard let url = URL(string: self.activeFlow?.ui.action ?? "") else { return }
+
+        // TODO: use this. I create my own URL here for local testing URL(string: self.activeFlow?.ui.action ?? "") else { return }
+        guard let flowID = self.activeFlow?.id else { return }
+        guard var url = URL(string: self.getAddress(.loginSubmit)) else { return }
+        url.append(queryItems: [URLQueryItem(name: "flow", value: flowID)])
 
         let body = KratosLoginRequestBody(csrf_token: "", method: .password, password: password, identifier: username)
 
@@ -100,7 +105,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
-            let _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
+            _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
     }
@@ -139,7 +144,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
-            let _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
+            _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
     }
@@ -190,7 +195,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             NSLog("HTTP Request Failed \(error)")
-            let _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
+            _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
         return false
@@ -265,6 +270,6 @@ class KratosClient: ObservableObject {
     }
 
     private func getAddress(_ type: KratosUrl) -> String {
-        return self.envManager.activeEnvironment.KratosUrl + type.rawValue
+        return self.envManager.activeEnvironment.kratosUrl + type.rawValue
     }
 }

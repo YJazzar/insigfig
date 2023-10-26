@@ -111,9 +111,9 @@ extension PersistenceController {
         PersistenceController.preview = getNewInMemoryContext()
         let vc = PersistenceController.getViewContext()
 
-        let arr = ["one", "one two", "three", "okay", "something", "here", "boom"]
+        let testArr = ["one", "one two", "three", "okay", "something", "here", "boom"]
 
-        for test in arr {
+        for test in testArr {
             print(test)
             let temp = CategoryRecord(context: vc)
             temp.name = test

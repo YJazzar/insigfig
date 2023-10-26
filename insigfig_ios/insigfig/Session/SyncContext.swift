@@ -69,7 +69,7 @@ class SyncContext: ObservableObject {
     /// If we expect the app to switch to a different environment, then this function should be run to make sure things get saved
     ///  off to the server we're switching away from
     ///  - Returns true if we successfully saved off all the data to the active server (before the switch), false if an error occurred
-    public func PrepareDataForEnvironmentSwitch(backgroundContext vc: NSManagedObjectContext) async throws {
+    public func prepareDataForEnvironmentSwitch(backgroundContext vc: NSManagedObjectContext) async throws {
 //        throw EnvironmentManagerError.invalidEnvironmentID // test code to show the failure message when something wrong happens here.
 
         let response = await self.quickSyncRecordChanges(backgroundContext: vc)
@@ -84,10 +84,10 @@ class SyncContext: ObservableObject {
         device.lastSyncedAt = nil
 
         // Delete all relevant records
-        await self.DeleteAllRecords(backgroundContext: vc)
+        await self.deleteAllRecords(backgroundContext: vc)
     }
 
-    public func DeleteAllRecords(backgroundContext vc: NSManagedObjectContext) async {
+    public func deleteAllRecords(backgroundContext vc: NSManagedObjectContext) async {
         await vc.perform {
             CoreDataUtils.deleteEntity(using: RecipeRecord.fetchRequest(), vc)
             CoreDataUtils.deleteEntity(using: CategoryRecord.fetchRequest(), vc)
@@ -319,7 +319,7 @@ extension SyncContext {
             self.animateIsSwitchingEnvInProgress(isVisible: true)
             do {
                 // Sync all changes to the server
-                try await self.PrepareDataForEnvironmentSwitch(backgroundContext: context)
+                try await self.prepareDataForEnvironmentSwitch(backgroundContext: context)
 
                 // For the active environment, make sure we actually change the environment reference in its respective manager
                 try self.envManager.switchToEnvironment(usingId: newServerId)
@@ -370,7 +370,7 @@ extension SyncContext {
         let context = PersistenceController.getNewBackgroundContext()
         Task {
             self.animateIsSwitchingEnvInProgress(isVisible: true)
-            await self.DeleteAllRecords(backgroundContext: context)
+            await self.deleteAllRecords(backgroundContext: context)
             try self.envManager.switchToEnvironment(usingId: newServerId)
             self.animateIsSwitchingEnvInProgress(isVisible: false)
         }

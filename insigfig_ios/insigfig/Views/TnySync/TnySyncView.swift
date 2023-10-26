@@ -15,7 +15,7 @@ struct TnySyncView: View {
     @FetchRequest(
         entity: DeviceSyncState.entity(),
         sortDescriptors: [
-            NSSortDescriptor(keyPath: \DeviceSyncState.clientDeviceId, ascending: false),
+            NSSortDescriptor(keyPath: \DeviceSyncState.clientDeviceId, ascending: false)
         ]
     )
     private var deviceStateRecords: FetchedResults<DeviceSyncState>
@@ -25,7 +25,7 @@ struct TnySyncView: View {
         sortDescriptors: [
             NSSortDescriptor(keyPath: \RecipeRecord.syncToken?.softDeletedAt, ascending: true),
             NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false),
-            NSSortDescriptor(keyPath: \RecipeRecord.title, ascending: false),
+            NSSortDescriptor(keyPath: \RecipeRecord.title, ascending: false)
         ]
     )
     private var recipeRecords: FetchedResults<RecipeRecord>
@@ -35,7 +35,7 @@ struct TnySyncView: View {
         sortDescriptors: [
             NSSortDescriptor(keyPath: \CategoryRecord.syncToken?.softDeletedAt, ascending: true),
             NSSortDescriptor(keyPath: \CategoryRecord.descriptor, ascending: true),
-            NSSortDescriptor(keyPath: \CategoryRecord.name, ascending: true),
+            NSSortDescriptor(keyPath: \CategoryRecord.name, ascending: true)
         ]
     )
     private var categoryRecords: FetchedResults<CategoryRecord>
@@ -55,7 +55,7 @@ struct TnySyncView: View {
             NavigationView {
                 ScrollView {
                     VStack {
-                        self.ShowConnectionState()
+                        self.showConnectionState()
 
                         Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
                         Button("test get updates") {
@@ -87,7 +87,7 @@ struct TnySyncView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.ViewToNavigate)
+                    .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
                     .toolbar {
                         ToolbarItem(placement: .navigationBarTrailing) {
                             Menu(
@@ -133,7 +133,7 @@ struct TnySyncView: View {
     }
 
     @ViewBuilder
-    func ShowConnectionState() -> some View {
+    func showConnectionState() -> some View {
         HStack {
             Button {
                 print("should recheck")

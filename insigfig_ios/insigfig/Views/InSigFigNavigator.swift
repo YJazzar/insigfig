@@ -16,7 +16,7 @@ public enum InSigFigNavDests: Hashable {
 enum InSigFigNavigator {
     /// Retrieves the correct view to push to the NavigationStack based on the destination
     @ViewBuilder
-    static func ViewToNavigate(_ destination: InSigFigNavDests) -> some View {
+    static func viewToNavigate(_ destination: InSigFigNavDests) -> some View {
         switch destination {
         case .recipeEditor(let recipe):
             RecipeEditor(recipe: recipe)

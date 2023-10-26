@@ -9,12 +9,12 @@ import SwiftUI
 
 struct RecipeImageLinkView: View {
     @ObservedObject public var recipe: RecipeRecord
-    @State private var recipeThumbnailData: UIImage? = nil
+    @State private var recipeThumbnailData: UIImage?
     public var onShouldRefresh: () -> Void
 
     var body: some View {
         NavigationLink(value: InSigFigNavDests.recipeViewer(recipe: self.recipe)) {
-            self.RecipeBlockWithImage()
+            self.recipeBlockWithImage()
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 100)
                 .contextMenu { RecipeContextMenu(recipe: self.recipe, onShouldRefresh: self.onShouldRefresh) }
         }
@@ -25,9 +25,9 @@ struct RecipeImageLinkView: View {
     }
 
     @ViewBuilder
-    private func RecipeBlockWithImage() -> some View {
+    private func recipeBlockWithImage() -> some View {
         ZStack(alignment: .bottom) {
-            self.ThumbnailImage()
+            self.thumbnailImage()
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity) // Fill as much space as the image can
                 .clipped()
                 .cornerRadius(10)
@@ -46,7 +46,7 @@ struct RecipeImageLinkView: View {
     }
 
     @ViewBuilder
-    private func ThumbnailImage() -> some View {
+    private func thumbnailImage() -> some View {
         if let image = self.recipeThumbnailData {
             Image(uiImage: image)
                 .resizable()

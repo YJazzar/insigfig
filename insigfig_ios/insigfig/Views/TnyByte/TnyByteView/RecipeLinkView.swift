@@ -13,14 +13,14 @@ struct RecipeLinkView: View {
 
     var body: some View {
         NavigationLink(value: InSigFigNavDests.recipeViewer(recipe: self.recipe)) {
-            self.LinkView()
+            self.linkView()
         }
         .buttonStyle(.bordered)
         .contextMenu { RecipeContextMenu(recipe: self.recipe, onShouldRefresh: self.onShouldRefresh) }
     }
 
     @ViewBuilder
-    private func LinkView() -> some View {
+    private func linkView() -> some View {
         RecipeLinkTitleView(recipe: self.recipe)
             // Make the text's width to be the max of what it can be
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)

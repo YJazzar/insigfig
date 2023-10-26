@@ -13,19 +13,19 @@ struct RecipeView: View {
 
     @ObservedObject var recipe: RecipeRecord
     private let logger = LoggerFactory("RecipeView")
-    @State var thumbnailImage: UIImage? = nil
+    @State var thumbnailImage: UIImage?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading) {
-                self.RecipeHeaderInfo()
-                self.SectionSpacer()
+                self.recipeHeaderInfo()
+                self.sectionSpacer()
 
-                self.IngredientsSection()
+                self.ingredientsSection()
                 let sectionArray = self.recipe.sections?.array as? [RecipeSection] ?? []
 
                 ForEach(Array(zip(sectionArray, sectionArray.indices)), id: \.0) { section, index in
-                    self.StepsSection(section: section, repressTitleIfNil: index != 0)
+                    self.stepsSection(section: section, repressTitleIfNil: index != 0)
                 }
             }
             // Without saying that the scrollview should take the full width,
@@ -54,8 +54,7 @@ struct RecipeView: View {
 
     func loadThumbnail() {
         if let asset = recipe.thumbnail,
-           let data = TnyByteAsset.getAssetData(asset: asset)
-        {
+           let data = TnyByteAsset.getAssetData(asset: asset) {
             thumbnailImage = UIImage(data: data)
         } else {
             thumbnailImage = nil
@@ -63,7 +62,7 @@ struct RecipeView: View {
     }
 
     @ViewBuilder
-    func RecipeHeaderInfo() -> some View {
+    func recipeHeaderInfo() -> some View {
         if let image = thumbnailImage {
             Image(uiImage: image)
                 .resizable()
@@ -79,8 +78,8 @@ struct RecipeView: View {
     }
 
     @ViewBuilder
-    func IngredientsSection() -> some View {
-        SubHeading("Ingredients")
+    func ingredientsSection() -> some View {
+        subHeading("Ingredients")
 
         if let ingredients = recipe.ingredients?.array as? [Ingredient] {
             ForEach(ingredients, id: \.self) { ingredient in
@@ -91,15 +90,15 @@ struct RecipeView: View {
             Text("No ingredients")
                 .foregroundColor(.red)
         }
-        SectionSpacer()
+        sectionSpacer()
     }
 
     @ViewBuilder
-    func StepsSection(section: RecipeSection, repressTitleIfNil: Bool) -> some View {
+    func stepsSection(section: RecipeSection, repressTitleIfNil: Bool) -> some View {
         if let title = section.title {
-            SubHeading(title)
+            subHeading(title)
         } else if !repressTitleIfNil {
-            SubHeading("Instructions")
+            subHeading("Instructions")
         }
 
         let steps = section.steps?.array as? [RecipeStep] ?? []
@@ -114,14 +113,14 @@ struct RecipeView: View {
             }
         }.padding([.leading], 15)
 
-        SectionSpacer()
+        sectionSpacer()
     }
 
-    func SectionSpacer() -> some View {
+    func sectionSpacer() -> some View {
         Spacer(minLength: 20)
     }
 
-    func SubHeading(_ text: String) -> Text {
+    func subHeading(_ text: String) -> Text {
         Text(text)
             .foregroundColor(.accentColor)
             .font(.title2)

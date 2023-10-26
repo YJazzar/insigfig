@@ -71,7 +71,9 @@ struct FlowResponse: Decodable {
     var return_to: String?
     var updated_at: String? // date time
     var type: String // 'api' | 'browser';
+    // swiftlint: disable identifier_name
     var ui: KratosUIDef
+    // swiftlint: enable identifier_name
     //    active?: 'password' | 'totp' | 'oidc' | 'webauthn' | 'lookup_secret';
 }
 
@@ -129,7 +131,9 @@ struct KratosErrorDetails: Decodable {
 }
 
 struct KratosAuthMethod: Decodable {
+    // swiftlint: disable identifier_name
     var aal: AssuranceLevel?
+    // swiftlint: enable identifier_name
     var completed_at: DateTime
     var method: AuthMethodTypes?
 }
@@ -146,7 +150,9 @@ struct KratosVerfiableAddress: Decodable {
     var updated_at: DateTime // date time
     var value: String // the actual email
     var verified: Bool?
+    // swiftlint: disable identifier_name
     var via: String
+    // swiftlint: enable identifier_name
 }
 
 enum AssuranceLevel: String, Decodable {

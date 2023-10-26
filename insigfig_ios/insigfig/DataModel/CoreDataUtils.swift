@@ -39,9 +39,9 @@ class CoreDataUtils {
     }
 
     /// Fetches an existing sync token matching the current struct, or creates a new one
-    public static func fetchSyncTokenOrCreateNew(_ vc: NSManagedObjectContext, usingRef ref: SyncTokenRef) -> SyncToken {
+    public static func fetchSyncTokenOrCreateNew(_ vc: NSManagedObjectContext, usingRef tokenRef: SyncTokenRef) -> SyncToken {
         // First check if we have a SyncToken with the same tokenId
-        if let tokenId = ref.tokenId {
+        if let tokenId = tokenRef.tokenId {
             let request: NSFetchRequest = SyncToken.fetchRequest()
             request.predicate = NSPredicate(format: "tokenId == %@", tokenId as NSUUID)
             if let foundToken = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
@@ -50,7 +50,7 @@ class CoreDataUtils {
         }
 
         // Otherwise, check if there's a match with a transient ID
-        if let transientId = ref.transientId {
+        if let transientId = tokenRef.transientId {
             let request: NSFetchRequest = SyncToken.fetchRequest()
             request.predicate = NSPredicate(format: "transientId == %@", transientId)
             if let foundToken = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
@@ -63,9 +63,9 @@ class CoreDataUtils {
     }
 
     /// Fetches a record with a sync token matching the passed in ref
-    public static func fetchRecord<T: SyncableRecord>(usingRef ref: SyncTokenRef, usingRequest request: NSFetchRequest<T>, _ vc: NSManagedObjectContext) -> T? {
+    public static func fetchRecord<T: SyncableRecord>(usingRef tokenRef: SyncTokenRef, usingRequest request: NSFetchRequest<T>, _ vc: NSManagedObjectContext) -> T? {
         // First check if we have a SyncToken with the same tokenId
-        if let tokenId = ref.tokenId {
+        if let tokenId = tokenRef.tokenId {
             request.predicate = NSPredicate(format: "syncToken.tokenId == %@", tokenId as NSUUID)
             if let foundRecord = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
                 return foundRecord
@@ -73,7 +73,7 @@ class CoreDataUtils {
         }
 
         // Otherwise, check if there's a match with a transient ID
-        if let transientId = ref.transientId {
+        if let transientId = tokenRef.transientId {
             request.predicate = NSPredicate(format: "syncToken.transientId == %@", transientId)
             if let foundRecord = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
                 return foundRecord

@@ -88,14 +88,14 @@ class RecipeBackupManager {
         do {
             let jsonData = try jsonEncoder.encode(CR_RecipeRecord.toCodable(fromRecord: recipe))
             guard let jsonBackupFilePath = filePath?.path else {
-                throw RecipeBackupError.JsonBackup_NilFilePath
+                throw RecipeBackupError.jsonBackup_NilFilePath
             }
 
             // Write the file
             if FileManager.default.createFile(atPath: jsonBackupFilePath, contents: jsonData, attributes: nil) {
                 self.logger.info("Recipe JSON backup created successfully.")
             } else {
-                throw RecipeBackupError.JsonBackup_FileNotCreated
+                throw RecipeBackupError.jsonBackup_FileNotCreated
             }
 
         } catch {
@@ -110,6 +110,6 @@ class RecipeBackupManager {
 }
 
 enum RecipeBackupError: String, Error {
-    case JsonBackup_NilFilePath
-    case JsonBackup_FileNotCreated
+    case jsonBackup_NilFilePath
+    case jsonBackup_FileNotCreated
 }

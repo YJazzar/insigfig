@@ -19,7 +19,7 @@ struct InSigLogView: View {
         VStack {
             GroupBox {
                 Text("Logs")
-                self.LogLines()
+                self.logLines()
             }
 
         }.toolbar {
@@ -37,7 +37,7 @@ struct InSigLogView: View {
         }
     }
 
-    func LogLines() -> some View {
+    func logLines() -> some View {
         print(logs)
         return ForEach(logs, id: \.self) { logLine in
             Text(logLine.msg ?? "-")

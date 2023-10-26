@@ -49,7 +49,7 @@ class AlertState: ObservableObject {
 
 // A subclass of Alert State that extends it to be used with the "continue" alerts we might want to show
 class AlertStateWithReturnValue<ReturnValues: RawRepresentable>: AlertState {
-    @Published public var returnValue: ReturnValues? = nil
+    @Published public var returnValue: ReturnValues?
 
     var subscription: AnyCancellable?
     public func resetAndSubscribe(completion: @escaping (ReturnValues) -> Void) {

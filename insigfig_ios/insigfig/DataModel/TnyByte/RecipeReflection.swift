@@ -105,8 +105,7 @@ class RecipeReflection: ObservableObject {
                let fileName = orgAsset.fileName,
                fileName == self.fileName,
                self.filePath == nil,
-               !self.shouldDeleteOldAsset
-            {
+               !self.shouldDeleteOldAsset {
                 return orgAsset
             }
 

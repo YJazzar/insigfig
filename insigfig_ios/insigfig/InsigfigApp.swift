@@ -25,7 +25,7 @@ struct AppRoot: View {
 }
 
 @main
-struct insigfigApp: App {
+struct InsigfigApp: App {
     @StateObject private var inSigSession: InSigSession = .init()
 
     var body: some Scene {

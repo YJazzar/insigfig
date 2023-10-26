@@ -9,43 +9,42 @@ import SwiftUI
 
 struct CategorySelector: View {
     @Environment(\.managedObjectContext) private var viewContext
-    
+
     /// The value entered by the user
     @Binding public var categoryOutput: CategoryRecord?
-    
+
     /// This returns the values that are being predicted based on the predictable values
     @State private var predictedCategories: [CategoryRecord]
-    
+
     /// All possible predictable values from the table of category definitions
     @FetchRequest private var categoryList: FetchedResults<CategoryRecord>
-    
+
     /// Current input of the user in the TextField.
     @State private var textFieldInput: String
     @State private var searchFieldInput: String
     @State private var showingAllOptionsInSheet: Bool = false
     @State private var animatedIsFocused: Bool = false // an animated version of isFocused
     @FocusState private var isFocused: Bool
-    
+
     @State private var categoryDesc: CategoryDescriptors
-    
+
     /// Placeholder in empty TextField
     var ghostText: String
     /// Title for the sheet launched when searching a large list of categories
     var searchSheetTitle: String
-    
+
     private let logger = LoggerFactory("CategorySelector")
-    
+
     init(categoryDesc: CategoryDescriptors,
          categoryInput: Binding<CategoryRecord?>,
          ghostText: String,
-         searchSheetTitle: String)
-    {
+         searchSheetTitle: String) {
         // Get the list of valid categories
         self._categoryList = FetchRequest(
             sortDescriptors: [NSSortDescriptor(keyPath: \CategoryRecord.name, ascending: true)],
             predicate: NSPredicate(format: "descriptor == %@", categoryDesc.rawValue)
         )
-        
+
         self._categoryOutput = categoryInput
         self._textFieldInput = .init(initialValue: categoryInput.wrappedValue?.name ?? "")
         self._predictedCategories = .init(initialValue: [])
@@ -54,7 +53,7 @@ struct CategorySelector: View {
         self.ghostText = ghostText
         self.searchSheetTitle = searchSheetTitle
     }
-    
+
     var body: some View {
         VStack {
             // The actual input field
@@ -63,12 +62,12 @@ struct CategorySelector: View {
                     .focused(self.$isFocused)
                     .autocorrectionDisabled()
                     .foregroundColor(self.categoryOutput == nil ? .red : .primary)
-    
+
                 Spacer()
-                
+
                 self.showAllOptionsButton()
             }
-            
+
             Section {
                 if !self.showingAllOptionsInSheet, self.categoryOutput == nil, let firstPredictedValue = self.predictedCategories.first {
                     self.categoryRowButton(category: firstPredictedValue)
@@ -92,9 +91,9 @@ struct CategorySelector: View {
         }
         .sheet(isPresented: self.$showingAllOptionsInSheet, content: self.allOptionsSheet)
     }
-    
+
     // MARK: Helper ViewBuilders
-    
+
     @ViewBuilder
     func allOptionsSheet() -> some View {
         NavigationView {
@@ -107,7 +106,7 @@ struct CategorySelector: View {
                         }
                     }.buttonStyle(BorderlessButtonStyle())
                 }
-                
+
                 // Show all categories if there is nothing predicted yet
                 if self.predictedCategories.isEmpty, self.searchFieldInput.isEmpty {
                     ForEach(self.categoryList, id: \.self) { predictedCategory in
@@ -140,7 +139,7 @@ struct CategorySelector: View {
             self.predictedCategories = []
         })
     }
-    
+
     @ViewBuilder
     func categoryRowButton(category: CategoryRecord) -> some View {
         if !category.isSoftDeleted() {
@@ -157,7 +156,7 @@ struct CategorySelector: View {
             }
         }
     }
-    
+
     @ViewBuilder
     func showAllOptionsButton() -> some View {
         // The "new" button in the textfield (but animate to hide whenever we're not focused)
@@ -171,19 +170,19 @@ struct CategorySelector: View {
             }).buttonStyle(BorderlessButtonStyle())
         }
     }
-    
+
     // MARK: Helper functions
-    
+
     func deleteRows(_ indexSet: IndexSet) {
         withAnimation {
             indexSet.forEach { index in
-            
+
                 if self.categoryList.count > index {
-                    let cat = self.categoryList[index]
-                    guard cat != self.categoryOutput else { return }
-                        
-                    if cat.canSoftDelete() {
-                        cat.softDelete()
+                    let category = self.categoryList[index]
+                    guard category != self.categoryOutput else { return }
+
+                    if category.canSoftDelete() {
+                        category.softDelete()
                         self.logger.info("Deleted category: \(String(describing: self.categoryList[index]))")
                     } else {
                         self.logger.error("Could not soft delete the category \(String(describing: self.categoryList[index].name)).")
@@ -194,17 +193,17 @@ struct CategorySelector: View {
                     }
                 }
             }
-            
+
             // Assumes we can only delete rows in the "showAllOptions" sheet
             self.makePrediction(self.searchFieldInput)
         }
     }
-    
+
     private func createCategory(usingName name: String) {
         let newCategory = CategoryRecord(context: self.viewContext)
         newCategory.name = name
         newCategory.descriptor = self.categoryDesc.rawValue
-        
+
         do {
             try self.viewContext.save()
             self.logger.debug("New Category data saved: \(newCategory)")
@@ -220,32 +219,32 @@ struct CategorySelector: View {
             )
         }
     }
-    
+
     /// Makes prediction based on current input
     private func makePrediction(_ searchTerm: String) {
         var newPredictedCategories: [CategoryRecord] = []
         let searchTerm = searchTerm.lowercased() // self.showingAllOptionsInSheet ? self.searchFieldInput.lowercased() : self.textFieldInput.lowercased()
-        
+
         print("predicting with text: \(searchTerm)")
-            
+
         // We should only predict if there is some input
         if searchTerm.isEmpty {
             self.predictedCategories = []
             return
         }
-            
+
         // For each category in the database:
         for category in self.categoryList {
             guard let categoryName = category.name else {
                 continue
             }
-                
+
             // Detect if a valid category was chosen
             if categoryName.lowercased() == searchTerm {
                 self.categoryOutput = category
                 self.textFieldInput = category.name ?? self.textFieldInput
             }
-                
+
             // If there is a possible match, add it to the predicted array
             if categoryName.lowercased().contains(searchTerm) {
                 if !newPredictedCategories.contains(category) {
@@ -253,14 +252,14 @@ struct CategorySelector: View {
                 }
             }
         }
-        
+
         self.predictedCategories = newPredictedCategories
     }
 }
 
 struct CategorySelector_Previews: PreviewProvider {
-    @State private static var testOutput: CategoryRecord? = nil
-    
+    @State private static var testOutput: CategoryRecord?
+
     static var previews: some View {
         Form {
             List {

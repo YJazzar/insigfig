@@ -18,7 +18,8 @@ class InSigError: NSManagedObject, Decodable {
     }
 
     required convenience init(from decoder: Decoder) throws {
-        let context = PersistenceController.getViewContext() // guard let context =  decoder.userInfo[CodingUserInfoKey.context!] as? NSManagedObjectContext else { fatalError("Couldn't get the decoding context. Idk what this means") }
+        // guard let context =  decoder.userInfo[CodingUserInfoKey.context!] as? NSManagedObjectContext else { fatalError("Couldn't get the decoding context. Idk what this means") }
+        let context = PersistenceController.getViewContext()
 
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
@@ -32,7 +33,14 @@ class InSigError: NSManagedObject, Decodable {
         self.init(title: title, msg: msg, time: time, inner_err: inner_err, call_stack: call_stack, context: context)
     }
 
-    required convenience init(title: String, msg: String, time: Date = Date.now, inner_err: String = "", call_stack: [String]? = nil, context: NSManagedObjectContext = PersistenceController.getViewContext()) {
+    required convenience init(
+        title: String,
+        msg: String,
+        time: Date = Date.now,
+        inner_err: String = "",
+        call_stack: [String]? = nil,
+        context: NSManagedObjectContext = PersistenceController.getViewContext())
+    {
         guard let entity = NSEntityDescription.entity(forEntityName: "InSigError", in: context) else { fatalError("Couldn't get the entity before decoding the object") }
 
         self.init(entity: entity, insertInto: context)
