@@ -28,6 +28,10 @@ struct SettingsView: View {
                 }
 
                 EnvironmentPickerView()
+
+                Button("Test alert") {
+                    self.inSigSession.inSigAlerts.testAlert = true
+                }
             }
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))
             .navigationTitle("Settings")

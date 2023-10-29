@@ -18,6 +18,8 @@ class InSigAlerts: ObservableObject {
     @Published public var isSwitchingEnvironmentInProgress: AlertState = .init()
     @Published public var forceSwitchEnvironment: AlertStateWithReturnValue<AlertReturnValues.ContinueOrNot> = .init()
 
+    @Published public var testAlert: Bool = false
+
     init() {}
 }
 

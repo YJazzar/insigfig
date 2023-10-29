@@ -118,6 +118,7 @@ extension ServerConnection {
             return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: ""))
         }
 
+        print("sending to url: \(url)")
         do {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"

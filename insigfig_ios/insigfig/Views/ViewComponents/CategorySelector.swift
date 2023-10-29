@@ -38,7 +38,8 @@ struct CategorySelector: View {
     init(categoryDesc: CategoryDescriptors,
          categoryInput: Binding<CategoryRecord?>,
          ghostText: String,
-         searchSheetTitle: String) {
+         searchSheetTitle: String)
+    {
         // Get the list of valid categories
         self._categoryList = FetchRequest(
             sortDescriptors: [NSSortDescriptor(keyPath: \CategoryRecord.name, ascending: true)],
@@ -134,7 +135,9 @@ struct CategorySelector: View {
                 }
             })
         }
-        .onAppear(perform: { self.makePrediction(self.searchFieldInput) })
+        .onAppear(perform: {
+            self.predictedCategories = self.categoryList.compactMap { $0 }
+        })
         .onDisappear(perform: {
             self.predictedCategories = []
         })
@@ -176,7 +179,6 @@ struct CategorySelector: View {
     func deleteRows(_ indexSet: IndexSet) {
         withAnimation {
             indexSet.forEach { index in
-
                 if self.categoryList.count > index {
                     let category = self.categoryList[index]
                     guard category != self.categoryOutput else { return }
@@ -223,9 +225,7 @@ struct CategorySelector: View {
     /// Makes prediction based on current input
     private func makePrediction(_ searchTerm: String) {
         var newPredictedCategories: [CategoryRecord] = []
-        let searchTerm = searchTerm.lowercased() // self.showingAllOptionsInSheet ? self.searchFieldInput.lowercased() : self.textFieldInput.lowercased()
-
-        print("predicting with text: \(searchTerm)")
+        let searchTerm = searchTerm.lowercased()
 
         // We should only predict if there is some input
         if searchTerm.isEmpty {

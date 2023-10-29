@@ -10,6 +10,7 @@ import CoreData
 import Foundation
 import SwiftUI
 
+/// All the public functions that views are expected to call into
 class SyncContext: ObservableObject {
     public var mainObjectContext: NSManagedObjectContext
 
@@ -33,10 +34,6 @@ class SyncContext: ObservableObject {
         self.userSettings = userSettings
         self.inSigAlerts = inSigAlerts
         self.envManager = envManager
-
-        self.userSettings.$serverEnvId.sink { newValue in
-            self.trySwitchEnvironment(oldServerId: self.envManager.activeEnvironmentId, newServerId: newValue)
-        }.store(in: &self.subscriptions)
     }
 
     public func sendChangesToServer(onComplete: @escaping (InSigResult<SyncPacketResponse>?) -> Void) {
@@ -129,7 +126,7 @@ private extension SyncContext {
     }
 
     /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
-    func createSyncPacket(vc: NSManagedObjectContext) -> (SyncDeltasPacket, SyncActionCache) {
+    private func createSyncPacket(vc: NSManagedObjectContext) -> (SyncDeltasPacket, SyncActionCache) {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
         var syncPacket = SyncDeltasPacket(deviceSyncState: CR_DeviceSyncState.toCodable(fromRecord: deviceState))
         var syncCache: SyncActionCache = .init(deviceSyncState: deviceState)
@@ -156,7 +153,6 @@ private extension SyncContext {
             syncCache.addToCacheMap(syncableRecord: categoryToSync)
         }
 
-        //        print(syncCache)
         return (syncPacket, syncCache)
     }
 
@@ -210,11 +206,6 @@ private extension SyncContext {
     private func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncDeltasPacket>? {
         guard let deviceState = CR_DeviceSyncState.toCodable(fromRecord: DeviceSyncState.getOrCreateDeviceState(vc: vc)) else { return nil }
         guard let serverResponse = await self.sendDownloadRequest(withState: deviceState) else { return nil }
-
-//        switch serverResponse {
-//        case .failure(let inSigError):
-//        case .success(s)
-//        }
 
         if case .failure(let inSigError) = serverResponse {
             print(inSigError)
@@ -337,12 +328,7 @@ extension SyncContext {
     }
 
     private func revertServerUserDefaultAndShowFailure() {
-        Task { @MainActor in
-            withAnimation {
-                userSettings.serverEnvId = self.envManager.activeEnvironmentId
-//                inSigAlerts.failedToSwitchServerShowing.isVisible = true
-            }
-        }
+        // Technically nothing needs be done since we didn't modify anything in envManager
     }
 
     private func animateIsSwitchingEnvInProgress(isVisible newValue: Bool) {

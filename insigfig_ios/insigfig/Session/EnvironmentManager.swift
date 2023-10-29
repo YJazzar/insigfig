@@ -21,8 +21,22 @@ class EnvironmentManager: ObservableObject {
     public static let EnvList: [ServerEnvironment] = EnvironmentManager.createEnvironmentList()
 
     /// Keeps track of what environment requests should be made to. We store the ID and object separately because we envID is what gets stored in device's UserPreferences
-    @Published private(set) var activeEnvironmentId: ServerEnvironment.EnvironmentId = EnvironmentManager.getDefaultEnvId()
-    @Published private(set) var activeEnvironment: ServerEnvironment = EnvironmentManager.EnvList[0]
+    @Published private(set) var activeEnvironmentId: ServerEnvironment.EnvironmentId
+    @Published private(set) var activeEnvironment: ServerEnvironment
+
+    /** Defines all the 'keys' used to read from NSUserDefaults  */
+    public enum Keys: String, CaseIterable {
+        case serverEnvId
+    }
+
+    public init() {
+        let activeEnvId = EnvironmentManager.getDefaultEnvId()
+        self.activeEnvironmentId = activeEnvId
+        self.activeEnvironment = EnvironmentManager.EnvList[activeEnvId]
+
+        print("active env")
+        print(self.activeEnvironment)
+    }
 
     public static func isEnvironmentValid(forId id: ServerEnvironment.EnvironmentId) -> Bool {
         return EnvironmentManager.EnvList.contains(where: { $0.environmentId == id })
@@ -30,10 +44,10 @@ class EnvironmentManager: ObservableObject {
 
     /// Looks up the server ID stored in UserDefaults or returns the Test environment
     public static func getDefaultEnvId() -> ServerEnvironment.EnvironmentId {
-        var defaultServer = UserDefaults.standard.integer(forKey: UserSettings.Keys.serverEnvId.rawValue)
+        var defaultServer = UserDefaults.standard.integer(forKey: Keys.serverEnvId.rawValue)
         if defaultServer == 0 {
             // Hardcoding a `1` for now as the default server ID lol
-            UserDefaults.standard.set(1, forKey: UserSettings.Keys.serverEnvId.rawValue)
+            UserDefaults.standard.set(1, forKey: Keys.serverEnvId.rawValue)
             defaultServer = 1
         }
 
@@ -71,12 +85,19 @@ class EnvironmentManager: ObservableObject {
     /// Will update the static references to `activeEnvironmentId` and `activeEnvironment` using a new environment ID
     /// - Parameter id: The ID of the environment that the device should now reference
     public func switchToEnvironment(usingId id: ServerEnvironment.EnvironmentId) throws {
+        guard id == self.activeEnvironmentId else { return }
         guard let chosenEnvironment = EnvironmentManager.EnvList.first(where: { $0.environmentId == id }) else {
             throw EnvironmentManagerError.invalidEnvironmentID
         }
 
-        self.activeEnvironmentId = id
-        self.activeEnvironment = chosenEnvironment
+        UserDefaults.standard.set(id, forKey: Keys.serverEnvId.rawValue)
+
+        Task { @MainActor in
+            withAnimation {
+                self.activeEnvironmentId = id
+                self.activeEnvironment = chosenEnvironment
+            }
+        }
     }
 }
 

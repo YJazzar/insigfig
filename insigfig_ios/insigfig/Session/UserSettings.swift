@@ -18,12 +18,7 @@ import SwiftUI
 class UserSettings: ObservableObject {
     // Default values should only apply if the user doesn't already have their defaults saved
     @Published var enableAutoLogin: Bool = true { didSet { self.saveSetting(.enableAutoLogin) }}
-    @Published var serverEnvId: Int = EnvironmentManager.getDefaultEnvId() { didSet { self.saveSetting(.serverEnvId) } }
-
-//    @Published var serverEnvId: Int = EnvironmentManager.getDefaultEnvId() {
-//        willSet(newServerId) { self.syncContext.trySwitchEnvironment(oldServerId: self.serverEnvId, newServerId: newServerId) }
-//        didSet { self.saveSetting(.serverEnvId) }
-//    }
+//    @Published var serverEnvId: Int = EnvironmentManager.getDefaultEnvId() { didSet { self.saveSetting(.serverEnvId) } }
 
     let userDefaults = UserDefaults.standard
 
@@ -34,12 +29,12 @@ class UserSettings: ObservableObject {
     /** Defines all the 'keys' used to read from NSUserDefaults  */
     public enum Keys: String, CaseIterable {
         case enableAutoLogin
-        case serverEnvId
+//        case serverEnvId
 
         func getKeyPath() -> PartialKeyPath<UserSettings> {
             switch self {
             case .enableAutoLogin: return \.enableAutoLogin
-            case .serverEnvId: return \.serverEnvId
+//            case .serverEnvId: return \.serverEnvId
             }
         }
     }
@@ -60,7 +55,7 @@ class UserSettings: ObservableObject {
     func loadSettings() {
         self.isLoading = true
         self.enableAutoLogin = self.userDefaults.bool(forKey: Keys.enableAutoLogin.rawValue)
-        self.serverEnvId = self.userDefaults.integer(forKey: Keys.serverEnvId.rawValue)
+//        self.serverEnvId = self.userDefaults.integer(forKey: Keys.serverEnvId.rawValue)
         self.isLoading = false
     }
 
@@ -95,8 +90,5 @@ class UserSettings: ObservableObject {
     private func saveSetting(_ key: Keys) {
         if self.isLoading { return }
         self.userDefaults.set(self[keyPath: key.getKeyPath()], forKey: key.rawValue)
-
-        // Note: If you are debugging something around the serverId changing, then note that there is
-        // logic handling the actual ServerEnvironment changes in insigfigApp.swift
     }
 }

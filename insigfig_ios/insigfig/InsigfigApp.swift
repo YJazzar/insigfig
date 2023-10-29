@@ -30,23 +30,22 @@ struct InsigfigApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                AppRoot()
-            }
-            .addInSigAlertsView(inSigAlerts: self.$inSigSession.inSigAlerts)
-            .environment(\.managedObjectContext, PersistenceController.getViewContext())
-            .environmentObject(self.inSigSession)
-            .environmentObject(self.inSigSession.userState)
-            .environmentObject(self.inSigSession.userSettings)
-            .environmentObject(self.inSigSession.syncContext)
-            .environmentObject(self.inSigSession.kratosClient)
-            .environmentObject(self.inSigSession.serverConnection)
-            .environmentObject(self.inSigSession.envManager)
-            // User online connection change toast
-            .onReceive(self.inSigSession.userState.$status, perform: { _ in
+            AppRoot()
+                .addInSigAlertsView()
+                .environment(\.managedObjectContext, PersistenceController.getViewContext())
+                .environmentObject(self.inSigSession)
+                .environmentObject(self.inSigSession.userState)
+                .environmentObject(self.inSigSession.userSettings)
+                .environmentObject(self.inSigSession.syncContext)
+                .environmentObject(self.inSigSession.kratosClient)
+                .environmentObject(self.inSigSession.serverConnection)
+                .environmentObject(self.inSigSession.envManager)
+                .environmentObject(self.inSigSession.inSigAlerts)
+                // User online connection change toast
+                .onReceive(self.inSigSession.userState.$status, perform: { _ in
 //                self.signInStatusToastShowing = true
-                self.inSigSession.inSigAlerts.signInStatusToast.isVisible = true
-            })
+                    self.inSigSession.inSigAlerts.signInStatusToast.isVisible = true
+                })
         }
     }
 }
