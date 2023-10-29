@@ -16,24 +16,24 @@ class InSigSession: ObservableObject {
     @Published public var kratosClient: KratosClient
     @Published public var userSettings: UserSettings
     @Published public var syncContext: SyncContext
-    @Published public var inSigAlerts: InSigAlerts
+    @Published public var inSigOverlays: InSigOverlays
     @Published public var envManager: EnvironmentManager
     @Published public var serverConnection: ServerConnection
 
     init() {
-        let inSigAlerts = InSigAlerts()
+        let inSigOverlays = InSigOverlays()
         let envManager = EnvironmentManager()
         let kratosClient = KratosClient(envManager: envManager)
         let connection = ServerConnection(envManager, kratosClient)
         let userSettings = UserSettings()
         let userState = UserInfo(kratosClient: kratosClient, userSettings: userSettings)
-        let syncContext = SyncContext(connection: connection, userState: userState, userSettings: userSettings, inSigAlerts: inSigAlerts, envManager: envManager)
+        let syncContext = SyncContext(connection: connection, userState: userState, userSettings: userSettings, inSigOverlays: inSigOverlays, envManager: envManager)
 
         self.userState = userState
         self.kratosClient = kratosClient
         self.userSettings = userSettings
         self.syncContext = syncContext
-        self.inSigAlerts = inSigAlerts
+        self.inSigOverlays = inSigOverlays
         self.envManager = envManager
         self.serverConnection = connection
     }

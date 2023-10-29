@@ -28,7 +28,7 @@
 		3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DD9296BC15300BE7336 /* InSigLog.swift */; };
 		3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */; };
 		3B2F8DDE296BCB7D00BE7336 /* LoggerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */; };
-		3B3B91A62AAFC10E00D47FF1 /* InSigAlertsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A52AAFC10E00D47FF1 /* InSigAlertsView.swift */; };
+		3B3B91A62AAFC10E00D47FF1 /* InSigOverlaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */; };
 		3B3B91A82AAFCF6C00D47FF1 /* ServerConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */; };
 		3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D17293D8550001D2E62 /* SettingsView.swift */; };
 		3B3C2D1C293DBD0C001D2E62 /* UserInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D1B293DBD0C001D2E62 /* UserInfo.swift */; };
@@ -85,7 +85,7 @@
 		3BE19E2E2A250AB300646C8C /* CR_CategoryRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */; };
 		3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEBBD9729271EDD008BC2CB /* LoginView.swift */; };
 		3BFAF1BC2A9BF0210090088B /* CategorySelector_Old.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */; };
-		3BFAF1BE2AAFB96B0090088B /* InSigAlerts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFAF1BD2AAFB96B0090088B /* InSigAlerts.swift */; };
+		3BFAF1BE2AAFB96B0090088B /* InSigOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFAF1BD2AAFB96B0090088B /* InSigOverlays.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -126,7 +126,7 @@
 		3B2F8DD9296BC15300BE7336 /* InSigLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigLog.swift; sourceTree = "<group>"; };
 		3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigLogView.swift; sourceTree = "<group>"; };
 		3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggerFactory.swift; sourceTree = "<group>"; };
-		3B3B91A52AAFC10E00D47FF1 /* InSigAlertsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigAlertsView.swift; sourceTree = "<group>"; };
+		3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigOverlaysView.swift; sourceTree = "<group>"; };
 		3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerConnection.swift; sourceTree = "<group>"; };
 		3B3C2D17293D8550001D2E62 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		3B3C2D1B293DBD0C001D2E62 /* UserInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInfo.swift; sourceTree = "<group>"; };
@@ -187,7 +187,7 @@
 		3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_CategoryRecord.swift; sourceTree = "<group>"; };
 		3BEBBD9729271EDD008BC2CB /* LoginView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; usesTabs = 0; wrapsLines = 1; };
 		3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySelector_Old.swift; sourceTree = "<group>"; };
-		3BFAF1BD2AAFB96B0090088B /* InSigAlerts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigAlerts.swift; sourceTree = "<group>"; };
+		3BFAF1BD2AAFB96B0090088B /* InSigOverlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigOverlays.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -291,7 +291,7 @@
 				3B086F442A2D46EB0094EBE1 /* InSigFigNavigator.swift */,
 				3B086F472A3BF1F80094EBE1 /* EnvironmentPickerView.swift */,
 				3B086F492A3F81DB0094EBE1 /* LoadingView.swift */,
-				3B3B91A52AAFC10E00D47FF1 /* InSigAlertsView.swift */,
+				3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -378,7 +378,7 @@
 				3B6989102A6C95B900A3678F /* UserSettings.swift */,
 				3B3C2D1B293DBD0C001D2E62 /* UserInfo.swift */,
 				3B5D46AA2929A4950012B3C8 /* KratosClient.swift */,
-				3BFAF1BD2AAFB96B0090088B /* InSigAlerts.swift */,
+				3BFAF1BD2AAFB96B0090088B /* InSigOverlays.swift */,
 				3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */,
 				3B0AFE5C29576C27005F18AB /* EnvironmentManager.swift */,
 			);
@@ -621,7 +621,7 @@
 				3B2B85A829B4EBCF0088FA96 /* TnyByteRequests.swift in Sources */,
 				3BE19E212A19596F00646C8C /* SyncActionCache.swift in Sources */,
 				3BE19E242A2400F700646C8C /* CodableRecords.swift in Sources */,
-				3BFAF1BE2AAFB96B0090088B /* InSigAlerts.swift in Sources */,
+				3BFAF1BE2AAFB96B0090088B /* InSigOverlays.swift in Sources */,
 				3B3C2D2629417910001D2E62 /* GalleryViewController.swift in Sources */,
 				3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */,
 				3BBE503129DA6549009088D6 /* RecipeReflection.swift in Sources */,
@@ -651,7 +651,7 @@
 				3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */,
 				3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */,
 				3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */,
-				3B3B91A62AAFC10E00D47FF1 /* InSigAlertsView.swift in Sources */,
+				3B3B91A62AAFC10E00D47FF1 /* InSigOverlaysView.swift in Sources */,
 				3B5627DD2A0739DB00059A05 /* RecipeLinkView.swift in Sources */,
 				3BE19E282A243C4200646C8C /* CR_SyncToken.swift in Sources */,
 				3B4D542029F5AC21002FEDE0 /* SyncError.swift in Sources */,

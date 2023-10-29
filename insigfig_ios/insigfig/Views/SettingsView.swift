@@ -30,7 +30,22 @@ struct SettingsView: View {
                 EnvironmentPickerView()
 
                 Button("Test alert") {
-                    self.inSigSession.inSigAlerts.testAlert = true
+                    Task {
+                        let ret = await self.inSigSession.inSigOverlays.showAlert(using: InSigAlerts.ForceSwitchEnvAlert())
+                        print("alert returned: \(String(describing: ret))")
+                    }
+                }
+
+                Button("Test status toast") {
+                    self.inSigSession.inSigOverlays.showToast(using: InSigToasts.UserStatusChanged(userStatus: self.inSigSession.userState.status))
+                }
+
+                Button("Test loading shield") {
+                    self.inSigSession.inSigOverlays.showShield()
+
+                    TaskHelper.background(delay: 2, background: {}) {
+                        self.inSigSession.inSigOverlays.hideShield()
+                    }
                 }
             }
             .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))

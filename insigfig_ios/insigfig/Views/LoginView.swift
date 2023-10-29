@@ -85,7 +85,7 @@ struct LoginView: View {
                 }
             }
 
-        }.alertPatched(isPresented: $showAlert) {
+        }.alert(isPresented: $showAlert) {
             Alert(
                 title: Text("An error occurred"),
                 message: Text("Your user resources failed to initialize. Check if the server or blob server are running properly and try again later"),

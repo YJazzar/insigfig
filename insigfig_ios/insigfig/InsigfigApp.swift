@@ -40,11 +40,10 @@ struct InsigfigApp: App {
                 .environmentObject(self.inSigSession.kratosClient)
                 .environmentObject(self.inSigSession.serverConnection)
                 .environmentObject(self.inSigSession.envManager)
-                .environmentObject(self.inSigSession.inSigAlerts)
+                .environmentObject(self.inSigSession.inSigOverlays)
                 // User online connection change toast
-                .onReceive(self.inSigSession.userState.$status, perform: { _ in
-//                self.signInStatusToastShowing = true
-                    self.inSigSession.inSigAlerts.signInStatusToast.isVisible = true
+                .onReceive(self.inSigSession.userState.$status, perform: { newStatus in
+                    self.inSigSession.inSigOverlays.showToast(using: InSigToasts.UserStatusChanged(userStatus: newStatus))
                 })
         }
     }

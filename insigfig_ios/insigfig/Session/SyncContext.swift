@@ -20,19 +20,19 @@ class SyncContext: ObservableObject {
     let server: ServerConnection
     let userState: UserInfo
     let userSettings: UserSettings
-    let inSigAlerts: InSigAlerts
+    let inSigOverlays: InSigOverlays
     let envManager: EnvironmentManager
 
     var subscriptions = Set<AnyCancellable>()
 
-    init(connection: ServerConnection, userState: UserInfo, userSettings: UserSettings, inSigAlerts: InSigAlerts, envManager: EnvironmentManager) {
+    init(connection: ServerConnection, userState: UserInfo, userSettings: UserSettings, inSigOverlays: InSigOverlays, envManager: EnvironmentManager) {
         self.mainObjectContext = PersistenceController.getViewContext()
         self.isUploadInProgress = false
         self.isDownloadInProgress = false
         self.server = connection
         self.userState = userState
         self.userSettings = userSettings
-        self.inSigAlerts = inSigAlerts
+        self.inSigOverlays = inSigOverlays
         self.envManager = envManager
     }
 
@@ -307,7 +307,7 @@ extension SyncContext {
     private func continueOnlineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
         let context = PersistenceController.getNewBackgroundContext()
         Task {
-            self.animateIsSwitchingEnvInProgress(isVisible: true)
+            await self.inSigOverlays.showShield()
             do {
                 // Sync all changes to the server
                 try await self.prepareDataForEnvironmentSwitch(backgroundContext: context)
@@ -323,7 +323,7 @@ extension SyncContext {
                     inner_err: String(describing: error)
                 )
             }
-            self.animateIsSwitchingEnvInProgress(isVisible: false)
+            await self.inSigOverlays.hideShield()
         }
     }
 
@@ -331,34 +331,26 @@ extension SyncContext {
         // Technically nothing needs be done since we didn't modify anything in envManager
     }
 
-    private func animateIsSwitchingEnvInProgress(isVisible newValue: Bool) {
-        Task { @MainActor in
-            withAnimation { inSigAlerts.isSwitchingEnvironmentInProgress.isVisible = newValue }
-        }
-    }
-
     private func askOfflineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
         // Before we show the alert, set up the subscriber to handle the user's action
-        self.inSigAlerts.forceSwitchEnvironment.resetAndSubscribe { returnValue in
-            if returnValue == .continueAction {
+        Task {
+            let returnValue = await self.inSigOverlays.showAlert(using: InSigAlerts.ForceSwitchEnvAlert())
+            switch returnValue {
+            case .continueAction:
                 self.continueOfflineEnvironmentSwitch(oldServerId, newServerId)
-            } else {
+            case .stopAction:
                 self.revertServerUserDefaultAndShowFailure()
             }
         }
-
-        // Show the popup
-        self.inSigAlerts.forceSwitchEnvironment.isVisible = false
-        self.inSigAlerts.forceSwitchEnvironment.isVisible = true
     }
 
     private func continueOfflineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
         let context = PersistenceController.getNewBackgroundContext()
         Task {
-            self.animateIsSwitchingEnvInProgress(isVisible: true)
+            await self.inSigOverlays.showShield()
             await self.deleteAllRecords(backgroundContext: context)
             try self.envManager.switchToEnvironment(usingId: newServerId)
-            self.animateIsSwitchingEnvInProgress(isVisible: false)
+            await self.inSigOverlays.hideShield()
         }
     }
 }
