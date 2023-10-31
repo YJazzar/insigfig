@@ -34,6 +34,7 @@ struct LoginView: View {
 
     @EnvironmentObject var inSigSession: InSigSession
     @EnvironmentObject var server: ServerConnection
+    @EnvironmentObject var envManager: EnvironmentManager
 
     var body: some View {
         VStack(spacing: 0) {
@@ -210,7 +211,7 @@ struct LoginView: View {
     func switchViewIfSuccess() async {
         // If we had confirmation that the creds were correct authenticated
         if self.inSigSession.kratosClient.session_token != nil, !self.showAlert {
-            let result = KeychainManager.saveCredentialsToKeyChain(self.username, self.password)
+            let result = KeychainManager.saveCredentialsToKeyChain(forEnv: self.envManager.activeEnvironment, self.username, self.password)
             if let err = result {
                 self.inSigSession.kratosClient.errorMessages.append(err)
                 print("User was authenticated, but couldn't save their creds to Keychain: \(err.errorMsg)")

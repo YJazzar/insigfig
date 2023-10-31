@@ -57,7 +57,7 @@ struct SettingsView: View {
     /** Clears credentials from Keychain then logs out. */
     func logOutAndClearCredentials() {
         print("Clicked")
-        if !KeychainManager.clearPassword() {
+        if !KeychainManager.clearPassword(forEnv: self.inSigSession.envManager.activeEnvironment) {
             self.alertTitle = "Error"
             self.alertMessage = self.getText("Could not delete your password from your Keychain")
             self.showAlert = true

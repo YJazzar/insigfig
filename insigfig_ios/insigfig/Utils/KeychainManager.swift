@@ -12,7 +12,7 @@ struct KeychainManager {
     /**
      * Gets the query data needed for any save/updates
      */
-    private static func getUpdateQuery(username: String? = nil, password: Data? = nil) -> [String: Any] {
+    private static func getUpdateQuery(forEnv env: ServerEnvironment, username: String? = nil, password: Data? = nil) -> [String: Any] {
         // Always require some form of authentication when opening the app
         let context = LAContext()
         context.touchIDAuthenticationAllowableReuseDuration = 5
@@ -23,7 +23,7 @@ struct KeychainManager {
 
         // First search for any existing credentials
         var query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
-                                    kSecAttrServer as String: "www.tnymnt.com",
+                                    kSecAttrServer as String: String(describing: env.environmentId),
                                     kSecUseAuthenticationContext as String: context,
                                     kSecAttrAccessControl as String: access as Any]
         if let username {
@@ -37,11 +37,12 @@ struct KeychainManager {
         return query
     }
 
-    private static func getSearchQuery() -> [String: Any] {
+    // nznzjsnnvv, password: ilols123
+    private static func getSearchQuery(forEnv env: ServerEnvironment) -> [String: Any] {
         let context = LAContext()
         context.touchIDAuthenticationAllowableReuseDuration = 5
         let query: [String: Any] = [kSecClass as String: kSecClassInternetPassword,
-                                    kSecAttrServer as String: "www.tnymnt.com",
+                                    kSecAttrServer as String: String(describing: env.environmentId),
                                     kSecMatchLimit as String: kSecMatchLimitOne,
                                     kSecReturnAttributes as String: true,
                                     kSecReturnData as String: true]
@@ -53,8 +54,8 @@ struct KeychainManager {
      * Note: Currently untested (opted to clear password only instead)
      */
 
-    static func tryDeleteOldCredentials(username: String? = nil, password: Data? = nil) {
-        let query = KeychainManager.getUpdateQuery(username: username, password: password)
+    static func tryDeleteOldCredentials(forEnv env: ServerEnvironment, username: String? = nil, password: Data? = nil) {
+        let query = KeychainManager.getUpdateQuery(forEnv: env, username: username, password: password)
         SecItemDelete(query as CFDictionary)
     }
 
@@ -62,18 +63,18 @@ struct KeychainManager {
      * After a user has been confirmed to be signed in, this function will update device's keychain to store the user's credentials
      * Note that the params (username, password) MUST be valid at this point.
      */
-    static func saveCredentialsToKeyChain(_ username: String, _ password: String) -> FieldValidationErrors? {
+    static func saveCredentialsToKeyChain(forEnv env: ServerEnvironment, _ username: String, _ password: String) -> FieldValidationErrors? {
         // Note to future me:
         // If this starts failing because the username/password is invalid, look into workflows that update the keychain properly:
         // https://developer.apple.com/documentation/security/keychain_services/keychain_items/updating_and_deleting_keychain_items
 
         // First delete any old username and passwords
         print("username: \(username), password: \(password)")
-        KeychainManager.tryDeleteOldCredentials()
+        KeychainManager.tryDeleteOldCredentials(forEnv: env)
 
         // Could not save it for some reason
         let password = password.data(using: String.Encoding.utf8)!
-        let query = KeychainManager.getUpdateQuery(username: username, password: password)
+        let query = KeychainManager.getUpdateQuery(forEnv: env, username: username, password: password)
 
         let saveStatus = SecItemAdd(query as CFDictionary, nil)
         print("Save status: \(saveStatus)")
@@ -86,8 +87,8 @@ struct KeychainManager {
     /**
      * Runs when the activity is first opened to see if a user can be logged in immediately
      */
-    static func searchCredsInKeyChain(_ usernameOut: inout String, _ passwordOut: inout String) -> FieldValidationErrors? {
-        let query = KeychainManager.getSearchQuery()
+    static func searchCredsInKeyChain(forEnv env: ServerEnvironment, _ usernameOut: inout String, _ passwordOut: inout String) -> FieldValidationErrors? {
+        let query = KeychainManager.getSearchQuery(forEnv: env)
 
         // Search the keychain
         var item: CFTypeRef?
@@ -121,16 +122,16 @@ struct KeychainManager {
      * Small wrapper function to clear a user's password (also looks up the username before the update)
      * Returns `true` on success, `false` otherwise
      */
-    static func clearPassword() -> Bool {
+    static func clearPassword(forEnv env: ServerEnvironment) -> Bool {
         var username = ""
         var password = ""
-        if let result = KeychainManager.searchCredsInKeyChain(&username, &password) {
+        if let result = KeychainManager.searchCredsInKeyChain(forEnv: env, &username, &password) {
             print("Keychain user credential lookup failed!: \(result)")
             _ = InSigError(title: "Keychain user credential lookup failed!", msg: "Result: \(result)")
             return false
         }
 
-        let result = KeychainManager.saveCredentialsToKeyChain(username, "")
+        let result = KeychainManager.saveCredentialsToKeyChain(forEnv: env, username, "")
         if result != nil {
             _ = InSigError(
                 title: "Removing user password resulted in an error!",

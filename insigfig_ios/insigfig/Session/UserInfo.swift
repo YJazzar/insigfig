@@ -35,7 +35,7 @@ class UserInfo: ObservableObject {
     func getSavedUserCredentials() -> (String, String) {
         var username = ""
         var password = ""
-        _ = KeychainManager.searchCredsInKeyChain(&username, &password)
+        _ = KeychainManager.searchCredsInKeyChain(forEnv: self.envManager.activeEnvironment, &username, &password)
         return (username, password)
     }
 
