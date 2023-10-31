@@ -106,10 +106,23 @@ extension View {
         }
         let context = PersistenceController.getViewContext()
 
+        let session = InSigSession()
+
         return self
-            .environmentObject(InSigSession())
-//            .environment(\.inSigSession, InSigSession())
+            .addInSigAlertsView()
+            .addSessionEnvObjects(using: session)
             .environment(\.managedObjectContext, context)
+    }
+
+    func addSessionEnvObjects(using session: InSigSession) -> some View {
+        return self.environmentObject(session)
+            .environmentObject(session.userState)
+            .environmentObject(session.userSettings)
+            .environmentObject(session.syncContext)
+            .environmentObject(session.kratosClient)
+            .environmentObject(session.serverConnection)
+            .environmentObject(session.envManager)
+            .environmentObject(session.inSigOverlays)
     }
 }
 

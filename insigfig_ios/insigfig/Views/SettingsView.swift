@@ -62,13 +62,13 @@ struct SettingsView: View {
             self.alertMessage = self.getText("Could not delete your password from your Keychain")
             self.showAlert = true
         } else {
-            self.inSigSession.userState.status = .notSignedIn // Triggers view re-rendering back to LoginView (look into insigfigApp.swift)
+            self.inSigSession.userState.setStatus(to: .notSignedIn) // Triggers view re-rendering back to LoginView (look into insigfigApp.swift)
         }
     }
 
     /** Logs user out */
     func logOut() {
-        self.inSigSession.userState.status = .notSignedIn
+        self.inSigSession.userState.setStatus(to: .notSignedIn)
     }
 
     /** Creates a Text() View from a string */

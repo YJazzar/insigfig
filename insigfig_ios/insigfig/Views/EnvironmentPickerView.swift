@@ -22,8 +22,10 @@ struct EnvironmentPickerView: View {
     var body: some View {
         Section("Environment") {
             Picker("Environment", selection: self.selectedEnvId) {
-                ForEach(EnvironmentManager.EnvList, id: \.environmentId) { env in
-                    Text(env.environmentName)
+                ForEach(Array(EnvironmentManager.EnvList.keys), id: \.self) { envId in
+                    if let env = EnvironmentManager.EnvList[envId] {
+                        Text(env.environmentName)
+                    }
                 }
             }
         }

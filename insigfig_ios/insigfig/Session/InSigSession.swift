@@ -26,7 +26,7 @@ class InSigSession: ObservableObject {
         let kratosClient = KratosClient(envManager: envManager)
         let connection = ServerConnection(envManager, kratosClient)
         let userSettings = UserSettings()
-        let userState = UserInfo(kratosClient: kratosClient, userSettings: userSettings)
+        let userState = UserInfo(kratosClient: kratosClient, userSettings: userSettings, envManager: envManager)
         let syncContext = SyncContext(connection: connection, userState: userState, userSettings: userSettings, inSigOverlays: inSigOverlays, envManager: envManager)
 
         self.userState = userState

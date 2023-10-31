@@ -31,16 +31,9 @@ struct InsigfigApp: App {
     var body: some Scene {
         WindowGroup {
             AppRoot()
-                .addInSigAlertsView()
                 .environment(\.managedObjectContext, PersistenceController.getViewContext())
-                .environmentObject(self.inSigSession)
-                .environmentObject(self.inSigSession.userState)
-                .environmentObject(self.inSigSession.userSettings)
-                .environmentObject(self.inSigSession.syncContext)
-                .environmentObject(self.inSigSession.kratosClient)
-                .environmentObject(self.inSigSession.serverConnection)
-                .environmentObject(self.inSigSession.envManager)
-                .environmentObject(self.inSigSession.inSigOverlays)
+                .addInSigAlertsView()
+                .addSessionEnvObjects(using: self.inSigSession)
                 // User online connection change toast
                 .onReceive(self.inSigSession.userState.$status, perform: { newStatus in
                     self.inSigSession.inSigOverlays.showToast(using: InSigToasts.UserStatusChanged(userStatus: newStatus))

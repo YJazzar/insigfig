@@ -311,9 +311,7 @@ extension SyncContext {
             do {
                 // Sync all changes to the server
                 try await self.prepareDataForEnvironmentSwitch(backgroundContext: context)
-
-                // For the active environment, make sure we actually change the environment reference in its respective manager
-                try self.envManager.switchToEnvironment(usingId: newServerId)
+                try await self.onSwitchEnvironmentCore(using: newServerId)
             } catch {
                 // If we failed to make the switch, then just revert back the switch
                 self.revertServerUserDefaultAndShowFailure()
@@ -349,8 +347,18 @@ extension SyncContext {
         Task {
             await self.inSigOverlays.showShield()
             await self.deleteAllRecords(backgroundContext: context)
-            try self.envManager.switchToEnvironment(usingId: newServerId)
+            try await self.onSwitchEnvironmentCore(using: newServerId)
             await self.inSigOverlays.hideShield()
         }
+    }
+
+    /// Logic to run when the environment is switching (logs out user)
+    /// - Parameter newServerId: The new server ID that we are about to switch to
+    private func onSwitchEnvironmentCore(using newServerId: Int) async throws {
+        // logs out the user
+        await self.userState.setStatus(to: .notSignedIn)
+
+        // For the active environment, make sure we actually change the environment reference in its respective manager
+        try self.envManager.switchToEnvironment(usingId: newServerId)
     }
 }

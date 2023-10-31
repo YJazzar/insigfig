@@ -18,7 +18,6 @@ import SwiftUI
 class UserSettings: ObservableObject {
     // Default values should only apply if the user doesn't already have their defaults saved
     @Published var enableAutoLogin: Bool = true { didSet { self.saveSetting(.enableAutoLogin) }}
-//    @Published var serverEnvId: Int = EnvironmentManager.getDefaultEnvId() { didSet { self.saveSetting(.serverEnvId) } }
 
     let userDefaults = UserDefaults.standard
 
@@ -29,12 +28,10 @@ class UserSettings: ObservableObject {
     /** Defines all the 'keys' used to read from NSUserDefaults  */
     public enum Keys: String, CaseIterable {
         case enableAutoLogin
-//        case serverEnvId
 
         func getKeyPath() -> PartialKeyPath<UserSettings> {
             switch self {
             case .enableAutoLogin: return \.enableAutoLogin
-//            case .serverEnvId: return \.serverEnvId
             }
         }
     }

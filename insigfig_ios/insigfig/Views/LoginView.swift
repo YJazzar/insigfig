@@ -50,15 +50,25 @@ struct LoginView: View {
                     createTextField("Password", $password, .password, hideChars: true)
 
                     VStack(spacing: 10) {
-                        Button(action: formSubmit, label: {
-                            if isLoading {
-                                ProgressView().frame(maxWidth: .infinity)
-                            } else {
-                                Text(workflow.rawValue)
-                                    .frame(maxWidth: .infinity)
-                            }
-                        })
-                        .buttonStyle(.borderedProminent).disabled(self.isLoading)
+                        HStack {
+                            Button(action: formSubmit, label: {
+                                if isLoading {
+                                    ProgressView().frame(maxWidth: .infinity)
+                                } else {
+                                    Text(workflow.rawValue)
+                                        .frame(maxWidth: .infinity)
+                                }
+                            })
+                            .buttonStyle(.borderedProminent)
+                            .disabled(self.isLoading)
+
+                            Button(action: {
+                                self.setDefaultCredentialsAndStartAutoLogin()
+                            }, label: {
+                                Image(systemName: "faceid")
+                            })
+                            .buttonStyle(.bordered)
+                        }
 
                         Button(action: switchWorkflow, label: {
                             Text(getOppositeWorkflow(workflow).rawValue + " instead").frame(maxWidth: .infinity)
@@ -72,7 +82,7 @@ struct LoginView: View {
                 if self.inSigSession.userState.status == .autoSignInDisabled {
                     Section(footer:
                         Button(action: {
-                            self.inSigSession.userState.status = .offlineOnly
+                            self.inSigSession.userState.setStatus(to: .offlineOnly)
                         }, label: {
                             Text("Trust me bro... I have a legit account").frame(maxWidth: .infinity)
                         })
@@ -118,12 +128,14 @@ struct LoginView: View {
     func createTextField(_ ghostText: String, _ stateBinding: Binding<String>, _ type: FieldValidationErrorType, hideChars isPassword: Bool = false) -> some View {
         return VStack {
             if isPassword {
-                SecureField(
-                    ghostText,
-                    text: stateBinding
-                )
-                .textInputAutocapitalization(.never)
-                .disableAutocorrection(true)
+                HStack {
+                    SecureField(
+                        ghostText,
+                        text: stateBinding
+                    )
+                    .textInputAutocapitalization(.never)
+                    .disableAutocorrection(true)
+                }
             } else {
                 TextField(
                     ghostText,
@@ -206,7 +218,7 @@ struct LoginView: View {
 
             await MainActor.run {
                 self.isLoading = false
-                self.inSigSession.userState.status = .authenticated
+                self.inSigSession.userState.setStatus(to: .authenticated)
             }
             return
         }
@@ -230,6 +242,6 @@ struct LoginView: View {
 struct LoginView_Previews: PreviewProvider {
     static var previews: some View {
         LoginView()
-            .environmentObject(InSigSession())
+            .addMockEnvObjects(skipMockingData: true)
     }
 }

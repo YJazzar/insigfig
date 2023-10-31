@@ -9,21 +9,26 @@ import Foundation
 import SwiftUI
 
 class UserInfo: ObservableObject {
-//    @Published var username: String
-    @Published var status: SignInStatus = .autoSignInNotStarted {
+    @Published private(set) var status: SignInStatus = .autoSignInNotStarted {
         didSet {
             if self.status == .notSignedIn {
-                self.kratosClient.signOut()
+                self.onLogout()
+            }
+
+            if self.status == .authenticated {
+                self.envManager.enableAutoLogin()
             }
         }
     }
 
     let kratosClient: KratosClient
     let userSettings: UserSettings
+    let envManager: EnvironmentManager
 
-    init(kratosClient: KratosClient, userSettings: UserSettings) {
+    init(kratosClient: KratosClient, userSettings: UserSettings, envManager: EnvironmentManager) {
         self.kratosClient = kratosClient
         self.userSettings = userSettings
+        self.envManager = envManager
         self.status = .autoSignInNotStarted
     }
 
@@ -35,23 +40,16 @@ class UserInfo: ObservableObject {
     }
 
     func startAutoLogin(username: String, password: String) {
-        // Only auto-login if autoSignInNotStarted
-        if self.status != .autoSignInNotStarted {
-            return
-        }
+        // Only auto-login if autoSignInNotStarted and is allowed
+        guard self.status == .autoSignInNotStarted else { return }
+        guard self.envManager.canAutoLogin else { return }
 
         // Double check user setting haven't disabled auto-login
-        if !self.userSettings.enableAutoLogin {
+        guard self.userSettings.enableAutoLogin else {
             self.status = .autoSignInDisabled
             return
         }
 
-        // After 2 seconds, if we're still pending authentication, assume the server is offline
-//        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-//            if self.userInfo.status == .pendingAutoSignIn {
-//                self.userInfo.status = .offlineOnly
-//            }
-//        }
         self.recheckLoginStatus(credentials: (username, password))
     }
 
@@ -79,6 +77,15 @@ class UserInfo: ObservableObject {
                 }
             }
         }
+    }
+
+    @MainActor func setStatus(to newStatus: SignInStatus) {
+        self.status = newStatus
+    }
+
+    private func onLogout() {
+        self.kratosClient.signOut()
+        self.userSettings.enableAutoLogin
     }
 }
 
