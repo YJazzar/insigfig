@@ -2,7 +2,7 @@ use sea_orm::{ActiveModelTrait, ActiveValue, ColumnTrait, EntityTrait, QueryFilt
 use uuid::Uuid;
 
 use crate::{
-    schema::{self},
+    old_schema::{self},
     utils::insigerror::InSigError,
 };
 
@@ -16,13 +16,13 @@ use super::sync_types::SyncRecordParams;
 pub async fn update_server_sync_token(
     params: &SyncRecordParams<'_>,
     client_token: &client_types::ClientSyncToken,
-) -> Result<(bool, schema::sync_token::Model), InSigError> {
+) -> Result<(bool, old_schema::sync_token::Model), InSigError> {
     if let Some(token_id) = client_token.id.token_id {
         // Query the database for an existing token based on the server token.
         // If it errors out, assume we need to create a token
-        if let Some(sync_token_model) = schema::sync_token::Entity::find()
-            .filter(schema::sync_token::Column::TokenId.eq(token_id))
-            .filter(schema::sync_token::Column::UserId.eq(params.user_id.to_owned()))
+        if let Some(sync_token_model) = old_schema::sync_token::Entity::find()
+            .filter(old_schema::sync_token::Column::TokenId.eq(token_id))
+            .filter(old_schema::sync_token::Column::UserId.eq(params.user_id.to_owned()))
             .one(params.db)
             .await
             .map_err(|err| {
@@ -33,7 +33,7 @@ pub async fn update_server_sync_token(
             })?
         {
             // Attach the new timestamps as reported by the client
-            let mut updated_sync_token: schema::sync_token::ActiveModel = sync_token_model.into();
+            let mut updated_sync_token: old_schema::sync_token::ActiveModel = sync_token_model.into();
             updated_sync_token.sync_status = ActiveValue::Set(client_token.sync_status.clone());
             updated_sync_token.soft_deleted_at = ActiveValue::Set(client_token.soft_deleted_at);
             updated_sync_token.hard_deleted_at = ActiveValue::Set(client_token.hard_deleted_at);
@@ -66,8 +66,8 @@ pub async fn update_server_sync_token(
 fn create_sync_token_from_client(
     user_id: &String,
     client_token: &client_types::ClientSyncToken,
-) -> schema::sync_token::ActiveModel {
-    schema::sync_token::ActiveModel {
+) -> old_schema::sync_token::ActiveModel {
+    old_schema::sync_token::ActiveModel {
         id: ActiveValue::NotSet,
         user_id: ActiveValue::Set(user_id.to_string()),
         token_id: ActiveValue::Set(Uuid::new_v4()),
@@ -89,9 +89,9 @@ fn create_sync_token_from_client(
 
 async fn insert_or_update_sync_token(
     params: &SyncRecordParams<'_>,
-    mut token: schema::sync_token::ActiveModel,
+    mut token: old_schema::sync_token::ActiveModel,
     is_update: bool,
-) -> Result<schema::sync_token::Model, InSigError> {
+) -> Result<old_schema::sync_token::Model, InSigError> {
     token.last_synced_at = ActiveValue::Set(chrono::Utc::now().into());
     token.synced_by_device_id = ActiveValue::Set(Some(params.device_id));
 

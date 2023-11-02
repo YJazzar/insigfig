@@ -8,6 +8,7 @@ use sea_orm::{ConnectOptions, Database};
 use std::net::TcpListener;
 use std::time::Duration;
 use tracing_actix_web::TracingLogger;
+use sqlx::postgres::PgPoolOptions;
 
 pub struct Application {
     _port: u16, // Stored here for the actual port the server gets bound to (should only be used for unit tests)
@@ -55,8 +56,11 @@ impl Application {
     ) -> Result<Server, anyhow::Error> {
         // Create the connection to any databases needed
         let minio_client = Data::new(BlobServer::setup(config.blob_server.clone()).await);
+        // let old_postgres_client = Data::new(Application::get_database_connection(&config).await.expect(
+        //     "Something went wrong when trying to connect to the database. Check your configuration (NOTE: this is the SEA ORM connection)",
+        // ));
         let postgres_client = Data::new(Application::get_database_connection(&config).await.expect(
-            "Something went wrong when trying to connect to the database. Check your configuration",
+            "Something went wrong when trying to connect to the database. Check your configuration (from sqlx)",
         ));
         let application_config = Data::new(config.clone());
 
@@ -66,6 +70,7 @@ impl Application {
 
             // Set up DB pool to be used with web::Data<Pool> extractor
             let app_factory = app_factory.app_data(minio_client.clone());
+            // let app_factory = app_factory.app_data(old_postgres_client.clone());
             let app_factory = app_factory.app_data(postgres_client.clone());
             let app_factory = app_factory.app_data(application_config.clone());
 
@@ -89,7 +94,8 @@ impl Application {
         Ok(server)
     }
 
-    async fn get_database_connection(
+    // #TODO: delete once sqlx is fully swapped out
+    async fn get_database_connection_old(
         config: &ApplicationConfig,
     ) -> Result<sea_orm::DatabaseConnection, sea_orm::DbErr> {
         let db = &config.database;
@@ -111,6 +117,27 @@ impl Application {
             .set_schema_search_path("my_schema".into()); // Setting default PostgreSQL schema
 
         return Database::connect(opt).await;
+    }
+
+    async fn get_database_connection(
+        config: &ApplicationConfig,
+    ) -> Result<sqlx::PgPool, sqlx::Error> {
+
+        let db = &config.database;
+        let connection_string = format!(
+            "postgres://{}:{}@{}/{}",
+            db.username, db.password, db.host, db.database_name
+        );
+        tracing::info!("Database connection string: {}", connection_string);
+
+        let pool = PgPoolOptions::new()
+            .max_connections(db.max_connections)
+            .min_connections(db.min_connections)
+            .acquire_timeout(std::time::Duration::from_secs(db.acquire_timeout))
+            .max_lifetime(std::time::Duration::from_secs(db.max_conn_lifetime))
+            .connect(&connection_string).await?;
+
+        return Ok(pool);
     }
 
     /**

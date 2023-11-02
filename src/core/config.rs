@@ -27,7 +27,10 @@ pub struct DatabaseSettings {
     pub port: u16,
     pub host: String,
     pub database_name: String,
-    pub pool_size: u32,
+    pub max_connections: u32,
+    pub min_connections: u32,
+    pub acquire_timeout: u64,   // in seconds
+    pub max_conn_lifetime: u64, // in seconds
 }
 
 #[derive(Debug, serde::Deserialize, Clone)]

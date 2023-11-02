@@ -4,7 +4,7 @@ use sea_orm::{
 use uuid::Uuid;
 
 use crate::{
-    schema::{self},
+    old_schema::{self},
     utils::insigerror::InSigError,
 };
 
@@ -16,7 +16,7 @@ use super::{
 pub async fn process_category_delta(
     params: &SyncRecordParams<'_>,
     category_delta: &client_types::CategoryDelta,
-) -> Result<schema::sync_token::Model, InSigError> {
+) -> Result<old_schema::sync_token::Model, InSigError> {
     // Based on whether there was a new token created, we'll either insert a new record, up find and update the existing one
     let (is_new_category, sync_token) =
         sync_token_actions::update_server_sync_token(params, &category_delta.sync_token).await?;
@@ -24,7 +24,7 @@ pub async fn process_category_delta(
     // If this is a new category record, then it's easy...
     // We just gotta create a new record for it
     if is_new_category {
-        let new_category = schema::category_record::ActiveModel {
+        let new_category = old_schema::category_record::ActiveModel {
             id: ActiveValue::NotSet,
             sync_token_id: ActiveValue::Set(sync_token.id),
             user_id: ActiveValue::Set(params.user_id.clone()),
@@ -41,12 +41,12 @@ pub async fn process_category_delta(
     }
 
     // Otherwise, we need to find the old category record, and update it's properties from there
-    if let Ok(Some(existing_category_model)) = schema::category_record::Entity::find()
-        .filter(schema::category_record::Column::SyncTokenId.eq(sync_token.id))
+    if let Ok(Some(existing_category_model)) = old_schema::category_record::Entity::find()
+        .filter(old_schema::category_record::Column::SyncTokenId.eq(sync_token.id))
         .one(params.db)
         .await
     {
-        let mut updated_category_model: schema::category_record::ActiveModel =
+        let mut updated_category_model: old_schema::category_record::ActiveModel =
             existing_category_model.into();
         updated_category_model.descriptor = ActiveValue::Set(category_delta.descriptor.to_owned());
         updated_category_model.name = ActiveValue::Set(category_delta.name.to_owned());
@@ -96,10 +96,10 @@ pub async fn get_category_ref(
     })?;
 
     // Returns Option<(CategoryRecord::Model, Option<SyncToken::Model>)>
-    let result = schema::category_record::Entity::find()
-        .find_also_related(schema::sync_token::Entity)
-        .filter(schema::sync_token::Column::TokenId.eq(resolved_token_id.to_owned())) // TODO: implement a 'transient' ID
-        .filter(schema::sync_token::Column::UserId.eq(params.user_id.to_owned()))
+    let result = old_schema::category_record::Entity::find()
+        .find_also_related(old_schema::sync_token::Entity)
+        .filter(old_schema::sync_token::Column::TokenId.eq(resolved_token_id.to_owned())) // TODO: implement a 'transient' ID
+        .filter(old_schema::sync_token::Column::UserId.eq(params.user_id.to_owned()))
         .one(params.db)
         .await
         .map_err(|err| {
@@ -119,15 +119,15 @@ pub async fn get_updated_categories(
 ) -> Result<(), Box<InSigError>> {
     // First get all the recipe records that the device is missing (aka should be sent)
     // Note to future self: We load the sync token in its entirety because we need to filter by SyncedByDeviceId and LastSyncedAt columns
-    let categories_and_tokens = schema::category_record::Entity::find()
-        .find_also_related(schema::sync_token::Entity)
+    let categories_and_tokens = old_schema::category_record::Entity::find()
+        .find_also_related(old_schema::sync_token::Entity)
         // Filter by user_id to make sure we're only sending this users data back to them
         //.filter(schema::sync_token::Column::UserId.eq(user_id.to_owned()))
         // Filter any records that had been last synced by this device
-        .filter(Condition::all().not().add(schema::sync_token::Column::SyncedByDeviceId.eq(params.device_state.id)))
+        .filter(Condition::all().not().add(old_schema::sync_token::Column::SyncedByDeviceId.eq(params.device_state.id)))
         // filter any records where the last_synced_at column is before the device's last synced at time stamp
         .apply_if(params.device_state.last_synced_at, | query, v| {
-            query.filter(schema::sync_token::Column::LastSyncedAt.gte(v))
+            query.filter(old_schema::sync_token::Column::LastSyncedAt.gte(v))
         })
         .all(params.db)
         .await

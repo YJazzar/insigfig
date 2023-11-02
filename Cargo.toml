@@ -43,7 +43,7 @@ aws-sdk-s3 = "0.21.0"
 # For database ORM
 sea-orm = {version = "0.11.3", features=["sqlx-postgres", "runtime-actix-native-tls", "macros", "debug-print", "postgres-array"]}
 
-# sqlx = { version = "0.7", features = [ "runtime-tokio", "tls-native", "postgres", "uuid" ] }
+sqlx = { version = "0.7", features = [ "runtime-tokio", "tls-native-tls", "postgres", "uuid", "macros", "chrono"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }

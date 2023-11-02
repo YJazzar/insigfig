@@ -1,4 +1,4 @@
-use crate::schema;
+use crate::old_schema;
 
 use super::ClientSyncToken;
 use serde::{Deserialize, Serialize};
@@ -15,8 +15,8 @@ impl CategoryDelta {
     /// Given a category model, this function will use passed linked sync_token
     /// and convert it to the client equivalent object
     pub fn from_model(
-        category: &schema::category_record::Model,
-        sync_token: schema::sync_token::Model,
+        category: &old_schema::category_record::Model,
+        sync_token: old_schema::sync_token::Model,
     ) -> CategoryDelta {
         CategoryDelta {
             name: category.name.to_owned(),

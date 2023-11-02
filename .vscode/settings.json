@@ -21,6 +21,7 @@
 		"minio",
 		"oryd",
 		"reqwest",
+		"sqlx",
 		"Tnydrm",
 		"toastify"
 	],

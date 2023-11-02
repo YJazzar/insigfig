@@ -52,9 +52,10 @@ struct RecipeImageLinkView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {
-            Image(systemName: "exclamationmark.octagon")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
+            ProgressView()
+//            Image(systemName: "exclamationmark.octagon")
+//                .resizable()
+//                .aspectRatio(contentMode: .fit)
         }
     }
 

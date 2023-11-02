@@ -18,7 +18,10 @@ database:
   username: "postgres"
   password: "postgres"
   database_name: "postgres"
-  pool_size: 1
+  max_connections: 5
+  min_connections: 1
+  acquire_timeout: 5
+  max_conn_lifetime: 7200 # 7200secs = 2 hours
 
 blob_server:
   address: '127.0.0.1:9000' # http is assumed

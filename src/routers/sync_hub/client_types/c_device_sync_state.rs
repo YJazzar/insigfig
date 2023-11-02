@@ -2,7 +2,7 @@ use chrono::{DateTime, FixedOffset};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::schema;
+use crate::old_schema;
 
 /// The RecipeRecord, as defined by the iOS client
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -13,8 +13,8 @@ pub struct ClientDeviceSyncState {
     pub last_synced_at: Option<DateTime<FixedOffset>>,
 }
 
-impl From<schema::device_sync_state::Model> for ClientDeviceSyncState {
-    fn from(value: schema::device_sync_state::Model) -> Self {
+impl From<old_schema::device_sync_state::Model> for ClientDeviceSyncState {
+    fn from(value: old_schema::device_sync_state::Model) -> Self {
         ClientDeviceSyncState {
             client_device_id: value.client_device_id,
             server_device_id: Some(value.server_device_id),

@@ -1,7 +1,7 @@
 use chrono::{DateTime, FixedOffset};
 use serde::{Deserialize, Serialize};
 
-use crate::schema;
+use crate::old_schema;
 
 use super::c_sync_token_ref::SyncTokenRef;
 
@@ -21,7 +21,7 @@ pub struct ClientSyncToken {
     pub last_updated_at: Option<DateTime<FixedOffset>>,
 }
 impl ClientSyncToken {
-    pub fn from_model(value: &schema::sync_token::Model, transient_id: Option<String>) -> Self {
+    pub fn from_model(value: &old_schema::sync_token::Model, transient_id: Option<String>) -> Self {
         println!("TOKEN_IDDDDD: {}", value.token_id);
         ClientSyncToken {
             id: SyncTokenRef {

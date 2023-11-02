@@ -5,7 +5,7 @@ use sea_orm::DatabaseConnection;
 
 use crate::{
     routers::sync_hub::{category_actions, device_state_actions, recipe_actions},
-    schema::{self},
+    old_schema::{self},
     utils::insigerror::InSigError,
 };
 
@@ -72,7 +72,7 @@ pub async fn sync_records(
 fn insert_into_map(
     params: &mut SyncRecordParams,
     client_token: &client_types::ClientSyncToken,
-    token: &schema::sync_token::Model,
+    token: &old_schema::sync_token::Model,
 ) {
     if let Some(transient_id) = &client_token.id.transient_id {
         params

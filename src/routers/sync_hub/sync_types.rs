@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use sea_orm::DatabaseConnection;
 use uuid::Uuid;
 
-use crate::schema;
+use crate::old_schema;
 
 use super::client_types::{self};
 
@@ -16,7 +16,7 @@ pub struct SyncRecordParams<'a> {
 
 pub struct UpdatedRecordRequestParams<'a> {
     pub user_id: String,
-    pub device_state: schema::device_sync_state::Model,
+    pub device_state: old_schema::device_sync_state::Model,
     pub db: &'a DatabaseConnection,
     pub response_cache: SyncPacketCache,
 }
@@ -52,7 +52,7 @@ impl SyncPacketCache {
 
     pub fn convert_to_packet(
         self,
-        device_state: schema::device_sync_state::Model,
+        device_state: old_schema::device_sync_state::Model,
     ) -> client_types::SyncPacket {
         client_types::SyncPacket {
             device_sync_state: device_state.into(),

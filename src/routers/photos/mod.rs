@@ -4,9 +4,10 @@ use actix_web::{
     HttpRequest,
 };
 use sea_orm::{ActiveValue, DatabaseConnection};
-
+use sqlx::PgPool;
+use crate::schema::tnydrm_asset::TnydrmAsset;
 use crate::{
-    schema::{self, tnydrm_asset},
+    old_schema::{self, tnydrm_asset},
     utils::misc::get_packet_header, core::config::ApplicationConfig,
 };
 use sea_orm::prelude::*;
@@ -25,9 +26,9 @@ pub fn photos_router(configurator: &mut web::ServiceConfig) {
 async fn upload_image(
     req: HttpRequest,
     body: web::Payload,
-    db: Data<DatabaseConnection>,
+    db: Data<PgPool>,
     config: Data<ApplicationConfig>,
-) -> Result<InSigSuccess<schema::tnydrm_asset::Model>, Box<InSigError>> {
+) -> Result<InSigSuccess<TnydrmAsset>, Box<InSigError>> {
     let user_id = match authenticator::get_user(&req, config).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),
@@ -57,20 +58,17 @@ async fn upload_image(
         InSigError::build("Image size is too large. (Couldn't safely cast a u64 -> i64).")
     })?;
 
-    // Create the new asset record to store in the DB
-    let new_record = tnydrm_asset::ActiveModel {
-        file_size: ActiveValue::Set(size),
-        server_path: ActiveValue::Set(server_path),
-        device_path: ActiveValue::Set(device_path.to_owned()),
-        device_file_name: ActiveValue::Set(image_name.to_owned()),
-        user_id: ActiveValue::Set(user_id),
-        ..Default::default()
-    };
-
     // Insert the new record into that assets table
-    let t = new_record.insert(db.as_ref()).await.map_err(|err| {
+    let result = sqlx::query_as!(TnydrmAsset,
+        "INSERT INTO insigfig.\"TnydrmAsset\" (user_id, server_path, device_path, device_file_name, file_size)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING *;", 
+        user_id, server_path, device_path, image_name, size
+    ).fetch_one(db.as_ref()).await.map_err(|err| {
         InSigError::build("Failed to insert new photo into assets table").error_obj(err.into())
     })?;
 
-    Ok(InSigSuccess::new(t))
+    println!("{:#?}", result);
+
+    Ok(InSigSuccess::new(result))
 }
