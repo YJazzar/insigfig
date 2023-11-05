@@ -346,7 +346,7 @@ async fn convert_category_model_to_token_ref(
 /// Given an array of ingredients (fetched from the database), converts them to an array of client_types::Ingredient structs
 async fn convert_ingredients_to_client(
     params: &mut UpdatedRecordRequestParams<'_>,
-    ingredients: &Vec<RecipeIngredient>,
+    ingredients: &[RecipeIngredient],
 ) -> Result<Vec<client_types::Ingredient>, InSigError> {
     let mut mapped_categories = Vec::new();
     for ingredient in ingredients.iter() {
