@@ -19,8 +19,8 @@ CREATE TABLE insigfig."SyncToken" (
     id serial not null,
     user_id varchar(255) not null,
     token_id uuid unique not null,
-    synced_by_device_id INT,
     -- The server ID of the device that last synced this token 
+    synced_by_device_id INT,
     -- The Sync status
     sync_status varchar(100) not null,
     -- All the different time stamps we care about

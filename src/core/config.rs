@@ -69,7 +69,10 @@ impl DatabaseSettings {
 
 /// Reads in the config file.
 /// * `is_running_unit_tests`: randomizes the SQL's db's name and the HTTP server's port (TODO: use this for unit tests)
-pub fn read_configuration(config_file_name: String, is_running_unit_tests: bool) -> ApplicationConfig {
+pub fn read_configuration(
+    config_file_name: String,
+    is_running_unit_tests: bool,
+) -> ApplicationConfig {
     let builder = Config::builder().add_source(File::new(&config_file_name, FileFormat::Yaml));
     let config = builder
         .build()

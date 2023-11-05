@@ -9,15 +9,16 @@ mod sync_types;
 
 use crate::{
     authentication::authenticator,
+    core::config::ApplicationConfig,
     routers::sync_hub::sync_types::{SyncPacketCache, UpdatedRecordRequestParams},
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess}, core::config::ApplicationConfig,
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 use actix_web::{
     post,
     web::{self, Data},
     HttpRequest,
 };
-use sea_orm::DatabaseConnection;
+use sqlx::PgPool;
 
 pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
     configurator.service(upload_sync_packet);
@@ -28,7 +29,7 @@ pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
 async fn upload_sync_packet(
     req: HttpRequest,
     sync_packet: web::Json<client_types::SyncPacket>,
-    db: Data<DatabaseConnection>,
+    db: Data<PgPool>,
     config: Data<ApplicationConfig>,
 ) -> Result<InSigSuccess<response_types::SyncPacketReply>, Box<InSigError>> {
     let user_id = match authenticator::get_user(&req, config).await {
@@ -48,7 +49,7 @@ async fn upload_sync_packet(
 async fn request_device_updates(
     req: HttpRequest,
     device_state: web::Json<client_types::ClientDeviceSyncState>,
-    db: Data<DatabaseConnection>,
+    db: Data<PgPool>,
     config: Data<ApplicationConfig>,
 ) -> Result<InSigSuccess<client_types::SyncPacket>, Box<InSigError>> {
     let user_id = match authenticator::get_user(&req, config).await {

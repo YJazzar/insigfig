@@ -1,7 +1,7 @@
-use chrono::{DateTime, FixedOffset};
+use chrono::{DateTime, FixedOffset, Utc};
 use serde::{Deserialize, Serialize};
 
-use crate::old_schema;
+use crate::schema::sync_token::SyncToken;
 
 use super::c_sync_token_ref::SyncTokenRef;
 
@@ -12,17 +12,16 @@ pub struct ClientSyncToken {
     pub sync_status: String,
 
     // #[serde(with = "serialize_iso8601")]
-    pub created_at: DateTime<FixedOffset>,
+    pub created_at: DateTime<Utc>,
     // #[serde(default)]
     // #[serde(with = "serialize_iso8601_optional")]
-    pub soft_deleted_at: Option<DateTime<FixedOffset>>,
-    pub hard_deleted_at: Option<DateTime<FixedOffset>>,
-    pub last_synced_at: Option<DateTime<FixedOffset>>,
-    pub last_updated_at: Option<DateTime<FixedOffset>>,
+    pub soft_deleted_at: Option<DateTime<Utc>>,
+    pub hard_deleted_at: Option<DateTime<Utc>>,
+    pub last_synced_at: Option<DateTime<Utc>>,
+    pub last_updated_at: Option<DateTime<Utc>>,
 }
 impl ClientSyncToken {
-    pub fn from_model(value: &old_schema::sync_token::Model, transient_id: Option<String>) -> Self {
-        println!("TOKEN_IDDDDD: {}", value.token_id);
+    pub fn from_model(value: &SyncToken, transient_id: Option<String>) -> Self {
         ClientSyncToken {
             id: SyncTokenRef {
                 token_id: Some(value.token_id),
@@ -37,20 +36,3 @@ impl ClientSyncToken {
         }
     }
 }
-
-// impl From<schema::sync_token::Model> for ClientSyncToken {
-//     fn from(value: schema::sync_token::Model) -> Self {
-//         ClientSyncToken {
-//             id: SyncTokenRef {
-//                 token_id: Some(value.token_id),
-//                 transient_id: None,
-//             },
-//             sync_status: value.sync_status,
-//             created_at: value.created_at,
-//             soft_deleted_at: value.soft_deleted_at,
-//             hard_deleted_at: value.hard_deleted_at,
-//             last_synced_at: Some(value.last_synced_at),
-//             last_updated_at: Some(value.last_updated_at),
-//         }
-//     }
-// }

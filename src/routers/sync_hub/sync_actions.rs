@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 
 use actix_web::web::{self};
-use sea_orm::DatabaseConnection;
+use sqlx::PgPool;
 
 use crate::{
     routers::sync_hub::{category_actions, device_state_actions, recipe_actions},
-    old_schema::{self},
+    schema::sync_token::SyncToken,
     utils::insigerror::InSigError,
 };
 
@@ -14,7 +14,7 @@ use super::{client_types, response_types, sync_types::SyncRecordParams};
 pub async fn sync_records(
     user_id: String,
     sync_packet: web::Json<client_types::SyncPacket>,
-    db: &DatabaseConnection,
+    db: &PgPool,
 ) -> Result<response_types::SyncPacketReply, Box<InSigError>> {
     let device_state =
         device_state_actions::get_device_state(db, &user_id, &sync_packet.device_sync_state)
@@ -72,7 +72,7 @@ pub async fn sync_records(
 fn insert_into_map(
     params: &mut SyncRecordParams,
     client_token: &client_types::ClientSyncToken,
-    token: &old_schema::sync_token::Model,
+    token: &SyncToken,
 ) {
     if let Some(transient_id) = &client_token.id.transient_id {
         params

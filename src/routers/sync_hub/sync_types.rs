@@ -1,23 +1,22 @@
+use sqlx::PgPool;
 use std::collections::{HashMap, HashSet};
-
-use sea_orm::DatabaseConnection;
 use uuid::Uuid;
 
-use crate::old_schema;
+use crate::schema::device_sync_state::DeviceSyncState;
 
 use super::client_types::{self};
 
 pub struct SyncRecordParams<'a> {
     pub user_id: String,
     pub device_id: i32,
-    pub db: &'a DatabaseConnection,
+    pub db: &'a PgPool,
     pub record_ref_map: HashMap<String, Uuid>,
 }
 
 pub struct UpdatedRecordRequestParams<'a> {
     pub user_id: String,
-    pub device_state: old_schema::device_sync_state::Model,
-    pub db: &'a DatabaseConnection,
+    pub device_state: DeviceSyncState,
+    pub db: &'a PgPool,
     pub response_cache: SyncPacketCache,
 }
 
@@ -50,10 +49,7 @@ impl SyncPacketCache {
         self.recipe_deltas.push(recipe)
     }
 
-    pub fn convert_to_packet(
-        self,
-        device_state: old_schema::device_sync_state::Model,
-    ) -> client_types::SyncPacket {
+    pub fn convert_to_packet(self, device_state: DeviceSyncState) -> client_types::SyncPacket {
         client_types::SyncPacket {
             device_sync_state: device_state.into(),
             recipe_deltas: self.recipe_deltas,

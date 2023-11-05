@@ -10,8 +10,9 @@ use crate::{
         kratos_functions::{get_user_admin_metadata, update_user_admin_metadata},
     },
     blob_server::BlobServer,
+    core::config::ApplicationConfig,
     file_server::FileServer,
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess}, core::config::ApplicationConfig,
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 
 pub fn user_router(configurator: &mut web::ServiceConfig) {
@@ -20,7 +21,10 @@ pub fn user_router(configurator: &mut web::ServiceConfig) {
 }
 
 #[get("/user/whoami_test")]
-async fn whoami_test(req: HttpRequest, config: Data<ApplicationConfig>) -> Result<HttpResponse, Error> {
+async fn whoami_test(
+    req: HttpRequest,
+    config: Data<ApplicationConfig>,
+) -> Result<HttpResponse, Error> {
     let user = authenticator::get_user(&req, config).await?;
 
     let parsed_body = serde_json::to_value(user).map_err(|err| {
