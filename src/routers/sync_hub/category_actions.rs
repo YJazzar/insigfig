@@ -1,4 +1,4 @@
-use sqlx::PgPool;
+
 use uuid::Uuid;
 
 use crate::{schema::sync_token::SyncToken, utils::insigerror::InSigError};
@@ -22,7 +22,7 @@ pub async fn process_category_delta(
     // We just gotta create a new record for it
     if is_new_category {
         // Insert the new record into that assets table
-        let result = sqlx::query!(
+        let _result = sqlx::query!(
             "INSERT INTO insigfig.\"CategoryRecord\" (sync_token_id, user_id, name, descriptor)
             VALUES ($1, $2, $3, $4);",
             sync_token.id,
@@ -42,7 +42,7 @@ pub async fn process_category_delta(
 
     // Otherwise, we need to find the old category record, and update it's properties from there
 
-    let result = sqlx::query!(
+    let _result = sqlx::query!(
         "UPDATE insigfig.\"CategoryRecord\"
             SET name = $1, descriptor = $2
             WHERE sync_token_id = $3;",

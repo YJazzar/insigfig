@@ -1,7 +1,7 @@
 use config::{Config, File, FileFormat};
 use uuid::Uuid;
 
-use std::sync::Mutex;
+
 
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct ApplicationConfig {

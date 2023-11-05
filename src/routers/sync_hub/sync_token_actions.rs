@@ -35,7 +35,7 @@ pub async fn update_server_sync_token(
             existing_sync_token.hard_deleted_at = client_token.hard_deleted_at;
             existing_sync_token.last_updated_at = client_token
                 .last_updated_at
-                .unwrap_or_else(|| chrono::Utc::now());
+                .unwrap_or_else(chrono::Utc::now);
 
             // Update the existing record
             let new_model = update_sync_token(params, existing_sync_token).await?;
@@ -52,7 +52,7 @@ pub async fn update_server_sync_token(
     }
 
     // Otherwise, create a new record
-    let new_sync_token = insert_sync_token_from_client(&params, client_token).await?;
+    let new_sync_token = insert_sync_token_from_client(params, client_token).await?;
     Ok((true, new_sync_token))
 }
 
@@ -102,5 +102,5 @@ async fn update_sync_token(
         "Failed to updated existing sync token into SyncToken table",
     ));
 
-    return update_result;
+    update_result
 }

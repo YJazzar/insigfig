@@ -1,5 +1,5 @@
-use actix_web::dev;
-use chrono::{DateTime, FixedOffset, Utc};
+
+use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -108,7 +108,7 @@ pub async fn update_device_state(
     prev_state: DeviceSyncState,
     using_last_synced_at: Option<DateTime<Utc>>,
 ) -> Result<DeviceSyncState, InSigError> {
-    let last_synced_at = using_last_synced_at.unwrap_or_else(|| chrono::Utc::now());
+    let last_synced_at = using_last_synced_at.unwrap_or_else(chrono::Utc::now);
 
     let updated_device_state = sqlx::query_as!(
         DeviceSyncState,

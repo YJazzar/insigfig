@@ -1,6 +1,6 @@
 use crate::{
     schema::{
-        recipe_ingredient::RecipeIngredient, recipe_record::RecipeRecord,
+        recipe_ingredient::RecipeIngredient,
         recipe_section::RecipeSection, sync_token::SyncToken,
     },
     utils::insigerror::InSigError,
@@ -45,7 +45,7 @@ async fn delete_old_recipe(
     // - RecipeIngredients
     // TODO: Add unit tests for the cascade deletion
 
-    let result = sqlx::query!("
+    let _result = sqlx::query!("
     DELETE FROM insigfig.\"RecipeRecord\"
     WHERE id = (
         SELECT insigfig.\"RecipeRecord\".id 
@@ -108,7 +108,7 @@ async fn create_new_recipe(
             })?;
         let category_ref = category_actions::get_category_ref(params, &ingredient.category).await?;
 
-        let temp_result = sqlx::query!(
+        let _temp_result = sqlx::query!(
                 "INSERT INTO insigfig.\"RecipeIngredient\" (recipe_id, user_id, index, amount, category_ref)
                 VALUES ($1, $2, $3, $4, $5)",
                 recipe_id, 
@@ -158,7 +158,7 @@ async fn create_new_recipe(
                 .error_obj(err.into())
             })?;
 
-            let recipe_step = sqlx::query!(
+            let _recipe_step = sqlx::query!(
                     "INSERT INTO insigfig.\"RecipeStep\" (recipe_id, recipe_section_id, index, instruction)
                     VALUES ($1, $2, $3, $4)",
                     recipe_id, recipe_section.id, step_index, step.instruction
@@ -197,9 +197,6 @@ pub async fn get_updated_recipes(
     ).fetch_all(params.db)
     .await
     .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client"))?;
-
-    let mut category_deltas: Vec<CategoryDelta>;
-    let mut recipe_deltas: Vec<RecipeDelta>;
 
     // Separate out recipes and tokens so that we can load related records using the .load_many() functions
     for recipe_data in recipes_to_send.into_iter() {

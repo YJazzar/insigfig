@@ -6,7 +6,7 @@ use actix_web::web::Data;
 use actix_web::{dev::Server, http, App, HttpServer};
 use sqlx::postgres::PgPoolOptions;
 use std::net::TcpListener;
-use std::time::Duration;
+
 use tracing_actix_web::TracingLogger;
 
 pub struct Application {
@@ -108,7 +108,7 @@ impl Application {
             .connect(&connection_string)
             .await?;
 
-        return Ok(pool);
+        Ok(pool)
     }
 
     /**
