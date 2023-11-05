@@ -1,7 +1,6 @@
 use actix_web::http::{header::ContentType, StatusCode};
 use actix_web::{HttpResponse, ResponseError};
 use chrono::{DateTime, Utc};
-use sea_orm::DbErr;
 use serde::Serialize;
 
 use std::fmt;
@@ -120,8 +119,8 @@ impl InSigError {
     }
 
     // Returns a closure to map a DbErr easily
-    pub fn map_db_err<S: AsRef<str>>(title: S) -> impl Fn(DbErr) -> InSigError {
-        move |err: DbErr| InSigError::build(title.as_ref()).error_obj(err.into())
+    pub fn map_db_err<S: AsRef<str>>(title: S) -> impl Fn(sqlx::Error) -> InSigError {
+        move |err: sqlx::Error| InSigError::build(title.as_ref()).error_obj(err.into())
     }
 
     // Convert anything that implements Display into an http response error

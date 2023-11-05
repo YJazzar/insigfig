@@ -1,16 +1,14 @@
-use sea_orm::{
-    ActiveModelTrait, ActiveValue, ColumnTrait, Condition, EntityTrait, LoaderTrait, ModelTrait,
-    QueryFilter, QueryTrait,
-};
-
 use crate::{
-    old_schema::{self},
+    schema::{
+        recipe_ingredient::RecipeIngredient,
+        recipe_section::RecipeSection, sync_token::SyncToken,
+    },
     utils::insigerror::InSigError,
 };
 
 use super::{
     category_actions,
-    client_types::{self},
+    client_types::{self, CategoryDelta, ClientSyncToken, RecipeDelta},
     sync_token_actions,
     sync_types::{SyncRecordParams, UpdatedRecordRequestParams},
 };
@@ -18,7 +16,7 @@ use super::{
 pub async fn process_recipe_delta(
     params: &SyncRecordParams<'_>,
     recipe_delta: &client_types::RecipeDelta,
-) -> Result<old_schema::sync_token::Model, InSigError> {
+) -> Result<SyncToken, InSigError> {
     // Based on whether there was a new token created,
     // we'll either insert a new record, up find and update the existing one
     let (is_new_recipe, sync_token) =
@@ -39,31 +37,29 @@ pub async fn process_recipe_delta(
 /// to allow for the updated version of the recipe to be saved
 async fn delete_old_recipe(
     params: &SyncRecordParams<'_>,
-    sync_token: &old_schema::sync_token::Model,
+    sync_token: &SyncToken,
 ) -> Result<(), InSigError> {
     // Delete the old recipe. We'll rely on the database to properly cascade delete:
     // - RecipeSections
     // - RecipeSteps
     // - RecipeIngredients
+    // TODO: Add unit tests for the cascade deletion
 
-    // This statement returns: Option<(RecipeRecord::Model, Option<SyncToken::Model>)>
-    let result = old_schema::recipe_record::Entity::find()
-        .find_also_related(old_schema::sync_token::Entity)
-        .filter(old_schema::sync_token::Column::Id.eq(sync_token.id))
-        .filter(old_schema::sync_token::Column::UserId.eq(params.user_id.to_owned()))
-        .one(params.db)
-        .await
-        .map_err(|err| {
-            InSigError::build("Failed to retrieve an existing recipe record during an update")
-                .error_obj(err.into())
-        })?;
-
-    if let Some((recipe_model, _sync_token_model)) = result {
-        recipe_model.delete(params.db).await.map_err(|err| {
-            InSigError::build("Failed to delete an old recipe record during an update")
-                .error_obj(err.into())
-        })?;
-    }
+    let _result = sqlx::query!("
+    DELETE FROM insigfig.\"RecipeRecord\"
+    WHERE id = (
+        SELECT insigfig.\"RecipeRecord\".id 
+        FROM insigfig.\"RecipeRecord\"
+        INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id 
+        WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2
+    );", 
+        sync_token.token_id, 
+    params.user_id)
+    .execute(params.db)
+    .await
+    .map_err(
+        InSigError::map_db_err("Failed to delete an old recipe record during an update")
+    )?;
 
     Ok(())
 }
@@ -71,7 +67,7 @@ async fn delete_old_recipe(
 async fn create_new_recipe(
     params: &SyncRecordParams<'_>,
     new_recipe_data: &client_types::RecipeDelta,
-    sync_token: &old_schema::sync_token::Model,
+    sync_token: &SyncToken,
 ) -> Result<(), InSigError> {
     // Plan is to create the records in this order to make sure all FK are valid:
     // 1. RecipeRecord
@@ -80,100 +76,100 @@ async fn create_new_recipe(
     //     3a. RecipeStep[]
 
     // Step 1: Create and insert the RecipeRecord and get the ID
-    let recipe_id = old_schema::recipe_record::ActiveModel {
-        id: ActiveValue::NotSet,
-        sync_token_id: ActiveValue::Set(sync_token.id),
-        user_id: ActiveValue::Set(params.user_id.to_owned()),
-        title: ActiveValue::Set(new_recipe_data.title.to_owned()),
-        category_ref: match &new_recipe_data.category {
-            Some(category_transient_ref) => ActiveValue::Set(
-                category_actions::get_category_ref(params, category_transient_ref).await?,
-            ),
-            None => ActiveValue::NotSet,
-        },
-    }
-    .insert(params.db)
+    let recipe_category = match &new_recipe_data.category {
+        Some(category_transient_ref) => {
+            category_actions::get_category_ref(params, category_transient_ref).await?
+        }
+        None => None,
+    };
+    let recipe_id = sqlx::query!(
+        "INSERT INTO insigfig.\"RecipeRecord\" (sync_token_id, user_id, title, category_ref)
+        VALUES ($1, $2, $3, $4)
+       RETURNING id",
+        sync_token.id,
+        params.user_id,
+        new_recipe_data.title,
+        recipe_category
+    )
+    .fetch_one(params.db)
     .await
-    .map_err(|err| InSigError::build("Failed to insert a new recipe record").error_obj(err.into()))?
+    .map_err(InSigError::map_db_err(
+        "Failed to insert a new recipe record",
+    ))?
     .id;
 
     // Step 2: Create all the ingredients
-    if let Some(ingredient_arr) = &new_recipe_data.ingredients {
-        for (index, ingredient) in ingredient_arr.iter().enumerate() {
-            // Convert index from a usize to an i32
-            let index = index.try_into().map_err(|err: std::num::TryFromIntError| {
+    let ingredient_arr = &new_recipe_data.ingredients;
+    for (index, ingredient) in ingredient_arr.iter().enumerate() {
+        // Convert index from a usize to an i32
+        let index = i32::try_from(index).map_err(|err: std::num::TryFromIntError| {
                 InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the ingredients in a recipe. Perhaps this recipe is too complicated...")
                 .error_obj(err.into())
             })?;
-            let category_ref =
-                category_actions::get_category_ref(params, &ingredient.category).await?;
+        let category_ref = category_actions::get_category_ref(params, &ingredient.category).await?;
 
-            _ = old_schema::recipe_ingredient::ActiveModel {
-                id: ActiveValue::NotSet,
-                recipe_id: ActiveValue::Set(recipe_id),
-                user_id: ActiveValue::Set(params.user_id.to_owned()),
-                index: ActiveValue::Set(index),
-                amount: ActiveValue::Set(Some(ingredient.amount.to_owned())),
-                category_ref: ActiveValue::Set(category_ref),
-            }
-            .insert(params.db)
+        let _temp_result = sqlx::query!(
+                "INSERT INTO insigfig.\"RecipeIngredient\" (recipe_id, user_id, index, amount, category_ref)
+                VALUES ($1, $2, $3, $4, $5)",
+                recipe_id, 
+                params.user_id, 
+                index, 
+                ingredient.amount, 
+                category_ref
+            )
+            .execute(params.db)
             .await
-            .map_err(|err| {
-                InSigError::build("Failed to insert a new recipe record").error_obj(err.into())
-            })?
-        }
+            .map_err(
+                InSigError::map_db_err("Failed to insert a new recipe record")
+            )?;
     }
 
     // Step 3: Create all the RecipeSections
-    if let Some(sections_arr) = &new_recipe_data.sections {
-        for (section_index, section) in sections_arr.iter().enumerate() {
-            // Convert index from a usize to an i32
-            let section_index = section_index.try_into().map_err(|err: std::num::TryFromIntError| {
+    let sections_arr = &new_recipe_data.sections;
+    for (section_index, section) in sections_arr.iter().enumerate() {
+        // Convert index from a usize to an i32
+        let section_index = i32::try_from(section_index).map_err(|err: std::num::TryFromIntError| {
                 InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the sections in a recipe. Perhaps this recipe is too complicated...")
                 .error_obj(err.into())
             })?;
 
-            // Insert the new section record
-            let recipe_section = old_schema::recipe_section::ActiveModel {
-                id: ActiveValue::NotSet,
-                recipe_id: ActiveValue::Set(recipe_id),
-                index: ActiveValue::Set(section_index),
-                title: ActiveValue::Set(section.title.to_owned()),
-            }
-            .insert(params.db)
-            .await
-            .map_err(|err| {
-                InSigError::build(format!(
-                    "Failed to insert a new recipe section record at section index: {}",
-                    section_index
-                ))
-                .error_obj(err.into())
-            })?;
+        // Insert the new section record
+        let recipe_section = sqlx::query_as!(
+            RecipeSection,
+            "INSERT INTO insigfig.\"RecipeSection\" (recipe_id, index, title)
+                VALUES ($1, $2, $3) 
+                RETURNING *;",
+            recipe_id,
+            section_index,
+            section.title
+        )
+        .fetch_one(params.db)
+        .await
+        .map_err(InSigError::map_db_err(format!(
+            "Failed to insert a new recipe section record at section index: {}",
+            section_index
+        )))?;
 
-            // For each step in the section, create a new step record:
-            for (step_index, step) in section.steps.iter().enumerate() {
-                // Convert index from a usize to an i32
-                let step_index = step_index.try_into().map_err(|err: std::num::TryFromIntError| {
+        // For each step in the section, create a new step record:
+        for (step_index, step) in section.steps.iter().enumerate() {
+            // Convert index from a usize to an i32
+            let step_index = i32::try_from(step_index).map_err(|err: std::num::TryFromIntError| {
                 InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the steps in a recipe section. Perhaps this recipe is too complicated...")
                 .error_obj(err.into())
             })?;
-                _ = old_schema::recipe_step::ActiveModel {
-                    id: ActiveValue::NotSet,
-                    recipe_id: ActiveValue::Set(recipe_id),
-                    recipe_section_id: ActiveValue::Set(recipe_section.id),
-                    index: ActiveValue::Set(step_index),
-                    instruction: ActiveValue::Set(step.instruction.to_owned()),
-                }
-                .insert(params.db)
+
+            let _recipe_step = sqlx::query!(
+                    "INSERT INTO insigfig.\"RecipeStep\" (recipe_id, recipe_section_id, index, instruction)
+                    VALUES ($1, $2, $3, $4)",
+                    recipe_id, recipe_section.id, step_index, step.instruction
+                ).execute(params.db)
                 .await
-                .map_err(|err| {
-                    InSigError::build(format!(
+                .map_err(
+                    InSigError::map_db_err(format!(
                         "Failed to insert a new recipe step record at section index: {} and step index: {}",
                         section_index, step_index
                     ))
-                    .error_obj(err.into())
-                })?;
-            }
+                )?;
         }
     }
 
@@ -184,124 +180,183 @@ pub async fn get_updated_recipes(
     params: &mut UpdatedRecordRequestParams<'_>,
 ) -> Result<(), Box<InSigError>> {
     // First get all the recipe records that the device is missing (aka should be sent)
-    // Note to future self: We load the sync token in its entirety because we need to filter by SyncedByDeviceId and LastSyncedAt columns
-    let recipes_and_sync_tokens = old_schema::recipe_record::Entity::find()
-        .find_also_related(old_schema::sync_token::Entity)
-        // Filter by user_id to make sure we're only sending this users data back to them
-        //.filter(schema::sync_token::Column::UserId.eq(user_id.to_owned()))
-        // Filter any records that had been last synced by this device
-        .filter(Condition::all().not().add(old_schema::sync_token::Column::SyncedByDeviceId.eq(params.device_state.id)))
-        // filter any records where the last_synced_at column is before the device's last synced at time stamp
-        .apply_if(params.device_state.last_synced_at, | query, v| {
-            query.filter(old_schema::sync_token::Column::LastSyncedAt.gte(v))
-        })
-        .all(params.db)
-        .await
-        .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client"))?;
-
-    let mut recipes: Vec<old_schema::recipe_record::Model> = Vec::new();
-    let mut tokens: Vec<Option<old_schema::sync_token::Model>> = Vec::new();
+    // Filter by user_id to make sure we're only sending this users data back to them
+    // Filter any records that had been last synced by this device
+    // filter any records where the last_synced_at column is before the device's last synced at time stamp
+    let recipes_to_send = sqlx::query!(
+        "SELECT \"RecipeRecord\".id as recipe_id, \"RecipeRecord\".sync_token_id, \"RecipeRecord\".title, \"RecipeRecord\".category_ref, \"SyncToken\".*
+        FROM insigfig.\"RecipeRecord\"
+        INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id 
+        WHERE  insigfig.\"SyncToken\".user_id = $1 AND (
+            insigfig.\"SyncToken\".synced_by_device_id != $2
+            OR insigfig.\"SyncToken\".last_synced_at >= $3
+        );", 
+        params.user_id, 
+        params.device_state.id, 
+        params.device_state.last_synced_at // TODO: What if this is null?
+    ).fetch_all(params.db)
+    .await
+    .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client"))?;
 
     // Separate out recipes and tokens so that we can load related records using the .load_many() functions
-    for (recipe, token) in recipes_and_sync_tokens.into_iter() {
-        recipes.push(recipe);
-        tokens.push(token);
-    }
+    for recipe_data in recipes_to_send.into_iter() {
+        let token = SyncToken {
+            id: recipe_data.id,
+            user_id: recipe_data.user_id,
+            token_id: recipe_data.token_id,
+            synced_by_device_id: recipe_data.synced_by_device_id,
+            sync_status: recipe_data.sync_status,
+            last_synced_at: recipe_data.last_synced_at,
+            last_updated_at: recipe_data.last_updated_at,
+            created_at: recipe_data.created_at,
+            soft_deleted_at: recipe_data.soft_deleted_at,
+            hard_deleted_at: recipe_data.hard_deleted_at,
+        };
 
-    let categories = recipes
-        .load_one(old_schema::category_record::Entity, params.db)
-        .await
-        .map_err(InSigError::map_db_err(
-            "Failed to fetch category records associated with recipes",
-        ))?;
+        let ingredients = load_recipe_ingredients(params, recipe_data.recipe_id).await?;
 
-    let ingredients = recipes
-        .load_many(old_schema::recipe_ingredient::Entity, params.db)
-        .await
-        .map_err(InSigError::map_db_err(
-            "Failed to fetch recipe ingredients associated with recipes",
-        ))?;
-
-    let recipe_sections = recipes
-        .load_many(old_schema::recipe_section::Entity, params.db)
-        .await
-        .map_err(InSigError::map_db_err(
-            "Failed to fetch recipe sections associated with recipes",
-        ))?;
-
-    // Now that we have all the relevant recipe data loaded, let's pack everything together
-    for (index, recipe_model) in recipes.iter().enumerate() {
-        if let Some(Some(token)) = tokens.get(index) {
-            let recipe_delta = client_types::RecipeDelta {
-                title: recipe_model.title.to_owned(),
-                category: convert_category_model_to_token_ref(params, categories.get(index))
-                    .await?, // TODO: Must pass actual category to client
-                ingredients: Some(
-                    convert_ingredient_model_to_client(params, ingredients.get(index)).await?,
-                ),
-                sections: convert_section_to_client(params, recipe_sections.get(index)).await?,
-                sync_token: client_types::ClientSyncToken::from_model(token, None),
-            };
-            params.response_cache.add_recipe(recipe_delta);
-        }
-        dbg!(convert_ingredient_model_to_client(params, ingredients.get(index)).await?);
+        let recipe_delta = RecipeDelta {
+            title: recipe_data.title,
+            category: convert_category_model_to_token_ref(params, recipe_data.category_ref).await?,
+            ingredients: convert_ingredients_to_client(params, &ingredients).await?,
+            sections: load_recipe_sections(params, recipe_data.recipe_id).await?,
+            sync_token: ClientSyncToken::from_model(&token, None),
+        };
+        params.response_cache.add_recipe(recipe_delta);
     }
 
     Ok(())
 }
 
+async fn load_recipe_ingredients(
+    params: &mut UpdatedRecordRequestParams<'_>,
+    recipe_id: i32,
+) -> Result<Vec<RecipeIngredient>, InSigError> {
+    let recipe_ingredients = sqlx::query_as!(
+        RecipeIngredient,
+        "SELECT * 
+        FROM insigfig.\"RecipeIngredient\"
+        WHERE recipe_id = $1",
+        recipe_id
+    )
+    .fetch_all(params.db)
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to fetch recipe ingredients associated with recipes",
+    ));
+
+    recipe_ingredients
+}
+
+async fn load_recipe_sections(
+    params: &mut UpdatedRecordRequestParams<'_>,
+    recipe_id: i32,
+) -> Result<Vec<client_types::Section>, InSigError> {
+    let recipe_sections = sqlx::query!(
+        "SELECT insigfig.\"RecipeSection\".index as recipe_section_index, 
+                insigfig.\"RecipeSection\".title as recipe_section_title,
+                insigfig.\"RecipeStep\".index as recipe_step_index,
+                insigfig.\"RecipeStep\".instruction as recipe_step_instruction
+        FROM insigfig.\"RecipeSection\"
+        INNER JOIN insigfig.\"RecipeStep\" ON insigfig.\"RecipeSection\".id = insigfig.\"RecipeStep\".recipe_section_id
+        WHERE insigfig.\"RecipeSection\".recipe_id = $1
+            AND insigfig.\"RecipeStep\".recipe_id = $1
+        ORDER BY recipe_section_index ASC, recipe_step_index ASC", 
+    recipe_id)
+    .fetch_all(params.db)
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to fetch recipe ingredients associated with recipes",
+    ))?;
+
+    let mut mapped_recipe_sections: Vec<client_types::Section> = Vec::new();
+    for section in recipe_sections.iter() {
+        let section_index = usize::try_from(section.recipe_section_index).map_err(|err: std::num::TryFromIntError| {
+            InSigError::build("Could not convert an i32 to a usize type... This happened while trying to enumerate all the sections in a recipe. Perhaps this recipe is too complicated...")
+            .error_obj(err.into())
+        })?;
+
+        if let Some(partial_section) = mapped_recipe_sections.get_mut(section_index) {
+            partial_section.steps.push(client_types::Step {
+                instruction: section.recipe_step_instruction.to_owned(),
+            })
+        } else {
+            mapped_recipe_sections.push(client_types::Section {
+                title: section.recipe_section_title.to_owned(),
+                steps: vec![client_types::Step {
+                    instruction: section.recipe_step_instruction.to_owned(),
+                }],
+            })
+        }
+    }
+
+    Ok(mapped_recipe_sections)
+}
+
 /// Given a category record, this function will fetch it's sync token and return a client_types::SyncTokenRef
 async fn convert_category_model_to_token_ref(
     params: &mut UpdatedRecordRequestParams<'_>,
-    category: Option<&Option<old_schema::category_record::Model>>,
+    category_id: Option<i32>,
 ) -> Result<Option<client_types::SyncTokenRef>, InSigError> {
-    if let Some(Some(category)) = category {
-        if let Some(sync_token) = category
-            .find_related(old_schema::sync_token::Entity)
-            .one(params.db)
-            .await
-            .map_err(InSigError::map_db_err(
-                "Could not get the sync token associated with a category",
-            ))?
-        {
-            let saved_token_id = sync_token.token_id;
-            // Add the category record to the list of things to send to the client
-            let client_category_record =
-                client_types::CategoryDelta::from_model(category, sync_token);
-            params.response_cache.add_category(client_category_record);
+    let category = sqlx::query!(
+        "SELECT insigfig.\"SyncToken\".*, insigfig.\"CategoryRecord\".name, insigfig.\"CategoryRecord\".descriptor 
+        FROM insigfig.\"SyncToken\"
+        INNER JOIN insigfig.\"CategoryRecord\" ON insigfig.\"SyncToken\".id = insigfig.\"CategoryRecord\".sync_token_id
+        WHERE insigfig.\"CategoryRecord\".id = $1;",
+        category_id
+    ).fetch_optional(params.db)
+    .await
+    .map_err(InSigError::map_db_err(
+        "Could not get the sync token associated with a category",
+    ))?;
 
-            return Ok(Some(client_types::SyncTokenRef {
-                token_id: Some(saved_token_id),
-                transient_id: None,
-            }));
-        }
+    if let Some(category) = category {
+        let saved_token_id = category.token_id;
+        // Add the category record to the list of things to send to the client
+        let client_category_record = CategoryDelta {
+            name: category.name,
+            descriptor: category.descriptor,
+            sync_token: ClientSyncToken::from_model(
+                &SyncToken {
+                    id: category.id,
+                    user_id: category.user_id,
+                    token_id: category.token_id,
+                    synced_by_device_id: category.synced_by_device_id,
+                    sync_status: category.sync_status,
+                    last_synced_at: category.last_synced_at,
+                    last_updated_at: category.last_updated_at,
+                    created_at: category.created_at,
+                    soft_deleted_at: category.soft_deleted_at,
+                    hard_deleted_at: category.hard_deleted_at,
+                },
+                None,
+            ),
+        };
+
+        params.response_cache.add_category(client_category_record);
+
+        return Ok(Some(client_types::SyncTokenRef {
+            token_id: Some(saved_token_id),
+            transient_id: None,
+        }));
     }
     Ok(None)
 }
 
 /// Given an array of ingredients (fetched from the database), converts them to an array of client_types::Ingredient structs
-async fn convert_ingredient_model_to_client(
+async fn convert_ingredients_to_client(
     params: &mut UpdatedRecordRequestParams<'_>,
-    ingredients: Option<&Vec<old_schema::recipe_ingredient::Model>>,
+    ingredients: &[RecipeIngredient],
 ) -> Result<Vec<client_types::Ingredient>, InSigError> {
-    // Unwrap the ingredients array or return an empty array if nothing is found
-    let ingredients = match ingredients {
-        Some(ingredients) => ingredients,
-        None => return Ok(Vec::new()),
-    };
-
-    let mapped_categories = ingredients
-        .load_one(old_schema::category_record::Entity, params.db)
-        .await
-        .map_err(
-            InSigError::map_db_err("Failed to fetch the category records that define recipe ingredients. This happened during a device's request to download new changes")
-        )?;
+    let mut mapped_categories = Vec::new();
+    for ingredient in ingredients.iter() {
+        mapped_categories
+            .push(convert_category_model_to_token_ref(params, ingredient.category_ref).await?);
+    }
 
     let mut converted_ingredients: Vec<client_types::Ingredient> = Vec::new();
-    for (ingredient_model, category_model) in ingredients.iter().zip(mapped_categories) {
-        if let Some(category_ref) =
-            convert_category_model_to_token_ref(params, Some(&category_model)).await?
-        {
+    for (ingredient_model, category_ref) in ingredients.iter().zip(mapped_categories) {
+        if let Some(category_ref) = category_ref {
             // if let Some(category_mode) = category_model {
             converted_ingredients.push(client_types::Ingredient {
                 amount: ingredient_model
@@ -314,42 +369,4 @@ async fn convert_ingredient_model_to_client(
     }
 
     Ok(converted_ingredients)
-}
-
-async fn convert_section_to_client(
-    params: &mut UpdatedRecordRequestParams<'_>,
-    sections: Option<&Vec<old_schema::recipe_section::Model>>,
-) -> Result<Option<Vec<client_types::Section>>, InSigError> {
-    let sections = match sections {
-        Some(sections) => sections,
-        None => return Ok(None),
-    };
-
-    let steps_matrix = sections
-        .load_many(old_schema::recipe_step::Entity, params.db)
-        .await
-        .map_err(InSigError::map_db_err(
-            "Failed to fetch recipe sections associated with recipes",
-        ))?;
-
-    let mut converted_sections: Vec<client_types::Section> = Vec::new();
-    for (current_section, mut steps_in_section) in sections.iter().zip(steps_matrix) {
-        // Sort the steps
-        steps_in_section.sort_by(|a, b| a.index.cmp(&b.index));
-
-        dbg!(&steps_in_section);
-        let constructed_section = client_types::Section {
-            title: current_section.title.to_owned(),
-            steps: steps_in_section
-                .iter()
-                .map(|step| client_types::Step {
-                    instruction: step.instruction.to_owned(),
-                })
-                .collect(),
-        };
-
-        converted_sections.push(constructed_section);
-    }
-
-    Ok(Some(converted_sections))
 }

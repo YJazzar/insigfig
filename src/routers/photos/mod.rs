@@ -1,16 +1,11 @@
+use crate::schema::tnydrm_asset::TnydrmAsset;
+use crate::{core::config::ApplicationConfig, utils::misc::get_packet_header};
 use actix_web::{
     post,
     web::{self, Data},
     HttpRequest,
 };
-use sea_orm::{ActiveValue, DatabaseConnection};
 use sqlx::PgPool;
-use crate::schema::tnydrm_asset::TnydrmAsset;
-use crate::{
-    old_schema::{self, tnydrm_asset},
-    utils::misc::get_packet_header, core::config::ApplicationConfig,
-};
-use sea_orm::prelude::*;
 
 use crate::{
     authentication::authenticator,

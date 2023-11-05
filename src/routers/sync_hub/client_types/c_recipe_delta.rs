@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 pub struct RecipeDelta {
     pub title: Option<String>,
     pub category: Option<SyncTokenRef>,
-    pub ingredients: Option<Vec<Ingredient>>,
-    pub sections: Option<Vec<Section>>,
+    pub ingredients: Vec<Ingredient>,
+    pub sections: Vec<Section>,
     pub sync_token: ClientSyncToken,
 }
 
