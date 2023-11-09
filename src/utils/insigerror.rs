@@ -16,7 +16,7 @@ pub struct InSigError {
     title: String,             // The title for the error
     msg: Option<String>,       // A secondary message, possibly with steps on how to fix the error
     inner_err: Option<String>, // If an error was thrown by something and an error object was received, then it will be formatted into a string here
-    call_stack: Vec<String>,
+    call_stack: String,
 
     // Not serializable (it's sent as the http packet anyways as a status code)
     #[serde(skip_serializing)]
@@ -35,7 +35,8 @@ impl InSigError {
         let now: DateTime<Utc> = now.into();
         let now = now.to_rfc3339();
 
-        let formatted_inner_err = inner_err.map(|error| error.to_string());
+        let formatted_inner_err = Some(format!("{:#?}", inner_err));
+        // let formatted_inner_err = inner_err.map(|error| error.to_string());
 
         InSigError {
             title,
@@ -47,12 +48,12 @@ impl InSigError {
         }
     }
 
-    fn generate_backtrace(trace: Backtrace) -> Vec<String> {
+    fn generate_backtrace(trace: Backtrace) -> String {
         let mut trace_vec = Vec::new();
         for trace_line in format!("{:?}", trace).lines() {
             trace_vec.push(trace_line.to_owned());
         }
-        trace_vec
+        trace_vec.join("\r\n")
     }
 
     pub fn simple<S1: AsRef<str>, S2: AsRef<str>>(title: S1, msg: S2) -> InSigError {
@@ -114,7 +115,8 @@ impl InSigError {
     }
 
     pub fn error_obj(mut self, error: WrappedError) -> InSigError {
-        self.inner_err = Some(error.to_string());
+        self.inner_err = Some(format!("{:#?}", error));
+        // self.inner_err = Some(error.to_string());
         self
     }
 

@@ -25,6 +25,7 @@ public class RecipeRecord: SyncableRecord {
     @NSManaged public var sections: NSOrderedSet?
     @NSManaged override public var syncToken: SyncToken?
     @NSManaged public var thumbnail: TnyByteAsset?
+    @NSManaged public var assets: NSOrderedSet?
 
     override public func didSave() {
 //        RecipeBackupManager.saveRecipeBackup(recipe: self)

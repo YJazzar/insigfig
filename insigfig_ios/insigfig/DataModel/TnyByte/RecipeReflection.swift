@@ -18,6 +18,7 @@ class RecipeReflection: ObservableObject {
     @Published public var sections: [SectionReflection]
     @Published public var ingredients: [IngredientReflection]
     @Published public var thumbnail: TnyByteAssetReflection
+    @Published public var assets: [TnyByteAssetReflection] // Other media images
 
     /// Using a core data recipe object, convert it into a reflection object
     static func createReflection(srcRecipe: RecipeRecord?) -> RecipeReflection {
@@ -27,16 +28,18 @@ class RecipeReflection: ObservableObject {
         let ingredients = srcRecipe?.ingredients?.array as? [Ingredient] ?? nil
         let category = srcRecipe?.category ?? nil
         let thumbnail = srcRecipe?.thumbnail ?? nil
+        let assets = srcRecipe?.assets?.array as? [TnyByteAsset] ?? nil
 
-        return .init(title, category, sections, ingredients, thumbnail)
+        return .init(title, category, sections, ingredients, thumbnail, assets)
     }
 
-    init(_ title: String, _ category: CategoryRecord?, _ sections: [RecipeSection]?, _ ingredients: [Ingredient]?, _ thumbnail: TnyByteAsset?) {
+    init(_ title: String, _ category: CategoryRecord?, _ sections: [RecipeSection]?, _ ingredients: [Ingredient]?, _ thumbnail: TnyByteAsset?, _ assets: [TnyByteAsset]?) {
         self.title = title
         self.category = category
         self.sections = sections?.map { SectionReflection(coreDataSection: $0) } ?? [SectionReflection()]
         self.ingredients = ingredients?.map { IngredientReflection(coreDataIngredient: $0) } ?? [IngredientReflection()]
         self.thumbnail = TnyByteAssetReflection(coreDataAsset: thumbnail)
+        self.assets = assets?.map { TnyByteAssetReflection(coreDataAsset: $0) } ?? []
     }
 
     public class TnyByteAssetReflection: ObservableObject {
@@ -46,11 +49,13 @@ class RecipeReflection: ObservableObject {
         public var type: TnyByteAssetType = .image
         public var originalAsset: TnyByteAsset?
         public var shouldDeleteOldAsset: Bool = false
+        public let stableId: String
 
         init(coreDataAsset: TnyByteAsset?) {
             self.fileName = coreDataAsset?.fileName
             self.filePath = nil
             self.originalAsset = coreDataAsset
+            self.stableId = UUID().uuidString
 
             if let asset = coreDataAsset, asset.fileName != nil {
                 if let data = TnyByteAsset.getAssetData(asset: asset) {
@@ -60,13 +65,13 @@ class RecipeReflection: ObservableObject {
         }
 
         /// Given a PHAsset, loads the file path, then calls a function to load the actual image for display
-        public func setThumbnail(withAsset asset: PHAsset) {
+        public func setImage(withAsset asset: PHAsset) {
             guard case .image = asset.mediaType else {
                 return
             }
 
             // Mark the old object to be cleared
-            self.removeThumbnail()
+            self.removeImage()
 
             PhotoUtils.getImageURL(asset: asset) { filePathFound in
                 self.filePath = filePathFound
@@ -105,7 +110,8 @@ class RecipeReflection: ObservableObject {
                let fileName = orgAsset.fileName,
                fileName == self.fileName,
                self.filePath == nil,
-               !self.shouldDeleteOldAsset {
+               !self.shouldDeleteOldAsset
+            {
                 return orgAsset
             }
 
@@ -118,7 +124,7 @@ class RecipeReflection: ObservableObject {
             return nil
         }
 
-        public func removeThumbnail() {
+        public func removeImage() {
             self.imageData = nil
 
             // Make sure there actually is something to mark as deleted
@@ -133,10 +139,11 @@ class RecipeReflection: ObservableObject {
             self.shouldDeleteOldAsset = true
         }
 
-        private func deleteOldAsset() {
-            if let originalAsset = self.originalAsset {
-                TnyByteAsset.deleteAsset(assetToClear: originalAsset)
-            }
+        fileprivate func deleteOldAsset() {
+            guard self.shouldDeleteOldAsset else { return }
+            guard let originalAsset = self.originalAsset else { return }
+
+            TnyByteAsset.deleteAsset(assetToClear: originalAsset)
         }
 
         private func load(withUrl url: String) -> UIImage? {
@@ -189,7 +196,28 @@ class RecipeReflection: ObservableObject {
 
     public struct StepReflection {
         public var instruction: String
+//        public var stepAsset: TnyByteAssetReflection
         public let stableId: String = UUID().uuidString
+    }
+
+    public func setAssets(using newAssets: [PHAsset]) {
+        // Clear out all the old assets (even though this is inefficient)
+        self.assets.forEach { existingAsset in
+            existingAsset.removeImage()
+            existingAsset.deleteOldAsset()
+
+            if let orgAsset = existingAsset.originalAsset {
+                orgAsset.managedObjectContext?.delete(orgAsset)
+            }
+        }
+
+        // Add all the new ones
+        self.assets.removeAll()
+        newAssets.forEach { phAsset in
+            let newAssetReflection = TnyByteAssetReflection(coreDataAsset: nil)
+            newAssetReflection.setImage(withAsset: phAsset)
+            self.assets.append(newAssetReflection)
+        }
     }
 
     // MARK: Helper functions to convert Reflection <-> CoreData model
@@ -222,6 +250,9 @@ class RecipeReflection: ObservableObject {
         record.thumbnail = self.thumbnail.createTnyByteAsset(vc: vc)
         record.ingredients = NSOrderedSet(array: self.getCoreDataIngredients(vc: vc))
         record.sections = NSOrderedSet(array: self.getCoreDataSections(vc: vc))
+        let temp = NSOrderedSet(array: self.getCoreDataAssets(vc: vc))
+        record.assets = temp
+        print("Done")
 
         return record
     }
@@ -254,6 +285,12 @@ class RecipeReflection: ObservableObject {
             constructedIngredient.amount = reflectedIngredient.amount
             constructedIngredient.category = reflectedIngredient.category
             return constructedIngredient
+        }
+    }
+
+    private func getCoreDataAssets(vc: NSManagedObjectContext) -> [TnyByteAsset] {
+        return self.assets.compactMap { reflectedAsset in
+            reflectedAsset.createTnyByteAsset(vc: vc)
         }
     }
 }

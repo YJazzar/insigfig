@@ -17,7 +17,7 @@ public enum PhotoUtils {
         asset.requestContentEditingInput(with: options) { (contentEditingInput: PHContentEditingInput?, _) in
             var url: URL?
             if contentEditingInput?.mediaType == .image {
-                let fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
+                let _fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
                 url = contentEditingInput?.fullSizeImageURL
             }
             callback(url)

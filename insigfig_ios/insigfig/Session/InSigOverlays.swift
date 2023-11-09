@@ -77,7 +77,13 @@ enum InSigAlerts {
     /// Any subclass of `InSigAlertTemplate` needs to define a return type, and also needs to conform to `InSigAlertViewProtocol`
     internal class Template<ReturnType>: ObservableObject {
         @Published fileprivate var isCompleted: Bool = false
-        @Published fileprivate var returnValue: ReturnType? = nil
+        @Published public var returnValue: ReturnType? = nil {
+            didSet {
+                if self.returnValue != nil {
+                    self.isCompleted = true
+                }
+            }
+        }
 
         /// Once the alert is instantiated, this function can be used to asynchronously wait until the user responds
         public func run() async -> ReturnType? {
@@ -101,12 +107,10 @@ enum InSigAlerts {
         public var actions: some View {
             Button("Don't Switch", role: .cancel) {
                 self.returnValue = .stopAction
-                self.isCompleted = true
             }
 
             Button("Switch anyways", role: .destructive) {
                 self.returnValue = .continueAction
-                self.isCompleted = true
             }
         }
 
@@ -122,6 +126,16 @@ enum AlertReturnValues {
     enum ContinueOrNot: Int {
         case continueAction
         case stopAction
+    }
+
+    enum Acknowledge: Int {
+        case acknowledge
+    }
+
+    enum SaveOrCancelOrDontSave: Int {
+        case save
+        case cancel
+        case dontSave
     }
 }
 
@@ -148,6 +162,28 @@ enum InSigToasts {
         @ViewBuilder
         func buildToast() -> some View {
             Text("Failed to switch environments")
+                .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
+                .background(.red)
+                .cornerRadius(20.0)
+        }
+    }
+
+    // Used by RecipeEditor
+    struct UnknownSaveError: InSigToastProtocol {
+        @ViewBuilder
+        func buildToast() -> some View {
+            Text("Failed to save. Check error log")
+                .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
+                .background(.red)
+                .cornerRadius(20.0)
+        }
+    }
+
+    // Used by RecipeEditor
+    struct FixValidationErrors: InSigToastProtocol {
+        @ViewBuilder
+        func buildToast() -> some View {
+            Text("Fix errors to save")
                 .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
                 .background(.red)
                 .cornerRadius(20.0)

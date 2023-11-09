@@ -155,18 +155,18 @@ class RecipeFunctions {
     }
 }
 
-class RecipeValidationError {
+class RecipeValidationError: ObservableObject {
     /// String to show if the title has something wrong with it
-    public var titleError: [String] = []
+    @Published public var titleError: [String] = []
 
     /// String to show if there's something wrong with the category
-    public var categoryError: [String] = []
+    @Published public var categoryError: [String] = []
 
     /// Ingredient = object where error was found, nil if it's a general error
-    public var ingredientErrors: [Int?: [String]] = [:]
+    @Published public var ingredientErrors: [Int?: [String]] = [:]
 
     /// Int = index of section where error was found, nil if it's a general error
-    public var sectionErrors: [Int?: [String]] = [:]
+    @Published public var sectionErrors: [Int?: [String]] = [:]
 
     /// Computed value for determining if the object has any outstanding validation errors
     public var hasErrors: Bool {

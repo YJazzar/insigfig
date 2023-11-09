@@ -85,7 +85,7 @@ class UserInfo: ObservableObject {
 
     private func onLogout() {
         self.kratosClient.signOut()
-        self.userSettings.enableAutoLogin
+        self.userSettings.enableAutoLogin = false
     }
 }
 

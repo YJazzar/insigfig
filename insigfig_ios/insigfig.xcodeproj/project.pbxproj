@@ -40,6 +40,12 @@
 		3B4D542029F5AC21002FEDE0 /* SyncError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541F29F5AC21002FEDE0 /* SyncError.swift */; };
 		3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4F2A652933F8D600B5211E /* KeychainManager.swift */; };
 		3B4F2A6B2934348000B5211E /* PopupView in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = 3B4F2A6A2934348000B5211E /* PopupView */; };
+		3B55805C2AFC9BD8008D2857 /* RecipeHeaderField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B55805B2AFC9BD8008D2857 /* RecipeHeaderField.swift */; };
+		3B5580602AFC9C81008D2857 /* RecipeIngredientSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B55805F2AFC9C81008D2857 /* RecipeIngredientSection.swift */; };
+		3B5580622AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5580612AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift */; };
+		3B5580642AFC9CE3008D2857 /* RecipeAssetEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5580632AFC9CE3008D2857 /* RecipeAssetEditView.swift */; };
+		3B5580662AFC9D01008D2857 /* RecipeSectionEditView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5580652AFC9D01008D2857 /* RecipeSectionEditView.swift */; };
+		3B5580682AFCA31C008D2857 /* RecipeEditorOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5580672AFCA31C008D2857 /* RecipeEditorOverlays.swift */; };
 		3B5627DD2A0739DB00059A05 /* RecipeLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5627DC2A0739DB00059A05 /* RecipeLinkView.swift */; };
 		3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5D46A829299CB30012B3C8 /* KratosTypes.swift */; };
 		3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5D46AA2929A4950012B3C8 /* KratosClient.swift */; };
@@ -139,6 +145,12 @@
 		3B4F2A622932C85800B5211E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3B4F2A632933CA1400B5211E /* insigfig.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = insigfig.entitlements; sourceTree = "<group>"; };
 		3B4F2A652933F8D600B5211E /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		3B55805B2AFC9BD8008D2857 /* RecipeHeaderField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeHeaderField.swift; sourceTree = "<group>"; };
+		3B55805F2AFC9C81008D2857 /* RecipeIngredientSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeIngredientSection.swift; sourceTree = "<group>"; };
+		3B5580612AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSectionReorderSheet.swift; sourceTree = "<group>"; };
+		3B5580632AFC9CE3008D2857 /* RecipeAssetEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeAssetEditView.swift; sourceTree = "<group>"; };
+		3B5580652AFC9D01008D2857 /* RecipeSectionEditView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSectionEditView.swift; sourceTree = "<group>"; };
+		3B5580672AFCA31C008D2857 /* RecipeEditorOverlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeEditorOverlays.swift; sourceTree = "<group>"; };
 		3B5627DC2A0739DB00059A05 /* RecipeLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeLinkView.swift; sourceTree = "<group>"; };
 		3B5D46A829299CB30012B3C8 /* KratosTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KratosTypes.swift; sourceTree = "<group>"; };
 		3B5D46AA2929A4950012B3C8 /* KratosClient.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KratosClient.swift; sourceTree = "<group>"; };
@@ -220,9 +232,9 @@
 		3B26B4582973558C0000EBC7 /* TnyByte */ = {
 			isa = PBXGroup;
 			children = (
+				3B55805A2AFC9B92008D2857 /* RecipeEditor */,
 				3BA52FB22A060F7500217473 /* TnyByteView */,
 				3B26B45E29735DFB0000EBC7 /* RecipeView.swift */,
-				3B94505A29994E510019A9AA /* RecipeEditor.swift */,
 			);
 			path = TnyByte;
 			sourceTree = "<group>";
@@ -346,6 +358,20 @@
 				3B4D541B29F58F3D002FEDE0 /* TnySyncView.swift */,
 			);
 			path = TnySync;
+			sourceTree = "<group>";
+		};
+		3B55805A2AFC9B92008D2857 /* RecipeEditor */ = {
+			isa = PBXGroup;
+			children = (
+				3B94505A29994E510019A9AA /* RecipeEditor.swift */,
+				3B55805B2AFC9BD8008D2857 /* RecipeHeaderField.swift */,
+				3B55805F2AFC9C81008D2857 /* RecipeIngredientSection.swift */,
+				3B5580612AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift */,
+				3B5580632AFC9CE3008D2857 /* RecipeAssetEditView.swift */,
+				3B5580652AFC9D01008D2857 /* RecipeSectionEditView.swift */,
+				3B5580672AFCA31C008D2857 /* RecipeEditorOverlays.swift */,
+			);
+			path = RecipeEditor;
 			sourceTree = "<group>";
 		};
 		3B5D46A729295C880012B3C8 /* Network */ = {
@@ -638,11 +664,13 @@
 				3B64E7352A5240FA00EF1AFC /* SpinningView.swift in Sources */,
 				3BAEFB96292700D30047CBD2 /* Persistence.swift in Sources */,
 				3B7797642942CA3400269B16 /* DetailedImageView.swift in Sources */,
+				3B55805C2AFC9BD8008D2857 /* RecipeHeaderField.swift in Sources */,
 				3BE19E192A07E3F600646C8C /* RecipeContextMenu.swift in Sources */,
 				3BE19E2C2A2509DC00646C8C /* CR_RecipeRecord.swift in Sources */,
 				3B4D541529F589C5002FEDE0 /* RecipeBackupManager.swift in Sources */,
 				3BA94C1329D00A45005C9AE9 /* TnyByteAsset.swift in Sources */,
 				3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */,
+				3B5580602AFC9C81008D2857 /* RecipeIngredientSection.swift in Sources */,
 				3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */,
 				3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */,
 				3BFAF1BC2A9BF0210090088B /* CategorySelector_Old.swift in Sources */,
@@ -660,15 +688,18 @@
 				3B4D541E29F5ABEF002FEDE0 /* SyncableRecord.swift in Sources */,
 				3B3B91A82AAFCF6C00D47FF1 /* ServerConnection.swift in Sources */,
 				3BE19E1F2A19503C00646C8C /* SyncTokenRef.swift in Sources */,
+				3B5580622AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift in Sources */,
 				3B3C2D1C293DBD0C001D2E62 /* UserInfo.swift in Sources */,
 				3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */,
 				3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */,
 				3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */,
 				3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */,
 				3B086F4A2A3F81DB0094EBE1 /* LoadingView.swift in Sources */,
+				3B5580662AFC9D01008D2857 /* RecipeSectionEditView.swift in Sources */,
 				3B2F8DD8296BC11000BE7336 /* InSigResult.swift in Sources */,
 				3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */,
 				3BBE503329DB8944009088D6 /* SyncToken.swift in Sources */,
+				3B5580682AFCA31C008D2857 /* RecipeEditorOverlays.swift in Sources */,
 				3B5D46AD2930267F0012B3C8 /* HomeView.swift in Sources */,
 				3B7797622941C69700269B16 /* GalleryCell.swift in Sources */,
 				3B2F8DD1296B3B4700BE7336 /* InSigErrorDetailedView.swift in Sources */,
@@ -681,6 +712,7 @@
 				3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */,
 				3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */,
 				3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */,
+				3B5580642AFC9CE3008D2857 /* RecipeAssetEditView.swift in Sources */,
 				3B2F8DD4296BC0E300BE7336 /* InSigError.swift in Sources */,
 				3BBE503729E32F97009088D6 /* RecordEncoders.swift in Sources */,
 			);

@@ -60,7 +60,7 @@ struct TnySyncView: View {
                         Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
                         Button("test get updates") {
                             self.syncContext.requestUpdatesFromServer(onComplete: { response in
-                                var result = String(describing: response)
+                                let result = String(describing: response)
                                 Task { @MainActor in
                                     self.refreshId = UUID()
                                     self.syncResponse = result

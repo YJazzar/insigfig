@@ -29,10 +29,10 @@ struct ExpandableTextEditor: View {
                 .padding(.zero)
 //                .border(.blue)
 
-            Text(self.content)
-                .padding(.zero)
-//                .border(.red)
-                .opacity(0)
+//            Text(self.content)
+//                .padding(.zero)
+            ////                .border(.red)
+//                .opacity(0)
         }
     }
 

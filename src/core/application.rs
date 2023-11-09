@@ -74,7 +74,7 @@ impl Application {
             let mut app_factory = app_factory
                 .wrap(Application::get_cors_middleware(&config.react_server))
                 .wrap(TracingLogger::default());
-            // .wrap(middleware::Logger::default())
+            // .wrap(actix_web::middleware::Logger::default());
 
             // Register all our lovely routes
             let routers: Vec<routers::FunctionRouter> = routers::get_all_routes();
