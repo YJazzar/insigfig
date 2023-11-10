@@ -13,7 +13,7 @@ struct RecipeView: View {
 
     @ObservedObject var recipe: RecipeRecord
     private let logger = LoggerFactory("RecipeView")
-    @State var thumbnailImage: UIImage?
+    @State var assetImages: [UIImage] = []
 
     var body: some View {
         ScrollView {
@@ -39,9 +39,9 @@ struct RecipeView: View {
             )
         }
         // Only ignore the top edge if there's an image to occupy it
-        .ignoresSafeArea(edges: self.thumbnailImage != nil ? [.top] : [])
+        .ignoresSafeArea(edges: self.assetImages.count > 0 ? [.top] : [])
         .onAppear {
-            self.loadThumbnail()
+            self.loadAllImages()
         }
         .toolbar {
             ToolbarItem {
@@ -52,22 +52,33 @@ struct RecipeView: View {
         }
     }
 
-    func loadThumbnail() {
-        if let asset = recipe.thumbnail,
-           let data = TnyByteAsset.getAssetData(asset: asset) {
-            thumbnailImage = UIImage(data: data)
-        } else {
-            thumbnailImage = nil
+    func loadAllImages() {
+        // Load all the images attached to the recipe
+        assetImages = (recipe.assets?.array as? [TnyByteAsset] ?? []).compactMap { asset in
+            if let data = TnyByteAsset.getAssetData(asset: asset) {
+                return UIImage(data: data)
+            }
+            return nil
         }
+
+        // Load the thumbnail and set it as the first image
+        guard let asset = recipe.thumbnail else { return }
+        guard let data = TnyByteAsset.getAssetData(asset: asset) else { return }
+        guard let thumbnailImage = UIImage(data: data) else { return }
+        assetImages.insert(thumbnailImage, at: 0)
     }
 
     @ViewBuilder
     func recipeHeaderInfo() -> some View {
-        if let image = thumbnailImage {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-        }
+        TabView {
+            ForEach(assetImages, id: \.self) { image in
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            }
+        }.tabViewStyle(PageTabViewStyle())
+            .frame(height: 450)
+
         Text(recipe.title ?? "-")
             .font(.title)
             .foregroundColor(.accentColor)
@@ -153,5 +164,13 @@ struct RecipeView_Previews: PreviewProvider {
                 .addMockEnvObjects(skipMockingData: true)
         }
 //        return RecipeView(recipe: recipe, inEditMode: true)
+    }
+}
+
+extension Array {
+    func chunked(into size: Int) -> [[Element]] {
+        return stride(from: 0, to: count, by: size).map {
+            Array(self[$0 ..< Swift.min($0 + size, count)])
+        }
     }
 }

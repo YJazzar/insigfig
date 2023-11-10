@@ -200,23 +200,27 @@ class RecipeReflection: ObservableObject {
         public let stableId: String = UUID().uuidString
     }
 
-    public func setAssets(using newAssets: [PHAsset]) {
-        // Clear out all the old assets (even though this is inefficient)
-        self.assets.forEach { existingAsset in
-            existingAsset.removeImage()
-            existingAsset.deleteOldAsset()
-
-            if let orgAsset = existingAsset.originalAsset {
-                orgAsset.managedObjectContext?.delete(orgAsset)
-            }
-        }
-
-        // Add all the new ones
-        self.assets.removeAll()
-        newAssets.forEach { phAsset in
+    /// Adds a new asset to the list of assets lol
+    /// - Parameter newAssets: An array of PHAssets, which is created by `.photoPicker()`
+    public func addAssets(using newAssets: [PHAsset]) {
+        self.assets = self.assets + newAssets.compactMap { phAsset in
             let newAssetReflection = TnyByteAssetReflection(coreDataAsset: nil)
             newAssetReflection.setImage(withAsset: phAsset)
-            self.assets.append(newAssetReflection)
+            return newAssetReflection
+        }
+    }
+
+    public func removeAsset(at index: Int) {
+        guard index < self.assets.count else { return }
+        let removedAsset = self.assets.remove(at: index)
+        self.cleanupAsset(removedAsset)
+    }
+
+    private func cleanupAsset(_ asset: TnyByteAssetReflection) {
+        asset.removeImage()
+        asset.deleteOldAsset()
+        if let orgAsset = asset.originalAsset {
+            orgAsset.managedObjectContext?.delete(orgAsset)
         }
     }
 

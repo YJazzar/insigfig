@@ -15,32 +15,31 @@ struct RecipeAssetEditView: View {
 
     @State private var photoPickerItem: [PhotosPickerItem] = []
     @State private var isPhotoPickerPresented: Bool = false
+    @State private var imageCarouselPresented: Bool = false
+    @State private var selectedImageIndex: Int = 0
 
     var body: some View {
-        ForEach(self.recipeReflection.assets, id: \.stableId) { asset in
-            // Show the image (if it exists)
-            if let uiImage = asset.imageData {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-                    .clipped()
-                    .frame(width: 110, height: 110, alignment: .center)
-//                    .padding(5)
-            } else {
-                Image(systemName: "photo")
-                    .resizable()
-                    .imageScale(.large)
-                    .scaledToFit()
-                    .padding()
-                    .frame(width: 110, height: 110, alignment: .center)
-//                    .padding(5)
+        let zippedArr = Array(zip(self.recipeReflection.assets.indices, self.recipeReflection.assets))
+
+        Section {
+            VStack {
+                ScrollView(.horizontal) {
+                    HStack {
+                        ForEach(zippedArr, id: \.1.stableId) { index, asset in
+                            self.renderAsset(index, asset)
+                        }
+                    }
+                }
+                // Add the button responsible for changing the image
+                Button("Add") {
+                    self.isPhotoPickerPresented = true
+                }.buttonStyle(.bordered)
             }
         }
-
-        // Add the button responsible for changing the image
-        Button("Add media") {
-            self.isPhotoPickerPresented = true
+        .sheet(isPresented: self.$imageCarouselPresented) {
+            ImageCarousel(visibleAssetIndex: self.$selectedImageIndex)
         }
+        .ignoresSafeArea(edges: [.leading, .trailing])
         .photosPicker(isPresented: self.$isPhotoPickerPresented, selection: self.$photoPickerItem, photoLibrary: .shared())
         .onChange(of: self.photoPickerItem) { pickedAssets in
             // Based on the PhotosPickerItem object, fetch the PHAsset for it
@@ -62,7 +61,89 @@ struct RecipeAssetEditView: View {
             }
 
             // Create the asset and add it the the list
-            self.recipeReflection.setAssets(using: fetchedAssets)
+            self.recipeReflection.addAssets(using: fetchedAssets)
+        }
+    }
+
+    @ViewBuilder
+    public func renderAsset(_ index: Int, _ asset: RecipeReflection.TnyByteAssetReflection) -> some View {
+        let imageSize: CGFloat = 120
+
+        // Show the image (if it exists)
+        Button(action: { self.openCarousel(toImage: index) }) {
+            if let uiImage = asset.imageData {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFill()
+                    .clipped()
+                    .frame(width: imageSize, height: imageSize, alignment: .center)
+
+            } else {
+                Image(systemName: "photo")
+                    .resizable()
+                    .imageScale(.large)
+                    .scaledToFit()
+                    .padding()
+                    .frame(width: imageSize, height: imageSize, alignment: .center)
+            }
+        }
+    }
+
+    private func openCarousel(toImage index: Int) {
+        self.selectedImageIndex = index
+        self.imageCarouselPresented = true
+    }
+}
+
+struct ImageCarousel: View {
+    @EnvironmentObject private var recipeReflection: RecipeReflection
+    @Binding public var visibleAssetIndex: Int
+
+    var body: some View {
+        let zippedArr = Array(zip(self.recipeReflection.assets.indices, self.recipeReflection.assets))
+        NavigationStack {
+            TabView(selection: self.$visibleAssetIndex) {
+                ForEach(zippedArr, id: \.0) { index, asset in
+                    self.renderAsset(asset)
+                        .tag(index)
+                }
+            }.tabViewStyle(.page(indexDisplayMode: .automatic))
+                .toolbar {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        self.removeAssetButton()
+                    }
+                }
+        }
+    }
+
+    @ViewBuilder
+    public func removeAssetButton() -> some View {
+        Button {
+            withAnimation {
+                self.recipeReflection.removeAsset(at: self.visibleAssetIndex)
+            }
+        } label: {
+            Image(systemName: "trash")
+            Text("Delete")
+        }
+    }
+
+    @ViewBuilder
+    public func renderAsset(_ asset: RecipeReflection.TnyByteAssetReflection) -> some View {
+        // Show the image (if it exists)
+        Group {
+            if let uiImage = asset.imageData {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFit()
+
+            } else {
+                Image(systemName: "photo")
+                    .resizable()
+                    .imageScale(.large)
+                    .scaledToFit()
+                    .padding()
+            }
         }
     }
 }
