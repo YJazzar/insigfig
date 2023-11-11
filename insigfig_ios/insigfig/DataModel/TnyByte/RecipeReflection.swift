@@ -46,6 +46,7 @@ class RecipeReflection: ObservableObject {
         @Published public var filePath: URL? // When we load the image, we don't know what folder it will be in, so we store the URL. (It should get translated into fileName in the saving workflow)
         @Published public var fileName: String? // What will actually be stored in the core data object
         @Published public var imageData: UIImage?
+        @Published public var caption: String
         public var type: TnyByteAssetType = .image
         public var originalAsset: TnyByteAsset?
         public var shouldDeleteOldAsset: Bool = false
@@ -56,6 +57,7 @@ class RecipeReflection: ObservableObject {
             self.filePath = nil
             self.originalAsset = coreDataAsset
             self.stableId = UUID().uuidString
+            self.caption = coreDataAsset?.caption ?? ""
 
             if let asset = coreDataAsset, asset.fileName != nil {
                 if let data = TnyByteAsset.getAssetData(asset: asset) {
@@ -112,12 +114,14 @@ class RecipeReflection: ObservableObject {
                self.filePath == nil,
                !self.shouldDeleteOldAsset
             {
+                orgAsset.caption = self.caption
                 return orgAsset
             }
 
             // Otherwise, we should create a new asset object
             if let filePath = self.filePath {
                 let newAsset = TnyByteAsset.createNewAsset(withURL: filePath, vc: vc)
+                newAsset?.caption = self.caption
                 return newAsset
             }
 
@@ -210,6 +214,7 @@ class RecipeReflection: ObservableObject {
         }
     }
 
+    /// This is probably broken right now for the case where the user edits the images and cancels the edit
     public func removeAsset(at index: Int) {
         guard index < self.assets.count else { return }
         let removedAsset = self.assets.remove(at: index)

@@ -21,15 +21,16 @@ struct RecipeAssetEditView: View {
     var body: some View {
         let zippedArr = Array(zip(self.recipeReflection.assets.indices, self.recipeReflection.assets))
 
-        Section {
+        Section("Images") {
             VStack {
                 ScrollView(.horizontal) {
-                    HStack {
+                    HStack(spacing: 5) {
                         ForEach(zippedArr, id: \.1.stableId) { index, asset in
                             self.renderAsset(index, asset)
                         }
                     }
                 }
+
                 // Add the button responsible for changing the image
                 Button("Add") {
                     self.isPhotoPickerPresented = true
@@ -96,31 +97,53 @@ struct RecipeAssetEditView: View {
 }
 
 struct ImageCarousel: View {
+    @Environment(\.dismiss) var dismiss
     @EnvironmentObject private var recipeReflection: RecipeReflection
     @Binding public var visibleAssetIndex: Int
+    @FocusState private var textFieldFocused: Bool
 
     var body: some View {
-        let zippedArr = Array(zip(self.recipeReflection.assets.indices, self.recipeReflection.assets))
+        let zippedArr = Array(zip(self.recipeReflection.assets.indices, self.$recipeReflection.assets))
         NavigationStack {
             TabView(selection: self.$visibleAssetIndex) {
                 ForEach(zippedArr, id: \.0) { index, asset in
                     self.renderAsset(asset)
                         .tag(index)
                 }
-            }.tabViewStyle(.page(indexDisplayMode: .automatic))
-                .toolbar {
-                    ToolbarItemGroup(placement: .topBarTrailing) {
-                        self.removeAssetButton()
-                    }
+            }
+            .tabViewStyle(.page(indexDisplayMode: .automatic))
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarLeading) {
+                    self.dismissCarousel()
                 }
+
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    self.removeAssetButton()
+                }
+            }
+            .onChange(of: self.visibleAssetIndex) { _ in
+                withAnimation {
+                    self.textFieldFocused = false
+                }
+            }
         }
     }
 
     @ViewBuilder
     public func removeAssetButton() -> some View {
+        Button("Done") {
+            self.dismiss()
+        }
+    }
+
+    @ViewBuilder
+    public func dismissCarousel() -> some View {
         Button {
             withAnimation {
                 self.recipeReflection.removeAsset(at: self.visibleAssetIndex)
+                if self.recipeReflection.assets.isEmpty {
+                    self.dismiss()
+                }
             }
         } label: {
             Image(systemName: "trash")
@@ -129,10 +152,10 @@ struct ImageCarousel: View {
     }
 
     @ViewBuilder
-    public func renderAsset(_ asset: RecipeReflection.TnyByteAssetReflection) -> some View {
+    public func renderAsset(_ asset: Binding<RecipeReflection.TnyByteAssetReflection>) -> some View {
         // Show the image (if it exists)
-        Group {
-            if let uiImage = asset.imageData {
+        VStack {
+            if let uiImage = asset.imageData.wrappedValue {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFit()
@@ -144,6 +167,12 @@ struct ImageCarousel: View {
                     .scaledToFit()
                     .padding()
             }
+
+            TextField("Caption", text: asset.caption)
+                .textFieldStyle(.roundedBorder)
+                .focused(self.$textFieldFocused)
+                .padding([.leading, .trailing, .bottom], 10)
         }
+        .padding([.bottom], 30)
     }
 }
