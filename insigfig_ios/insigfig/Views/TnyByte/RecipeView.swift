@@ -8,12 +8,17 @@
 import CoreData
 import SwiftUI
 
+struct LoadedImageAsset {
+    public var tnyByteAsset: TnyByteAsset
+    public var imageData: UIImage
+}
+
 struct RecipeView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
     @ObservedObject var recipe: RecipeRecord
     private let logger = LoggerFactory("RecipeView")
-    @State var assetImages: [UIImage] = []
+    @State var assetImages: [LoadedImageAsset] = []
 
     var body: some View {
         ScrollView {
@@ -39,7 +44,7 @@ struct RecipeView: View {
             )
         }
         // Only ignore the top edge if there's an image to occupy it
-        .ignoresSafeArea(edges: self.assetImages.count > 0 ? [.top] : [])
+        .ignoresSafeArea(edges: self.assetImages.isEmpty ? [] : [.top])
         .onAppear {
             self.loadAllImages()
         }
@@ -55,29 +60,40 @@ struct RecipeView: View {
     func loadAllImages() {
         // Load all the images attached to the recipe
         assetImages = (recipe.assets?.array as? [TnyByteAsset] ?? []).compactMap { asset in
-            if let data = TnyByteAsset.getAssetData(asset: asset) {
-                return UIImage(data: data)
-            }
-            return nil
+            guard let data = TnyByteAsset.getAssetData(asset: asset) else { return nil }
+            guard let image = UIImage(data: data) else { return nil }
+            return LoadedImageAsset(tnyByteAsset: asset, imageData: image)
         }
 
         // Load the thumbnail and set it as the first image
         guard let asset = recipe.thumbnail else { return }
         guard let data = TnyByteAsset.getAssetData(asset: asset) else { return }
         guard let thumbnailImage = UIImage(data: data) else { return }
-        assetImages.insert(thumbnailImage, at: 0)
+        assetImages.insert(LoadedImageAsset(tnyByteAsset: asset, imageData: thumbnailImage), at: 0)
     }
 
     @ViewBuilder
     func recipeHeaderInfo() -> some View {
-        TabView {
-            ForEach(assetImages, id: \.self) { image in
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
+        if !assetImages.isEmpty {
+            TabView {
+                ForEach(self.assetImages, id: \.tnyByteAsset) { image in
+                    ZStack {
+                        Image(uiImage: image.imageData)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(height: 450)
+
+                        VStack {
+                            Spacer()
+                            self.imageCaptionOverlay(image)
+                        }
+                        .padding([.bottom], 35)
+                    }
+                }
             }
-        }.tabViewStyle(PageTabViewStyle())
             .frame(height: 450)
+            .tabViewStyle(PageTabViewStyle())
+        }
 
         Text(recipe.title ?? "-")
             .font(.title)
@@ -86,6 +102,21 @@ struct RecipeView: View {
         Text(recipe.category?.name ?? "-")
             .font(.caption)
             .foregroundColor(.secondary)
+    }
+
+    @ViewBuilder
+    func imageCaptionOverlay(_ asset: LoadedImageAsset) -> some View {
+        if let caption = asset.tnyByteAsset.caption, !caption.isEmpty {
+            ZStack {
+                Text(caption)
+                    .font(.callout)
+                    .padding(6)
+                    .foregroundColor(.white)
+            }.background(Color.black)
+                .opacity(0.8)
+                .cornerRadius(10.0)
+                .padding(6)
+        }
     }
 
     @ViewBuilder

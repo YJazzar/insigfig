@@ -104,6 +104,9 @@ struct RecipeHeaderField: View {
             }
             self.recipeReflection.thumbnail.setImage(withAsset: fetchedAsset)
         }
+        .onChange(of: self.recipeReflection.thumbnail.imageData) { _ in
+            print("image data changeddddd shoudl rerender....")
+        }
     }
 
     // MARK: thumbnailImage
