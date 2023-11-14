@@ -10,13 +10,13 @@ use backtrace::Backtrace;
 
 type WrappedError = anyhow::Error; //Box<dyn Error + Sync + std::marker::Send>;
 
-#[derive(Serialize, Debug)]
+#[derive(Serialize)]
 pub struct InSigError {
     time: String,
     title: String,             // The title for the error
     msg: Option<String>,       // A secondary message, possibly with steps on how to fix the error
     inner_err: Option<String>, // If an error was thrown by something and an error object was received, then it will be formatted into a string here
-    call_stack: String,
+    call_stack: Vec<String>,
 
     // Not serializable (it's sent as the http packet anyways as a status code)
     #[serde(skip_serializing)]
@@ -35,25 +35,26 @@ impl InSigError {
         let now: DateTime<Utc> = now.into();
         let now = now.to_rfc3339();
 
-        let formatted_inner_err = Some(format!("{:#?}", inner_err));
+        let formatted_inner_err = Some(format!("{:?}", inner_err));
+        let http_code = code.unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
         // let formatted_inner_err = inner_err.map(|error| error.to_string());
 
         InSigError {
             title,
             msg,
-            code: code.unwrap_or(StatusCode::INTERNAL_SERVER_ERROR),
+            code: http_code,
             time: now,
             inner_err: formatted_inner_err,
             call_stack: InSigError::generate_backtrace(Backtrace::new()),
         }
     }
 
-    fn generate_backtrace(trace: Backtrace) -> String {
+    fn generate_backtrace(trace: Backtrace) -> Vec<String> {
         let mut trace_vec = Vec::new();
         for trace_line in format!("{:?}", trace).lines() {
             trace_vec.push(trace_line.to_owned());
         }
-        trace_vec.join("\r\n")
+        trace_vec
     }
 
     pub fn simple<S1: AsRef<str>, S2: AsRef<str>>(title: S1, msg: S2) -> InSigError {
@@ -91,10 +92,6 @@ impl InSigError {
                 None,
             ))
         }
-
-        // let tt: Result<(), ()> =  Err(());
-        // tt.or_else(op)
-        // return t;
     }
 
     // Builder notation functions:
@@ -121,8 +118,34 @@ impl InSigError {
     }
 
     // Returns a closure to map a DbErr easily
-    pub fn map_db_err<S: AsRef<str>>(title: S) -> impl Fn(sqlx::Error) -> InSigError {
-        move |err: sqlx::Error| InSigError::build(title.as_ref()).error_obj(err.into())
+    pub fn map_db_err<S: AsRef<str>>(
+        title: S,
+        message: Option<S>,
+    ) -> impl Fn(sqlx::Error) -> InSigError {
+        move |err: sqlx::Error| {
+            let new_error = InSigError::build(title.as_ref());
+            let mut new_error = new_error.error_obj(err.into());
+
+            // Add the optional message
+            if let Some(inner_message) = &message {
+                new_error = new_error.msg(inner_message);
+            }
+
+            new_error
+        }
+    }
+
+    pub fn print_tracing(&self) {
+        tracing::error!("A new error has been created with the following details: ");
+        tracing::error!("Time: {}", self.time);
+        tracing::error!("Code: {}", self.code);
+        tracing::error!("Title: {}", self.title);
+        tracing::error!("Message: {:?}", self.msg);
+        tracing::error!("Inner Error: {:?}", self.inner_err);
+        tracing::error!("Stack trace: ");
+        for trace_line in self.call_stack.iter() {
+            tracing::error!("{trace_line}");
+        }
     }
 
     // Convert anything that implements Display into an http response error
@@ -138,6 +161,7 @@ impl ResponseError for Box<InSigError> {
     }
 
     fn error_response(&self) -> HttpResponse<actix_web::body::BoxBody> {
+        self.print_tracing();
         HttpResponse::build(self.status_code())
             .insert_header(ContentType::json())
             .json(self)
@@ -151,6 +175,7 @@ impl ResponseError for InSigError {
     }
 
     fn error_response(&self) -> HttpResponse<actix_web::body::BoxBody> {
+        self.print_tracing();
         HttpResponse::build(self.status_code())
             .insert_header(ContentType::json())
             .json(self)
@@ -164,5 +189,18 @@ impl fmt::Display for InSigError {
             "(I didn't know where this is used, so I added this message... sorry) {}",
             self.title
         )
+    }
+}
+
+impl fmt::Debug for InSigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("InSigError")
+            .field("time", &self.time)
+            .field("title", &self.title)
+            .field("msg", &self.msg)
+            .field("inner_err", &self.inner_err)
+            .field("call_stack", &"<trimmed call stack>")
+            .field("code", &self.code)
+            .finish()
     }
 }

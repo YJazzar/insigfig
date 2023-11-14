@@ -9,6 +9,4 @@ pub struct CategoryDelta {
     pub sync_token: ClientSyncToken,
 }
 
-impl CategoryDelta {
-    
-}
+impl CategoryDelta {}

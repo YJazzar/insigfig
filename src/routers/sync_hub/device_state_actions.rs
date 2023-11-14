@@ -1,4 +1,3 @@
-
 use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -30,18 +29,27 @@ pub async fn get_device_state(
         )
         .fetch_one(db)
         .await
-        .map_err(InSigError::map_db_err("Failed to fetch device state"))?;
+        .map_err(
+            InSigError::map_db_err(
+                "Failed to fetch device state.", 
+                Some(concat!("This is likely because an invalid server_device_id was passed in. ",
+                "Perhaps the device record (from 'DeviceSyncState') was deleted? ", 
+                "Or it could be that the device is sending the wrong server_device_id meant for a different environment."))
+            )
+        )?;
 
         fetched_state = Some(device_state);
     }
 
-    println!("{:#?}", state);
-    // If no record found, or if there was no server device ID specified, try to query without a server device ID
+    tracing::debug!("Device state fetched: {:#?}", state);
+
+    // If no record found, or if there was no server device ID specified, try to query without a server device ID.
+    // This query will most likely fail, but it tries to catch cases when the same client tries to sync, but never
+    // stores its own server_device_id (or for some reason lost it)
     if fetched_state.is_none() {
         let device_state = sqlx::query_as!(
             DeviceSyncState,
-            "
-            SELECT * 
+            "SELECT * 
             FROM insigfig.\"DeviceSyncState\"
             WHERE client_device_id = $1
                 AND user_id = $2;",
@@ -50,7 +58,7 @@ pub async fn get_device_state(
         )
         .fetch_optional(db)
         .await
-        .map_err(InSigError::map_db_err("Failed to fetch device state"))?;
+        .map_err(InSigError::map_db_err("Failed to fetch device state", None))?;
 
         fetched_state = device_state
     }
@@ -60,49 +68,32 @@ pub async fn get_device_state(
         // Before returning it, check if the client has specified a last_synced_at time. If so, save that (the client could have lost
         // its data for all we know)
         if let Some(last_synced_at) = state.last_synced_at {
-            let device_state = sqlx::query_as!(DeviceSyncState, 
-                "
-                UPDATE insigfig.\"DeviceSyncState\"
-                SET last_synced_at = $1
-                WHERE client_device_id = $2
-                    AND user_id = $3
-                RETURNING *;",
-                last_synced_at,
-                state.client_device_id,
-                user_id
-            )
-            .fetch_one(db)
-            .await
-            .map_err(
-                InSigError::map_db_err("Could not update device sync state's last_synced_at column to match what the client is claiming it to be")
-            )?;
-
-            return Ok(device_state);
-        } else {
-            return Ok(fetched_state);
+            return update_device_state(db, fetched_state, Some(last_synced_at)).await;
         }
+
+        // If no update is needed for the last_synced_at column, then we can just return the info we have
+        return Ok(fetched_state);
     }
 
     // Otherwise, create a new device state record
-    let new_device_state = sqlx::query_as!(DeviceSyncState, 
-        "
-        INSERT INTO insigfig.\"DeviceSyncState\" (user_id, server_device_id, client_device_id, last_synced_at, created_at)
+    let new_device_state = sqlx::query_as!(DeviceSyncState,
+        "INSERT INTO insigfig.\"DeviceSyncState\" (user_id, server_device_id, client_device_id, last_synced_at, created_at)
         VALUES ($1, $2, $3, $4, $5)
         RETURNING *;",
         user_id,
-        Uuid::new_v4(), 
+        Uuid::new_v4(),
         state.client_device_id,
         chrono::Utc::now(), // TODO: figure out updating the time stamp, this probably doesn't work for now... but idk
         chrono::Utc::now()
     )
     .fetch_one(db)
     .await
-  
-        .map_err(InSigError::map_db_err("Failed to insert new device state"))?;
+        .map_err(InSigError::map_db_err("Failed to insert new device state", None))?;
 
     Ok(new_device_state)
 }
 
+/// Can be used to update the DeviceSyncState.last_synced_at column. Usually done after the device pulls in any new updates the from the server
 pub async fn update_device_state(
     db: &PgPool,
     prev_state: DeviceSyncState,
@@ -126,7 +117,7 @@ pub async fn update_device_state(
     )
     .fetch_one(db)
     .await
-    .map_err(InSigError::map_db_err("Failed to update device state"))?;
+    .map_err(InSigError::map_db_err("Could not update device sync state's last_synced_at column to match what the client is claiming it to be", None))?;
 
     Ok(updated_device_state)
 }

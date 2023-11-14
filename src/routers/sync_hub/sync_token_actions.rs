@@ -9,36 +9,30 @@ use super::sync_types::SyncRecordParams;
 /// 1. Fetch the equivalent server sync token (if it already exists)
 /// 2. Creates a new token
 /// Returns: (<true when a new sync token was created>, <the sync token record>)
-pub async fn update_server_sync_token(
+pub async fn get_or_update_server_sync_token(
     params: &SyncRecordParams<'_>,
     client_token: &client_types::ClientSyncToken,
 ) -> Result<(bool, SyncToken), InSigError> {
-    if let Some(token_id) = client_token.id.token_id {
+    if let Some(server_token_id) = client_token.id.token_id {
         // Query the database for an existing token based on the server token.
         // If it returns nothing, we assume we need to create a token
-        if let Some(mut existing_sync_token) = sqlx::query_as!(
+        let existing_sync_token = sqlx::query_as!(
             SyncToken,
             "SELECT * FROM insigfig.\"SyncToken\"
-        WHERE token_id = $1 AND user_id = $2",
-            token_id,
+            WHERE token_id = $1 AND user_id = $2",
+            server_token_id,
             params.user_id
         )
         .fetch_optional(params.db)
         .await
-        .map_err(|err| {
-            InSigError::build("Failed to retrieve a sync token record using the client reflection")
-                .error_obj(err.into())
-        })? {
-            // Attach the new timestamps as reported by the client
-            existing_sync_token.sync_status = client_token.sync_status.to_owned();
-            existing_sync_token.soft_deleted_at = client_token.soft_deleted_at;
-            existing_sync_token.hard_deleted_at = client_token.hard_deleted_at;
-            existing_sync_token.last_updated_at = client_token
-                .last_updated_at
-                .unwrap_or_else(chrono::Utc::now);
+        .map_err(InSigError::map_db_err(
+            "Failed to retrieve a sync token record using the client reflection",
+            None,
+        ))?;
 
+        if let Some(existing_sync_token) = existing_sync_token {
             // Update the existing record
-            let new_model = update_sync_token(params, existing_sync_token).await?;
+            let new_model = update_sync_token(params, client_token, existing_sync_token).await?;
 
             return Ok((false, new_model));
         }
@@ -61,23 +55,39 @@ async fn insert_sync_token_from_client(
     params: &SyncRecordParams<'_>,
     client_token: &client_types::ClientSyncToken,
 ) -> Result<SyncToken, InSigError> {
+    let new_last_synced_at = client_token.last_synced_at.unwrap_or_else(chrono::Utc::now);
+
     // TODO: what if the client passed values for last_synced_at and last_updated_at were None/null?
     let insert_result = sqlx::query_as!(SyncToken,
         "INSERT INTO insigfig.\"SyncToken\" (user_id, token_id, synced_by_device_id, sync_status, last_synced_at, soft_deleted_at, hard_deleted_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING *;",
-        params.user_id, Uuid::new_v4(), params.device_id, client_token.sync_status, client_token.last_synced_at, client_token.soft_deleted_at, client_token.hard_deleted_at
+        params.user_id,
+        Uuid::new_v4(),
+        params.device_id,
+        client_token.sync_status,
+        new_last_synced_at,
+        client_token.soft_deleted_at,
+        client_token.hard_deleted_at
     ).fetch_one(params.db)
     .await
-    .map_err(InSigError::map_db_err("Failed to insert new sync token into SyncToken table"));
+    .map_err(InSigError::map_db_err("Failed to insert new sync token into SyncToken table", None));
 
     insert_result
 }
 
 async fn update_sync_token(
-    params: &SyncRecordParams<'_>,
-    mut token: SyncToken,
+    params: &SyncRecordParams<'_>,                // Common params
+    client_token: &client_types::ClientSyncToken, // The client version of the SyncToken (used for info on how to update the token)
+    mut token: SyncToken, // The existing SyncToken record that we're updating
 ) -> Result<SyncToken, InSigError> {
+    // Attach the new timestamps as reported by the client
+    token.sync_status = client_token.sync_status.to_owned();
+    token.soft_deleted_at = client_token.soft_deleted_at;
+    token.hard_deleted_at = client_token.hard_deleted_at;
+    token.last_updated_at = client_token
+        .last_updated_at
+        .unwrap_or_else(chrono::Utc::now);
     token.last_synced_at = chrono::Utc::now();
     token.synced_by_device_id = Some(params.device_id);
 
@@ -100,6 +110,7 @@ async fn update_sync_token(
     .await
     .map_err(InSigError::map_db_err(
         "Failed to updated existing sync token into SyncToken table",
+        None,
     ));
 
     update_result

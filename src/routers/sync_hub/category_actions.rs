@@ -1,4 +1,4 @@
-
+use chrono::TimeZone;
 use uuid::Uuid;
 
 use crate::{schema::sync_token::SyncToken, utils::insigerror::InSigError};
@@ -10,42 +10,66 @@ use super::{
     sync_types::UpdatedRecordRequestParams,
 };
 
+/// Given a CategoryRecord (from the client), this function will either insert a
+/// new CategoryRecord into the db, or will update the record.
+/// Once this is done, a SyncToken will be passed back to the caller
 pub async fn process_category_delta(
     params: &SyncRecordParams<'_>,
     category_delta: &client_types::CategoryDelta,
 ) -> Result<SyncToken, InSigError> {
     // Based on whether there was a new token created, we'll either insert a new record, up find and update the existing one
     let (is_new_category, sync_token) =
-        sync_token_actions::update_server_sync_token(params, &category_delta.sync_token).await?;
+        sync_token_actions::get_or_update_server_sync_token(params, &category_delta.sync_token)
+            .await?;
 
     // If this is a new category record, then it's easy...
     // We just gotta create a new record for it
     if is_new_category {
-        // Insert the new record into that assets table
-        let _result = sqlx::query!(
-            "INSERT INTO insigfig.\"CategoryRecord\" (sync_token_id, user_id, name, descriptor)
-            VALUES ($1, $2, $3, $4);",
-            sync_token.id,
-            params.user_id,
-            category_delta.name,
-            category_delta.descriptor
-        )
-        .execute(params.db)
-        .await
-        .map_err(|err| {
-            InSigError::build("Failed to insert a new category into the CategoryRecord table")
-                .error_obj(err.into())
-        })?;
-
+        insert_new_category(params, &sync_token, category_delta).await?;
         return Ok(sync_token);
     }
 
     // Otherwise, we need to find the old category record, and update it's properties from there
+    update_existing_category(params, &sync_token, category_delta).await?;
+    Ok(sync_token)
+}
 
+/// Assumes that a SyncToken has already been created for the new CategoryRecord
+async fn insert_new_category(
+    params: &SyncRecordParams<'_>,
+    sync_token: &SyncToken,
+    category_delta: &client_types::CategoryDelta,
+) -> Result<(), InSigError> {
+    // Insert the new record into that assets table
+    let _result = sqlx::query!(
+        "INSERT INTO insigfig.\"CategoryRecord\" (sync_token_id, user_id, name, descriptor)
+        VALUES ($1, $2, $3, $4);",
+        sync_token.id,
+        params.user_id,
+        category_delta.name,
+        category_delta.descriptor
+    )
+    .execute(params.db)
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to insert a new category into the CategoryRecord table",
+        None,
+    ))?;
+
+    return Ok(());
+}
+
+/// Assumes that there is already a category record for the given SyncToken.
+/// Updates the category record's name and descriptor
+async fn update_existing_category(
+    params: &SyncRecordParams<'_>,
+    sync_token: &SyncToken,
+    category_delta: &client_types::CategoryDelta,
+) -> Result<(), InSigError> {
     let _result = sqlx::query!(
         "UPDATE insigfig.\"CategoryRecord\"
-            SET name = $1, descriptor = $2
-            WHERE sync_token_id = $3;",
+        SET name = $1, descriptor = $2
+        WHERE sync_token_id = $3;",
         category_delta.name,
         category_delta.descriptor,
         sync_token.id
@@ -57,32 +81,30 @@ pub async fn process_category_delta(
             .error_obj(err.into())
     })?;
 
-    Ok(sync_token)
+    return Ok(());
 }
 
-/// Given a transient ID, this function will fetch the corresponding category record.
-///
-/// Returns an option for the category record found as the success variant
-pub async fn get_category_ref(
+/// Given a SyncTokenRef, this function will return the CategoryRecord.id column that it references
+pub async fn get_category_id(
     params: &SyncRecordParams<'_>,
     sync_token_ref: &client_types::SyncTokenRef,
-) -> Result<Option<i32>, InSigError> {
-    let mut resolved_token_id: Option<Uuid> = None;
+) -> Result<i32, InSigError> {
+    let mut resolved_server_token_id: Option<Uuid> = None;
 
     // If there is a token ID that the server should already have stored, then use that
-    if let Some(token_id) = sync_token_ref.token_id {
-        resolved_token_id = Some(token_id);
+    if let Some(server_token_id) = sync_token_ref.token_id {
+        resolved_server_token_id = Some(server_token_id);
     }
     // If there is no server ID but there is a transient ID instead,
     // then use the constructed map to figure out if we have a category that was newly inserted
-    else if sync_token_ref.token_id.is_none() {
+    else {
         if let Some(transient_id) = &sync_token_ref.transient_id {
-            resolved_token_id = params.record_ref_map.get(transient_id).copied();
+            resolved_server_token_id = params.transient_id_map.get(transient_id).copied();
         }
     }
 
     // We now expect that there is a token ID. Otherwise, we should inform the client something went wrong here
-    let resolved_token_id = resolved_token_id.ok_or_else(|| {
+    let resolved_token_id = resolved_server_token_id.ok_or_else(|| {
         let token_ref_to_string = format!("{:#?}", sync_token_ref);
         let message_string = concat!(
             "This might happen due to the order of object deltas being processed incorrectly ",
@@ -93,7 +115,7 @@ pub async fn get_category_ref(
             .msg(format!("{} {}", message_string, token_ref_to_string));
     })?;
 
-    // TODO: bro, i gotta review all this logic. it looks so bad
+    // Now that we have a server token_id, we can look up the CategoryRecord that it belongs to
     let result = sqlx::query!(
         "SELECT insigfig.\"CategoryRecord\".id 
         FROM insigfig.\"CategoryRecord\"
@@ -104,37 +126,48 @@ pub async fn get_category_ref(
     )
     .fetch_one(params.db)
     .await
-    .map_err(|err| {
-        InSigError::build("Failed to retrieve a category record from it's client ID ref")
-            .error_obj(err.into())
-    })?;
+    .map_err(
+        InSigError::map_db_err(
+            "Failed to retrieve a category record from it's client ID ref. This will fail if we couldn't find a CategoryRecord that belongs to the passed sync token.", 
+    Some(format!("resolved_token_id=[{}] user_id=[{}]", resolved_token_id, params.user_id).as_str())
+        )
+    )?;
 
-    Ok(Some(result.id))
+    // Finally, return the CategoryRecord.id of whatever we found
+    Ok(result.id)
 }
 
 pub async fn get_updated_categories(
     params: &mut UpdatedRecordRequestParams<'_>,
 ) -> Result<(), Box<InSigError>> {
+    // Coerce the last_synced_at date to be sometime in the past
+    let last_synced_at = params
+        .device_state
+        .last_synced_at
+        .or_else(|| chrono::Utc.timestamp_nanos(0).into());
+
     // Get all category records where:
     // - The category is owned by the user
     // - The category was last synced by a device different than the one that belongs to the current request
     // - OR (if the prev statement was false) if the time was older
     let categories = sqlx::query!("
-    SELECT name, descriptor, insigfig.\"SyncToken\".*
+        SELECT name, descriptor, insigfig.\"SyncToken\".*
         FROM insigfig.\"CategoryRecord\"
         INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"CategoryRecord\".sync_token_id = insigfig.\"SyncToken\".id 
         WHERE insigfig.\"SyncToken\".synced_by_device_id != $1
             OR insigfig.\"SyncToken\".last_synced_at >= $2",
             params.device_state.id,
-            params.device_state.last_synced_at // TODO: Check if this is null, maybe coerce it to something that is way too old
+            last_synced_at
         ).fetch_all(params.db)
         .await
         .map_err(
             InSigError::map_db_err(
-                "Failed to query while attempting to find all category records that should be sent to the client"
+                "Failed to query while attempting to find all category records that should be sent to the client",
+                None
             )
         )?;
 
+    // Map the result returned from the database into structs we can return
     for category in categories {
         let client_token = ClientSyncToken {
             id: client_types::SyncTokenRef {

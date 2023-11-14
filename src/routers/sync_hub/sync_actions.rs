@@ -25,7 +25,7 @@ pub async fn sync_records(
         user_id,
         device_id: device_state.id,
         db,
-        record_ref_map: HashMap::new(),
+        transient_id_map: HashMap::new(),
     };
 
     // Create the struct to hold the response payload
@@ -35,11 +35,15 @@ pub async fn sync_records(
         perf: None,
     };
 
-    // add/update category records based on the category deltas
     for category_delta in sync_packet.category_deltas.iter() {
+        // add/update category records based on the category deltas
         let new_sync_token =
             category_actions::process_category_delta(&params, category_delta).await?;
-        insert_into_map(&mut params, &category_delta.sync_token, &new_sync_token);
+
+        // Add any transient IDs to the params struct
+        track_transient_id(&mut params, &category_delta.sync_token, &new_sync_token);
+
+        // Add the new/updated SyncToken to the response
         reply
             .sync_tokens
             .push(client_types::ClientSyncToken::from_model(
@@ -48,10 +52,14 @@ pub async fn sync_records(
             ));
     }
 
-    // add/update recipe records based on the recipe deltas
     for recipe_delta in sync_packet.recipe_deltas.iter() {
+        // add/update recipe records based on the recipe deltas
         let new_sync_token = recipe_actions::process_recipe_delta(&params, recipe_delta).await?;
-        insert_into_map(&mut params, &recipe_delta.sync_token, &new_sync_token);
+
+        // Add any transient IDs to the params struct
+        track_transient_id(&mut params, &recipe_delta.sync_token, &new_sync_token);
+
+        // Add the SyncToken to the reply
         reply
             .sync_tokens
             .push(client_types::ClientSyncToken::from_model(
@@ -69,14 +77,19 @@ pub async fn sync_records(
     Ok(reply)
 }
 
-fn insert_into_map(
+/// When a new SyncToken is inserted, we expect a transient_id to have been passed by the client
+/// Since new tokens wont have a server_id associated with them from the client, the transient ID
+/// is used to create a linkage between records (so for example if an un-synced record references another
+/// un-synced record, then this transient ID map will help the server figure out what record the client was
+/// trying to reference)
+fn track_transient_id(
     params: &mut SyncRecordParams,
     client_token: &client_types::ClientSyncToken,
     token: &SyncToken,
 ) {
     if let Some(transient_id) = &client_token.id.transient_id {
         params
-            .record_ref_map
+            .transient_id_map
             .insert(transient_id.to_owned(), token.token_id);
     }
 }

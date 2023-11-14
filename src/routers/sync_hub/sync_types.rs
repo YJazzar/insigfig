@@ -10,7 +10,7 @@ pub struct SyncRecordParams<'a> {
     pub user_id: String,
     pub device_id: i32,
     pub db: &'a PgPool,
-    pub record_ref_map: HashMap<String, Uuid>,
+    pub transient_id_map: HashMap<String, Uuid>,
 }
 
 pub struct UpdatedRecordRequestParams<'a> {

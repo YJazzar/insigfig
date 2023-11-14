@@ -25,6 +25,7 @@ pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
     configurator.service(request_device_updates);
 }
 
+/// Entry point for client requests that want to send updates to the server
 #[post("sync_hub/upload/sync_packet")]
 async fn upload_sync_packet(
     req: HttpRequest,
@@ -38,13 +39,17 @@ async fn upload_sync_packet(
     };
 
     let sync_packet_clone = sync_packet.clone();
+
+    // Sync all records, and return a success response
     let result = sync_actions::sync_records(user_id, sync_packet, db.as_ref()).await?;
     let reply = InSigSuccess::new(result);
+
     println!("{}", serde_json::to_string_pretty(&reply).unwrap());
     dbg!(sync_packet_clone);
     Ok(reply)
 }
 
+/// Entry point for client requests that want to download any data they don't have from the server
 #[post("sync_hub/download/device_updates")]
 async fn request_device_updates(
     req: HttpRequest,

@@ -1,8 +1,6 @@
 use config::{Config, File, FileFormat};
 use uuid::Uuid;
 
-
-
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct ApplicationConfig {
     pub react_server: ServerConfig,
