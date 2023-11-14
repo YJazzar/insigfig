@@ -15,7 +15,7 @@
 		3B0AFE5F295941E5005F18AB /* InSigErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */; };
 		3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B459297355B50000EBC7 /* TnyByteView.swift */; };
 		3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */; };
-		3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45E29735DFB0000EBC7 /* RecipeView.swift */; };
+		3B26B45F29735DFB0000EBC7 /* RecipeViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45E29735DFB0000EBC7 /* RecipeViewer.swift */; };
 		3B2B859E29B191780088FA96 /* ExpandableTextEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B859D29B191780088FA96 /* ExpandableTextEditor.swift */; };
 		3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B85A529B4E0820088FA96 /* CategorySelector.swift */; };
 		3B2B85A829B4EBCF0088FA96 /* TnyByteRequests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */; };
@@ -55,6 +55,13 @@
 		3B64E7372A52534100EF1AFC /* SyncContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B64E7362A52534100EF1AFC /* SyncContext.swift */; };
 		3B69890E2A6C942300A3678F /* InSigSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69890D2A6C942300A3678F /* InSigSession.swift */; };
 		3B6989112A6C95B900A3678F /* UserSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B6989102A6C95B900A3678F /* UserSettings.swift */; };
+		3B69B5F92B014B4A008661FA /* RecipeViewerImageSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69B5F82B014B4A008661FA /* RecipeViewerImageSlider.swift */; };
+		3B69B5FB2B014B93008661FA /* RecipeViewerTitle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69B5FA2B014B93008661FA /* RecipeViewerTitle.swift */; };
+		3B69B5FD2B014BBE008661FA /* RecipeViewerIngredientsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69B5FC2B014BBE008661FA /* RecipeViewerIngredientsSection.swift */; };
+		3B69B5FF2B014D0B008661FA /* RecipeViewerStepsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69B5FE2B014D0B008661FA /* RecipeViewerStepsSection.swift */; };
+		3B69B6012B014DF7008661FA /* RecipeViewerImageCaption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69B6002B014DF7008661FA /* RecipeViewerImageCaption.swift */; };
+		3B69B6042B015511008661FA /* Transmission in Frameworks */ = {isa = PBXBuildFile; productRef = 3B69B6032B015511008661FA /* Transmission */; };
+		3B69B6062B0155BC008661FA /* HeroMoveTransition.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B69B6052B0155BC008661FA /* HeroMoveTransition.swift */; };
 		3B7797602941BBCB00269B16 /* TaskRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B77975F2941BBCB00269B16 /* TaskRunner.swift */; };
 		3B7797622941C69700269B16 /* GalleryCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7797612941C69700269B16 /* GalleryCell.swift */; };
 		3B7797642942CA3400269B16 /* DetailedImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7797632942CA3400269B16 /* DetailedImageView.swift */; };
@@ -119,7 +126,7 @@
 		3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigErrorView.swift; sourceTree = "<group>"; };
 		3B26B459297355B50000EBC7 /* TnyByteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteView.swift; sourceTree = "<group>"; };
 		3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteMocks.swift; sourceTree = "<group>"; };
-		3B26B45E29735DFB0000EBC7 /* RecipeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeView.swift; sourceTree = "<group>"; };
+		3B26B45E29735DFB0000EBC7 /* RecipeViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewer.swift; sourceTree = "<group>"; };
 		3B2B859D29B191780088FA96 /* ExpandableTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpandableTextEditor.swift; sourceTree = "<group>"; wrapsLines = 1; };
 		3B2B85A529B4E0820088FA96 /* CategorySelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySelector.swift; sourceTree = "<group>"; };
 		3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteRequests.swift; sourceTree = "<group>"; };
@@ -160,6 +167,12 @@
 		3B64E7362A52534100EF1AFC /* SyncContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncContext.swift; sourceTree = "<group>"; };
 		3B69890D2A6C942300A3678F /* InSigSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigSession.swift; sourceTree = "<group>"; };
 		3B6989102A6C95B900A3678F /* UserSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettings.swift; sourceTree = "<group>"; };
+		3B69B5F82B014B4A008661FA /* RecipeViewerImageSlider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewerImageSlider.swift; sourceTree = "<group>"; };
+		3B69B5FA2B014B93008661FA /* RecipeViewerTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewerTitle.swift; sourceTree = "<group>"; };
+		3B69B5FC2B014BBE008661FA /* RecipeViewerIngredientsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewerIngredientsSection.swift; sourceTree = "<group>"; };
+		3B69B5FE2B014D0B008661FA /* RecipeViewerStepsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewerStepsSection.swift; sourceTree = "<group>"; };
+		3B69B6002B014DF7008661FA /* RecipeViewerImageCaption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewerImageCaption.swift; sourceTree = "<group>"; };
+		3B69B6052B0155BC008661FA /* HeroMoveTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeroMoveTransition.swift; sourceTree = "<group>"; };
 		3B77975F2941BBCB00269B16 /* TaskRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRunner.swift; sourceTree = "<group>"; };
 		3B7797612941C69700269B16 /* GalleryCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryCell.swift; sourceTree = "<group>"; };
 		3B7797632942CA3400269B16 /* DetailedImageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailedImageView.swift; sourceTree = "<group>"; };
@@ -208,6 +221,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3B04984429E39BC3002BE88F /* MarkdownKit in Frameworks */,
+				3B69B6042B015511008661FA /* Transmission in Frameworks */,
 				3B4F2A6B2934348000B5211E /* PopupView in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -232,9 +246,9 @@
 		3B26B4582973558C0000EBC7 /* TnyByte */ = {
 			isa = PBXGroup;
 			children = (
+				3B513DC62B005174000C5AE7 /* RecipeViewer */,
 				3B55805A2AFC9B92008D2857 /* RecipeEditor */,
 				3BA52FB22A060F7500217473 /* TnyByteView */,
-				3B26B45E29735DFB0000EBC7 /* RecipeView.swift */,
 			);
 			path = TnyByte;
 			sourceTree = "<group>";
@@ -360,6 +374,19 @@
 			path = TnySync;
 			sourceTree = "<group>";
 		};
+		3B513DC62B005174000C5AE7 /* RecipeViewer */ = {
+			isa = PBXGroup;
+			children = (
+				3B26B45E29735DFB0000EBC7 /* RecipeViewer.swift */,
+				3B69B5F82B014B4A008661FA /* RecipeViewerImageSlider.swift */,
+				3B69B5FA2B014B93008661FA /* RecipeViewerTitle.swift */,
+				3B69B5FC2B014BBE008661FA /* RecipeViewerIngredientsSection.swift */,
+				3B69B5FE2B014D0B008661FA /* RecipeViewerStepsSection.swift */,
+				3B69B6002B014DF7008661FA /* RecipeViewerImageCaption.swift */,
+			);
+			path = RecipeViewer;
+			sourceTree = "<group>";
+		};
 		3B55805A2AFC9B92008D2857 /* RecipeEditor */ = {
 			isa = PBXGroup;
 			children = (
@@ -392,6 +419,7 @@
 				3B7797672944006300269B16 /* ViewExtensions.swift */,
 				3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */,
 				3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */,
+				3B69B6052B0155BC008661FA /* HeroMoveTransition.swift */,
 			);
 			path = Utils;
 			sourceTree = "<group>";
@@ -518,6 +546,7 @@
 			packageProductDependencies = (
 				3B4F2A6A2934348000B5211E /* PopupView */,
 				3B04984329E39BC3002BE88F /* MarkdownKit */,
+				3B69B6032B015511008661FA /* Transmission */,
 			);
 			productName = insigfig;
 			productReference = 3BAEFB89292700D20047CBD2 /* insigfig.app */;
@@ -594,6 +623,7 @@
 			packageReferences = (
 				3B4F2A692934348000B5211E /* XCRemoteSwiftPackageReference "PopupView" */,
 				3B04984229E39BC3002BE88F /* XCRemoteSwiftPackageReference "swift-markdownkit" */,
+				3B69B6022B015511008661FA /* XCRemoteSwiftPackageReference "Transmission" */,
 			);
 			productRefGroup = 3BAEFB8A292700D20047CBD2 /* Products */;
 			projectDirPath = "";
@@ -644,9 +674,12 @@
 				3B5D46B429304C1C0012B3C8 /* DateUtils.swift in Sources */,
 				3BE19E1D2A11870F00646C8C /* DeviceSyncState.swift in Sources */,
 				3BE19E2E2A250AB300646C8C /* CR_CategoryRecord.swift in Sources */,
+				3B69B5F92B014B4A008661FA /* RecipeViewerImageSlider.swift in Sources */,
 				3B2B85A829B4EBCF0088FA96 /* TnyByteRequests.swift in Sources */,
 				3BE19E212A19596F00646C8C /* SyncActionCache.swift in Sources */,
 				3BE19E242A2400F700646C8C /* CodableRecords.swift in Sources */,
+				3B69B6062B0155BC008661FA /* HeroMoveTransition.swift in Sources */,
+				3B69B5FD2B014BBE008661FA /* RecipeViewerIngredientsSection.swift in Sources */,
 				3BFAF1BE2AAFB96B0090088B /* InSigOverlays.swift in Sources */,
 				3B3C2D2629417910001D2E62 /* GalleryViewController.swift in Sources */,
 				3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */,
@@ -662,6 +695,7 @@
 				3B7797602941BBCB00269B16 /* TaskRunner.swift in Sources */,
 				3B2F8DD6296BC0FB00BE7336 /* InSigSuccess.swift in Sources */,
 				3B64E7352A5240FA00EF1AFC /* SpinningView.swift in Sources */,
+				3B69B6012B014DF7008661FA /* RecipeViewerImageCaption.swift in Sources */,
 				3BAEFB96292700D30047CBD2 /* Persistence.swift in Sources */,
 				3B7797642942CA3400269B16 /* DetailedImageView.swift in Sources */,
 				3B55805C2AFC9BD8008D2857 /* RecipeHeaderField.swift in Sources */,
@@ -672,7 +706,7 @@
 				3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */,
 				3B5580602AFC9C81008D2857 /* RecipeIngredientSection.swift in Sources */,
 				3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */,
-				3B26B45F29735DFB0000EBC7 /* RecipeView.swift in Sources */,
+				3B26B45F29735DFB0000EBC7 /* RecipeViewer.swift in Sources */,
 				3BFAF1BC2A9BF0210090088B /* CategorySelector_Old.swift in Sources */,
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
 				3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */,
@@ -681,6 +715,7 @@
 				3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */,
 				3B3B91A62AAFC10E00D47FF1 /* InSigOverlaysView.swift in Sources */,
 				3B5627DD2A0739DB00059A05 /* RecipeLinkView.swift in Sources */,
+				3B69B5FF2B014D0B008661FA /* RecipeViewerStepsSection.swift in Sources */,
 				3BE19E282A243C4200646C8C /* CR_SyncToken.swift in Sources */,
 				3B4D542029F5AC21002FEDE0 /* SyncError.swift in Sources */,
 				3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */,
@@ -711,6 +746,7 @@
 				3B2B85AA29B4EE1B0088FA96 /* CategoryRecord.swift in Sources */,
 				3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */,
 				3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */,
+				3B69B5FB2B014B93008661FA /* RecipeViewerTitle.swift in Sources */,
 				3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */,
 				3B5580642AFC9CE3008D2857 /* RecipeAssetEditView.swift in Sources */,
 				3B2F8DD4296BC0E300BE7336 /* InSigError.swift in Sources */,
@@ -1077,6 +1113,14 @@
 				minimumVersion = 2.0.0;
 			};
 		};
+		3B69B6022B015511008661FA /* XCRemoteSwiftPackageReference "Transmission" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/nathantannar4/Transmission";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -1089,6 +1133,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3B4F2A692934348000B5211E /* XCRemoteSwiftPackageReference "PopupView" */;
 			productName = PopupView;
+		};
+		3B69B6032B015511008661FA /* Transmission */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3B69B6022B015511008661FA /* XCRemoteSwiftPackageReference "Transmission" */;
+			productName = Transmission;
 		};
 /* End XCSwiftPackageProductDependency section */
 

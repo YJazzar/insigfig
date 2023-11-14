@@ -1,6 +1,15 @@
 {
   "pins" : [
     {
+      "identity" : "engine",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nathantannar4/Engine",
+      "state" : {
+        "revision" : "7f781a82725d72e51377a2ee4e167904fab501f9",
+        "version" : "1.0.0"
+      }
+    },
+    {
       "identity" : "popupview",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/exyte/PopupView.git",
@@ -16,6 +25,33 @@
       "state" : {
         "revision" : "c6c009353863779ee5855b1cf58ced6a3b851f3e",
         "version" : "1.1.5"
+      }
+    },
+    {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-syntax.git",
+      "state" : {
+        "revision" : "6ad4ea24b01559dde0773e3d091f1b9e36175036",
+        "version" : "509.0.2"
+      }
+    },
+    {
+      "identity" : "transmission",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nathantannar4/Transmission",
+      "state" : {
+        "revision" : "7ba2c8863bb052a6c81eacf16171edbe1d3f7656",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "turbocharger",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nathantannar4/Turbocharger",
+      "state" : {
+        "revision" : "71b88f46a4d9df129265afd5dbcff2d78a0a1db4",
+        "version" : "1.0.0"
       }
     }
   ],

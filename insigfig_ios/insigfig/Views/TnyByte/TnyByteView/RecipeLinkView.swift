@@ -16,6 +16,7 @@ struct RecipeLinkView: View {
             self.linkView()
         }
         .buttonStyle(.bordered)
+        .cornerRadius(1, corners: .allCorners)
         .contextMenu { RecipeContextMenu(recipe: self.recipe, onShouldRefresh: self.onShouldRefresh) }
     }
 

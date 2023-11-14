@@ -22,7 +22,7 @@ enum InSigFigNavigator {
             RecipeEditor(recipe: recipe)
 
         case .recipeViewer(recipe: let recipe):
-            RecipeView(recipe: recipe)
+            RecipeViewer(recipe: recipe)
         }
     }
 }
