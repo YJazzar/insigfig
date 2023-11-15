@@ -12,12 +12,17 @@ pub static UNIT_TEST_CONFIG_FILE_NAME: &str = "unit_test_config";
 
 pub struct TestApp {
     server_process: JoinHandle<Result<(), std::io::Error>>,
+    pub mocked_client: reqwest::Client,
     pub address: String,
     pub port: u16,
     pub config: ApplicationConfig,
     pub db: Pool<Postgres>,
 }
 impl TestApp {
+    /// Creates a TestApp which does the following:
+    ///     - Creates the database and connections
+    ///     - Creates the insigfig server and spawns a process for it
+    ///     - Creates a mocked client that unit tests can then use to execute http requests
     pub async fn spawn_app() -> TestApp {
         // Randomize configuration to ensure tests isolation
         let configuration = TestApp::initialize_test_config();
@@ -42,6 +47,7 @@ impl TestApp {
 
         let test_app = TestApp {
             server_process,
+            mocked_client: reqwest::Client::new(),
             address: format!("http://localhost:{}", application_port),
             port: application_port,
             config: configuration,
@@ -51,6 +57,7 @@ impl TestApp {
         test_app
     }
 
+    /// Gracefully terminates the server. Will also clean up the test database initialized for the TestApp
     pub async fn tear_down(&self) {
         self.db.close().await;
         self.server_process.abort();
@@ -81,13 +88,13 @@ impl TestApp {
             "Connecting to postgres create the database: {}",
             db_config.database_name
         );
-
         let pool = TestApp::connect_to_postgres(&config).await?;
+
+        // Create the database
         let create_command = format!("CREATE DATABASE {};", config.database.database_name);
         let result = sqlx::query(&create_command).execute(&pool).await?;
-
-        dbg!(result);
-        pool.close().await;
+        tracing::debug!("Create command response: {:#?}", result);
+        pool.close().await; // Close out the pool since now we can just connect to the actual database
 
         let connection_string = format!(
             "postgres://{}:{}@{}/{}",
@@ -105,6 +112,11 @@ impl TestApp {
             .connect(&connection_string)
             .await?;
 
+        // Create all the tables needed 
+        let setup_tables_commands = std::fs::read_to_string("./schema.sql")?;
+        let result =  sqlx::query(&setup_tables_commands).persistent(false).execute(&pool).await;
+        tracing::debug!("Finished setting up all tables with result: {:#?}", result);
+
         Ok(pool)
     }
 
@@ -112,7 +124,10 @@ impl TestApp {
         let pool = TestApp::connect_to_postgres(&self.config)
             .await
             .expect("Failed to connect to database during database tear_down.");
-        let create_command = format!("DROP DATABASE {} with (FORCE);", self.config.database.database_name);
+        let create_command = format!(
+            "DROP DATABASE {} with (FORCE);",
+            self.config.database.database_name
+        );
         let _ = sqlx::query(&create_command).execute(&pool).await;
     }
 

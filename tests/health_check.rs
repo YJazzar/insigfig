@@ -2,20 +2,35 @@ mod common;
 
 use crate::common::TestApp;
 
+/// Makes sure a valid config file is being used for the test
+#[test]
+fn test_get_config() {
+    let result = TestApp::initialize_test_config();
+    assert!(!result.database.get_connection_string(false).is_empty());
+    assert_ne!(!result.rust_server.application_port, 0);
+}
+
+/// Makes sure a valid config file is being used for the test
+#[test]
+fn test_read_schema_file() {
+    let setup_tables_commands = std::fs::read_to_string("./schema.sql").unwrap();
+    assert!(!setup_tables_commands.is_empty());
+}
+
+/// Makes sure the health_check endpoint is alive and well
 #[tokio::test]
 async fn health_check_works() {
     // Setup
     let app = TestApp::spawn_app().await;
-    let client = reqwest::Client::new();
 
     // Send request
-    let response = client
+    let response = app.mocked_client
         // Use the returned application address
         .get(&format!("{}/health_check", &app.address))
         .send()
         .await
         .expect("Failed to execute request.");
-
+        
     assert!(response.status().is_success());
     assert_eq!(Some(0), response.content_length());
 
@@ -50,10 +65,3 @@ async fn health_check_works() {
 //     assert!(response.status().is_success());
 //     assert_eq!(Some(0), response.content_length());
 // }
-
-#[test]
-fn test_get_config() {
-    let result = TestApp::initialize_test_config();
-    assert!(!result.database.get_connection_string(false).is_empty());
-    assert_ne!(!result.rust_server.application_port, 0);
-}

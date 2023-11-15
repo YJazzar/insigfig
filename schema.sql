@@ -1,6 +1,6 @@
-DROP SCHEMA insigfig CASCADE;
+-- DROP SCHEMA insigfig CASCADE;
 
-CREATE SCHEMA insigfig;
+CREATE SCHEMA IF NOT EXISTS insigfig;
 
 CREATE TABLE insigfig."DeviceSyncState" (
     -- All the different IDs
