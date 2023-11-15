@@ -1,7 +1,12 @@
 -- DROP SCHEMA insigfig CASCADE;
 
+-- The commend NEW_QUERY_START is used by our unit tests because it needs to separate out each NEW_QUERY_START
+-- For some reason I can't figure out how to make sqlx run this file as an unprepared query
+
+--NEW_QUERY_START
 CREATE SCHEMA IF NOT EXISTS insigfig;
 
+--NEW_QUERY_START
 CREATE TABLE insigfig."DeviceSyncState" (
     -- All the different IDs
     id serial not null,
@@ -14,6 +19,7 @@ CREATE TABLE insigfig."DeviceSyncState" (
     PRIMARY KEY(id)
 );
 
+--NEW_QUERY_START
 CREATE TABLE insigfig."SyncToken" (
     -- All the different IDs
     id serial not null,
@@ -37,6 +43,7 @@ CREATE TABLE insigfig."SyncToken" (
         null
 );
 
+--NEW_QUERY_START
 CREATE TABLE insigfig."CategoryRecord" (
     -- IDs
     id serial not null,
@@ -52,6 +59,7 @@ CREATE TABLE insigfig."CategoryRecord" (
         NULL
 );
 
+--NEW_QUERY_START
 CREATE TABLE insigfig."RecipeRecord" (
     -- IDs 
     id serial not null,
@@ -70,6 +78,7 @@ CREATE TABLE insigfig."RecipeRecord" (
         null
 );
 
+--NEW_QUERY_START
 CREATE TABLE insigfig."RecipeIngredient" (
     -- IDs 
     id serial not null,
@@ -87,6 +96,7 @@ CREATE TABLE insigfig."RecipeIngredient" (
         null
 );
 
+--NEW_QUERY_START
 CREATE TABLE insigfig."RecipeSection" (
     -- IDs 
     id serial not null,
@@ -99,6 +109,7 @@ CREATE TABLE insigfig."RecipeSection" (
     CONSTRAINT fk_recipe_id FOREIGN KEY(recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE cascade
 );
 
+--NEW_QUERY_START
 CREATE TABLE insigfig."RecipeStep" (
     -- IDs 
     id serial not null,
@@ -113,6 +124,7 @@ CREATE TABLE insigfig."RecipeStep" (
     CONSTRAINT fk_recipe_section_id FOREIGN KEY(recipe_section_id) REFERENCES insigfig."RecipeSection" ON DELETE cascade
 );
 
+--NEW_QUERY_START
 CREATE TABLE insigfig."TnydrmAsset" (
     -- IDs
     id serial not null,

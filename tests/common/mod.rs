@@ -112,10 +112,18 @@ impl TestApp {
             .connect(&connection_string)
             .await?;
 
-        // Create all the tables needed 
+        // Create all the tables needed
         let setup_tables_commands = std::fs::read_to_string("./schema.sql")?;
-        let result =  sqlx::query(&setup_tables_commands).persistent(false).execute(&pool).await;
-        tracing::debug!("Finished setting up all tables with result: {:#?}", result);
+        let commands = setup_tables_commands.split("CREATE");
+        for command in commands.into_iter() {
+            let actual_command = format!("CREATE {}", command); 
+            let command_result = sqlx::query(&actual_command)
+                .persistent(false)
+                .execute(&pool)
+                .await;
+            tracing::debug!("Command result: {:#?}", command_result);
+        }
+        tracing::debug!("Finished setting up all tables.");
 
         Ok(pool)
     }
