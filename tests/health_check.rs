@@ -1,11 +1,11 @@
 mod common;
 
-use crate::common::{spawn_app, UNIT_TEST_CONFIG_FILE_NAME};
+use crate::common::TestApp;
 
 #[tokio::test]
 async fn health_check_works() {
     // Setup
-    let app = spawn_app().await;
+    let app = TestApp::spawn_app().await;
     let client = reqwest::Client::new();
 
     // Send request
@@ -18,6 +18,8 @@ async fn health_check_works() {
 
     assert!(response.status().is_success());
     assert_eq!(Some(0), response.content_length());
+
+    app.tear_down().await;
 }
 
 // #[tokio::test]
@@ -51,8 +53,7 @@ async fn health_check_works() {
 
 #[test]
 fn test_get_config() {
-    let result =
-        insigfig::core::config::read_configuration(UNIT_TEST_CONFIG_FILE_NAME.to_owned(), true);
+    let result = TestApp::initialize_test_config();
     assert!(!result.database.get_connection_string(false).is_empty());
     assert_ne!(!result.rust_server.application_port, 0);
 }

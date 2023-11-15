@@ -1,5 +1,4 @@
 use config::{Config, File, FileFormat};
-use uuid::Uuid;
 
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct ApplicationConfig {
@@ -68,8 +67,7 @@ impl DatabaseSettings {
 /// Reads in the config file.
 /// * `is_running_unit_tests`: randomizes the SQL's db's name and the HTTP server's port (TODO: use this for unit tests)
 pub fn read_configuration(
-    config_file_name: String,
-    is_running_unit_tests: bool,
+    config_file_name: String
 ) -> ApplicationConfig {
     let builder = Config::builder().add_source(File::new(&config_file_name, FileFormat::Yaml));
     let config = builder
@@ -77,13 +75,8 @@ pub fn read_configuration(
         .expect("Could not create a configuration builder for some reason");
 
     let config: Result<ApplicationConfig, config::ConfigError> = config.try_deserialize();
-    let mut config: ApplicationConfig =
+    let config: ApplicationConfig =
         config.expect("Could not parse the configuration information");
-
-    if is_running_unit_tests {
-        config.database.database_name = Uuid::new_v4().to_string(); // Different database for each tests case
-        config.rust_server.application_port = 0; // Use a random OS port
-    }
 
     config
 }

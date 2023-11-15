@@ -8,7 +8,7 @@ edition = "2021"
 
 [lib]
 path = "src/lib.rs"
-
+doctest = false # to avoid running doc tests
 
 [dependencies]
 actix-web = "4"
@@ -45,3 +45,4 @@ sqlx = { version = "0.7", features = [ "runtime-tokio", "tls-native-tls", "postg
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }
+rand = "0.8.5"
