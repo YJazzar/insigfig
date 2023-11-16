@@ -1,3 +1,4 @@
+use reqwest::header::HeaderMap;
 use tokio::task::JoinHandle;
 
 use env_logger::Env;
@@ -114,13 +115,9 @@ impl TestApp {
 
         // Create all the tables needed
         let setup_tables_commands = std::fs::read_to_string("./schema.sql")?;
-        let commands = setup_tables_commands.split("CREATE");
+        let commands = setup_tables_commands.split("--NEW_QUERY_START");
         for command in commands.into_iter() {
-            let actual_command = format!("CREATE {}", command); 
-            let command_result = sqlx::query(&actual_command)
-                .persistent(false)
-                .execute(&pool)
-                .await;
+            let command_result = sqlx::query(&command).persistent(false).execute(&pool).await;
             tracing::debug!("Command result: {:#?}", command_result);
         }
         tracing::debug!("Finished setting up all tables.");
@@ -154,5 +151,29 @@ impl TestApp {
             .await;
 
         pool
+    }
+
+    /// Helper function to send a POST HTTP request with the correct headers for a JSON payload, and using the guest user authentication
+    pub async fn send_post(&self, api_path: &str, body: String, is_guest_user: bool) -> reqwest::Response {
+        let mut headers = HeaderMap::new();
+        headers.insert(reqwest::header::CONTENT_TYPE, "application/json".parse().unwrap());
+        headers.insert("use-guest-user", "application/json".parse().unwrap());
+        if is_guest_user {
+            headers.insert(reqwest::header::ACCEPT, "1".parse().unwrap());
+        }
+
+        tracing::debug!("Integration test sending a POST request to path \"{api_path}\"");
+        tracing::debug!("Body of POST request: {body}");
+
+        let response = self.mocked_client
+            // Use the returned application address
+            .post(&format!("{}{}", self.address, api_path))
+            .headers(headers)
+            .body(body)
+            .send()
+            .await
+            .expect("Failed to execute request.");
+
+        return response;
     }
 }

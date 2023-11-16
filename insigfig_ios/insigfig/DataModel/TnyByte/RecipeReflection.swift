@@ -214,7 +214,7 @@ class RecipeReflection: ObservableObject {
         }
     }
 
-    /// This is probably broken right now for the case where the user edits the images and cancels the edit
+    /// TODO: This is probably broken right now for the case where the user edits the images and cancels the edit
     public func removeAsset(at index: Int) {
         guard index < self.assets.count else { return }
         let removedAsset = self.assets.remove(at: index)

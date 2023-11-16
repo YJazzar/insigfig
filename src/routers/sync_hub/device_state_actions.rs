@@ -1,6 +1,7 @@
 use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
+use chrono::TimeZone;
 
 use crate::{schema::device_sync_state::DeviceSyncState, utils::insigerror::InSigError};
 
@@ -83,7 +84,7 @@ pub async fn get_device_state(
         user_id,
         Uuid::new_v4(),
         state.client_device_id,
-        chrono::Utc::now(), // TODO: figure out updating the time stamp, this probably doesn't work for now... but idk
+        chrono::Utc.timestamp_nanos(0).into(), 
         chrono::Utc::now()
     )
     .fetch_one(db)
@@ -99,7 +100,7 @@ pub async fn update_device_state(
     prev_state: DeviceSyncState,
     using_last_synced_at: Option<DateTime<Utc>>,
 ) -> Result<DeviceSyncState, InSigError> {
-    let last_synced_at = using_last_synced_at.unwrap_or_else(chrono::Utc::now);
+let last_synced_at = using_last_synced_at.unwrap_or_else(chrono::Utc::now);
 
     let updated_device_state = sqlx::query_as!(
         DeviceSyncState,

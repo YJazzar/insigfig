@@ -8,7 +8,7 @@ use super::insigerror::InSigError;
 pub fn get_packet_header<AnyString: AsRef<str>>(
     req: &HttpRequest,
     key: AnyString,
-) -> Result<&str, Box<InSigError>> {
+) -> Result<&str, InSigError> {
     // Get the image name (ex: "IMG_7156.HEIC")
     let header_value = req.headers().get(key.as_ref()).ok_or_else(|| {
         InSigError::build(format!("Missing the header `{}` in request", key.as_ref()))

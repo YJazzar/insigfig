@@ -12,7 +12,7 @@ use crate::{
     blob_server::BlobServer,
     core::config::ApplicationConfig,
     file_server::FileServer,
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess, InSigResponseType},
 };
 
 pub fn user_router(configurator: &mut web::ServiceConfig) {
@@ -41,7 +41,7 @@ async fn after_registration(
     req: HttpRequest,
     _blob: Data<BlobServer>,
     config: Data<ApplicationConfig>,
-) -> Result<InSigSuccess<String>, Box<InSigError>> {
+) -> InSigResponseType<String> {
     tracing::info!("New user registration was reported. Checking if any resources should be initialized for them");
 
     let user_session = authenticator::get_user(&req, config.clone()).await?;

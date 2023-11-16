@@ -2,13 +2,14 @@ use actix_web::body::BoxBody;
 use actix_web::http::header::ContentType;
 use actix_web::{HttpResponse, Responder};
 use chrono::{DateTime, Utc};
-use serde::Serialize;
+use serde::{Serialize, Deserialize};
 use std::time::SystemTime;
 
-#[derive(Serialize, Debug)]
+// Properties are made public for integration tests. Struct is also deserializable for unit tests
+#[derive(Serialize, Deserialize, Debug)]
 pub struct InSigSuccess<Generic: Serialize> {
-    payload: Generic,
-    time: String,
+    pub payload: Generic,
+    pub time: String,
 }
 impl<Generic: Serialize> InSigSuccess<Generic> {
     /// Creates a new success json payload

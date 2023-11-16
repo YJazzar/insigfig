@@ -1,8 +1,8 @@
 mod category_actions;
-mod client_types;
+pub mod client_types;
 mod device_state_actions;
 mod recipe_actions;
-mod response_types;
+pub mod response_types;
 mod sync_actions;
 mod sync_token_actions;
 mod sync_types;
@@ -11,7 +11,7 @@ use crate::{
     authentication::authenticator,
     core::config::ApplicationConfig,
     routers::sync_hub::sync_types::{SyncPacketCache, UpdatedRecordRequestParams},
-    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
+    utils::{insigsuccess::InSigSuccess, InSigResponseType},
 };
 use actix_web::{
     post,
@@ -32,7 +32,7 @@ async fn upload_sync_packet(
     sync_packet: web::Json<client_types::SyncPacket>,
     db: Data<PgPool>,
     config: Data<ApplicationConfig>,
-) -> Result<InSigSuccess<response_types::SyncPacketReply>, Box<InSigError>> {
+) -> InSigResponseType<response_types::SyncPacketReply> {
     let user_id = match authenticator::get_user(&req, config).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),
@@ -56,7 +56,7 @@ async fn request_device_updates(
     device_state: web::Json<client_types::ClientDeviceSyncState>,
     db: Data<PgPool>,
     config: Data<ApplicationConfig>,
-) -> Result<InSigSuccess<client_types::SyncPacket>, Box<InSigError>> {
+) -> InSigResponseType<client_types::SyncPacket> {
     let user_id = match authenticator::get_user(&req, config).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?,

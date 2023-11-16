@@ -155,18 +155,18 @@ impl InSigError {
 }
 
 // Makes it possible to return a Boxed InSigError as a responder
-impl ResponseError for Box<InSigError> {
-    fn status_code(&self) -> StatusCode {
-        self.code
-    }
+// impl ResponseError for Box<InSigError> {
+//     fn status_code(&self) -> StatusCode {
+//         self.code
+//     }
 
-    fn error_response(&self) -> HttpResponse<actix_web::body::BoxBody> {
-        self.print_tracing();
-        HttpResponse::build(self.status_code())
-            .insert_header(ContentType::json())
-            .json(self)
-    }
-}
+//     fn error_response(&self) -> HttpResponse<actix_web::body::BoxBody> {
+//         self.print_tracing();
+//         HttpResponse::build(self.status_code())
+//             .insert_header(ContentType::json())
+//             .json(self)
+//     }
+// }
 
 // Makes it possible to return an InSigError as a responder
 impl ResponseError for InSigError {

@@ -15,7 +15,7 @@ pub async fn sync_records(
     user_id: String,
     sync_packet: web::Json<client_types::SyncPacket>,
     db: &PgPool,
-) -> Result<response_types::SyncPacketReply, Box<InSigError>> {
+) -> Result<response_types::SyncPacketReply, InSigError> {
     let device_state =
         device_state_actions::get_device_state(db, &user_id, &sync_packet.device_sync_state)
             .await?;

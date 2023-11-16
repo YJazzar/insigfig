@@ -23,7 +23,7 @@ async fn upload_image(
     body: web::Payload,
     db: Data<PgPool>,
     config: Data<ApplicationConfig>,
-) -> Result<InSigSuccess<TnydrmAsset>, Box<InSigError>> {
+) -> Result<InSigSuccess<TnydrmAsset>, InSigError> {
     let user_id = match authenticator::get_user(&req, config).await {
         Ok(user) => user.get_id(),
         Err(err) => Err(err)?, // String::from("no_user"),

@@ -15,7 +15,7 @@ use paths::*;
 pub struct FileServer;
 impl FileServer {
     /// Call this function when a new user is registered to create their own folders
-    pub fn create_user_folders(user_id: &String) -> Result<(), Box<InSigError>> {
+    pub fn create_user_folders(user_id: &String) -> Result<(), InSigError> {
         // Create the user folder and the photos folder all in one go
         let result = fs::create_dir_all(PathConstructor::get_user_folder_path(
             user_id,

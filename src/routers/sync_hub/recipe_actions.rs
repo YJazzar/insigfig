@@ -183,7 +183,7 @@ async fn create_new_recipe(
 
 pub async fn get_updated_recipes(
     params: &mut UpdatedRecordRequestParams<'_>,
-) -> Result<(), Box<InSigError>> {
+) -> Result<(), InSigError> {
     // First get all the recipe records that the device is missing (aka should be sent)
     // Filter by user_id to make sure we're only sending this users data back to them
     // Filter any records that had been last synced by this device

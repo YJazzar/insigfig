@@ -139,7 +139,7 @@ pub async fn get_category_id(
 
 pub async fn get_updated_categories(
     params: &mut UpdatedRecordRequestParams<'_>,
-) -> Result<(), Box<InSigError>> {
+) -> Result<(), InSigError> {
     // Coerce the last_synced_at date to be sometime in the past
     let last_synced_at = params
         .device_state
