@@ -9,6 +9,6 @@ pub struct DeviceSyncState {
     pub user_id: String,
     pub server_device_id: Uuid,
     pub client_device_id: Uuid,
-    pub last_synced_at: Option<DateTime<Utc>>,
+    pub last_synced_at: DateTime<Utc>,
     pub created_at: DateTime<Utc>,
 }

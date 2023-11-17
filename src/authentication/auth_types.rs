@@ -7,7 +7,7 @@ pub struct WhoAmIV1 {
 
 #[derive(Debug, serde::Deserialize, serde::Serialize, Clone)]
 pub struct WhoAmI {
-    pub raw_data: Option<String>, // TODO: remove. Don't rely on this
+    // pub raw_data: Option<String>, // TODO: remove. Don't rely on this
     pub active: bool,
     pub authenticated_at: DateTime,
     pub expires_at: DateTime,

@@ -14,9 +14,7 @@ struct CR_CategoryRecord: CodableRecordProtocol {
     var name: String
     var descriptor: String
     var syncToken: CR_SyncToken
-
-    // TODO: add thumbnail stuffs
-
+    
     func mergeToRecord(vc: NSManagedObjectContext, destRecord: CategoryRecord?) -> CategoryRecord {
         let categoryRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: CategoryRecord.fetchRequest(), vc)
 

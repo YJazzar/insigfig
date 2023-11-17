@@ -55,20 +55,21 @@ async fn insert_sync_token_from_client(
     params: &SyncRecordParams<'_>,
     client_token: &client_types::ClientSyncToken,
 ) -> Result<SyncToken, InSigError> {
-    let new_last_synced_at = client_token.last_synced_at.unwrap_or_else(chrono::Utc::now);
+    let safe_last_synced_at = client_token.last_synced_at.unwrap_or_else(chrono::Utc::now);
+    let safe_last_updated_at = client_token.last_updated_at.unwrap_or_else(chrono::Utc::now);
 
-    // TODO: what if the client passed values for last_synced_at and last_updated_at were None/null?
     let insert_result = sqlx::query_as!(SyncToken,
-        "INSERT INTO insigfig.\"SyncToken\" (user_id, token_id, synced_by_device_id, sync_status, last_synced_at, soft_deleted_at, hard_deleted_at)
-        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        "INSERT INTO insigfig.\"SyncToken\" (user_id, token_id, synced_by_device_id, sync_status, last_synced_at, soft_deleted_at, hard_deleted_at, last_updated_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *;",
         params.user_id,
         Uuid::new_v4(),
         params.device_id,
         client_token.sync_status,
-        new_last_synced_at,
+        safe_last_synced_at,
         client_token.soft_deleted_at,
-        client_token.hard_deleted_at
+        client_token.hard_deleted_at,
+        safe_last_updated_at,
     ).fetch_one(params.db)
     .await
     .map_err(InSigError::map_db_err("Failed to insert new sync token into SyncToken table", None));

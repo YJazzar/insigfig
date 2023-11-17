@@ -100,12 +100,11 @@ pub async fn update_device_state(
     prev_state: DeviceSyncState,
     using_last_synced_at: Option<DateTime<Utc>>,
 ) -> Result<DeviceSyncState, InSigError> {
-let last_synced_at = using_last_synced_at.unwrap_or_else(chrono::Utc::now);
+    let last_synced_at = using_last_synced_at.unwrap_or_else(chrono::Utc::now);
 
     let updated_device_state = sqlx::query_as!(
         DeviceSyncState,
-        "
-        UPDATE insigfig.\"DeviceSyncState\"
+        "UPDATE insigfig.\"DeviceSyncState\"
         SET last_synced_at = $1
         WHERE client_device_id = $2
             AND server_device_id = $3

@@ -65,7 +65,7 @@ pub async fn get_user(
     let typed_body: Result<WhoAmI, serde_json::Error> = serde_json::from_str(&body);
     let user_info = match typed_body.ok() {
         Some(mut user) => {
-            user.raw_data = Some(body);
+            // user.raw_data = Some(body);
             user
         }
         None => return Err(get_no_user_error()),
@@ -103,7 +103,7 @@ fn get_is_guest_user(req: &HttpRequest) -> Option<WhoAmI> {
     // Check if the guest user flag was passed in using the packet's headers
     if req.headers().get(KRATOS_USE_GUEST_USER).is_some() {
         return Some(WhoAmI {
-            raw_data: None,
+            // raw_data: None,
             active: true,
             authenticated_at: None,
             expires_at: None,

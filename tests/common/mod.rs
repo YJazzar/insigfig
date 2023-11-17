@@ -1,16 +1,18 @@
 use reqwest::header::HeaderMap;
+use serde::{Serialize, Deserialize};
 use tokio::task::JoinHandle;
 
 use env_logger::Env;
-use insigfig::core::{
+use insigfig::{core::{
     application::Application,
     config::{read_configuration, ApplicationConfig},
-};
+}, utils::insigsuccess::InSigSuccess};
 use rand::{distributions::Alphanumeric, Rng};
 use sqlx::{postgres::PgPoolOptions, Pool, Postgres};
 
 pub static UNIT_TEST_CONFIG_FILE_NAME: &str = "unit_test_config";
 
+#[cfg(test)]
 pub struct TestApp {
     server_process: JoinHandle<Result<(), std::io::Error>>,
     pub mocked_client: reqwest::Client,
@@ -19,6 +21,7 @@ pub struct TestApp {
     pub config: ApplicationConfig,
     pub db: Pool<Postgres>,
 }
+#[cfg(test)]
 impl TestApp {
     /// Creates a TestApp which does the following:
     ///     - Creates the database and connections
@@ -28,9 +31,9 @@ impl TestApp {
         // Randomize configuration to ensure tests isolation
         let configuration = TestApp::initialize_test_config();
 
-        env_logger::Builder::from_env(Env::default().default_filter_or("debug"))
+        _ = env_logger::Builder::from_env(Env::default().default_filter_or("debug"))
             .is_test(true)
-            .init();
+            .try_init();
 
         // Create and migrate the database
         // create_database(&configuration.database).await;
@@ -154,18 +157,30 @@ impl TestApp {
     }
 
     /// Helper function to send a POST HTTP request with the correct headers for a JSON payload, and using the guest user authentication
-    pub async fn send_post(&self, api_path: &str, body: String, is_guest_user: bool) -> reqwest::Response {
+    pub async fn send_post<Generic: Serialize>(
+        &self,
+        api_path: &str,
+        body: Generic,
+        is_guest_user: bool,
+    ) -> reqwest::Response {
         let mut headers = HeaderMap::new();
-        headers.insert(reqwest::header::CONTENT_TYPE, "application/json".parse().unwrap());
+        headers.insert(
+            reqwest::header::CONTENT_TYPE,
+            "application/json".parse().unwrap(),
+        );
         headers.insert("use-guest-user", "application/json".parse().unwrap());
         if is_guest_user {
             headers.insert(reqwest::header::ACCEPT, "1".parse().unwrap());
         }
 
+        let body = serde_json::to_string_pretty(&body)
+            .expect("This struct should always be serializable/deserializable");
+
         tracing::debug!("Integration test sending a POST request to path \"{api_path}\"");
         tracing::debug!("Body of POST request: {body}");
 
-        let response = self.mocked_client
+        let response = self
+            .mocked_client
             // Use the returned application address
             .post(&format!("{}{}", self.address, api_path))
             .headers(headers)
@@ -173,6 +188,15 @@ impl TestApp {
             .send()
             .await
             .expect("Failed to execute request.");
+
+        return response;
+    }
+
+    pub async fn get_response_json<Generic: for<'a> Deserialize<'a> + Serialize>(&self, response: reqwest::Response) -> InSigSuccess<Generic> {
+        let response = response
+            .json::<InSigSuccess<Generic>>()
+            .await
+            .expect("Could not convert the response body to JSON (probably a type error)");
 
         return response;
     }

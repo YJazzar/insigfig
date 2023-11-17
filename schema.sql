@@ -14,7 +14,7 @@ CREATE TABLE insigfig."DeviceSyncState" (
     server_device_id uuid unique not null,
     client_device_id uuid unique not null,
     -- All the different time stamps we care about
-    last_synced_at timestamptz,
+    last_synced_at timestamptz not null,
     created_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
     PRIMARY KEY(id)
 );

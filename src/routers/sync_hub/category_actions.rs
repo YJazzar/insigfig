@@ -1,4 +1,3 @@
-use chrono::TimeZone;
 use uuid::Uuid;
 
 use crate::{schema::sync_token::SyncToken, utils::insigerror::InSigError};
@@ -143,8 +142,8 @@ pub async fn get_updated_categories(
     // Coerce the last_synced_at date to be sometime in the past
     let last_synced_at = params
         .device_state
-        .last_synced_at
-        .or_else(|| chrono::Utc.timestamp_nanos(0).into());
+        .last_synced_at;
+        //.or_else(|| chrono::Utc.timestamp_nanos(0).into());
 
     // Get all category records where:
     // - The category is owned by the user

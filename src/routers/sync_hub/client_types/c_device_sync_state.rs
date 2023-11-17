@@ -18,7 +18,7 @@ impl From<DeviceSyncState> for ClientDeviceSyncState {
         ClientDeviceSyncState {
             client_device_id: value.client_device_id,
             server_device_id: Some(value.server_device_id),
-            last_synced_at: value.last_synced_at,
+            last_synced_at: Some(value.last_synced_at),
         }
     }
 }
