@@ -1,12 +1,17 @@
+use std::sync::Arc;
+
 use reqwest::header::HeaderMap;
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use tokio::task::JoinHandle;
 
 use env_logger::Env;
-use insigfig::{core::{
-    application::Application,
-    config::{read_configuration, ApplicationConfig},
-}, utils::insigsuccess::InSigSuccess};
+use insigfig::{
+    core::{
+        application::Application,
+        config::{read_configuration, ApplicationConfig},
+    },
+    utils::insigsuccess::InSigSuccess,
+};
 use rand::{distributions::Alphanumeric, Rng};
 use sqlx::{postgres::PgPoolOptions, Pool, Postgres};
 
@@ -65,7 +70,7 @@ impl TestApp {
     pub async fn tear_down(&self) {
         self.db.close().await;
         self.server_process.abort();
-        self.tear_down_database().await;
+        TestApp::tear_down_database(&self.config).await;
     }
 
     pub fn initialize_test_config() -> ApplicationConfig {
@@ -128,13 +133,13 @@ impl TestApp {
         Ok(pool)
     }
 
-    async fn tear_down_database(&self) {
-        let pool = TestApp::connect_to_postgres(&self.config)
+    async fn tear_down_database(config: &ApplicationConfig) {
+        let pool = TestApp::connect_to_postgres(config)
             .await
             .expect("Failed to connect to database during database tear_down.");
         let create_command = format!(
             "DROP DATABASE {} with (FORCE);",
-            self.config.database.database_name
+            config.database.database_name
         );
         let _ = sqlx::query(&create_command).execute(&pool).await;
     }
@@ -168,9 +173,9 @@ impl TestApp {
             reqwest::header::CONTENT_TYPE,
             "application/json".parse().unwrap(),
         );
-        headers.insert("use-guest-user", "application/json".parse().unwrap());
+        headers.insert(reqwest::header::ACCEPT, "application/json".parse().unwrap());
         if is_guest_user {
-            headers.insert(reqwest::header::ACCEPT, "1".parse().unwrap());
+            headers.insert("use-guest-user", "1".parse().unwrap());
         }
 
         let body = serde_json::to_string_pretty(&body)
@@ -192,12 +197,37 @@ impl TestApp {
         return response;
     }
 
-    pub async fn get_response_json<Generic: for<'a> Deserialize<'a> + Serialize>(&self, response: reqwest::Response) -> InSigSuccess<Generic> {
+    pub async fn get_response_json<Generic>(
+        &self,
+        response: reqwest::Response,
+    ) -> InSigSuccess<Generic>
+    where
+        Generic: for<'a> Deserialize<'a> + Serialize + std::fmt::Debug,
+    {
         let response = response
             .json::<InSigSuccess<Generic>>()
             .await
             .expect("Could not convert the response body to JSON (probably a type error)");
 
+        tracing::debug!("Received response: {:#?}", response);
+
         return response;
+    }
+}
+
+impl Drop for TestApp {
+    fn drop(&mut self) {
+        let config = self.config.clone();
+        std::thread::spawn(move || {
+            tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()
+                .unwrap()
+                .block_on(async {
+                    TestApp::tear_down_database(&config).await;
+                })
+        })
+        .join()
+        .expect("TestApp's Drop handler panicked!");
     }
 }

@@ -13,6 +13,7 @@ pub async fn get_or_update_server_sync_token(
     params: &SyncRecordParams<'_>,
     client_token: &client_types::ClientSyncToken,
 ) -> Result<(bool, SyncToken), InSigError> {
+    tracing::debug!("Trying to get SyncRecord from the client_token: {client_token:#?}");
     if let Some(server_token_id) = client_token.id.token_id {
         // Query the database for an existing token based on the server token.
         // If it returns nothing, we assume we need to create a token
@@ -29,6 +30,7 @@ pub async fn get_or_update_server_sync_token(
             "Failed to retrieve a sync token record using the client reflection",
             None,
         ))?;
+        tracing::debug!("Retrieved the SyncRecord: {existing_sync_token:#?}");
 
         if let Some(existing_sync_token) = existing_sync_token {
             // Update the existing record
@@ -100,12 +102,14 @@ async fn update_sync_token(
                 last_synced_at = $3, 
                 soft_deleted_at = $4, 
                 hard_deleted_at = $5
+            WHERE id = $6
             RETURNING *;",
         token.synced_by_device_id,
         token.sync_status,
         token.last_synced_at,
         token.soft_deleted_at,
-        token.hard_deleted_at
+        token.hard_deleted_at,
+        token.id
     )
     .fetch_one(params.db)
     .await
