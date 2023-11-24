@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use actix_web::web::{self};
-use sqlx::{PgConnection, PgPool, Postgres, Transaction};
+use sqlx::PgConnection;
 
 use crate::{
     routers::sync_hub::{category_actions, device_state_actions, recipe_actions},
@@ -25,7 +25,7 @@ pub async fn sync_records<'a>(
     let mut params = SyncRecordParams {
         user_id,
         device_id: device_state.id,
-        db: db,
+        db,
         transient_id_map: HashMap::new(),
     };
 

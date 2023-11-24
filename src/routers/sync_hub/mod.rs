@@ -34,7 +34,7 @@ async fn start_new_transaction(
     ));
     tracing::debug!("Starting a database transaction");
 
-    return transaction;
+    transaction
 }
 
 async fn rollback_transaction(trx: Transaction<'static, Postgres>) -> Result<(), InSigError> {
@@ -73,7 +73,7 @@ async fn upload_sync_packet(
     let sync_packet_clone = sync_packet.clone();
 
     let mut trx = start_new_transaction(&db).await?;
-    let result = sync_actions::sync_records(user_id, sync_packet, &mut *trx).await;
+    let result = sync_actions::sync_records(user_id, sync_packet, &mut trx).await;
     match result {
         Ok(_) => commit_transaction(trx).await?,
         Err(_) => rollback_transaction(trx).await?,
@@ -99,9 +99,8 @@ async fn request_device_updates<'a>(
     };
 
     let mut trx = start_new_transaction(&db).await?;
-    let result = get_device_updates(user_id, &mut trx, &device_state).await;
 
-    return result;
+    get_device_updates(user_id, &mut trx, &device_state).await
 }
 
 async fn get_device_updates(
@@ -111,7 +110,7 @@ async fn get_device_updates(
 ) -> InSigResponseType<client_types::SyncPacket> {
     // Get the device state, which will dictate what records we'll need to fetch for this request
     let old_device_state =
-        device_state_actions::get_device_state(&mut *trx, &user_id, &device_state).await?;
+        device_state_actions::get_device_state(&mut *trx, &user_id, device_state).await?;
 
     // Create the sync packet cache, and start fetching all relevant records
     let mut params = UpdatedRecordRequestParams {

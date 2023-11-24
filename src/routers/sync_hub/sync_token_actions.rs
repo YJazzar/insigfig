@@ -62,7 +62,7 @@ async fn insert_sync_token_from_client(
         .last_updated_at
         .unwrap_or_else(chrono::Utc::now);
 
-    let insert_result = sqlx::query_as!(SyncToken,
+    sqlx::query_as!(SyncToken,
         "INSERT INTO insigfig.\"SyncToken\" (user_id, token_id, synced_by_device_id, sync_status, last_synced_at, soft_deleted_at, hard_deleted_at, last_updated_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *;",
@@ -76,9 +76,7 @@ async fn insert_sync_token_from_client(
         safe_last_updated_at,
     ).fetch_one(params.db.as_mut())
     .await
-    .map_err(InSigError::map_db_err("Failed to insert new sync token into SyncToken table", None));
-
-    insert_result
+    .map_err(InSigError::map_db_err("Failed to insert new sync token into SyncToken table", None))
 }
 
 async fn update_sync_token(
@@ -96,7 +94,7 @@ async fn update_sync_token(
     token.last_synced_at = chrono::Utc::now();
     token.synced_by_device_id = Some(params.device_id);
 
-    let update_result = sqlx::query_as!(
+    sqlx::query_as!(
         SyncToken,
         "UPDATE insigfig.\"SyncToken\" 
             SET synced_by_device_id = $1, 
@@ -118,7 +116,5 @@ async fn update_sync_token(
     .map_err(InSigError::map_db_err(
         "Failed to updated existing sync token into SyncToken table",
         None,
-    ));
-
-    update_result
+    ))
 }

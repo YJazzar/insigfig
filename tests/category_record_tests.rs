@@ -103,9 +103,8 @@ async fn add_new_category() {
         response.device_sync_state.client_device_id, device_sync_state.client_device_id,
         "Checking the server and the client agree on the client device id"
     );
-    assert_eq!(
+    assert!(
         response.device_sync_state.server_device_id.is_some(),
-        true,
         "Checking that the server replied something as the server device id"
     );
     assert_eq!(
@@ -113,9 +112,8 @@ async fn add_new_category() {
         device_sync_state.server_device_id,
         "Checking that the server replied back with the correct server device id"
     );
-    assert_eq!(
+    assert!(
         response.device_sync_state.last_synced_at.is_some(),
-        true,
         "Checking that the server has set something in the device's last_synced_at column"
     );
     assert_eq!(
@@ -128,9 +126,8 @@ async fn add_new_category() {
         1,
         "Checking that only one sync token was sent back"
     );
-    assert_eq!(
+    assert!(
         response.sync_tokens[0].id.token_id.is_some(),
-        true,
         "Checking that the server returned something as the token_id"
     );
     assert_eq!(
@@ -142,14 +139,12 @@ async fn add_new_category() {
         response.sync_tokens[0].id.transient_id, body.category_deltas[0].sync_token.id.transient_id,
         "Checking that the correct transient id was sent back by the server"
     );
-    assert_eq!(
+    assert!(
         response.sync_tokens[0].last_updated_at.is_some(),
-        true,
         "Checking that a last_updated_at is now populated"
     );
-    assert_eq!(
+    assert!(
         response.sync_tokens[0].last_synced_at.is_some(),
-        true,
         "Checking that a last_synced_at is now populated"
     );
 
@@ -265,9 +260,8 @@ async fn edit_existing_category() {
         response.device_sync_state.client_device_id, device_sync_state.client_device_id,
         "Checking the server and the client agree on the client device id"
     );
-    assert_eq!(
+    assert!(
         response.device_sync_state.server_device_id.is_some(),
-        true,
         "Checking that the server replied something as the server device id"
     );
     assert_eq!(
@@ -275,9 +269,8 @@ async fn edit_existing_category() {
         device_sync_state.server_device_id,
         "Checking that the server replied back with the correct server device id"
     );
-    assert_eq!(
+    assert!(
         response.device_sync_state.last_synced_at.is_some(),
-        true,
         "Checking that the server has set something in the device's last_synced_at column"
     );
     assert_eq!(
@@ -290,9 +283,8 @@ async fn edit_existing_category() {
         1,
         "Checking that only one sync token was sent back"
     );
-    assert_eq!(
+    assert!(
         response.sync_tokens[0].id.token_id.is_some(),
-        true,
         "Checking that the server returned something as the token_id"
     );
     assert_eq!(

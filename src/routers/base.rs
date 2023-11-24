@@ -37,5 +37,5 @@ async fn random_payload(mut payload: web::Payload) -> Result<InSigSuccess<String
     println!("Received data hehe");
     println!("{:#?}", body);
 
-    return Ok(InSigSuccess::new(format!("got this stuffs: {:#?}", body)));
+    Ok(InSigSuccess::new(format!("got this stuffs: {:#?}", body)))
 }

@@ -237,7 +237,7 @@ async fn load_recipe_ingredients(
     params: &mut UpdatedRecordRequestParams<'_>,
     recipe_id: i32,
 ) -> Result<Vec<RecipeIngredient>, InSigError> {
-    let recipe_ingredients = sqlx::query_as!(
+    sqlx::query_as!(
         RecipeIngredient,
         "SELECT * 
         FROM insigfig.\"RecipeIngredient\"
@@ -249,9 +249,7 @@ async fn load_recipe_ingredients(
     .map_err(InSigError::map_db_err(
         "Failed to fetch recipe ingredients associated with recipes",
         None,
-    ));
-
-    recipe_ingredients
+    ))
 }
 
 async fn load_recipe_sections(

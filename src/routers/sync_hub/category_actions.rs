@@ -55,7 +55,7 @@ async fn insert_new_category(
         None,
     ))?;
 
-    return Ok(());
+    Ok(())
 }
 
 /// Assumes that there is already a category record for the given SyncToken.
@@ -80,7 +80,7 @@ async fn update_existing_category(
             .error_obj(err.into())
     })?;
 
-    return Ok(());
+    Ok(())
 }
 
 /// Given a SyncTokenRef, this function will return the CategoryRecord.id column that it references
@@ -96,10 +96,8 @@ pub async fn get_category_id(
     }
     // If there is no server ID but there is a transient ID instead,
     // then use the constructed map to figure out if we have a category that was newly inserted
-    else {
-        if let Some(transient_id) = &sync_token_ref.transient_id {
-            resolved_server_token_id = params.transient_id_map.get(transient_id).copied();
-        }
+    else if let Some(transient_id) = &sync_token_ref.transient_id {
+        resolved_server_token_id = params.transient_id_map.get(transient_id).copied();
     }
 
     // We now expect that there is a token ID. Otherwise, we should inform the client something went wrong here
@@ -110,8 +108,8 @@ pub async fn get_category_id(
             "(such as a category not yet being inserted before being used). Here is the ",
             "sync token reference that was passed to the server: \n"
         );
-        return InSigError::build("Could not convert a sync token reference to a valid token_id.")
-            .msg(format!("{} {}", message_string, token_ref_to_string));
+        InSigError::build("Could not convert a sync token reference to a valid token_id.")
+            .msg(format!("{} {}", message_string, token_ref_to_string))
     })?;
 
     // Now that we have a server token_id, we can look up the CategoryRecord that it belongs to

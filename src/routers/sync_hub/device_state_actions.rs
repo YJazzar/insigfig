@@ -1,6 +1,6 @@
 use chrono::TimeZone;
 use chrono::{DateTime, Utc};
-use sqlx::{PgConnection, PgPool, Postgres, Transaction};
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::{schema::device_sync_state::DeviceSyncState, utils::insigerror::InSigError};

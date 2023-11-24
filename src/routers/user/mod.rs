@@ -67,8 +67,8 @@ async fn after_registration(
     admin_metadata.resources_initialized = Some(true);
     update_user_admin_metadata(&user_session.identity, admin_metadata, config).await?;
 
-    return Ok(InSigSuccess::new(format!(
+    Ok(InSigSuccess::new(format!(
         "New user bucket created: {}",
         bucket_location
-    )));
+    )))
 }

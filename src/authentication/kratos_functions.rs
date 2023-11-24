@@ -97,12 +97,12 @@ pub async fn update_user_admin_metadata(
     let response_str = format!("{:#?}", response);
     let body = response.text().await;
 
-    return Err(
+    Err(
         InSigError::build("Something went wrong when updating user's admin metadata.").msg(
             format!(
                 "Response data from Kratos after updated data was sent: {:} \n Kratos body: {:#?}",
                 response_str, body
             ),
         ),
-    );
+    )
 }

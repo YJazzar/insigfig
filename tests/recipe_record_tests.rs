@@ -136,9 +136,8 @@ async fn add_new_recipe() {
         response.device_sync_state.client_device_id, device_sync_state.client_device_id,
         "Checking the server and the client agree on the client device id"
     );
-    assert_eq!(
+    assert!(
         response.device_sync_state.server_device_id.is_some(),
-        true,
         "Checking that the server replied something as the server device id"
     );
     assert_eq!(
@@ -146,9 +145,8 @@ async fn add_new_recipe() {
         device_sync_state.server_device_id,
         "Checking that the server replied back with the correct server device id"
     );
-    assert_eq!(
+    assert!(
         response.device_sync_state.last_synced_at.is_some(),
-        true,
         "Checking that the server has set something in the device's last_synced_at column"
     );
     assert_eq!(
@@ -161,9 +159,8 @@ async fn add_new_recipe() {
         4,
         "Checking that only one sync token was sent back"
     );
-    assert_eq!(
+    assert!(
         response.sync_tokens[0].id.token_id.is_some(),
-        true,
         "Checking that the server returned something as the token_id"
     );
     assert_eq!(
@@ -175,14 +172,12 @@ async fn add_new_recipe() {
         response.sync_tokens[3].id.transient_id, body.recipe_deltas[0].sync_token.id.transient_id,
         "Checking that the correct transient id was sent back by the server"
     );
-    assert_eq!(
+    assert!(
         response.sync_tokens[3].last_updated_at.is_some(),
-        true,
         "Checking that a last_updated_at is now populated"
     );
-    assert_eq!(
+    assert!(
         response.sync_tokens[3].last_synced_at.is_some(),
-        true,
         "Checking that a last_synced_at is now populated"
     );
 
@@ -309,7 +304,7 @@ async fn edit_existing_category() {
 
     // Assert that the correct data values got saved
     assert_eq!(recipe_record.title, edited_body.recipe_deltas[0].title);
-    assert_eq!(recipe_record.category_ref.is_none(), true);
+    assert!(recipe_record.category_ref.is_none());
     assert_eq!(recipe_record.sync_token_id, recipe_sync_record.id);
     assert_eq!(recipe_record.user_id, recipe_sync_record.user_id,);
     assert_eq!(recipe_sync_record.user_id, device_sync_state.user_id,);
@@ -328,9 +323,8 @@ async fn edit_existing_category() {
         device_sync_state.server_device_id,
         "Checking that the server replied back with the correct server device id"
     );
-    assert_eq!(
+    assert!(
         edited_body.device_sync_state.last_synced_at.is_some(),
-        true,
         "Checking that the server has set something in the device's last_synced_at column"
     );
     assert_eq!(
@@ -353,14 +347,12 @@ async fn edit_existing_category() {
         edited_body.recipe_deltas[0].sync_token.id.transient_id,
         "Checking that the correct transient id was sent back by the server"
     );
-    assert_eq!(
+    assert!(
         edited_response.sync_tokens[0].last_updated_at.is_some(),
-        true,
         "Checking that a last_updated_at is now populated"
     );
-    assert_eq!(
+    assert!(
         edited_response.sync_tokens[0].last_synced_at.is_some(),
-        true,
         "Checking that a last_synced_at is now populated"
     );
 
@@ -386,7 +378,7 @@ async fn no_recipe_changes_when_transaction_fails() {
     // Assert a failed request
     assert!(!original_response.status().is_success());
     assert_ne!(Some(0), original_response.content_length());
-    let original_response: InSigError = app.get_response_json(original_response).await;
+    let _original_response: InSigError = app.get_response_json(original_response).await;
 
     // Query the database for the category
     let all_category_records = sqlx::query!("SELECT * FROM insigfig.\"CategoryRecord\";")

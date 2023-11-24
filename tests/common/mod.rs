@@ -3,12 +3,9 @@ use serde::{Deserialize, Serialize};
 use tokio::task::JoinHandle;
 
 use env_logger::Env;
-use insigfig::{
-    core::{
-        application::Application,
-        config::{read_configuration, ApplicationConfig},
-    },
-    utils::insigsuccess::InSigSuccess,
+use insigfig::core::{
+    application::Application,
+    config::{read_configuration, ApplicationConfig},
 };
 use rand::{distributions::Alphanumeric, Rng};
 use sqlx::{postgres::PgPoolOptions, Pool, Postgres};
@@ -52,16 +49,14 @@ impl TestApp {
         let application_port = application.get_port();
         let server_process = tokio::spawn(application.run());
 
-        let test_app = TestApp {
+        TestApp {
             server_process,
             mocked_client: reqwest::Client::new(),
             address: format!("http://localhost:{}", application_port),
             port: application_port,
             config: configuration,
             db: database,
-        };
-
-        test_app
+        }
     }
 
     /// Gracefully terminates the server. Will also clean up the test database initialized for the TestApp
@@ -84,7 +79,7 @@ impl TestApp {
         config.database.database_name = format!("unit_tests_{}", random_db_name); // Different database for each tests case
         config.rust_server.application_port = 0; // Use a random OS port
 
-        return config;
+        config
     }
 
     // Copied to match the function in the real code, but doesn't connect to a specific database
@@ -95,7 +90,7 @@ impl TestApp {
             "Connecting to postgres create the database: {}",
             db_config.database_name
         );
-        let pool = TestApp::connect_to_postgres(&config).await?;
+        let pool = TestApp::connect_to_postgres(config).await?;
 
         // Create the database
         let create_command = format!("CREATE DATABASE {};", config.database.database_name);
@@ -123,7 +118,7 @@ impl TestApp {
         let setup_tables_commands = std::fs::read_to_string("./schema.sql")?;
         let commands = setup_tables_commands.split("--NEW_QUERY_START");
         for command in commands.into_iter() {
-            let command_result = sqlx::query(&command).persistent(false).execute(&pool).await;
+            let command_result = sqlx::query(command).persistent(false).execute(&pool).await;
             tracing::debug!("Command result: {:#?}", command_result);
         }
         tracing::debug!("Finished setting up all tables.");
@@ -149,14 +144,13 @@ impl TestApp {
             "postgres://{}:{}@{}",
             db_config.username, db_config.password, db_config.host
         );
-        let pool = PgPoolOptions::new()
+
+        PgPoolOptions::new()
             .max_connections(1)
             .acquire_timeout(std::time::Duration::from_secs(db_config.acquire_timeout))
             .max_lifetime(std::time::Duration::from_secs(db_config.max_conn_lifetime))
             .connect(&connection_string)
-            .await;
-
-        pool
+            .await
     }
 
     /// Helper function to send a POST HTTP request with the correct headers for a JSON payload, and using the guest user authentication
@@ -182,17 +176,14 @@ impl TestApp {
         tracing::debug!("Integration test sending a POST request to path \"{api_path}\"");
         tracing::debug!("Body of POST request: {body}");
 
-        let response = self
-            .mocked_client
+        self.mocked_client
             // Use the returned application address
             .post(&format!("{}{}", self.address, api_path))
             .headers(headers)
             .body(body)
             .send()
             .await
-            .expect("Failed to execute request.");
-
-        return response;
+            .expect("Failed to execute request.")
     }
 
     pub async fn get_response_json<GenericResponseType>(
@@ -209,7 +200,7 @@ impl TestApp {
 
         tracing::debug!("Received response: {:#?}", response);
 
-        return response;
+        response
     }
 }
 
