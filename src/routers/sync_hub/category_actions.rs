@@ -13,7 +13,7 @@ use super::{
 /// new CategoryRecord into the db, or will update the record.
 /// Once this is done, a SyncToken will be passed back to the caller
 pub async fn process_category_delta(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     category_delta: &client_types::CategoryDelta,
 ) -> Result<SyncToken, InSigError> {
     // Based on whether there was a new token created, we'll either insert a new record, up find and update the existing one
@@ -35,7 +35,7 @@ pub async fn process_category_delta(
 
 /// Assumes that a SyncToken has already been created for the new CategoryRecord
 async fn insert_new_category(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     sync_token: &SyncToken,
     category_delta: &client_types::CategoryDelta,
 ) -> Result<(), InSigError> {
@@ -48,7 +48,7 @@ async fn insert_new_category(
         category_delta.name,
         category_delta.descriptor
     )
-    .execute(params.db)
+    .execute(params.db.as_mut())
     .await
     .map_err(InSigError::map_db_err(
         "Failed to insert a new category into the CategoryRecord table",
@@ -61,7 +61,7 @@ async fn insert_new_category(
 /// Assumes that there is already a category record for the given SyncToken.
 /// Updates the category record's name and descriptor
 async fn update_existing_category(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     sync_token: &SyncToken,
     category_delta: &client_types::CategoryDelta,
 ) -> Result<(), InSigError> {
@@ -73,7 +73,7 @@ async fn update_existing_category(
         category_delta.descriptor,
         sync_token.id
     )
-    .execute(params.db)
+    .execute(params.db.as_mut())
     .await
     .map_err(|err| {
         InSigError::build("Failed to update existing category into CategoryRecord table")
@@ -85,7 +85,7 @@ async fn update_existing_category(
 
 /// Given a SyncTokenRef, this function will return the CategoryRecord.id column that it references
 pub async fn get_category_id(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     sync_token_ref: &client_types::SyncTokenRef,
 ) -> Result<i32, InSigError> {
     let mut resolved_server_token_id: Option<Uuid> = None;
@@ -123,7 +123,7 @@ pub async fn get_category_id(
         resolved_token_id,
         params.user_id,
     )
-    .fetch_one(params.db)
+    .fetch_one(params.db.as_mut())
     .await
     .map_err(
         InSigError::map_db_err(
@@ -140,10 +140,8 @@ pub async fn get_updated_categories(
     params: &mut UpdatedRecordRequestParams<'_>,
 ) -> Result<(), InSigError> {
     // Coerce the last_synced_at date to be sometime in the past
-    let last_synced_at = params
-        .device_state
-        .last_synced_at;
-        //.or_else(|| chrono::Utc.timestamp_nanos(0).into());
+    let last_synced_at = params.device_state.last_synced_at;
+    //.or_else(|| chrono::Utc.timestamp_nanos(0).into());
 
     // Get all category records where:
     // - The category is owned by the user
@@ -157,7 +155,7 @@ pub async fn get_updated_categories(
             OR insigfig.\"SyncToken\".last_synced_at >= $2",
             params.device_state.id,
             last_synced_at
-        ).fetch_all(params.db)
+        ).fetch_all(params.db.as_mut())
         .await
         .map_err(
             InSigError::map_db_err(

@@ -8,10 +8,10 @@ use insigfig::{
         },
         response_types,
     },
-    utils::insigsuccess::InSigSuccess,
+    utils::{insigerror::InSigError, insigsuccess::InSigSuccess},
 };
 
-/// Adds a new category record
+/// Adds a new recipe record
 #[tokio::test]
 async fn add_new_recipe() {
     // Setup
@@ -190,7 +190,7 @@ async fn add_new_recipe() {
     app.tear_down().await;
 }
 
-/// Adds a new category record
+/// Adds a new recipe record
 #[tokio::test]
 async fn edit_existing_category() {
     // Setup
@@ -349,7 +349,8 @@ async fn edit_existing_category() {
         "Checking that the correct token_id was sent back by the server"
     );
     assert_eq!(
-        edited_response.sync_tokens[0].id.transient_id, edited_body.recipe_deltas[0].sync_token.id.transient_id,
+        edited_response.sync_tokens[0].id.transient_id,
+        edited_body.recipe_deltas[0].sync_token.id.transient_id,
         "Checking that the correct transient id was sent back by the server"
     );
     assert_eq!(
@@ -361,6 +362,97 @@ async fn edit_existing_category() {
         edited_response.sync_tokens[0].last_synced_at.is_some(),
         true,
         "Checking that a last_synced_at is now populated"
+    );
+
+    // Teardown
+    app.tear_down().await;
+}
+
+/// Tests that if a recipe is sent incorrectly (ex: missing category ref), then nothing is saved to the database
+#[tokio::test]
+async fn no_recipe_changes_when_transaction_fails() {
+    // Setup
+    let app = TestApp::spawn_app().await;
+
+    let mut original_body = create_new_recipe_sync_packet();
+    original_body.recipe_deltas[0].category = Some(SyncTokenRef {
+        token_id: None,
+        transient_id: Some("fake transient ID that doesn't exist".to_string()),
+    });
+    let original_response = app
+        .send_post("/sync_hub/upload/sync_packet", &original_body, true)
+        .await;
+
+    // Assert a failed request
+    assert!(!original_response.status().is_success());
+    assert_ne!(Some(0), original_response.content_length());
+    let original_response: InSigError = app.get_response_json(original_response).await;
+
+    // Query the database for the category
+    let all_category_records = sqlx::query!("SELECT * FROM insigfig.\"CategoryRecord\";")
+        .fetch_all(&app.db)
+        .await
+        .expect("Failed to query the database for the new category");
+    let all_sync_records = sqlx::query!("SELECT * FROM insigfig.\"SyncToken\";")
+        .fetch_all(&app.db)
+        .await
+        .expect("Failed to query the database for the new sync token");
+    let all_device_records = sqlx::query!("SELECT * FROM insigfig.\"DeviceSyncState\";")
+        .fetch_all(&app.db)
+        .await
+        .expect("Failed to query the database for the new device sync state");
+    let all_recipe_records = sqlx::query!("SELECT * FROM insigfig.\"RecipeRecord\";")
+        .fetch_all(&app.db)
+        .await
+        .expect("Failed to query the database for the new device sync state");
+    let all_recipe_ingredients = sqlx::query!("SELECT * FROM insigfig.\"RecipeIngredient\";")
+        .fetch_all(&app.db)
+        .await
+        .expect("Failed to query the database for the new device sync state");
+    let all_recipe_sections = sqlx::query!("SELECT * FROM insigfig.\"RecipeSection\";")
+        .fetch_all(&app.db)
+        .await
+        .expect("Failed to query the database for the new device sync state");
+    let all_recipe_steps = sqlx::query!("SELECT * FROM insigfig.\"RecipeStep\";")
+        .fetch_all(&app.db)
+        .await
+        .expect("Failed to query the database for the new device sync state");
+
+    // Assert lengths
+    assert_eq!(
+        all_category_records.len(),
+        0,
+        "Expected to have three inserted category record"
+    );
+    assert_eq!(
+        all_sync_records.len(),
+        0,
+        "Expected to have exactly four sync record"
+    );
+    assert_eq!(
+        all_device_records.len(),
+        0,
+        "Expected to have exactly one device record"
+    );
+    assert_eq!(
+        all_recipe_records.len(),
+        0,
+        "Expected to have exactly one recipe record"
+    );
+    assert_eq!(
+        all_recipe_ingredients.len(),
+        0,
+        "Expected to have exactly one two recipe ingredients"
+    );
+    assert_eq!(
+        all_recipe_sections.len(),
+        0,
+        "Expected to have exactly one recipe section"
+    );
+    assert_eq!(
+        all_recipe_steps.len(),
+        0,
+        "Expected to have exactly one recipe section"
     );
 
     // Teardown

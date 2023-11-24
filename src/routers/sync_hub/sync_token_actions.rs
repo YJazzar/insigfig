@@ -10,7 +10,7 @@ use super::sync_types::SyncRecordParams;
 /// 2. Creates a new token
 /// Returns: (<true when a new sync token was created>, <the sync token record>)
 pub async fn get_or_update_server_sync_token(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     client_token: &client_types::ClientSyncToken,
 ) -> Result<(bool, SyncToken), InSigError> {
     tracing::debug!("Trying to get SyncRecord from the client_token: {client_token:#?}");
@@ -24,7 +24,7 @@ pub async fn get_or_update_server_sync_token(
             server_token_id,
             params.user_id
         )
-        .fetch_optional(params.db)
+        .fetch_optional(params.db.as_mut())
         .await
         .map_err(InSigError::map_db_err(
             "Failed to retrieve a sync token record using the client reflection",
@@ -54,11 +54,13 @@ pub async fn get_or_update_server_sync_token(
 
 /// When a sync token is created by the client, this function will handle creating the equivalent server-side sync token
 async fn insert_sync_token_from_client(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     client_token: &client_types::ClientSyncToken,
 ) -> Result<SyncToken, InSigError> {
     let safe_last_synced_at = client_token.last_synced_at.unwrap_or_else(chrono::Utc::now);
-    let safe_last_updated_at = client_token.last_updated_at.unwrap_or_else(chrono::Utc::now);
+    let safe_last_updated_at = client_token
+        .last_updated_at
+        .unwrap_or_else(chrono::Utc::now);
 
     let insert_result = sqlx::query_as!(SyncToken,
         "INSERT INTO insigfig.\"SyncToken\" (user_id, token_id, synced_by_device_id, sync_status, last_synced_at, soft_deleted_at, hard_deleted_at, last_updated_at)
@@ -72,7 +74,7 @@ async fn insert_sync_token_from_client(
         client_token.soft_deleted_at,
         client_token.hard_deleted_at,
         safe_last_updated_at,
-    ).fetch_one(params.db)
+    ).fetch_one(params.db.as_mut())
     .await
     .map_err(InSigError::map_db_err("Failed to insert new sync token into SyncToken table", None));
 
@@ -80,7 +82,7 @@ async fn insert_sync_token_from_client(
 }
 
 async fn update_sync_token(
-    params: &SyncRecordParams<'_>,                // Common params
+    params: &mut SyncRecordParams<'_>,            // Common params
     client_token: &client_types::ClientSyncToken, // The client version of the SyncToken (used for info on how to update the token)
     mut token: SyncToken, // The existing SyncToken record that we're updating
 ) -> Result<SyncToken, InSigError> {
@@ -111,7 +113,7 @@ async fn update_sync_token(
         token.hard_deleted_at,
         token.id
     )
-    .fetch_one(params.db)
+    .fetch_one(params.db.as_mut())
     .await
     .map_err(InSigError::map_db_err(
         "Failed to updated existing sync token into SyncToken table",

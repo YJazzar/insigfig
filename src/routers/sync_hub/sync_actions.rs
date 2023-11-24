@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use actix_web::web::{self};
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 
 use crate::{
     routers::sync_hub::{category_actions, device_state_actions, recipe_actions},
@@ -11,10 +11,11 @@ use crate::{
 
 use super::{client_types, response_types, sync_types::SyncRecordParams};
 
-pub async fn sync_records(
+/// Sync all records, and return a success response
+pub async fn sync_records<'a>(
     user_id: String,
     sync_packet: web::Json<client_types::SyncPacket>,
-    db: &PgPool,
+    db: &mut PgConnection,
 ) -> Result<response_types::SyncPacketReply, InSigError> {
     let device_state =
         device_state_actions::get_device_state(db, &user_id, &sync_packet.device_sync_state)
@@ -24,7 +25,7 @@ pub async fn sync_records(
     let mut params = SyncRecordParams {
         user_id,
         device_id: device_state.id,
-        db,
+        db: db,
         transient_id_map: HashMap::new(),
     };
 
@@ -38,7 +39,7 @@ pub async fn sync_records(
     for category_delta in sync_packet.category_deltas.iter() {
         // add/update category records based on the category deltas
         let new_sync_token =
-            category_actions::process_category_delta(&params, category_delta).await?;
+            category_actions::process_category_delta(&mut params, category_delta).await?;
 
         // Add any transient IDs to the params struct
         track_transient_id(&mut params, &category_delta.sync_token, &new_sync_token);
@@ -54,7 +55,8 @@ pub async fn sync_records(
 
     for recipe_delta in sync_packet.recipe_deltas.iter() {
         // add/update recipe records based on the recipe deltas
-        let new_sync_token = recipe_actions::process_recipe_delta(&params, recipe_delta).await?;
+        let new_sync_token =
+            recipe_actions::process_recipe_delta(&mut params, recipe_delta).await?;
 
         // Add any transient IDs to the params struct
         track_transient_id(&mut params, &recipe_delta.sync_token, &new_sync_token);

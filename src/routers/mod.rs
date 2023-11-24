@@ -1,8 +1,8 @@
 use actix_web::web;
 
-pub mod sync_hub;
 mod base;
 mod photos;
+pub mod sync_hub;
 mod user;
 
 /// The function definition for that functions that register routers must use.

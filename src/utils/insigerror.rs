@@ -1,7 +1,7 @@
 use actix_web::http::{header::ContentType, StatusCode};
 use actix_web::{HttpResponse, ResponseError};
 use chrono::{DateTime, Utc};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use std::fmt;
 use std::time::SystemTime;
@@ -10,7 +10,7 @@ use backtrace::Backtrace;
 
 type WrappedError = anyhow::Error; //Box<dyn Error + Sync + std::marker::Send>;
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 pub struct InSigError {
     time: String,
     title: String,             // The title for the error
@@ -19,7 +19,7 @@ pub struct InSigError {
     call_stack: Vec<String>,
 
     // Not serializable (it's sent as the http packet anyways as a status code)
-    #[serde(skip_serializing)]
+    #[serde(skip_serializing, skip_deserializing)]
     code: StatusCode,
 }
 impl InSigError {

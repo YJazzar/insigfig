@@ -1,4 +1,4 @@
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool, Postgres, Transaction};
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
@@ -9,14 +9,14 @@ use super::client_types::{self};
 pub struct SyncRecordParams<'a> {
     pub user_id: String,
     pub device_id: i32,
-    pub db: &'a PgPool,
+    pub db: &'a mut PgConnection,
     pub transient_id_map: HashMap<String, Uuid>,
 }
 
 pub struct UpdatedRecordRequestParams<'a> {
     pub user_id: String,
     pub device_state: DeviceSyncState,
-    pub db: &'a PgPool,
+    pub db: &'a mut PgConnection,
     pub response_cache: SyncPacketCache,
 }
 

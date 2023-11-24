@@ -66,17 +66,14 @@ impl DatabaseSettings {
 
 /// Reads in the config file.
 /// * `is_running_unit_tests`: randomizes the SQL's db's name and the HTTP server's port (TODO: use this for unit tests)
-pub fn read_configuration(
-    config_file_name: String
-) -> ApplicationConfig {
+pub fn read_configuration(config_file_name: String) -> ApplicationConfig {
     let builder = Config::builder().add_source(File::new(&config_file_name, FileFormat::Yaml));
     let config = builder
         .build()
         .expect("Could not create a configuration builder for some reason");
 
     let config: Result<ApplicationConfig, config::ConfigError> = config.try_deserialize();
-    let config: ApplicationConfig =
-        config.expect("Could not parse the configuration information");
+    let config: ApplicationConfig = config.expect("Could not parse the configuration information");
 
     config
 }

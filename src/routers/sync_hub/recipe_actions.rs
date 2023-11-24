@@ -13,7 +13,7 @@ use super::{
 };
 
 pub async fn process_recipe_delta(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     recipe_delta: &client_types::RecipeDelta,
 ) -> Result<SyncToken, InSigError> {
     // Based on whether there was a new token created,
@@ -36,7 +36,7 @@ pub async fn process_recipe_delta(
 /// Given the sync token attached to an existing recipe, this function will delete it
 /// to allow for the updated version of the recipe to be saved
 async fn delete_old_recipe(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     sync_token: &SyncToken,
 ) -> Result<(), InSigError> {
     // Delete the old recipe. We'll rely on the database to properly cascade delete:
@@ -55,7 +55,7 @@ async fn delete_old_recipe(
     );", 
         sync_token.token_id,
     params.user_id)
-    .execute(params.db)
+    .execute(params.db.as_mut())
     .await
     .map_err(
         InSigError::map_db_err("Failed to delete an old recipe record during an update", None)
@@ -65,7 +65,7 @@ async fn delete_old_recipe(
 }
 
 async fn create_new_recipe(
-    params: &SyncRecordParams<'_>,
+    params: &mut SyncRecordParams<'_>,
     new_recipe_data: &client_types::RecipeDelta,
     sync_token: &SyncToken,
 ) -> Result<(), InSigError> {
@@ -92,7 +92,7 @@ async fn create_new_recipe(
         new_recipe_data.title,
         recipe_category_id
     )
-    .fetch_one(params.db)
+    .fetch_one(params.db.as_mut())
     .await
     .map_err(InSigError::map_db_err(
         "Failed to insert a new recipe record",
@@ -119,7 +119,7 @@ async fn create_new_recipe(
                 ingredient.amount,
                 category_ref
             )
-            .execute(params.db)
+            .execute(params.db.as_mut())
             .await
             .map_err(
                 InSigError::map_db_err("Failed to insert a new recipe record", None)
@@ -145,7 +145,7 @@ async fn create_new_recipe(
             section_index,
             section.title
         )
-        .fetch_one(params.db)
+        .fetch_one(params.db.as_mut())
         .await
         .map_err(InSigError::map_db_err(
             format!(
@@ -167,7 +167,7 @@ async fn create_new_recipe(
                     "INSERT INTO insigfig.\"RecipeStep\" (recipe_id, recipe_section_id, index, instruction)
                     VALUES ($1, $2, $3, $4)",
                     recipe_id, recipe_section.id, step_index, step.instruction
-                ).execute(params.db)
+                ).execute(params.db.as_mut())
                 .await
                 .map_err(
                     InSigError::map_db_err(format!(
@@ -199,7 +199,7 @@ pub async fn get_updated_recipes(
         params.user_id,
         params.device_state.id,
         params.device_state.last_synced_at // TODO: What if this is null?
-    ).fetch_all(params.db)
+    ).fetch_all(params.db.as_mut())
     .await
     .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client", None))?;
 
@@ -244,7 +244,7 @@ async fn load_recipe_ingredients(
         WHERE recipe_id = $1",
         recipe_id
     )
-    .fetch_all(params.db)
+    .fetch_all(params.db.as_mut())
     .await
     .map_err(InSigError::map_db_err(
         "Failed to fetch recipe ingredients associated with recipes",
@@ -269,7 +269,7 @@ async fn load_recipe_sections(
             AND insigfig.\"RecipeStep\".recipe_id = $1
         ORDER BY recipe_section_index ASC, recipe_step_index ASC", 
     recipe_id)
-    .fetch_all(params.db)
+    .fetch_all(params.db.as_mut())
     .await
     .map_err(InSigError::map_db_err(
         "Failed to fetch recipe ingredients associated with recipes",
@@ -311,7 +311,7 @@ async fn convert_category_id_to_token_ref(
         INNER JOIN insigfig.\"CategoryRecord\" ON insigfig.\"SyncToken\".id = insigfig.\"CategoryRecord\".sync_token_id
         WHERE insigfig.\"CategoryRecord\".id = $1;",
         category_id
-    ).fetch_optional(params.db)
+    ).fetch_optional(params.db.as_mut())
     .await
     .map_err(InSigError::map_db_err(
         "Could not get the sync token associated with a category",

@@ -64,7 +64,7 @@ pub async fn get_user(
 
     let typed_body: Result<WhoAmI, serde_json::Error> = serde_json::from_str(&body);
     let user_info = match typed_body.ok() {
-        Some(mut user) => {
+        Some(user) => {
             // user.raw_data = Some(body);
             user
         }

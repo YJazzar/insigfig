@@ -1,14 +1,14 @@
-use chrono::{DateTime, Utc};
-use sqlx::PgPool;
-use uuid::Uuid;
 use chrono::TimeZone;
+use chrono::{DateTime, Utc};
+use sqlx::{PgConnection, PgPool, Postgres, Transaction};
+use uuid::Uuid;
 
 use crate::{schema::device_sync_state::DeviceSyncState, utils::insigerror::InSigError};
 
 use super::client_types;
 
 pub async fn get_device_state(
-    db: &PgPool,
+    db: &mut PgConnection,
     user_id: &String,
     state: &client_types::ClientDeviceSyncState,
 ) -> Result<DeviceSyncState, InSigError> {
@@ -28,7 +28,7 @@ pub async fn get_device_state(
             server_device_id,
             user_id
         )
-        .fetch_one(db)
+        .fetch_one(db.as_mut())
         .await
         .map_err(
             InSigError::map_db_err(
@@ -57,7 +57,7 @@ pub async fn get_device_state(
             state.client_device_id,
             user_id
         )
-        .fetch_optional(db)
+        .fetch_optional(db.as_mut())
         .await
         .map_err(InSigError::map_db_err("Failed to fetch device state", None))?;
 
@@ -84,7 +84,7 @@ pub async fn get_device_state(
         user_id,
         Uuid::new_v4(),
         state.client_device_id,
-        chrono::Utc.timestamp_nanos(0).into(), 
+        chrono::Utc.timestamp_nanos(0).into(),
         chrono::Utc::now()
     )
     .fetch_one(db)
@@ -96,7 +96,7 @@ pub async fn get_device_state(
 
 /// Can be used to update the DeviceSyncState.last_synced_at column. Usually done after the device pulls in any new updates the from the server
 pub async fn update_device_state(
-    db: &PgPool,
+    db: &mut PgConnection,
     prev_state: DeviceSyncState,
     using_last_synced_at: Option<DateTime<Utc>>,
 ) -> Result<DeviceSyncState, InSigError> {

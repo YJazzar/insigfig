@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use reqwest::header::HeaderMap;
 use serde::{Deserialize, Serialize};
 use tokio::task::JoinHandle;
@@ -197,15 +195,15 @@ impl TestApp {
         return response;
     }
 
-    pub async fn get_response_json<Generic>(
+    pub async fn get_response_json<GenericResponseType>(
         &self,
         response: reqwest::Response,
-    ) -> InSigSuccess<Generic>
+    ) -> GenericResponseType
     where
-        Generic: for<'a> Deserialize<'a> + Serialize + std::fmt::Debug,
+        GenericResponseType: for<'a> Deserialize<'a> + Serialize + std::fmt::Debug,
     {
         let response = response
-            .json::<InSigSuccess<Generic>>()
+            .json::<GenericResponseType>()
             .await
             .expect("Could not convert the response body to JSON (probably a type error)");
 

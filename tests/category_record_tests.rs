@@ -171,7 +171,8 @@ async fn edit_existing_category() {
     // Assert a successful request
     assert!(original_response.status().is_success());
     assert_ne!(Some(0), original_response.content_length());
-    let original_response: InSigSuccess<response_types::SyncPacketReply> = app.get_response_json(original_response).await;
+    let original_response: InSigSuccess<response_types::SyncPacketReply> =
+        app.get_response_json(original_response).await;
 
     // Edit the category's name and stuff
     let mut edited_body = create_new_category_sync_packet();
@@ -188,7 +189,8 @@ async fn edit_existing_category() {
     assert!(response.status().is_success());
     assert_ne!(Some(0), response.content_length());
 
-    let response: InSigSuccess<response_types::SyncPacketReply> = app.get_response_json(response).await;
+    let response: InSigSuccess<response_types::SyncPacketReply> =
+        app.get_response_json(response).await;
     tracing::info!("{:#?}", response);
     let response = response.payload;
 
@@ -299,7 +301,8 @@ async fn edit_existing_category() {
         "Checking that the correct token_id was sent back by the server"
     );
     assert_eq!(
-        response.sync_tokens[0].id.transient_id, edited_body.category_deltas[0].sync_token.id.transient_id,
+        response.sync_tokens[0].id.transient_id,
+        edited_body.category_deltas[0].sync_token.id.transient_id,
         "Checking that the correct transient id was sent back by the server"
     );
 
