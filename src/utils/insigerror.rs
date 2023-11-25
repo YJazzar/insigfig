@@ -16,7 +16,7 @@ pub struct InSigError {
     title: String,             // The title for the error
     msg: Option<String>,       // A secondary message, possibly with steps on how to fix the error
     inner_err: Option<String>, // If an error was thrown by something and an error object was received, then it will be formatted into a string here
-    call_stack: Box<Vec<String>>,
+    call_stack: Vec<String>,
 
     // Not serializable (it's sent as the http packet anyways as a status code)
     #[serde(skip_serializing, skip_deserializing)]
@@ -49,8 +49,8 @@ impl InSigError {
         }
     }
 
-    fn generate_backtrace(trace: Backtrace) -> Box<Vec<String>> {
-        let mut trace_vec = Box::new(Vec::new());
+    fn generate_backtrace(trace: Backtrace) -> Vec<String> {
+        let mut trace_vec = Vec::new();
         for trace_line in format!("{:?}", trace).lines() {
             trace_vec.push(trace_line.to_owned());
         }
