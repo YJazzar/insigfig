@@ -17,10 +17,12 @@ extension RecipeViewer {
         @Binding public var loadedAssets: [LoadedImageAsset]
 
         var body: some View {
-            self.ImagesTabView()
-                .presentation(transition: .heroMove, isPresented: self.$isShowingExpandedImage) {
-                    ExpandedRecipeImagesView(activeImageIndex: self.showingExpandedImageIndex, assetImages: self.loadedAssets, animationNamespace: self.animationNamespace)
-                }
+            if !self.loadedAssets.isEmpty {
+                self.ImagesTabView()
+                    .presentation(transition: .heroMove, isPresented: self.$isShowingExpandedImage) {
+                        ExpandedRecipeImagesView(activeImageIndex: self.showingExpandedImageIndex, assetImages: self.loadedAssets, animationNamespace: self.animationNamespace)
+                    }
+            }
         }
 
         @ViewBuilder
@@ -40,7 +42,8 @@ extension RecipeViewer {
                                 .resizable()
                                 .matchedGeometryEffect(id: image.tnyByteAsset, in: self.animationNamespace)
                                 .scaledToFill()
-                                .frame(height: 450)
+                                .frame(width: UIScreen.main.bounds.size.width, height: 450)
+                                .clipped()
 
                             VStack {
                                 Spacer()
@@ -51,7 +54,6 @@ extension RecipeViewer {
                     }
                 }
             }
-
             .frame(height: 450)
             .tabViewStyle(PageTabViewStyle())
         }
@@ -82,7 +84,7 @@ struct ExpandedRecipeImagesView: View {
                             .matchedGeometryEffect(id: image.tnyByteAsset, in: self.animationNamespace)
                             .scaledToFit()
                     }
-                    
+
                     VStack {
                         Spacer()
                         RecipeViewer.ImageCaption(captionString: image.tnyByteAsset.caption)

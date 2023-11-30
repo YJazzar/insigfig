@@ -16,19 +16,21 @@ struct RecipeAssetEditView: View {
     @State private var photoPickerItem: [PhotosPickerItem] = []
     @State private var isPhotoPickerPresented: Bool = false
     @State private var imageCarouselPresented: Bool = false
-    @State private var selectedImageIndex: Int = 0
+    @State private var selectedImageStableId: String = ""
 
     var body: some View {
-        let zippedArr = Array(zip(self.recipeReflection.assets.indices, self.recipeReflection.assets))
-
         Section("Images") {
             VStack {
+                Text("total num: \(self.recipeReflection.assets.count)")
                 ScrollView(.horizontal) {
                     HStack(spacing: 5) {
-                        ForEach(zippedArr, id: \.1.stableId) { index, asset in
-                            self.renderAsset(index, asset)
+                        ForEach(self.recipeReflection.assets, id: \.stableId) { asset in
+
+                            SmallImageView(asset: asset) {
+                                self.openCarousel(toImage: asset.stableId)
+                            }
                         }
-                    }
+                    }.id(self.recipeReflection.assets.count)
                 }
 
                 // Add the button responsible for changing the image
@@ -38,11 +40,13 @@ struct RecipeAssetEditView: View {
             }
         }
         .sheet(isPresented: self.$imageCarouselPresented) {
-            ImageCarousel(visibleAssetIndex: self.$selectedImageIndex)
+            CarouselView(visibleAssetStableId: self.$selectedImageStableId)
         }
         .ignoresSafeArea(edges: [.leading, .trailing])
         .photosPicker(isPresented: self.$isPhotoPickerPresented, selection: self.$photoPickerItem, photoLibrary: .shared())
         .onChange(of: self.photoPickerItem) { pickedAssets in
+            guard pickedAssets.count > 0 else { return }
+
             // Based on the PhotosPickerItem object, fetch the PHAsset for it
             var fetchedAssets: [PHAsset] = []
 
@@ -63,52 +67,60 @@ struct RecipeAssetEditView: View {
 
             // Create the asset and add it the the list
             self.recipeReflection.addAssets(using: fetchedAssets)
+
+            self.photoPickerItem = []
         }
     }
 
-    @ViewBuilder
-    public func renderAsset(_ index: Int, _ asset: RecipeReflection.TnyByteAssetReflection) -> some View {
-        let imageSize: CGFloat = 120
-
-        // Show the image (if it exists)
-        Button(action: { self.openCarousel(toImage: index) }) {
-            if let uiImage = asset.imageData {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFill()
-                    .clipped()
-                    .frame(width: imageSize, height: imageSize, alignment: .center)
-
-            } else {
-                Image(systemName: "photo")
-                    .resizable()
-                    .imageScale(.large)
-                    .scaledToFit()
-                    .padding()
-                    .frame(width: imageSize, height: imageSize, alignment: .center)
-            }
-        }
-    }
-
-    private func openCarousel(toImage index: Int) {
-        self.selectedImageIndex = index
+    private func openCarousel(toImage stableId: String) {
+        self.selectedImageStableId = stableId
         self.imageCarouselPresented = true
     }
 }
 
-struct ImageCarousel: View {
+/// Only used in RecipeAssetEditView. Must be it's own view to make sure changes made to `asset` can be observed properly
+struct SmallImageView: View {
+    @ObservedObject public var asset: RecipeReflection.TnyByteAssetReflection
+
+    var onImageClick: () -> Void
+    let imageSize: CGFloat = 120
+
+    var body: some View {
+        // Show the image (if it exists)
+        if !self.asset.isEmpty {
+            Button(action: self.onImageClick) {
+                if let uiImage = asset.imageData {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFit()
+                        .clipped()
+                        .frame(width: self.imageSize, height: self.imageSize, alignment: .center)
+
+                } else {
+                    Image(systemName: "photo")
+                        .resizable()
+                        .imageScale(.large)
+                        .scaledToFit()
+                        .padding()
+                        .frame(width: self.imageSize, height: self.imageSize, alignment: .center)
+                }
+            }
+        }
+    }
+}
+
+struct CarouselView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject private var recipeReflection: RecipeReflection
-    @Binding public var visibleAssetIndex: Int
+    @Binding public var visibleAssetStableId: String
     @FocusState private var textFieldFocused: Bool
 
     var body: some View {
-        let zippedArr = Array(zip(self.recipeReflection.assets.indices, self.$recipeReflection.assets))
         NavigationStack {
-            TabView(selection: self.$visibleAssetIndex) {
-                ForEach(zippedArr, id: \.0) { index, asset in
-                    self.renderAsset(asset)
-                        .tag(index)
+            TabView(selection: self.$visibleAssetStableId) {
+                ForEach(self.recipeReflection.assets, id: \.stableId) { asset in
+                    CarouselImageView(asset: asset, textFieldFocused: self.$textFieldFocused)
+                        .tag(asset.stableId)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .automatic))
@@ -121,7 +133,7 @@ struct ImageCarousel: View {
                     self.removeAssetButton()
                 }
             }
-            .onChange(of: self.visibleAssetIndex) { _ in
+            .onChange(of: self.visibleAssetStableId) { _ in
                 withAnimation {
                     self.textFieldFocused = false
                 }
@@ -130,49 +142,72 @@ struct ImageCarousel: View {
     }
 
     @ViewBuilder
-    public func removeAssetButton() -> some View {
+    public func dismissCarousel() -> some View {
         Button("Done") {
             self.dismiss()
         }
     }
 
     @ViewBuilder
-    public func dismissCarousel() -> some View {
+    public func removeAssetButton() -> some View {
         Button {
             withAnimation {
-                self.recipeReflection.removeAsset(at: self.visibleAssetIndex)
-                if self.recipeReflection.assets.isEmpty {
-                    self.dismiss()
+                guard let indexToRemove = self.recipeReflection.assets.firstIndex(where: { $0.stableId == self.visibleAssetStableId }) else { return }
+                self.recipeReflection.removeAsset(at: indexToRemove)
+
+                // Get the next image we need to focus on, or just return
+                var nextIndex = (indexToRemove + 1) % self.recipeReflection.assets.count
+                while nextIndex != indexToRemove {
+                    if !self.recipeReflection.assets[nextIndex].shouldDeleteOldAsset {
+                        break
+                    }
+
+                    nextIndex = (nextIndex + 1) % self.recipeReflection.assets.count
                 }
+
+                // If we couldn't find a non-deleted asset, dismiss the sheet
+                if nextIndex == indexToRemove {
+                    self.dismiss()
+                    return
+                }
+
+                self.visibleAssetStableId = self.recipeReflection.assets[nextIndex].stableId
             }
         } label: {
             Image(systemName: "trash")
             Text("Delete")
         }
     }
+}
 
-    @ViewBuilder
-    public func renderAsset(_ asset: Binding<RecipeReflection.TnyByteAssetReflection>) -> some View {
+/// Only used in RecipeAssetEditView. Must be it's own view to make sure changes made to `asset` can be observed properly
+struct CarouselImageView: View {
+    @ObservedObject public var asset: RecipeReflection.TnyByteAssetReflection
+    @FocusState.Binding public var textFieldFocused: Bool
+
+    var body: some View {
         // Show the image (if it exists)
-        VStack {
-            if let uiImage = asset.imageData.wrappedValue {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .scaledToFit()
+        if !self.asset.isEmpty {
+            VStack {
+                if let uiImage = self.asset.imageData {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFit()
 
-            } else {
-                Image(systemName: "photo")
-                    .resizable()
-                    .imageScale(.large)
-                    .scaledToFit()
-                    .padding()
+                } else {
+                    Image(systemName: "photo")
+                        .resizable()
+                        .imageScale(.large)
+                        .scaledToFit()
+                        .padding()
+                }
+
+                TextField("Caption", text: self.$asset.caption)
+                    .textFieldStyle(.roundedBorder)
+                    .focused(self.$textFieldFocused)
+                    .padding([.leading, .trailing, .bottom], 10)
             }
-
-            TextField("Caption", text: asset.caption)
-                .textFieldStyle(.roundedBorder)
-                .focused(self.$textFieldFocused)
-                .padding([.leading, .trailing, .bottom], 10)
+            .padding([.bottom], 30)
         }
-        .padding([.bottom], 30)
     }
 }

@@ -47,9 +47,10 @@ class RecipeReflection: ObservableObject {
         @Published public var fileName: String? // What will actually be stored in the core data object
         @Published public var imageData: UIImage?
         @Published public var caption: String
+        @Published public var isEmpty: Bool = true // When an a new reflection object gets created and then deleted without it ever making it into the persistent store
+        public var shouldDeleteOldAsset: Bool = false
         public var type: TnyByteAssetType = .image
         public var originalAsset: TnyByteAsset?
-        public var shouldDeleteOldAsset: Bool = false
         public let stableId: String
 
         init(coreDataAsset: TnyByteAsset?) {
@@ -60,6 +61,7 @@ class RecipeReflection: ObservableObject {
             self.caption = coreDataAsset?.caption ?? ""
 
             if let asset = coreDataAsset, asset.fileName != nil {
+                self.isEmpty = false
                 if let data = TnyByteAsset.getAssetData(asset: asset) {
                     self.imageData = UIImage(data: data)
                 }
@@ -74,6 +76,7 @@ class RecipeReflection: ObservableObject {
 
             // Mark the old object to be cleared
             self.removeImage()
+            self.isEmpty = false
 
             PhotoUtils.getImageURL(asset: asset) { filePathFound in
                 self.filePath = filePathFound
@@ -103,7 +106,7 @@ class RecipeReflection: ObservableObject {
         public func createTnyByteAsset(vc: NSManagedObjectContext) -> TnyByteAsset? {
             // Check if the old object should be deleted:
             if self.shouldDeleteOldAsset {
-                self.deleteOldAsset()
+                self.deleteOldAsset(vc: vc)
             }
 
             // Check if the fileName didn't change and there is no filePath defined
@@ -130,6 +133,7 @@ class RecipeReflection: ObservableObject {
 
         public func removeImage() {
             self.imageData = nil
+            self.isEmpty = true
 
             // Make sure there actually is something to mark as deleted
             guard let originalAsset = self.originalAsset, let _ = originalAsset.fileName
@@ -143,23 +147,24 @@ class RecipeReflection: ObservableObject {
             self.shouldDeleteOldAsset = true
         }
 
-        fileprivate func deleteOldAsset() {
+        fileprivate func deleteOldAsset(vc: NSManagedObjectContext) {
             guard self.shouldDeleteOldAsset else { return }
             guard let originalAsset = self.originalAsset else { return }
 
             TnyByteAsset.deleteAsset(assetToClear: originalAsset)
+            vc.delete(originalAsset)
         }
 
-        private func load(withUrl url: String) -> UIImage? {
-            let fileURL = FileManager.default.urls(for: .applicationDirectory, in: .userDomainMask).first!.appendingPathComponent(url)
-            do {
-                let imageData = try Data(contentsOf: fileURL)
-                return UIImage(data: imageData)
-            } catch {
-                print("Error loading image : \(error)")
-            }
-            return nil
-        }
+//        private func load(withUrl url: String) -> UIImage? {
+//            let fileURL = FileManager.default.urls(for: .applicationDirectory, in: .userDomainMask).first!.appendingPathComponent(url)
+//            do {
+//                let imageData = try Data(contentsOf: fileURL)
+//                return UIImage(data: imageData)
+//            } catch {
+//                print("Error loading image : \(error)")
+//            }
+//            return nil
+//        }
 
         public enum RequestStatus {
             case initialized
@@ -207,26 +212,19 @@ class RecipeReflection: ObservableObject {
     /// Adds a new asset to the list of assets lol
     /// - Parameter newAssets: An array of PHAssets, which is created by `.photoPicker()`
     public func addAssets(using newAssets: [PHAsset]) {
-        self.assets = self.assets + newAssets.compactMap { phAsset in
+        let newAssetsCreated = newAssets.compactMap { phAsset in
             let newAssetReflection = TnyByteAssetReflection(coreDataAsset: nil)
             newAssetReflection.setImage(withAsset: phAsset)
             return newAssetReflection
         }
+
+        self.assets.append(contentsOf: newAssetsCreated)
     }
 
-    /// TODO: This is probably broken right now for the case where the user edits the images and cancels the edit
+    /// Mark an asset for removal (doesn't actually delete the asset unless the user saves)
     public func removeAsset(at index: Int) {
         guard index < self.assets.count else { return }
-        let removedAsset = self.assets.remove(at: index)
-        self.cleanupAsset(removedAsset)
-    }
-
-    private func cleanupAsset(_ asset: TnyByteAssetReflection) {
-        asset.removeImage()
-        asset.deleteOldAsset()
-        if let orgAsset = asset.originalAsset {
-            orgAsset.managedObjectContext?.delete(orgAsset)
-        }
+        self.assets[index].removeImage()
     }
 
     // MARK: Helper functions to convert Reflection <-> CoreData model
