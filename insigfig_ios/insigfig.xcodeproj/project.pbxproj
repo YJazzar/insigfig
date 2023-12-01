@@ -74,6 +74,7 @@
 		3BA52FB12A05DDD300217473 /* RecipeImageLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA52FB02A05DDD300217473 /* RecipeImageLinkView.swift */; };
 		3BA94C1329D00A45005C9AE9 /* TnyByteAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */; };
 		3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */; };
+		3BAABBC22B1998D600F218B6 /* MultipartPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */; };
 		3BAEFB8D292700D20047CBD2 /* InsigfigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8C292700D20047CBD2 /* InsigfigApp.swift */; };
 		3BAEFB91292700D30047CBD2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB90292700D30047CBD2 /* Assets.xcassets */; };
 		3BAEFB94292700D30047CBD2 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB93292700D30047CBD2 /* Preview Assets.xcassets */; };
@@ -185,6 +186,7 @@
 		3BA52FB02A05DDD300217473 /* RecipeImageLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImageLinkView.swift; sourceTree = "<group>"; };
 		3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteAsset.swift; sourceTree = "<group>"; };
 		3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoUtils.swift; sourceTree = "<group>"; };
+		3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipartPacket.swift; sourceTree = "<group>"; };
 		3BAEFB89292700D20047CBD2 /* insigfig.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = insigfig.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BAEFB8C292700D20047CBD2 /* InsigfigApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsigfigApp.swift; sourceTree = "<group>"; };
 		3BAEFB90292700D30047CBD2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -406,6 +408,7 @@
 			children = (
 				3B5D46A829299CB30012B3C8 /* KratosTypes.swift */,
 				3B77976929441BFD00269B16 /* PhotoActions.swift */,
+				3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */,
 			);
 			path = Network;
 			sourceTree = "<group>";
@@ -667,6 +670,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3BAABBC22B1998D600F218B6 /* MultipartPacket.swift in Sources */,
 				3BE19E2A2A246AF600646C8C /* CoreDataUtils.swift in Sources */,
 				3B0AFE5D29576C27005F18AB /* EnvironmentManager.swift in Sources */,
 				3B7797682944006300269B16 /* ViewExtensions.swift in Sources */,

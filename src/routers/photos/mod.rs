@@ -5,6 +5,7 @@ use actix_web::{
     web::{self, Data},
     HttpRequest,
 };
+use futures_util::StreamExt;
 use sqlx::PgPool;
 
 use crate::{
@@ -15,6 +16,7 @@ use crate::{
 
 pub fn photos_router(configurator: &mut web::ServiceConfig) {
     configurator.service(upload_image);
+    configurator.service(upload_image_multipart);
 }
 
 #[post("photos/upload_image")]
@@ -67,3 +69,77 @@ async fn upload_image(
 
     Ok(InSigSuccess::new(result))
 }
+
+struct ImageMetadata {
+    //T/he image name (ex: "IMG_7156.HEIC")
+    pub image_name: String,
+    /// The full image path as reported by the device (ex: "file:///var/mobile/Media/DCIM/107APPLE/IMG_7138.HEIC")
+    pub device_path: String,
+}
+
+#[post("photos/upload_image_multipart")]
+async fn upload_image_multipart(
+    req: HttpRequest,
+    mut payload: actix_multipart::Multipart,
+    db: Data<PgPool>,
+    config: Data<ApplicationConfig>,
+) -> Result<InSigSuccess<()>, InSigError> {
+    let user_id = match authenticator::get_user(&req, config).await {
+        Ok(user) => user.get_id(),
+        Err(err) => Err(err)?, // String::from("no_user"),
+    };
+
+
+    // iterate over multipart stream
+    while let Some(item) = payload.next().await {
+        let mut field = item.map_err(|err| {
+            return InSigError::build("Something went wrong while parsing a multipart field")
+                .msg(format!("{err:#?}"));
+        })?;
+
+        tracing::debug!("-- FIELD: {field:#?}");
+
+        // Field in turn is stream of *Bytes* object
+        while let Some(chunk) = field.next().await {
+            let chunk = chunk.map_err(|err| {
+                return InSigError::build("Something went wrong while parsing a multipart chunk")
+                    .msg(format!("{err:#?}"));
+            })?;
+            tracing::debug!("-- CHUNK: {:?}", std::str::from_utf8(&chunk));
+        }
+    }
+
+   
+    tracing::debug!("FINISHED and returning");
+    Ok(InSigSuccess::new(()))
+}
+
+
+// #[post("photos/upload_image_multipart")]
+// async fn upload_image_multipart(
+//     req: HttpRequest,
+//     mut body: web::Payload,
+//     db: Data<PgPool>,
+//     config: Data<ApplicationConfig>,
+// ) -> Result<InSigSuccess<()>, InSigError> {
+//     let user_id = match authenticator::get_user(&req, config).await {
+//         Ok(user) => user.get_id(),
+//         Err(err) => Err(err)?, // String::from("no_user"),
+//     };
+
+    
+//     while let Some(line) = body.next().await {
+//         match line {
+//             Ok(bytes) => {
+//                 tracing::debug!("{bytes:#?}")
+//             }
+//             Err(error) => Err(
+//                 InSigError::build("Error while reading file from HTTP packet")
+//                     .error_obj(error.into()),
+//             )?,
+//         }
+//     }
+   
+//     tracing::debug!("FINISHED and returning");
+//     Ok(InSigSuccess::new(()))
+// }

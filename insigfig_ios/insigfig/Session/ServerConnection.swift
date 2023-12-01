@@ -18,6 +18,7 @@ enum ServerEndpoints_GET: String {
 enum ServerEndpoints_POST: String {
     case afterRegistrationHook = "/user/after_registration"
     case uploadImage = "/photos/upload_image"
+    case uploadImageMultipart = "/photos/upload_image_multipart"
     case sendSyncPacket = "/sync_hub/upload/sync_packet"
     case getDeviceUpdates = "/sync_hub/download/device_updates"
     case randomPayload = "/randomPayload"
@@ -193,10 +194,32 @@ extension ServerConnection {
         let result: InSigResult<String> = await sendPostReq(.uploadImage, headers: headers, body: newData)
         print("Response from image upload: ")
         print(result)
-
-//        let jsonData = try? JSONSerialization.data(withJSONObject: metaData)
-//        let result = await Server.sendPostReq(.uploadImage, body: jsonData)
-//        print("Response: ")
-//        print(result)
     }
+
+    func sendImageMultipart(asset: PHAsset, metaData: [String: Any], imageUrl: URL?) async {
+        var payload = MultipartPacket()
+
+        do {
+            let metadata = "{ \"image_name\": \"some image name here\", \"device_path\": \"some device path here\" } "
+            let imageData = try Data(contentsOf: imageUrl!)
+
+            try payload.addJsonPart(name: "metadata", json: metadata)
+            payload.addPngImagePart(name: String(describing: imageUrl!), fileName: imageUrl!.lastPathComponent, data: imageData)
+        } catch {
+            _ = InSigError(
+                title: "Failed to create a multipart packet",
+                msg: "Was there a malformed json object passed?",
+                inner_err: String(describing: error)
+            )
+        }
+
+        let result: InSigResult<String> = await sendPostReq(.uploadImageMultipart, headers: payload.headers, body: payload.getPacketData())
+        print("Response from image upload: ")
+        print(result)
+    }
+}
+
+struct TestThing: Codable {
+    public let image_name: String
+    public let device_path: String
 }

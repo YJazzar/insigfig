@@ -200,8 +200,16 @@ struct DetailedImageView: View {
     func testUpload() {
         print("Testing upload")
         TaskHelper.background(background: {
+//            Task {
+//                await self.server.sendImage(
+//                    asset: self.viewData.imageAsset!,
+//                    metaData: self.viewData.metadata!,
+//                    imageUrl: self.viewData.imageURL
+//                )
+//            }
+
             Task {
-                await self.server.sendImage(
+                await self.server.sendImageMultipart(
                     asset: self.viewData.imageAsset!,
                     metaData: self.viewData.metadata!,
                     imageUrl: self.viewData.imageURL
