@@ -40,14 +40,14 @@ extension RecipeViewer {
                         ZStack {
                             Image(uiImage: image.imageData)
                                 .resizable()
-                                .matchedGeometryEffect(id: image.tnyByteAsset, in: self.animationNamespace)
+                                .matchedGeometryEffect(id: image.assetRecord, in: self.animationNamespace)
                                 .scaledToFill()
                                 .frame(width: UIScreen.main.bounds.size.width, height: 450)
                                 .clipped()
 
                             VStack {
                                 Spacer()
-                                RecipeViewer.ImageCaption(captionString: image.tnyByteAsset.caption)
+                                RecipeViewer.ImageCaption(captionString: image.assetRecord.caption)
                             }
                             .padding([.bottom], 35)
                         }
@@ -81,13 +81,13 @@ struct ExpandedRecipeImagesView: View {
                     ZoomableScrollView {
                         Image(uiImage: image.imageData)
                             .resizable()
-                            .matchedGeometryEffect(id: image.tnyByteAsset, in: self.animationNamespace)
+                            .matchedGeometryEffect(id: image.assetRecord, in: self.animationNamespace)
                             .scaledToFit()
                     }
 
                     VStack {
                         Spacer()
-                        RecipeViewer.ImageCaption(captionString: image.tnyByteAsset.caption)
+                        RecipeViewer.ImageCaption(captionString: image.assetRecord.caption)
                     }
                     .padding([.bottom], 35)
                 }.tag(index)

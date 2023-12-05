@@ -7,7 +7,7 @@
 
 import Foundation
 
-extension TnyByteAsset: Encodable {
+extension AssetRecord: Encodable {
     enum CodingKeys: String, CodingKey {
         case fileName
         case type
@@ -15,7 +15,7 @@ extension TnyByteAsset: Encodable {
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(self.fileName, forKey: .fileName)
+        try container.encode(self.localFileUrl, forKey: .fileName)
         try container.encode(self.type.rawValue, forKey: .type)
     }
 }

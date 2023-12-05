@@ -13,6 +13,7 @@
 		3B086F4A2A3F81DB0094EBE1 /* LoadingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B086F492A3F81DB0094EBE1 /* LoadingView.swift */; };
 		3B0AFE5D29576C27005F18AB /* EnvironmentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5C29576C27005F18AB /* EnvironmentManager.swift */; };
 		3B0AFE5F295941E5005F18AB /* InSigErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */; };
+		3B1246AB2B1F988B0071F1F8 /* CR_AssetRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1246AA2B1F988B0071F1F8 /* CR_AssetRecord.swift */; };
 		3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B459297355B50000EBC7 /* TnyByteView.swift */; };
 		3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */; };
 		3B26B45F29735DFB0000EBC7 /* RecipeViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45E29735DFB0000EBC7 /* RecipeViewer.swift */; };
@@ -72,7 +73,7 @@
 		3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */; };
 		3BA52FAF2A0487CC00217473 /* insigfig.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 3BA52FAD2A0487CB00217473 /* insigfig.xcdatamodeld */; };
 		3BA52FB12A05DDD300217473 /* RecipeImageLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA52FB02A05DDD300217473 /* RecipeImageLinkView.swift */; };
-		3BA94C1329D00A45005C9AE9 /* TnyByteAsset.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */; };
+		3BA94C1329D00A45005C9AE9 /* AssetRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */; };
 		3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */; };
 		3BAABBC22B1998D600F218B6 /* MultipartPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */; };
 		3BAEFB8D292700D20047CBD2 /* InsigfigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8C292700D20047CBD2 /* InsigfigApp.swift */; };
@@ -125,6 +126,7 @@
 		3B086F492A3F81DB0094EBE1 /* LoadingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingView.swift; sourceTree = "<group>"; };
 		3B0AFE5C29576C27005F18AB /* EnvironmentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnvironmentManager.swift; sourceTree = "<group>"; };
 		3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigErrorView.swift; sourceTree = "<group>"; };
+		3B1246AA2B1F988B0071F1F8 /* CR_AssetRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_AssetRecord.swift; sourceTree = "<group>"; };
 		3B26B459297355B50000EBC7 /* TnyByteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteView.swift; sourceTree = "<group>"; };
 		3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteMocks.swift; sourceTree = "<group>"; };
 		3B26B45E29735DFB0000EBC7 /* RecipeViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewer.swift; sourceTree = "<group>"; };
@@ -184,7 +186,7 @@
 		3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeFunctions.swift; sourceTree = "<group>"; };
 		3BA52FAE2A0487CB00217473 /* insigfig.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = insigfig.xcdatamodel; sourceTree = "<group>"; };
 		3BA52FB02A05DDD300217473 /* RecipeImageLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImageLinkView.swift; sourceTree = "<group>"; };
-		3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteAsset.swift; sourceTree = "<group>"; };
+		3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetRecord.swift; sourceTree = "<group>"; };
 		3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoUtils.swift; sourceTree = "<group>"; };
 		3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipartPacket.swift; sourceTree = "<group>"; };
 		3BAEFB89292700D20047CBD2 /* insigfig.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = insigfig.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -261,7 +263,7 @@
 				3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */,
 				3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */,
 				3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */,
-				3BA94C1229D00A45005C9AE9 /* TnyByteAsset.swift */,
+				3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */,
 				3BBE503029DA6549009088D6 /* RecipeReflection.swift */,
 				3BBE503429DBA09F009088D6 /* RecipeRecord.swift */,
 			);
@@ -526,6 +528,7 @@
 				3BE19E272A243C4200646C8C /* CR_SyncToken.swift */,
 				3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */,
 				3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */,
+				3B1246AA2B1F988B0071F1F8 /* CR_AssetRecord.swift */,
 			);
 			path = CodableRecords;
 			sourceTree = "<group>";
@@ -706,7 +709,7 @@
 				3BE19E192A07E3F600646C8C /* RecipeContextMenu.swift in Sources */,
 				3BE19E2C2A2509DC00646C8C /* CR_RecipeRecord.swift in Sources */,
 				3B4D541529F589C5002FEDE0 /* RecipeBackupManager.swift in Sources */,
-				3BA94C1329D00A45005C9AE9 /* TnyByteAsset.swift in Sources */,
+				3BA94C1329D00A45005C9AE9 /* AssetRecord.swift in Sources */,
 				3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */,
 				3B5580602AFC9C81008D2857 /* RecipeIngredientSection.swift in Sources */,
 				3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */,
@@ -738,6 +741,7 @@
 				3B2F8DD8296BC11000BE7336 /* InSigResult.swift in Sources */,
 				3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */,
 				3BBE503329DB8944009088D6 /* SyncToken.swift in Sources */,
+				3B1246AB2B1F988B0071F1F8 /* CR_AssetRecord.swift in Sources */,
 				3B5580682AFCA31C008D2857 /* RecipeEditorOverlays.swift in Sources */,
 				3B5D46AD2930267F0012B3C8 /* HomeView.swift in Sources */,
 				3B7797622941C69700269B16 /* GalleryCell.swift in Sources */,

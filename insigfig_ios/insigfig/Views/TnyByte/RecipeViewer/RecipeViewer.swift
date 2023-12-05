@@ -9,7 +9,7 @@ import CoreData
 import SwiftUI
 
 public struct LoadedImageAsset: Equatable, Hashable {
-    public var tnyByteAsset: TnyByteAsset
+    public var assetRecord: AssetRecord
     public var imageData: UIImage
 }
 
@@ -67,17 +67,17 @@ struct RecipeViewer: View {
 
     func loadAllImages() {
         // Load all the images attached to the recipe
-        assetImages = (recipe.assets?.array as? [TnyByteAsset] ?? []).compactMap { asset in
-            guard let data = TnyByteAsset.getAssetData(asset: asset) else { return nil }
+        assetImages = (recipe.assets?.array as? [AssetRecord] ?? []).compactMap { asset in
+            guard let data = asset.loadAssetData() else { return nil }
             guard let image = UIImage(data: data) else { return nil }
-            return LoadedImageAsset(tnyByteAsset: asset, imageData: image)
+            return LoadedImageAsset(assetRecord: asset, imageData: image)
         }
 
         // Load the thumbnail and set it as the first image
         guard let asset = recipe.thumbnail else { return }
-        guard let data = TnyByteAsset.getAssetData(asset: asset) else { return }
+        guard let data = asset.loadAssetData() else { return }
         guard let thumbnailImage = UIImage(data: data) else { return }
-        assetImages.insert(LoadedImageAsset(tnyByteAsset: asset, imageData: thumbnailImage), at: 0)
+        assetImages.insert(LoadedImageAsset(assetRecord: asset, imageData: thumbnailImage), at: 0)
     }
 }
 

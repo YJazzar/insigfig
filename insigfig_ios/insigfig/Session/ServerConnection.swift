@@ -202,17 +202,17 @@ extension ServerConnection {
         var payload = MultipartPacket()
 
         do {
-            let metadata = AssetMetadata(
-                localIdentifier: asset.localIdentifier,
-                deviceUrl: imageUrl,
-                imageName: imageUrl.lastPathComponent,
-                creationDate: asset.creationDate,
-                modificationDate: asset.modificationDate
-            )
+//            let metadata = AssetMetadata(
+//                localIdentifier: asset.localIdentifier,
+//                deviceUrl: imageUrl,
+//                imageName: imageUrl.lastPathComponent,
+//                creationDate: asset.creationDate,
+//                modificationDate: asset.modificationDate
+//            )
 
             let imageData = try Data(contentsOf: imageUrl)
 
-            try payload.addJsonPart(name: "metadata", json: metadata)
+//            try payload.addJsonPart(name: "metadata", json: metadata)
             payload.addPngImagePart(name: "asset", data: imageData)
         } catch {
             _ = InSigError(

@@ -17,8 +17,8 @@ class RecipeReflection: ObservableObject {
     @Published public var category: CategoryRecord?
     @Published public var sections: [SectionReflection]
     @Published public var ingredients: [IngredientReflection]
-    @Published public var thumbnail: TnyByteAssetReflection
-    @Published public var assets: [TnyByteAssetReflection] // Other media images
+    @Published public var thumbnail: AssetRecordReflection
+    @Published public var assets: [AssetRecordReflection] // Other media images
 
     /// Using a core data recipe object, convert it into a reflection object
     static func createReflection(srcRecipe: RecipeRecord?) -> RecipeReflection {
@@ -28,41 +28,42 @@ class RecipeReflection: ObservableObject {
         let ingredients = srcRecipe?.ingredients?.array as? [Ingredient] ?? nil
         let category = srcRecipe?.category ?? nil
         let thumbnail = srcRecipe?.thumbnail ?? nil
-        let assets = srcRecipe?.assets?.array as? [TnyByteAsset] ?? nil
+        let assets = srcRecipe?.assets?.array as? [AssetRecord] ?? nil
 
         return .init(title, category, sections, ingredients, thumbnail, assets)
     }
 
-    init(_ title: String, _ category: CategoryRecord?, _ sections: [RecipeSection]?, _ ingredients: [Ingredient]?, _ thumbnail: TnyByteAsset?, _ assets: [TnyByteAsset]?) {
+    init(_ title: String, _ category: CategoryRecord?, _ sections: [RecipeSection]?, _ ingredients: [Ingredient]?, _ thumbnail: AssetRecord?, _ assets: [AssetRecord]?) {
         self.title = title
         self.category = category
         self.sections = sections?.map { SectionReflection(coreDataSection: $0) } ?? [SectionReflection()]
         self.ingredients = ingredients?.map { IngredientReflection(coreDataIngredient: $0) } ?? [IngredientReflection()]
-        self.thumbnail = TnyByteAssetReflection(coreDataAsset: thumbnail)
-        self.assets = assets?.map { TnyByteAssetReflection(coreDataAsset: $0) } ?? []
+        self.thumbnail = AssetRecordReflection(coreDataAsset: thumbnail)
+        self.assets = assets?.map { AssetRecordReflection(coreDataAsset: $0) } ?? []
     }
 
-    public class TnyByteAssetReflection: ObservableObject {
+    public class AssetRecordReflection: ObservableObject {
         @Published public var filePath: URL? // When we load the image, we don't know what folder it will be in, so we store the URL. (It should get translated into fileName in the saving workflow)
-        @Published public var fileName: String? // What will actually be stored in the core data object
+        @Published public var fileName: URL? // What will actually be stored in the core data object
         @Published public var imageData: UIImage?
         @Published public var caption: String
         @Published public var isEmpty: Bool = true // When an a new reflection object gets created and then deleted without it ever making it into the persistent store
         public var shouldDeleteOldAsset: Bool = false
-        public var type: TnyByteAssetType = .image
-        public var originalAsset: TnyByteAsset?
+        public var type: AssetRecordType = .image
+        public var originalAsset: AssetRecord?
         public let stableId: String
+        private var srcPHAsset: PHAsset?
 
-        init(coreDataAsset: TnyByteAsset?) {
-            self.fileName = coreDataAsset?.fileName
+        init(coreDataAsset: AssetRecord?) {
+            self.fileName = coreDataAsset?.localFileUrl
             self.filePath = nil
             self.originalAsset = coreDataAsset
             self.stableId = UUID().uuidString
             self.caption = coreDataAsset?.caption ?? ""
 
-            if let asset = coreDataAsset, asset.fileName != nil {
+            if let asset = coreDataAsset, asset.localFileUrl != nil {
                 self.isEmpty = false
-                if let data = TnyByteAsset.getAssetData(asset: asset) {
+                if let data = asset.loadAssetData() {
                     self.imageData = UIImage(data: data)
                 }
             }
@@ -81,6 +82,8 @@ class RecipeReflection: ObservableObject {
             PhotoUtils.getImageURL(asset: asset) { filePathFound in
                 self.filePath = filePathFound
             }
+
+            self.srcPHAsset = asset
             self.loadImageData(asset: asset)
         }
 
@@ -103,7 +106,7 @@ class RecipeReflection: ObservableObject {
 
         /// When we're saving the reflection object, this function is used to translate the reflection into an asset using the correct
         /// APIs to make sure files get saved properly
-        public func createTnyByteAsset(vc: NSManagedObjectContext) -> TnyByteAsset? {
+        public func createAssetRecord(vc: NSManagedObjectContext) -> AssetRecord? {
             // Check if the old object should be deleted:
             if self.shouldDeleteOldAsset {
                 self.deleteOldAsset(vc: vc)
@@ -112,7 +115,7 @@ class RecipeReflection: ObservableObject {
             // Check if the fileName didn't change and there is no filePath defined
             // (we check for filePath being defined, bc if it's defined, then it means the user wants to change the image)
             if let orgAsset = self.originalAsset,
-               let fileName = orgAsset.fileName,
+               let fileName = orgAsset.localFileUrl,
                fileName == self.fileName,
                self.filePath == nil,
                !self.shouldDeleteOldAsset
@@ -123,7 +126,7 @@ class RecipeReflection: ObservableObject {
 
             // Otherwise, we should create a new asset object
             if let filePath = self.filePath {
-                let newAsset = TnyByteAsset.createNewAsset(withURL: filePath, vc: vc)
+                let newAsset = AssetRecord.createNewAsset(withURL: filePath, localIdentifier: self.srcPHAsset?.localIdentifier, vc: vc)
                 newAsset?.caption = self.caption
                 return newAsset
             }
@@ -136,7 +139,7 @@ class RecipeReflection: ObservableObject {
             self.isEmpty = true
 
             // Make sure there actually is something to mark as deleted
-            guard let originalAsset = self.originalAsset, let _ = originalAsset.fileName
+            guard let originalAsset = self.originalAsset, let _ = originalAsset.localFileUrl
             else {
                 // Otherwise just clearing out the fields does the job (ex workflow: user adds new image, but removes it before saving it
                 self.fileName = nil
@@ -151,8 +154,7 @@ class RecipeReflection: ObservableObject {
             guard self.shouldDeleteOldAsset else { return }
             guard let originalAsset = self.originalAsset else { return }
 
-            TnyByteAsset.deleteAsset(assetToClear: originalAsset)
-            vc.delete(originalAsset)
+            originalAsset.softDelete()
         }
 
 //        private func load(withUrl url: String) -> UIImage? {
@@ -205,7 +207,6 @@ class RecipeReflection: ObservableObject {
 
     public struct StepReflection {
         public var instruction: String
-//        public var stepAsset: TnyByteAssetReflection
         public let stableId: String = UUID().uuidString
     }
 
@@ -213,7 +214,7 @@ class RecipeReflection: ObservableObject {
     /// - Parameter newAssets: An array of PHAssets, which is created by `.photoPicker()`
     public func addAssets(using newAssets: [PHAsset]) {
         let newAssetsCreated = newAssets.compactMap { phAsset in
-            let newAssetReflection = TnyByteAssetReflection(coreDataAsset: nil)
+            let newAssetReflection = AssetRecordReflection(coreDataAsset: nil)
             newAssetReflection.setImage(withAsset: phAsset)
             return newAssetReflection
         }
@@ -254,7 +255,7 @@ class RecipeReflection: ObservableObject {
         // Insert properties if they were passed in
         record.title = self.title
         record.category = self.category
-        record.thumbnail = self.thumbnail.createTnyByteAsset(vc: vc)
+        record.thumbnail = self.thumbnail.createAssetRecord(vc: vc)
         record.ingredients = NSOrderedSet(array: self.getCoreDataIngredients(vc: vc))
         record.sections = NSOrderedSet(array: self.getCoreDataSections(vc: vc))
         let temp = NSOrderedSet(array: self.getCoreDataAssets(vc: vc))
@@ -295,9 +296,9 @@ class RecipeReflection: ObservableObject {
         }
     }
 
-    private func getCoreDataAssets(vc: NSManagedObjectContext) -> [TnyByteAsset] {
+    private func getCoreDataAssets(vc: NSManagedObjectContext) -> [AssetRecord] {
         return self.assets.compactMap { reflectedAsset in
-            reflectedAsset.createTnyByteAsset(vc: vc)
+            reflectedAsset.createAssetRecord(vc: vc)
         }
     }
 }

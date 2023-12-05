@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22225" systemVersion="22G74" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+    <entity name="AssetRecord" representedClassName="AssetRecord" syncable="YES">
+        <attribute name="caption" optional="YES" attributeType="String"/>
+        <attribute name="isClonedAsset" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="localFileUrl" optional="YES" attributeType="URI"/>
+        <attribute name="originalIdentifier" optional="YES" attributeType="String"/>
+        <attribute name="rawType" attributeType="String" defaultValueString="unknown" customClassName="TnyByteAssetType"/>
+        <relationship name="assetForRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="assets" inverseEntity="RecipeRecord"/>
+        <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="thumbnail" inverseEntity="RecipeRecord"/>
+        <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentAsset" inverseEntity="SyncToken"/>
+    </entity>
     <entity name="CategoryRecord" representedClassName="CategoryRecord" syncable="YES">
         <attribute name="descriptor" attributeType="String" customClassName="CategoryType"/>
         <attribute name="name" attributeType="String"/>
@@ -30,17 +40,14 @@
         <attribute name="source" attributeType="String"/>
         <attribute name="timestamp" attributeType="Date" usesScalarValueType="NO"/>
     </entity>
-    <entity name="Item" representedClassName="Item" syncable="YES" codeGenerationType="class">
-        <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
-    </entity>
     <entity name="RecipeRecord" representedClassName="RecipeRecord" syncable="YES">
         <attribute name="title" optional="YES" attributeType="String"/>
-        <relationship name="assets" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="TnyByteAsset" inverseName="assetForRecipe" inverseEntity="TnyByteAsset"/>
+        <relationship name="assets" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="AssetRecord" inverseName="assetForRecipe" inverseEntity="AssetRecord"/>
         <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="referencedByRecipes" inverseEntity="CategoryRecord"/>
         <relationship name="ingredients" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="Ingredient" inverseName="recipe" inverseEntity="Ingredient"/>
         <relationship name="sections" optional="YES" toMany="YES" deletionRule="Cascade" ordered="YES" destinationEntity="RecipeSection" inverseName="recipe" inverseEntity="RecipeSection" spotlightIndexingEnabled="YES"/>
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Cascade" destinationEntity="SyncToken" inverseName="parentRecipe" inverseEntity="SyncToken"/>
-        <relationship name="thumbnail" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="TnyByteAsset" inverseName="parentRecipe" inverseEntity="TnyByteAsset"/>
+        <relationship name="thumbnail" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="AssetRecord" inverseName="parentRecipe" inverseEntity="AssetRecord"/>
     </entity>
     <entity name="RecipeSection" representedClassName="RecipeSection" syncable="YES" codeGenerationType="class">
         <attribute name="title" optional="YES" attributeType="String"/>
@@ -60,16 +67,8 @@
         <attribute name="syncStatus_raw" optional="YES" attributeType="String"/>
         <attribute name="tokenId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="transientId" optional="YES" attributeType="String"/>
+        <relationship name="parentAsset" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="AssetRecord" inverseName="syncToken" inverseEntity="AssetRecord"/>
         <relationship name="parentCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="syncToken" inverseEntity="CategoryRecord"/>
         <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="syncToken" inverseEntity="RecipeRecord"/>
-        <relationship name="parentTnyByteAsset" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="TnyByteAsset" inverseName="syncToken" inverseEntity="TnyByteAsset"/>
-    </entity>
-    <entity name="TnyByteAsset" representedClassName="TnyByteAsset" syncable="YES" codeGenerationType="class">
-        <attribute name="caption" optional="YES" attributeType="String"/>
-        <attribute name="fileName" optional="YES" attributeType="String"/>
-        <attribute name="rawType" attributeType="String" defaultValueString="unknown" customClassName="TnyByteAssetType"/>
-        <relationship name="assetForRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="assets" inverseEntity="RecipeRecord"/>
-        <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="thumbnail" inverseEntity="RecipeRecord"/>
-        <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentTnyByteAsset" inverseEntity="SyncToken"/>
     </entity>
 </model>

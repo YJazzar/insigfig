@@ -1,5 +1,5 @@
 //
-//  TnyByteAsset.swift
+//  AssetRecord.swift
 //  insigfig
 //
 //  Created by Yousuf Jazzar on 3/26/23.
@@ -9,21 +9,45 @@ import CoreData
 import Foundation
 import Photos
 
-public extension TnyByteAsset {
-    private static let logger = LoggerFactory("TnyByteAsset")
-
-    // The URL where all TnyByeAsset data should be saved to
+@objc(AssetRecord)
+public class AssetRecord: SyncableRecord {
+    // The URL where all AssetRecord data should be saved to
     internal static var fileManager: URL? {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
     }
 
+    @nonobjc public class func fetchRequest() -> NSFetchRequest<AssetRecord> {
+        return NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
+    }
+
+    @NSManaged public var caption: String?
+    @NSManaged private(set) var localFileUrl: URL?
+    @NSManaged private var originalIdentifier: String? // Should be defined if this is a cloned asset
+    @NSManaged private var rawType: String?
+    @NSManaged private var isClonedAsset: Bool
+    @NSManaged override public var syncToken: SyncToken?
+
+    override public func didSave() {}
+
+    override public func onSoftDelete() {
+        self.cleanUpClonedAssetData()
+    }
+
+    override public func onUndoSoftDelete() {
+        // todo
+    }
+}
+
+public extension AssetRecord {
+    private static let logger = LoggerFactory("AssetRecord")
+
     // converts the raw string to and from the actual enum (raw value is stored in self.raw_level)
-    internal var type: TnyByteAssetType {
+    internal var type: AssetRecordType {
         get {
             self.willAccessValue(forKey: "rawType")
             let level = self.primitiveValue(forKey: "rawType") as! String?
             self.didAccessValue(forKey: "rawType")
-            return TnyByteAssetType(rawValue: level ?? TnyByteAssetType.unknown.rawValue) ?? .unknown
+            return AssetRecordType(rawValue: level ?? AssetRecordType.unknown.rawValue) ?? .unknown
         }
         set {
             let primitiveValue = newValue.rawValue
@@ -33,51 +57,46 @@ public extension TnyByteAsset {
         }
     }
 
-    /// Assumes that it's not running on the main thread
-    static func createNewAsset(withURL inputFileUrl: URL, vc: NSManagedObjectContext) -> TnyByteAsset? {
-        // get the actual filename
-        let fileName = DateUtils.filePathFriendlyDate(Date.now) + "-" + inputFileUrl.lastPathComponent
+    /// Assumes that it's not running on the main thread. Clones the file pointed by `withURL` and saves the new asset
+    static func createNewAsset(withURL inputFileUrl: URL, localIdentifier: String?, vc: NSManagedObjectContext) -> AssetRecord? {
+        // Create the filename that we'll use to save a copy of the image
+        let clonedFileName = DateUtils.filePathFriendlyDate(Date.now) + "-" + inputFileUrl.lastPathComponent
 
         // Construct the path that we should be saving to
-        let outputFileUrl = TnyByteAsset.fileManager?.appendingPathComponent(fileName)
-        guard let outputFileUrl else { return nil }
+        let clonedFileUrl = AssetRecord.fileManager?.appendingPathComponent(clonedFileName)
+        guard let clonedFileUrl else { return nil }
 
         print("url copying: \(inputFileUrl.absoluteString)")
-        print("url saving : \(outputFileUrl.absoluteString)")
+        print("url saving : \(clonedFileUrl.absoluteString)")
 
         do {
-            try FileManager.default.copyItem(at: inputFileUrl, to: outputFileUrl)
+            try FileManager.default.copyItem(at: inputFileUrl, to: clonedFileUrl)
 
-            let newAsset = TnyByteAsset(context: vc)
-            newAsset.fileName = fileName
+            let newAsset = AssetRecord(context: vc)
+            newAsset.localFileUrl = clonedFileUrl
             newAsset.type = .image
+            newAsset.isClonedAsset = true
+            newAsset.originalIdentifier = localIdentifier
             return newAsset
         } catch {
             _ = InSigError(
-                title: "Failed to save a new TnyByteAsset",
+                title: "Failed to save a new AssetRecord",
                 msg: "A new asset was being created, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
                 inner_err: String(describing: error)
             )
         }
-        TnyByteAsset.logger.error("Could not create a new TnyByteAsset.")
+        AssetRecord.logger.error("Could not create a new AssetRecord.")
         return nil
     }
 
-    static func getAssetData(asset: TnyByteAsset) -> Data? {
-        if asset.type == .image, let fileName = asset.fileName {
+    func loadAssetData() -> Data? {
+        if self.type == .image, let localFileUrl = self.localFileUrl {
             // Get the URL that we need to load from
-            let urlToLoad = TnyByteAsset.fileManager?.appendingPathComponent(fileName)
-            guard let urlToLoad else {
-                _ = InSigError(
-                    title: "Failed to load a TnyByteAsset",
-                    msg: "For some reason the URL to load was null even though it was expected to not be"
-                )
-                return nil
-            }
+            let urlToLoad = localFileUrl // AssetRecord.fileManager?.appendingPathComponent(localFileUrl)
 
             guard FileManager.default.fileExists(atPath: urlToLoad.path) else {
                 _ = InSigError(
-                    title: "Failed to load a TnyByteAsset because the input URL does not actually exist on the device",
+                    title: "Failed to load a AssetRecord because the input URL does not actually exist on the device",
                     msg: "It looks like the image data never actually copied over successfully",
                     inner_err: ""
                 )
@@ -86,7 +105,7 @@ public extension TnyByteAsset {
 
             guard urlToLoad.isFileURL else {
                 _ = InSigError(
-                    title: "Failed to load a TnyByteAsset because the input URL was not a file",
+                    title: "Failed to load a AssetRecord because the input URL was not a file",
                     msg: "For some reason the input URL was a directory, rather than a file",
                     inner_err: ""
                 )
@@ -98,39 +117,33 @@ public extension TnyByteAsset {
                 return try Data(contentsOf: urlToLoad)
             } catch {
                 _ = InSigError(
-                    title: "Failed to load a TnyByteAsset",
+                    title: "Failed to load a AssetRecord",
                     msg: "An asset was being loaded, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
                     inner_err: String(describing: error)
                 )
             }
         }
-        TnyByteAsset.logger.error("Could not load a TnyByteAsset's data")
+
+        AssetRecord.logger.error("Could not load a AssetRecord's data")
         return nil
     }
 
     /// Clears out the old asset data
-    static func deleteAsset(assetToClear asset: TnyByteAsset) {
-        guard let fileName = asset.fileName else { return }
-
+    private func cleanUpClonedAssetData() {
         // Get the URL that we need to load from
-        let urlToDelete = TnyByteAsset.fileManager?.appendingPathComponent(fileName)
-        guard let urlToDelete else {
-            _ = InSigError(
-                title: "Failed to delete an old TnyByteAsset",
-                msg: "For some reason the URL to load was null even though it was expected to not be.",
-                inner_err: "The fileName we were using to construct the full path was: \(fileName)"
-            )
-            return
-        }
+        guard let urlToDelete = self.localFileUrl else { return }
+
+        // Make sure the asset hasn't been synced with the server yet
+        guard self.isClonedAsset == true else { return }
 
         guard FileManager.default.fileExists(atPath: urlToDelete.path) else {
-            TnyByteAsset.logger.warning("Attempted to delete an asset that doesn't actually exist")
+            AssetRecord.logger.warning("Attempted to delete an asset that doesn't actually exist")
             return
         }
 
         guard urlToDelete.isFileURL else {
             _ = InSigError(
-                title: "TnyByteAsset was somehow trying to delete a director",
+                title: "AssetRecord was somehow trying to delete a director",
                 msg: "Uhhh, not sure why this would ever happen. Good luck future usuf...",
                 inner_err: ""
             )
@@ -139,7 +152,7 @@ public extension TnyByteAsset {
 
         guard FileManager.default.isDeletableFile(atPath: urlToDelete.path) else {
             _ = InSigError(
-                title: "TnyByteAsset couldn't delete the file.",
+                title: "AssetRecord couldn't delete the file.",
                 msg: "Maybe it's a permissions thing?",
                 inner_err: ""
             )
@@ -149,10 +162,10 @@ public extension TnyByteAsset {
         // delete the file, update the asset record
         do {
             try FileManager.default.removeItem(at: urlToDelete)
-            asset.fileName = nil
+            self.localFileUrl = nil
         } catch {
             _ = InSigError(
-                title: "Failed to delete an old image references by a TnyByteAsset",
+                title: "Failed to delete an old image references by a AssetRecord",
                 msg: "An asset was being loaded, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
                 inner_err: String(describing: error)
             )
@@ -160,7 +173,7 @@ public extension TnyByteAsset {
     }
 }
 
-public enum TnyByteAssetType: String {
+public enum AssetRecordType: String {
     case image
     case unknown
 }

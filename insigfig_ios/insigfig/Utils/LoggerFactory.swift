@@ -37,26 +37,26 @@ class LoggerFactory {
 
     /* Logs a generic type of message */
     func log(level: InSigLogLevel, _ msg: String, context: NSManagedObjectContext? = nil) {
-        // Create the entity
-        let vc = context ?? PersistenceController.getViewContext()
-        let newLog = InSigLog(context: vc)
-        newLog.source = self.source
-        newLog.level = level
-        newLog.timestamp = Date.now
-        newLog.msg = msg
-
-        print("ysj[\(DateUtils.compactPrintDate(newLog.timestamp!))] [\(newLog.level.rawValue)] [\(newLog.source ?? "")]:: \(newLog.msg ?? "")")
-
-        do {
-            if vc.hasChanges {
-                try vc.save()
-            }
-        } catch {
-            _ = InSigError(
-                title: "Couldn't save InSigLog entities using core data",
-                msg: "The log object that we couldn't save: \(newLog). \nCheck inner error for more info",
-                inner_err: String(describing: error)
-            )
-        }
+//        // Create the entity
+//        let vc = context ?? PersistenceController.getViewContext()
+//        let newLog = InSigLog(context: vc)
+//        newLog.source = self.source
+//        newLog.level = level
+//        newLog.timestamp = Date.now
+//        newLog.msg = msg
+//
+//        print("ysj[\(DateUtils.compactPrintDate(newLog.timestamp!))] [\(newLog.level.rawValue)] [\(newLog.source ?? "")]:: \(newLog.msg ?? "")")
+//
+//        do {
+//            if vc.hasChanges {
+//                try vc.save()
+//            }
+//        } catch {
+//            _ = InSigError(
+//                title: "Couldn't save InSigLog entities using core data",
+//                msg: "The log object that we couldn't save: \(newLog). \nCheck inner error for more info",
+//                inner_err: String(describing: error)
+//            )
+//        }
     }
 }

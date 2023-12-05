@@ -80,7 +80,7 @@ struct RecipeAssetEditView: View {
 
 /// Only used in RecipeAssetEditView. Must be it's own view to make sure changes made to `asset` can be observed properly
 struct SmallImageView: View {
-    @ObservedObject public var asset: RecipeReflection.TnyByteAssetReflection
+    @ObservedObject public var asset: RecipeReflection.AssetRecordReflection
 
     var onImageClick: () -> Void
     let imageSize: CGFloat = 120
@@ -182,7 +182,7 @@ struct CarouselView: View {
 
 /// Only used in RecipeAssetEditView. Must be it's own view to make sure changes made to `asset` can be observed properly
 struct CarouselImageView: View {
-    @ObservedObject public var asset: RecipeReflection.TnyByteAssetReflection
+    @ObservedObject public var asset: RecipeReflection.AssetRecordReflection
     @FocusState.Binding public var textFieldFocused: Bool
 
     var body: some View {
