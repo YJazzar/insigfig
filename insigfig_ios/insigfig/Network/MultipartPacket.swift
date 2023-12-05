@@ -15,7 +15,7 @@ class MultipartPacket {
 
     init() {
         self.jsonEncoder = ServerConnection.createEncoder()
-        self.boundary = "7634567980gjc5467" // UUID().uuidString
+        self.boundary = UUID().uuidString
         self.headers = [:]
         self.packetData = Data()
 
@@ -40,9 +40,9 @@ class MultipartPacket {
         self.packetData.append("\r\n".data(using: .utf8)!)
     }
 
-    public func addPngImagePart(name partName: String, fileName: String, data: Data) {
+    public func addPngImagePart(name partName: String, data: Data) {
         self.addBoundary()
-        self.packetData.append("Content-Disposition: form-data; name=\"\(partName)\"; filename=\"\(fileName)\"\r\n".data(using: .utf8)!)
+        self.packetData.append("Content-Disposition: form-data; name=\"\(partName)\"\r\n".data(using: .utf8)!)
         self.packetData.append("Content-Type: image/png\r\n\r\n".data(using: .utf8)!)
         self.packetData.append(data)
     }

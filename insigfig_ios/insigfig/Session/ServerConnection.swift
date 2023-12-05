@@ -197,14 +197,23 @@ extension ServerConnection {
     }
 
     func sendImageMultipart(asset: PHAsset, metaData: [String: Any], imageUrl: URL?) async {
+        guard let imageUrl else { return }
+
         var payload = MultipartPacket()
 
         do {
-            let metadata = "{ \"image_name\": \"some image name here\", \"device_path\": \"some device path here\" } "
-            let imageData = try Data(contentsOf: imageUrl!)
+            let metadata = AssetMetadata(
+                localIdentifier: asset.localIdentifier,
+                deviceUrl: imageUrl,
+                imageName: imageUrl.lastPathComponent,
+                creationDate: asset.creationDate,
+                modificationDate: asset.modificationDate
+            )
+
+            let imageData = try Data(contentsOf: imageUrl)
 
             try payload.addJsonPart(name: "metadata", json: metadata)
-            payload.addPngImagePart(name: String(describing: imageUrl!), fileName: imageUrl!.lastPathComponent, data: imageData)
+            payload.addPngImagePart(name: "asset", data: imageData)
         } catch {
             _ = InSigError(
                 title: "Failed to create a multipart packet",
@@ -217,9 +226,4 @@ extension ServerConnection {
         print("Response from image upload: ")
         print(result)
     }
-}
-
-struct TestThing: Codable {
-    public let image_name: String
-    public let device_path: String
 }
