@@ -44,7 +44,7 @@ class RecipeReflection: ObservableObject {
 
     public class AssetRecordReflection: ObservableObject {
         @Published public var filePath: URL? // When we load the image, we don't know what folder it will be in, so we store the URL. (It should get translated into fileName in the saving workflow)
-        @Published public var fileName: URL? // What will actually be stored in the core data object
+        @Published public var fileName: String? // What will actually be stored in the core data object
         @Published public var imageData: UIImage?
         @Published public var caption: String
         @Published public var isEmpty: Bool = true // When an a new reflection object gets created and then deleted without it ever making it into the persistent store
@@ -55,13 +55,13 @@ class RecipeReflection: ObservableObject {
         private var srcPHAsset: PHAsset?
 
         init(coreDataAsset: AssetRecord?) {
-            self.fileName = coreDataAsset?.localFileUrl
+            self.fileName = coreDataAsset?.fileName
             self.filePath = nil
             self.originalAsset = coreDataAsset
             self.stableId = UUID().uuidString
             self.caption = coreDataAsset?.caption ?? ""
 
-            if let asset = coreDataAsset, asset.localFileUrl != nil {
+            if let asset = coreDataAsset, asset.fileName != nil {
                 self.isEmpty = false
                 if let data = asset.loadAssetData() {
                     self.imageData = UIImage(data: data)
@@ -115,7 +115,7 @@ class RecipeReflection: ObservableObject {
             // Check if the fileName didn't change and there is no filePath defined
             // (we check for filePath being defined, bc if it's defined, then it means the user wants to change the image)
             if let orgAsset = self.originalAsset,
-               let fileName = orgAsset.localFileUrl,
+               let fileName = orgAsset.fileName,
                fileName == self.fileName,
                self.filePath == nil,
                !self.shouldDeleteOldAsset
@@ -126,7 +126,12 @@ class RecipeReflection: ObservableObject {
 
             // Otherwise, we should create a new asset object
             if let filePath = self.filePath {
-                let newAsset = AssetRecord.createNewAsset(withURL: filePath, localIdentifier: self.srcPHAsset?.localIdentifier, vc: vc)
+                let newAsset = AssetRecord.createNewAsset(
+                    withURL: filePath,
+                    localIdentifier: self.srcPHAsset?.localIdentifier,
+                    descriptor: .recipeAsset,
+                    vc: vc
+                )
                 newAsset?.caption = self.caption
                 return newAsset
             }
@@ -139,7 +144,7 @@ class RecipeReflection: ObservableObject {
             self.isEmpty = true
 
             // Make sure there actually is something to mark as deleted
-            guard let originalAsset = self.originalAsset, let _ = originalAsset.localFileUrl
+            guard let originalAsset = self.originalAsset, let _ = originalAsset.fileName
             else {
                 // Otherwise just clearing out the fields does the job (ex workflow: user adds new image, but removes it before saving it
                 self.fileName = nil
@@ -155,23 +160,6 @@ class RecipeReflection: ObservableObject {
             guard let originalAsset = self.originalAsset else { return }
 
             originalAsset.softDelete()
-        }
-
-//        private func load(withUrl url: String) -> UIImage? {
-//            let fileURL = FileManager.default.urls(for: .applicationDirectory, in: .userDomainMask).first!.appendingPathComponent(url)
-//            do {
-//                let imageData = try Data(contentsOf: fileURL)
-//                return UIImage(data: imageData)
-//            } catch {
-//                print("Error loading image : \(error)")
-//            }
-//            return nil
-//        }
-
-        public enum RequestStatus {
-            case initialized
-            case loading
-            case finishedLoading
         }
     }
 

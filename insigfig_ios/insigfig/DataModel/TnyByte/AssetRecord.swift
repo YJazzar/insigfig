@@ -21,7 +21,7 @@ public class AssetRecord: SyncableRecord {
     }
 
     @NSManaged public var caption: String?
-    @NSManaged public var localFileUrl: URL?
+    @NSManaged public var fileName: String?
     @NSManaged public var originalIdentifier: String? // Should be defined if this is a cloned asset
     @NSManaged private(set) var rawType: String?
     @NSManaged private(set) var rawAssetDescriptor: String?
@@ -77,7 +77,18 @@ public extension AssetRecord {
     }
 
     /// Assumes that it's not running on the main thread. Clones the file pointed by `withURL` and saves the new asset
-    static func createNewAsset(withURL inputFileUrl: URL, localIdentifier: String?, vc: NSManagedObjectContext) -> AssetRecord? {
+    /// - Parameters:
+    ///   - inputFileUrl: File location of where the original asset exists at (will be copied into our own managed directory of images)
+    ///   - localIdentifier: An identifier that belongs to the PHAsset (if it exists), optional to include
+    ///   - descriptor: Gives the server a hint for where this image will be used (also controls directory used to save the image on the server)
+    ///   - vc: managed object context
+    /// - Returns: The new AssetRecord objects that should be saved
+    static func createNewAsset(
+        withURL inputFileUrl: URL,
+        localIdentifier: String?,
+        descriptor: AssetRecordDescriptor,
+        vc: NSManagedObjectContext
+    ) -> AssetRecord? {
         // Create the filename that we'll use to save a copy of the image
         let clonedFileName = DateUtils.filePathFriendlyDate(Date.now) + "-" + inputFileUrl.lastPathComponent
 
@@ -94,12 +105,13 @@ public extension AssetRecord {
             try FileManager.default.copyItem(at: inputFileUrl, to: clonedFileUrl)
 
             let newAsset = AssetRecord(context: vc)
-            newAsset.localFileUrl = clonedFileUrl
+            newAsset.fileName = clonedFileName
             newAsset.assetType = .image
             newAsset.isClonedAsset = true
             newAsset.originalIdentifier = localIdentifier
             newAsset.srcServerDeviceId = deviceState.serverDeviceId
             newAsset.needsUpdateFromServer = false
+            newAsset.assetDescriptor = descriptor
             return newAsset
         } catch {
             _ = InSigError(
@@ -113,9 +125,9 @@ public extension AssetRecord {
     }
 
     func loadAssetData() -> Data? {
-        if self.assetType == .image, let localFileUrl = self.localFileUrl {
+        if self.assetType == .image, let fileName = self.fileName {
             // Get the URL that we need to load from
-            let urlToLoad = localFileUrl // AssetRecord.fileManager?.appendingPathComponent(localFileUrl)
+            guard let urlToLoad = AssetRecord.fileManager?.appendingPathComponent(fileName) else { return nil }
 
             guard FileManager.default.fileExists(atPath: urlToLoad.path) else {
                 _ = InSigError(
@@ -154,7 +166,8 @@ public extension AssetRecord {
     /// Clears out the old asset data
     func cleanUpClonedAssetData() {
         // Get the URL that we need to load from
-        guard let urlToDelete = self.localFileUrl else { return }
+        guard let fileName = self.fileName else { return }
+        guard let urlToDelete = AssetRecord.fileManager?.appendingPathComponent(fileName) else { return }
 
         // Make sure the asset hasn't been synced with the server yet
         guard self.isClonedAsset == true else { return }
@@ -185,7 +198,7 @@ public extension AssetRecord {
         // delete the file, update the asset record
         do {
             try FileManager.default.removeItem(at: urlToDelete)
-            self.localFileUrl = nil
+            self.fileName = nil
         } catch {
             _ = InSigError(
                 title: "Failed to delete an old image references by a AssetRecord",

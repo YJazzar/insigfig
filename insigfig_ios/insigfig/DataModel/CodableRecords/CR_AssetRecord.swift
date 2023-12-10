@@ -12,7 +12,7 @@ struct CR_AssetRecord: CodableRecordProtocol {
     typealias DestRecord = AssetRecord
 
     var caption: String?
-    var localFileUrl: URL
+    var fileName: String
     var originalIdentifier: String? // Should be defined if this is a cloned asset
     var assetType: AssetRecordType
     var assetDescriptor: AssetRecordDescriptor
@@ -41,15 +41,15 @@ struct CR_AssetRecord: CodableRecordProtocol {
     public static func toCodable(fromRecord: AssetRecord?) -> CR_AssetRecord? {
         guard let fromRecord else { return nil }
         guard let srcServerDeviceId = fromRecord.srcServerDeviceId else { return nil }
-        guard let localFileUrl = fromRecord.localFileUrl else { return nil }
+        guard let fileName = fromRecord.fileName else { return nil }
         guard let syncToken = fromRecord.syncToken else { return nil }
         guard let syncToken = CR_SyncToken.toCodable(fromRecord: syncToken) else { return nil }
 
         // TODO: make sure a server device id always gets assigned before we try to sync assets
-        
+
         return CR_AssetRecord(
             caption: fromRecord.caption,
-            localFileUrl: localFileUrl,
+            fileName: fileName,
             originalIdentifier: fromRecord.originalIdentifier,
             assetType: fromRecord.assetType,
             assetDescriptor: fromRecord.assetDescriptor,
@@ -65,7 +65,7 @@ struct CR_AssetRecord: CodableRecordProtocol {
 
         destRecord.caption = self.caption
         destRecord.assetType = self.assetType
-        destRecord.localFileUrl = self.localFileUrl
+        destRecord.fileName = self.fileName
         destRecord.originalIdentifier = self.originalIdentifier
     }
 }

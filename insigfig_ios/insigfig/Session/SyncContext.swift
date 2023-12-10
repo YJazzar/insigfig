@@ -102,7 +102,8 @@ private extension SyncContext {
     ///     - Category records
     private func quickSyncRecordChanges(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Sync all assets one-by-one
-        await self.sendAssetDeltas(vc: vc)
+        let successful = await self.sendAssetDeltas(vc: vc)
+        guard successful else { return .none }
 
         // Create the sync packet for all other data
         let (syncPacket, syncActionCache) = await vc.perform {
@@ -129,7 +130,7 @@ private extension SyncContext {
     }
 
     /// Processes all the new AssetRecords created on the device and sends them to the server
-    private func sendAssetDeltas(vc: NSManagedObjectContext) async {
+    private func sendAssetDeltas(vc: NSManagedObjectContext) async -> Bool {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
         let cr_deviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState)
         let syncActionCache = SyncActionCache(deviceSyncState: deviceState)
@@ -141,7 +142,13 @@ private extension SyncContext {
 
         for assetToSync in allAssets {
             guard let syncToken = assetToSync.syncToken else { continue }
+            print("type: \(assetToSync.assetDescriptor)")
             guard syncToken.isTokenOutOfDate() else { continue }
+
+            // If the asset was created before the device ID was created, then lets set the src device ID now
+            if assetToSync.srcServerDeviceId == nil {
+                assetToSync.srcServerDeviceId = deviceState.serverDeviceId
+            }
 
             // Create the packet
             guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToSync) else { continue }
@@ -156,6 +163,7 @@ private extension SyncContext {
                 print(inSigError)
                 print()
                 print((inSigError.call_stack ?? []).joined(separator: "\n"))
+                return false
             }
 
             if case .success(let syncResponse) = result {
@@ -164,6 +172,8 @@ private extension SyncContext {
                 }
             }
         }
+
+        return true
     }
 
     /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
