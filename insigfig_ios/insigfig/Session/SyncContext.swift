@@ -101,7 +101,10 @@ private extension SyncContext {
     ///     - Recipe records
     ///     - Category records
     private func quickSyncRecordChanges(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
-        // Create the sync packet
+        // Sync all assets one-by-one
+        await self.sendAssetDeltas(vc: vc)
+
+        // Create the sync packet for all other data
         let (syncPacket, syncActionCache) = await vc.perform {
             self.createSyncPacket(vc: vc)
         }
@@ -123,6 +126,44 @@ private extension SyncContext {
         }
 
         return result
+    }
+
+    /// Processes all the new AssetRecords created on the device and sends them to the server
+    private func sendAssetDeltas(vc: NSManagedObjectContext) async {
+        let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        let cr_deviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState)
+        let syncActionCache = SyncActionCache(deviceSyncState: deviceState)
+
+        // Sync all recipe objects that need syncing
+        let allAssets = await vc.perform {
+            CoreDataUtils.wrappedFetchRequest(fetchRequest: AssetRecord.fetchRequest(), vc: vc)
+        }
+
+        for assetToSync in allAssets {
+            guard let syncToken = assetToSync.syncToken else { continue }
+            guard syncToken.isTokenOutOfDate() else { continue }
+
+            // Create the packet
+            guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToSync) else { continue }
+            guard let imageData = assetToSync.loadAssetData() else { continue }
+            let assetSyncPacket = SyncAssetPacket(deviceSyncState: cr_deviceState, asset: codedRecord)
+
+            // Send to server
+            let result: InSigResult<SyncPacketResponse> = await self.server.sendAssetRecord(assetPacket: assetSyncPacket, data: imageData)
+
+            // Parse response
+            if case .failure(let inSigError) = result {
+                print(inSigError)
+                print()
+                print((inSigError.call_stack ?? []).joined(separator: "\n"))
+            }
+
+            if case .success(let syncResponse) = result {
+                await vc.perform {
+                    self.parseSyncResponse(syncResponse: syncResponse.payload, syncActionCache: syncActionCache, vc: vc)
+                }
+            }
+        }
     }
 
     /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
@@ -186,7 +227,7 @@ private extension SyncContext {
         for serverToken in syncResponse.syncTokens {
             // Get the SyncableRecord to avoid an extra fetch if possible
             let record = syncActionCache.getRecordFromCache(tokenRefId: serverToken.id)
-            let syncedToken = serverToken.mergeToRecord(vc: vc, destRecord: record?.syncToken)
+            let _syncedToken = serverToken.mergeToRecord(vc: vc, destRecord: record?.syncToken)
 
             // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
             // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
@@ -252,12 +293,6 @@ private extension SyncContext {
     }
 }
 
-/// Represents the server response after a successful sync happens
-struct SyncPacketResponse: Decodable {
-    var deviceSyncState: CR_DeviceSyncState
-    var syncTokens: [CR_SyncToken]
-}
-
 // MARK: Helper functions
 extension SyncContext {
     private func saveChanges(vc: NSManagedObjectContext) {
@@ -272,16 +307,6 @@ extension SyncContext {
         }
         print("finished saving")
         print("has changes: \(vc.hasChanges)")
-    }
-}
-
-// MARK: Nested SyncContext types:
-extension SyncContext {
-    /// Represents what the server expects to receive when we want to sync records
-    struct SyncDeltasPacket: Encodable, Decodable {
-        var deviceSyncState: CR_DeviceSyncState?
-        var recipeDeltas: [CR_RecipeRecord] = []
-        var categoryDeltas: [CR_CategoryRecord] = []
     }
 }
 
@@ -360,5 +385,27 @@ extension SyncContext {
 
         // For the active environment, make sure we actually change the environment reference in its respective manager
         try self.envManager.switchToEnvironment(usingId: newServerId)
+    }
+}
+
+// MARK: Nested SyncContext types:
+extension SyncContext {
+    /// Represents what the server expects to receive when we want to sync records
+    struct SyncDeltasPacket: Encodable, Decodable {
+        var deviceSyncState: CR_DeviceSyncState?
+        var recipeDeltas: [CR_RecipeRecord] = []
+        var categoryDeltas: [CR_CategoryRecord] = []
+    }
+
+    /// Represents the server response after a successful sync happens
+    struct SyncPacketResponse: Decodable {
+        var deviceSyncState: CR_DeviceSyncState
+        var syncTokens: [CR_SyncToken]
+    }
+
+    /// Used when sending an receiving synced assets
+    struct SyncAssetPacket: Encodable, Decodable {
+        var deviceSyncState: CR_DeviceSyncState?
+        var asset: CR_AssetRecord
     }
 }

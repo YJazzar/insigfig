@@ -5,6 +5,8 @@ mod c_recipe_delta;
 mod c_sync_packet;
 mod c_sync_token;
 mod c_sync_token_ref;
+mod c_sync_asset_packet;
+mod c_asset_delta;
 
 // Re-export all the types to be contained within the module for easy imports
 pub use c_category_delta::*;
@@ -13,3 +15,5 @@ pub use c_recipe_delta::*;
 pub use c_sync_packet::*;
 pub use c_sync_token::*;
 pub use c_sync_token_ref::*;
+pub use c_sync_asset_packet::*;
+pub use c_asset_delta::*;

@@ -209,11 +209,11 @@ struct DetailedImageView: View {
 //            }
 
             Task {
-                await self.server.sendImageMultipart(
-                    asset: self.viewData.imageAsset!,
-                    metaData: self.viewData.metadata!,
-                    imageUrl: self.viewData.imageURL
-                )
+//                await self.server.sendImageMultipart(
+//                    asset: self.viewData.imageAsset!,
+//                    metaData: self.viewData.metadata!,
+//                    imageUrl: self.viewData.imageURL
+//                )
             }
         })
     }

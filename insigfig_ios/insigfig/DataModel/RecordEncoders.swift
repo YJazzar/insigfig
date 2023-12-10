@@ -16,6 +16,6 @@ extension AssetRecord: Encodable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(self.localFileUrl, forKey: .fileName)
-        try container.encode(self.type.rawValue, forKey: .type)
+        try container.encode(self.assetType.rawValue, forKey: .type)
     }
 }

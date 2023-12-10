@@ -117,6 +117,11 @@ impl InSigError {
         self
     }
 
+    pub fn error_obj_as_str<S: AsRef<str>>(mut self, error: S) -> InSigError {
+        self.inner_err = Some(error.as_ref().to_string());
+        self
+    }
+
     // Returns a closure to map a DbErr easily
     pub fn map_db_err<S: AsRef<str>>(
         title: S,

@@ -18,7 +18,6 @@ enum ServerEndpoints_GET: String {
 enum ServerEndpoints_POST: String {
     case afterRegistrationHook = "/user/after_registration"
     case uploadImage = "/photos/upload_image"
-    case uploadImageMultipart = "/photos/upload_image_multipart"
     case sendSyncPacket = "/sync_hub/upload/sync_packet"
     case getDeviceUpdates = "/sync_hub/download/device_updates"
     case randomPayload = "/randomPayload"
@@ -196,24 +195,12 @@ extension ServerConnection {
         print(result)
     }
 
-    func sendImageMultipart(asset: PHAsset, metaData: [String: Any], imageUrl: URL?) async {
-        guard let imageUrl else { return }
-
-        var payload = MultipartPacket()
+    func sendAssetRecord<Payload: Decodable>(assetPacket: SyncContext.SyncAssetPacket, data: Data) async -> InSigResult<Payload> {
+        let payload = MultipartPacket()
 
         do {
-//            let metadata = AssetMetadata(
-//                localIdentifier: asset.localIdentifier,
-//                deviceUrl: imageUrl,
-//                imageName: imageUrl.lastPathComponent,
-//                creationDate: asset.creationDate,
-//                modificationDate: asset.modificationDate
-//            )
-
-            let imageData = try Data(contentsOf: imageUrl)
-
-//            try payload.addJsonPart(name: "metadata", json: metadata)
-            payload.addPngImagePart(name: "asset", data: imageData)
+            try payload.addJsonPart(name: "metadata", json: assetPacket)
+            payload.addPngImagePart(name: "asset", data: data)
         } catch {
             _ = InSigError(
                 title: "Failed to create a multipart packet",
@@ -222,8 +209,6 @@ extension ServerConnection {
             )
         }
 
-        let result: InSigResult<String> = await sendPostReq(.uploadImageMultipart, headers: payload.headers, body: payload.getPacketData())
-        print("Response from image upload: ")
-        print(result)
+        return await sendPostReq(.uploadImage, headers: payload.headers, body: payload.getPacketData())
     }
 }

@@ -21,10 +21,13 @@ public class AssetRecord: SyncableRecord {
     }
 
     @NSManaged public var caption: String?
-    @NSManaged private(set) var localFileUrl: URL?
-    @NSManaged private var originalIdentifier: String? // Should be defined if this is a cloned asset
-    @NSManaged private var rawType: String?
-    @NSManaged private var isClonedAsset: Bool
+    @NSManaged public var localFileUrl: URL?
+    @NSManaged public var originalIdentifier: String? // Should be defined if this is a cloned asset
+    @NSManaged private(set) var rawType: String?
+    @NSManaged private(set) var rawAssetDescriptor: String?
+    @NSManaged public var isClonedAsset: Bool
+    @NSManaged public var srcServerDeviceId: UUID?
+    @NSManaged public var needsUpdateFromServer: Bool
     @NSManaged override public var syncToken: SyncToken?
 
     override public func didSave() {}
@@ -41,8 +44,8 @@ public class AssetRecord: SyncableRecord {
 public extension AssetRecord {
     private static let logger = LoggerFactory("AssetRecord")
 
-    // converts the raw string to and from the actual enum (raw value is stored in self.raw_level)
-    internal var type: AssetRecordType {
+    // converts the raw string to and from the actual enum
+    internal var assetType: AssetRecordType {
         get {
             self.willAccessValue(forKey: "rawType")
             let level = self.primitiveValue(forKey: "rawType") as! String?
@@ -54,6 +57,22 @@ public extension AssetRecord {
             self.willChangeValue(forKey: "rawType")
             self.setPrimitiveValue(primitiveValue, forKey: "rawType")
             self.didChangeValue(forKey: "rawType")
+        }
+    }
+
+    // converts the raw string to and from the actual enum
+    internal var assetDescriptor: AssetRecordDescriptor {
+        get {
+            self.willAccessValue(forKey: "rawAssetDescriptor")
+            let level = self.primitiveValue(forKey: "rawAssetDescriptor") as! String?
+            self.didAccessValue(forKey: "rawAssetDescriptor")
+            return AssetRecordDescriptor(rawValue: level ?? AssetRecordDescriptor.unknown.rawValue) ?? .unknown
+        }
+        set {
+            let primitiveValue = newValue.rawValue
+            self.willChangeValue(forKey: "rawAssetDescriptor")
+            self.setPrimitiveValue(primitiveValue, forKey: "rawAssetDescriptor")
+            self.didChangeValue(forKey: "rawAssetDescriptor")
         }
     }
 
@@ -69,14 +88,18 @@ public extension AssetRecord {
         print("url copying: \(inputFileUrl.absoluteString)")
         print("url saving : \(clonedFileUrl.absoluteString)")
 
+        let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+
         do {
             try FileManager.default.copyItem(at: inputFileUrl, to: clonedFileUrl)
 
             let newAsset = AssetRecord(context: vc)
             newAsset.localFileUrl = clonedFileUrl
-            newAsset.type = .image
+            newAsset.assetType = .image
             newAsset.isClonedAsset = true
             newAsset.originalIdentifier = localIdentifier
+            newAsset.srcServerDeviceId = deviceState.serverDeviceId
+            newAsset.needsUpdateFromServer = false
             return newAsset
         } catch {
             _ = InSigError(
@@ -90,7 +113,7 @@ public extension AssetRecord {
     }
 
     func loadAssetData() -> Data? {
-        if self.type == .image, let localFileUrl = self.localFileUrl {
+        if self.assetType == .image, let localFileUrl = self.localFileUrl {
             // Get the URL that we need to load from
             let urlToLoad = localFileUrl // AssetRecord.fileManager?.appendingPathComponent(localFileUrl)
 
@@ -129,7 +152,7 @@ public extension AssetRecord {
     }
 
     /// Clears out the old asset data
-    private func cleanUpClonedAssetData() {
+    func cleanUpClonedAssetData() {
         // Get the URL that we need to load from
         guard let urlToDelete = self.localFileUrl else { return }
 
@@ -173,7 +196,12 @@ public extension AssetRecord {
     }
 }
 
-public enum AssetRecordType: String {
+public enum AssetRecordType: String, Codable {
     case image
+    case unknown
+}
+
+public enum AssetRecordDescriptor: String, Codable {
+    case recipeAsset
     case unknown
 }

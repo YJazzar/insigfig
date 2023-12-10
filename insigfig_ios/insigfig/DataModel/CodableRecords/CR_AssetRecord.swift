@@ -1,70 +1,71 @@
-////
-////  CR_AssetRecord.swift
-////  insigfig
-////
-////  Created by Yousuf Jazzar on 12/5/23.
-////
 //
-// import Foundation
-// import CoreData
+//  CR_AssetRecord.swift
+//  insigfig
 //
-// struct CR_AssetRecord: CodableRecordProtocol {
-//    typealias DestRecord = CategoryRecord
+//  Created by Yousuf Jazzar on 12/5/23.
 //
-//    var name: String
-//    var descriptor: String
-//    var syncToken: CR_SyncToken
-//
-//    func mergeToRecord(vc: NSManagedObjectContext, destRecord: CategoryRecord?) -> CategoryRecord {
-//        let categoryRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: CategoryRecord.fetchRequest(), vc)
-//
-//        // If we found an existing category linked to the token, then merge with the record
-//        if let categoryRecord {
-//            self.doMerge(destRecord: categoryRecord)
-//            // Update the sync token record after the merge to ensure the lastUpdatedAt timestamp is accurate
-//            _ = self.syncToken.mergeToRecord(vc: vc, destRecord: categoryRecord.syncToken)
-//            return categoryRecord
-//        }
-//
-//        // Otherwise, we need to create a new recipe record
-//        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: nil)
-//        let newCategoryRecord = CategoryRecord(context: vc)
-//        self.doMerge(destRecord: newCategoryRecord)
-//        newCategoryRecord.setSyncToken(newToken: token)
-//        return newCategoryRecord
-//    }
-//
-//    public static func toCodable(fromRecord: CategoryRecord?) -> CR_CategoryRecord? {
-//        guard let fromRecord else { return nil }
-//        guard let categoryName = fromRecord.name else { return nil }
-//        guard let categoryDescriptor = fromRecord.descriptor else { return nil }
-//        guard let syncToken = fromRecord.syncToken else { return nil }
-//        guard let syncToken = CR_SyncToken.toCodable(fromRecord: syncToken) else { return nil }
-//
-//        return CR_CategoryRecord(
-//            name: categoryName,
-//            descriptor: categoryDescriptor,
-//            syncToken: syncToken)
-//    }
-//
-//    private func doMerge(destRecord: CategoryRecord) {
-//        destRecord.name = self.name
-//        destRecord.descriptor = self.descriptor
-//    }
-// }
-//
-//
-//
-// struct AssetMetadata: Codable {
-//    /// An identifier that apple can interpret for the asset
-//    public let localIdentifier: String
-//
-//    /// The actual file path URL of where the image is stored on the device
-//    public let deviceUrl: URL
-//
-//    /// The file name as it is currently stored in deviceUrl (the last component of it)
-//    public let imageName: String
-//
-//    public let creationDate: Date?
-//    public let modificationDate: Date?
-// }
+
+import CoreData
+import Foundation
+
+struct CR_AssetRecord: CodableRecordProtocol {
+    typealias DestRecord = AssetRecord
+
+    var caption: String?
+    var localFileUrl: URL
+    var originalIdentifier: String? // Should be defined if this is a cloned asset
+    var assetType: AssetRecordType
+    var assetDescriptor: AssetRecordDescriptor
+    var srcServerDeviceId: UUID
+    var syncToken: CR_SyncToken
+
+    func mergeToRecord(vc: NSManagedObjectContext, destRecord: AssetRecord?) -> AssetRecord {
+        let assetRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: AssetRecord.fetchRequest(), vc)
+
+        // If we found an existing asset linked to the token, then merge with the record
+        if let assetRecord {
+            self.doMerge(vc, destRecord: assetRecord)
+            // Update the sync token record after the merge to ensure the lastUpdatedAt timestamp is accurate
+            _ = self.syncToken.mergeToRecord(vc: vc, destRecord: assetRecord.syncToken)
+            return assetRecord
+        }
+
+        // Otherwise, we need to create a new recipe record
+        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: nil)
+        let newAssetRecord = AssetRecord(context: vc)
+        self.doMerge(vc, destRecord: newAssetRecord)
+        newAssetRecord.setSyncToken(newToken: token)
+        return newAssetRecord
+    }
+
+    public static func toCodable(fromRecord: AssetRecord?) -> CR_AssetRecord? {
+        guard let fromRecord else { return nil }
+        guard let srcServerDeviceId = fromRecord.srcServerDeviceId else { return nil }
+        guard let localFileUrl = fromRecord.localFileUrl else { return nil }
+        guard let syncToken = fromRecord.syncToken else { return nil }
+        guard let syncToken = CR_SyncToken.toCodable(fromRecord: syncToken) else { return nil }
+
+        // TODO: make sure a server device id always gets assigned before we try to sync assets
+        
+        return CR_AssetRecord(
+            caption: fromRecord.caption,
+            localFileUrl: localFileUrl,
+            originalIdentifier: fromRecord.originalIdentifier,
+            assetType: fromRecord.assetType,
+            assetDescriptor: fromRecord.assetDescriptor,
+            srcServerDeviceId: srcServerDeviceId,
+            syncToken: syncToken)
+    }
+
+    private func doMerge(_ vc: NSManagedObjectContext, destRecord: AssetRecord) {
+        // Make sure we clean up any stale data
+        destRecord.cleanUpClonedAssetData()
+        destRecord.needsUpdateFromServer = true
+        destRecord.isClonedAsset = true
+
+        destRecord.caption = self.caption
+        destRecord.assetType = self.assetType
+        destRecord.localFileUrl = self.localFileUrl
+        destRecord.originalIdentifier = self.originalIdentifier
+    }
+}

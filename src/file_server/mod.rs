@@ -4,7 +4,6 @@ use std::{
     path::Path,
 };
 
-use actix_web::web::Payload;
 use futures_util::StreamExt;
 
 use crate::utils::insigerror::InSigError;
@@ -39,32 +38,23 @@ impl FileServer {
     /// Returns the file path and size of the file stored as a tuple
     pub async fn store_photo(
         user_id: &String,
-        mut photo_data: Payload,
+        photo_data: &[u8],
         file_name: &str,
     ) -> Result<(String, u64), InSigError> {
         // Write the modified data.
         let server_path = PathConstructor::get_asset_path(user_id, &file_name.to_owned());
+        tracing::debug!("Saving new file to path: {server_path}");
         let file_handle = File::create(&server_path).map_err(|error| {
             InSigError::build("Could not get a file handle when saving new image")
                 .msg("Check for any name conflicts and try again, or debug")
                 .error_obj(error.into())
         })?;
-        let mut file_writer = BufWriter::new(file_handle);
 
-        while let Some(line) = photo_data.next().await {
-            match line {
-                Ok(bytes) => {
-                    file_writer.write(&bytes).map_err(|error| {
-                        InSigError::build("Error while saving photo to disk")
-                            .error_obj(error.into())
-                    })?;
-                }
-                Err(error) => Err(
-                    InSigError::build("Error while reading file from HTTP packet")
-                        .error_obj(error.into()),
-                )?,
-            }
-        }
+        let mut file_writer = BufWriter::new(file_handle);
+        file_writer.write(&photo_data).map_err(|error| {
+            InSigError::build("Error while saving photo to disk")
+                .error_obj(error.into())
+        })?;
 
         // Flush all contents of the file
         file_writer.flush().map_err(|error| {

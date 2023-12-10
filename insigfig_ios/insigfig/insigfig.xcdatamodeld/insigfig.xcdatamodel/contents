@@ -4,8 +4,11 @@
         <attribute name="caption" optional="YES" attributeType="String"/>
         <attribute name="isClonedAsset" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="localFileUrl" optional="YES" attributeType="URI"/>
+        <attribute name="needsUpdateFromServer" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="originalIdentifier" optional="YES" attributeType="String"/>
+        <attribute name="rawAssetDescriptor" optional="YES" attributeType="String"/>
         <attribute name="rawType" attributeType="String" defaultValueString="unknown" customClassName="TnyByteAssetType"/>
+        <attribute name="srcServerDeviceId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <relationship name="assetForRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="assets" inverseEntity="RecipeRecord"/>
         <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="thumbnail" inverseEntity="RecipeRecord"/>
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentAsset" inverseEntity="SyncToken"/>
