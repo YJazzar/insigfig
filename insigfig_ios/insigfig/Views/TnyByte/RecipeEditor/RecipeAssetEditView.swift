@@ -126,11 +126,11 @@ struct CarouselView: View {
             .tabViewStyle(.page(indexDisplayMode: .automatic))
             .toolbar {
                 ToolbarItemGroup(placement: .topBarLeading) {
-                    self.dismissCarousel()
+                    self.removeAssetButton()
                 }
 
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    self.removeAssetButton()
+                    self.dismissCarousel()
                 }
             }
             .onChange(of: self.visibleAssetStableId) { _ in

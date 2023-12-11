@@ -71,9 +71,7 @@ class RecipeReflection: ObservableObject {
 
         /// Given a PHAsset, loads the file path, then calls a function to load the actual image for display
         public func setImage(withAsset asset: PHAsset) {
-            guard case .image = asset.mediaType else {
-                return
-            }
+            self.type = AssetRecordType.getType(with: asset)
 
             // Mark the old object to be cleared
             self.removeImage()
@@ -128,7 +126,7 @@ class RecipeReflection: ObservableObject {
             if let filePath = self.filePath {
                 let newAsset = AssetRecord.createNewAsset(
                     withURL: filePath,
-                    localIdentifier: self.srcPHAsset?.localIdentifier,
+                    phAsset: self.srcPHAsset,
                     descriptor: .recipeAsset,
                     vc: vc
                 )

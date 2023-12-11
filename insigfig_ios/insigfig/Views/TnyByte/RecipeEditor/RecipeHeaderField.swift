@@ -67,7 +67,7 @@ struct RecipeHeaderField: View {
             // Otherwise ask them what to do
             self.showThumbnailActionSelection = true
         }, label: {
-            self.thumbnailImage()
+            RecipeThumbnailImageView(thumbnailReflection: self.recipeReflection.thumbnail)
         })
         .photosPicker(
             isPresented: self.$isPhotoPickerPresented,
@@ -108,13 +108,14 @@ struct RecipeHeaderField: View {
             print("image data changeddddd shoudl rerender....")
         }
     }
+}
 
-    // MARK: thumbnailImage
+private struct RecipeThumbnailImageView: View {
+    @ObservedObject public var thumbnailReflection: RecipeReflection.AssetRecordReflection
 
-    @ViewBuilder
-    func thumbnailImage() -> some View {
+    var body: some View {
         // Show the image (if it exists)
-        if let uiImage = self.recipeReflection.thumbnail.imageData {
+        if let uiImage = self.thumbnailReflection.imageData {
             Image(uiImage: uiImage)
                 .resizable()
                 .scaledToFill()

@@ -8,6 +8,7 @@
 import CoreData
 import Foundation
 import Photos
+import UIKit
 
 @objc(AssetRecord)
 public class AssetRecord: SyncableRecord {
@@ -85,7 +86,7 @@ public extension AssetRecord {
     /// - Returns: The new AssetRecord objects that should be saved
     static func createNewAsset(
         withURL inputFileUrl: URL,
-        localIdentifier: String?,
+        phAsset: PHAsset?,
         descriptor: AssetRecordDescriptor,
         vc: NSManagedObjectContext
     ) -> AssetRecord? {
@@ -106,12 +107,18 @@ public extension AssetRecord {
 
             let newAsset = AssetRecord(context: vc)
             newAsset.fileName = clonedFileName
-            newAsset.assetType = .image
             newAsset.isClonedAsset = true
-            newAsset.originalIdentifier = localIdentifier
+            newAsset.originalIdentifier = phAsset?.localIdentifier
             newAsset.srcServerDeviceId = deviceState.serverDeviceId
             newAsset.needsUpdateFromServer = false
             newAsset.assetDescriptor = descriptor
+
+            if let phAsset {
+                newAsset.assetType = AssetRecordType.getType(with: phAsset)
+            } else {
+                newAsset.assetType = AssetRecordType.getType(fileName: clonedFileName)
+            }
+
             return newAsset
         } catch {
             _ = InSigError(
@@ -159,11 +166,15 @@ public extension AssetRecord {
             }
         }
 
+        if self.assetType == .video {
+            return UIImage(named: "play.circle")?.pngData() ?? nil
+        }
+
         AssetRecord.logger.error("Could not load a AssetRecord's data")
         return nil
     }
 
-    /// Clears out the old asset data
+    /// Clears out the old asset data. Should NOT be called outside of soft-deleting or outside of server syncing
     func cleanUpClonedAssetData() {
         // Get the URL that we need to load from
         guard let fileName = self.fileName else { return }
@@ -211,7 +222,37 @@ public extension AssetRecord {
 
 public enum AssetRecordType: String, Codable {
     case image
+    case video
     case unknown
+
+    /// This is untested
+    static func getType(fileName: String) -> AssetRecordType {
+        guard let fileExtension = NSURL(fileURLWithPath: fileName).pathExtension else { return .unknown }
+        guard let utt = UTType(filenameExtension: fileExtension) else { return .unknown }
+
+        if utt == .image {
+            return .image
+        }
+
+        if utt == .video {
+            return .video
+        }
+
+        return .unknown
+    }
+
+    static func getType(with asset: PHAsset) -> AssetRecordType {
+        switch asset.mediaType {
+        case .image:
+            return .image
+        case .video:
+            return .video
+        case .audio:
+            return .unknown
+        default:
+            return .unknown
+        }
+    }
 }
 
 public enum AssetRecordDescriptor: String, Codable {
