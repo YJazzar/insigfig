@@ -17,8 +17,8 @@ impl MultipartParser {
         // iterate over multipart stream
         while let Some(item) = payload.next().await {
             let mut field = item.map_err(|err| {
-                return InSigError::build("Something went wrong while parsing a multipart field")
-                    .msg(format!("{err:#?}"));
+                InSigError::build("Something went wrong while parsing a multipart field")
+                    .msg(format!("{err:#?}"))
             })?;
 
             let mut new_thing = MultipartParsedField {
@@ -31,10 +31,10 @@ impl MultipartParser {
             // Field in turn is stream of *Bytes* object
             while let Some(chunk) = field.next().await {
                 let chunk = chunk.map_err(|err| {
-                    return InSigError::build(
+                    InSigError::build(
                         "Something went wrong while parsing a multipart chunk",
                     )
-                    .error_obj_as_str(format!("{err:#?}"));
+                    .error_obj_as_str(format!("{err:#?}"))
                 })?;
 
                 new_thing.bytes.extend_from_slice(chunk.as_ref());
@@ -43,6 +43,6 @@ impl MultipartParser {
 
             things.push(new_thing);
         }
-        return Ok(things);
+        Ok(things)
     }
 }

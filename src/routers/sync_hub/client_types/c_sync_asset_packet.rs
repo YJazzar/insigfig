@@ -1,6 +1,4 @@
-use super::{
-    c_device_sync_state::ClientDeviceSyncState, AssetDelta,
-};
+use super::{c_device_sync_state::ClientDeviceSyncState, AssetDelta};
 use serde::{Deserialize, Serialize};
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]

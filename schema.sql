@@ -1,8 +1,6 @@
--- DROP SCHEMA insigfig CASCADE;
-
+DROP SCHEMA insigfig CASCADE;
 -- The commend NEW_QUERY_START is used by our unit tests because it needs to separate out each NEW_QUERY_START
 -- For some reason I can't figure out how to make sqlx run this file as an unprepared query
-
 --NEW_QUERY_START
 CREATE SCHEMA IF NOT EXISTS insigfig;
 
@@ -35,12 +33,39 @@ CREATE TABLE insigfig."SyncToken" (
     created_at timestamptz not null default (now() AT TIME ZONE 'UTC'),
     soft_deleted_at timestamptz,
     hard_deleted_at timestamptz,
-
     -- All the constraints
     PRIMARY KEY(id),
     CONSTRAINT fk_last_synced_by_device FOREIGN KEY(synced_by_device_id) REFERENCES insigfig."DeviceSyncState" ON DELETE
     set
         null
+);
+
+--NEW_QUERY_START
+CREATE TABLE insigfig."AssetRecord" (
+    -- IDs
+    id serial not null,
+    sync_token_id INT not null,
+    user_id varchar(255) not null,
+    -- Data
+    caption varchar(255) NOT NULL,
+    client_file_name varchar(255) NOT NULL,
+    client_identifier varchar(255) NOT NULL,
+    asset_type varchar(255) NOT NULL,
+    asset_descriptor varchar(255) NOT NULL,
+    src_device_id INT NOT NULL,
+    file_size bigint NOT NULL,
+    server_file_path varchar(255) NOT NULL,
+    tags text [] NOT NULL DEFAULT ARRAY [] :: text [],
+    -- Timestamps
+    time_created timestamptz NOT NULL DEFAULT now(),
+    -- Constraints
+    PRIMARY KEY(id),
+    CONSTRAINT fk_sync_token FOREIGN KEY(sync_token_id) REFERENCES insigfig."SyncToken" ON DELETE
+    SET
+        NULL,
+        CONSTRAINT fk_src_device_id FOREIGN KEY(src_device_id) REFERENCES insigfig."DeviceSyncState" ON DELETE
+    SET
+        NULL
 );
 
 --NEW_QUERY_START
@@ -122,21 +147,4 @@ CREATE TABLE insigfig."RecipeStep" (
     PRIMARY KEY(id),
     CONSTRAINT fk_recipe_id FOREIGN KEY(recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE cascade,
     CONSTRAINT fk_recipe_section_id FOREIGN KEY(recipe_section_id) REFERENCES insigfig."RecipeSection" ON DELETE cascade
-);
-
---NEW_QUERY_START
-CREATE TABLE insigfig."TnydrmAsset" (
-    -- IDs
-    id serial not null,
-    user_id varchar(255) NOT NULL,
-    -- Data
-    server_path varchar(255) NOT NULL,
-    device_path varchar(255) NOT NULL,
-    device_file_name varchar(255) NOT NULL,
-    file_size bigint NOT NULL,
-    tags text [] NOT NULL DEFAULT ARRAY [] :: text [],
-    -- Timestamps
-    time_created timestamptz NOT NULL DEFAULT now(),
-    -- Constraints
-    PRIMARY KEY (id)
 );

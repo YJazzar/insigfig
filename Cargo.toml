@@ -29,7 +29,6 @@ lazy_static = "1.4.0"
 config = "0.13.2"
 anyhow = "1.0.66"
 futures-util = "0.3.21"
-url = { version = "2.5.0" }
 # For error logging
 backtrace = "0.3.66"
 chrono = {version = "0.4.23", features = ["serde"]}

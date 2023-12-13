@@ -40,7 +40,6 @@ impl serde::Serialize for AssetDescriptor {
     }
 }
 
-
 // Handles serializing from the client type to the rust enum
 impl<'de> serde::Deserialize<'de> for AssetDescriptor {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>

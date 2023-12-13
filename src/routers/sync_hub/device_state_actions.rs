@@ -3,9 +3,12 @@ use chrono::{DateTime, Utc};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
+use crate::utils::insigsuccess::InSigSuccess;
+use crate::utils::InSigResponseType;
 use crate::{schema::device_sync_state::DeviceSyncState, utils::insigerror::InSigError};
 
-use super::client_types;
+use super::sync_types::{SyncPacketCache, UpdatedRecordRequestParams};
+use super::{category_actions, client_types, recipe_actions};
 
 pub async fn get_device_state(
     db: &mut PgConnection,
@@ -120,4 +123,33 @@ pub async fn update_device_state(
     .map_err(InSigError::map_db_err("Could not update device sync state's last_synced_at column to match what the client is claiming it to be", None))?;
 
     Ok(updated_device_state)
+}
+
+pub async fn get_device_updates(
+    user_id: String,
+    trx: &mut PgConnection,
+    device_state: &client_types::ClientDeviceSyncState,
+) -> InSigResponseType<client_types::SyncPacket> {
+    // Get the device state, which will dictate what records we'll need to fetch for this request
+    let old_device_state = get_device_state(&mut *trx, &user_id, device_state).await?;
+
+    // Create the sync packet cache, and start fetching all relevant records
+    let mut params = UpdatedRecordRequestParams {
+        db: &mut *trx,
+        user_id,
+        device_state: old_device_state,
+        response_cache: SyncPacketCache::new(),
+    };
+    recipe_actions::get_updated_recipes(&mut params).await?;
+    category_actions::get_updated_categories(&mut params).await?;
+
+    // Update the device state's last synced at time
+    let updated_device_state = update_device_state(params.db, params.device_state, None).await?;
+
+    // Convert the sync packet cache to the actual sync packet structure and return it
+    let sync_packet = params
+        .response_cache
+        .convert_to_packet(updated_device_state);
+
+    Ok(InSigSuccess::new(sync_packet))
 }

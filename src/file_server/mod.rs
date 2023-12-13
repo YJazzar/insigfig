@@ -57,7 +57,7 @@ impl FileServer {
         })?;
 
         let mut file_writer = BufWriter::new(file_handle);
-        file_writer.write(&photo_data).map_err(|error| {
+        file_writer.write(photo_data).map_err(|error| {
             InSigError::build("Error while saving photo to disk").error_obj(error.into())
         })?;
 
