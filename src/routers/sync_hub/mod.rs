@@ -106,12 +106,12 @@ pub async fn upload_asset(
 
     let sync_asset_packet: SyncAssetPacket = serde_json::from_slice(&metadata_field.bytes)
         .map_err(|err| {
-            InSigError::build("Something went wrong while parsing metadata into struct")
+            InSigError::build("Something went wrong while parsing metadata into a struct")
                 .msg(format!("{err:#?}"))
         })?;
 
-    tracing::debug!("Validated metadata and extracted the right info");
-    dbg!(&sync_asset_packet);
+    tracing::debug!("Validated that the metadata was sent in the correct format");
+    tracing::debug!("Parsed sync_asset_packet: {:#?}", &sync_asset_packet);
 
     let asset_delta = sync_asset_packet.asset;
     let device_sync_state = sync_asset_packet.device_sync_state;
@@ -147,7 +147,7 @@ pub async fn upload_asset(
         ));
     }
 
-    tracing::debug!("FINISHED and returning");
+    tracing::debug!("Finished processing asset and returning");
     Ok(InSigSuccess::new(response_types::SyncPacketReply {
         device_sync_state,
         sync_tokens: vec![result?],

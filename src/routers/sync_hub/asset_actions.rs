@@ -15,7 +15,6 @@ pub async fn process_asset_delta(
     asset_delta: AssetDelta,
     asset_data: &MultipartParsedField,
 ) -> Result<client_types::ClientSyncToken, InSigError> {
-    // todo tmr: make this a safe operation (rename the file and then fully delete once the operation was successful)
     let (is_existing_path, new_path) = FileServer::get_path_for_asset(params, &asset_delta).await?;
 
     let mut backup_path: Option<PathBuf> = None;
