@@ -1,16 +1,18 @@
 use std::{
     fs::{self, File},
     io::{BufWriter, Write},
-    path::Path,
+    path::{Path, PathBuf},
 };
 
-use crate::utils::insigerror::InSigError;
+use crate::{
+    routers::sync_hub::{client_types::AssetDelta, sync_types::SyncRecordParams},
+    utils::insigerror::InSigError,
+};
 
 mod paths;
 use paths::*;
 
 pub mod asset_descriptor;
-use asset_descriptor::*;
 
 pub struct FileServer;
 impl FileServer {
@@ -33,20 +35,15 @@ impl FileServer {
     /// Stores payload data as a file
     ///
     /// Parameters: \
-    /// `user_id: &String` will determine the user folder to save to \
-    /// `photo_data: Payload` should be the stream data containing the image file \
-    /// `file_name: &String` will be the photo's file name to be stored \
-    /// Returns the file path and size of the file stored as a tuple
-    pub async fn store_photo(
-        user_id: &String,
-        asset_descriptor: &AssetDescriptor,
+    /// `server_path: &Path` will determine where to save the data to \
+    /// `photo_data: &[u8]` should be the bytes data containing the image file \
+    /// Returns the size of the file stored to disk
+    pub async fn store_photo<'a>(
+        server_path: &Path,
         photo_data: &[u8],
-        file_name: &str,
-    ) -> Result<(String, u64), InSigError> {
+    ) -> Result<u64, InSigError> {
         // Write the modified data.
-        let server_path =
-            PathConstructor::get_asset_path(user_id, asset_descriptor, &file_name.to_owned());
-        tracing::debug!("Saving new file to path: {server_path}");
+        tracing::debug!("Saving new file to path: {server_path:#?}");
 
         FileServer::create_dir(&server_path)?;
 
@@ -71,7 +68,7 @@ impl FileServer {
         let metadata = File::open(&server_path)
             .map_err(|error| {
                 InSigError::build(format!(
-                    "Couldn't find the photo in the file server with the path: {}",
+                    "Couldn't find the photo in the file server with the path: {:#?}",
                     server_path
                 ))
                 .error_obj(error.into())
@@ -83,22 +80,93 @@ impl FileServer {
             })?;
 
         // Extract file size and return the path and size
-        Ok((server_path, metadata.len()))
+        Ok(metadata.len())
     }
 
-    pub fn check_asset_exists(
-        user_id: &String,
-        asset_descriptor: &AssetDescriptor,
-        file_name: &String,
-    ) -> bool {
-        let expected_server_path =
-            PathConstructor::get_asset_path(user_id, asset_descriptor, file_name);
-        let path_to_test = Path::new(expected_server_path.as_str());
-        path_to_test.exists()
+    pub fn delete_backup_asset(backup_path: &Path) -> Result<(), InSigError> {
+        if !backup_path.exists() {
+            return Err(InSigError::build("Tried to delete an asset we thought was backed up, but the backup path does not exist.")
+           .msg(format!(
+               "The path we tried to delete: {backup_path:#?}"
+           )));
+        }
+
+        tracing::debug!("An asset backup does actually exists. Clearing out old file.");
+        std::fs::remove_file(backup_path).map_err(|error| {
+            InSigError::build("Couldn't delete an old asset")
+                .msg(format!("The path we tried to delete: {backup_path:#?}"))
+                .error_obj(error.into())
+        })?;
+
+        Ok(())
     }
 
-    fn create_dir(str_path: &str) -> Result<(), InSigError> {
-        let path = std::path::Path::new(str_path);
+    pub fn reinstate_backup_asset<'a>(
+        backup_path: &Path,
+        original_path: &Path,
+    ) -> Result<(), InSigError> {
+
+        if !backup_path.exists() {
+            return Err(InSigError::build(
+                "Tried to reinstate an asset's backup, but could not find the backup asset.")
+                .error_obj_as_str(format!("Original asset path: {original_path:#?}. Backup path used: {backup_path:#?}")));
+        }
+
+        tracing::debug!(
+            "A backup asset was found. Replacing the original asset path: {original_path:#?} with the backup asset path used: {backup_path:#?}"
+        );
+
+        std::fs::rename(backup_path, original_path).map_err(|error| {
+            InSigError::build("Couldn't reinstate a backup for an asset")
+                .msg(format!(
+                    "Backup path used: {backup_path:#?}, moving backup to the path: {original_path:#?}"
+                ))
+                .error_obj(error.into())
+        })?;
+
+        Ok(())
+    }
+
+    pub fn move_asset_to_backup<'a>(
+        original_path: &PathBuf
+    ) -> Result<PathBuf, InSigError> {
+        if !original_path.exists() {
+            return Err(InSigError::simple(
+                "Could not find the existing asset when trying to make a backup for it.", 
+                "Maybe it got deleted by another in-flight request")
+                .error_obj_as_str(format!("Original asset path that we expected to have data in: {original_path:#?}")));
+        }
+
+        let mut backup_path_str = original_path.as_os_str().to_owned();
+        backup_path_str.push(".backup");
+        let backup_path: &Path = Path::new(backup_path_str.as_os_str());
+
+        tracing::debug!(
+            "An asset already exists. Clearing out old file to replace with the new one"
+        );
+
+        if backup_path.exists() {
+            return Err(InSigError::simple(
+                "Could not create a backup for the asset.", 
+                "Maybe there's already another in-flight request to update this asset?")
+                .error_obj_as_str(format!("Original asset path: {original_path:#?}. Backup path used: {backup_path_str:#?}")));
+        }
+        tracing::debug!(
+            "Original asset path: {original_path:#?}. Backup path used: {backup_path_str:#?}"
+        );
+
+        std::fs::rename(original_path, backup_path).map_err(|error| {
+            InSigError::build("Couldn't create a backup for an old asset")
+                .msg(format!(
+                    "Original asset path: {original_path:#?}. Backup path used: {backup_path_str:#?}"
+                ))
+                .error_obj(error.into())
+        })?;
+
+        Ok(backup_path.to_path_buf())
+    }
+
+    fn create_dir(path: &Path) -> Result<(), InSigError> {
         let parent_dir = path.parent().ok_or_else(|| {
             InSigError::build("Couldn't get the parent folder path for the file: {str_path}")
                 .msg("It's possible the path was constructed incorrectly or was malformed")
@@ -108,5 +176,55 @@ impl FileServer {
         _ = std::fs::create_dir_all(parent_dir);
 
         Ok(())
+    }
+
+    /// Looks up the file path for a given asset if it exits. If it does not exist, we'll allocate
+    /// a new file path to be stored on the server
+    /// Returns a tuple: (bool, PathBuf)
+    /// - The bool will be true if the path returned is for an asset that already exists. False if we allocated a new path
+    /// - The PathBuf is the actual path returned.
+    pub async fn get_path_for_asset<'a>(
+        params: &mut SyncRecordParams<'_>,
+        asset_delta: &AssetDelta,
+    ) -> Result<(bool, PathBuf), InSigError> {
+        // If the asset already has a server token, then we likely have an older version of the asset
+        // So we'll try to return the path for the existing asset
+        if let Some(server_token_id) = asset_delta.sync_token.id.token_id {
+            let existing_path = sqlx::query!(
+                "SELECT insigfig.\"AssetRecord\".* 
+                FROM insigfig.\"AssetRecord\"
+                INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"AssetRecord\".sync_token_id = insigfig.\"SyncToken\".id 
+                WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2;",
+                server_token_id,
+                params.user_id,
+            )
+            .fetch_one(params.db.as_mut())
+            .await
+            .map_err(
+                InSigError::map_db_err(
+                    "Failed to retrieve an asset record from it's token_id.", 
+            Some(format!("token_id=[{}] user_id=[{}]", server_token_id, params.user_id).as_str())
+                )
+            )?;
+
+            let found_path = Path::new(existing_path.server_file_path.as_str());
+            if found_path.exists() {
+                return Ok((true, found_path.to_path_buf()));
+            }
+
+            return Err(InSigError::simple(
+                    "We loaded an AssetRecord and found a server file path, but there is not file that exists in the path we found.",
+                    format!("The path we were expecting something to be found: {}", &existing_path.server_file_path)));
+        }
+
+        // If there is no server token in the AssetDelta, then assume the user is trying to create a new asset
+        // So we'll request for a new path that shouldn't collide with any other files
+        let new_path = PathConstructor::create_new_asset_path(
+            &params.user_id,
+            &asset_delta.asset_descriptor,
+            &asset_delta.file_name.to_owned(),
+        )?;
+
+        return Ok((false, new_path));
     }
 }

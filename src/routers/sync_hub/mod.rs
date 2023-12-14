@@ -6,7 +6,7 @@ mod recipe_actions;
 pub mod response_types;
 mod sync_actions;
 mod sync_token_actions;
-mod sync_types;
+pub mod sync_types;
 
 use std::collections::HashMap;
 
