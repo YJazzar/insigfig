@@ -17,7 +17,7 @@ database:
   port: 49153 #5432
   username: "postgres"
   password: "postgres"
-  database_name: "postgres"
+  database_name: "test_insigfig"
   max_connections: 5
   min_connections: 1
   acquire_timeout: 5

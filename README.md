@@ -10,10 +10,10 @@
 - Display pictures
 
 # Starting dev processes: 
-- react:    cd client           ;   yarn dev
-- kratos:   cd docker/kratos    ;   docker compose -f quickstart.yml up --build --force-recreate
-- minio:    cd docker/minio     ;   docker compose up
-- sea-orm-cli generate entity -v -o ./src/schema --with-serde=both -s "tnydrms"
+- react:    `cd client           ;   yarn dev`
+- kratos:   `cd docker/kratos    ;   docker compose -f quickstart.yml up --build --force-recreate`
+- minio:    `cd docker/minio     ;   docker compose up`
+- `sea-orm-cli generate entity -v -o ./src/schema --with-serde=both -s "tnydrms"`
 
 
 # URls
