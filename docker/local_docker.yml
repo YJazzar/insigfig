@@ -6,7 +6,7 @@ services:
 #      - DSN=sqlite:///var/lib/sqlite/db.sqlite?_fk=true&mode=rwc
     volumes:
       - type: volume
-        source: kratos-sqlite
+#        source: kratos-sqlite
         target: /var/lib/sqlite
         read_only: false
       - type: bind
@@ -38,7 +38,7 @@ services:
     command: serve -c /etc/config/kratos/kratos.yml --watch-courier --dev
     volumes:
       - type: volume
-        source: kratos-sqlite
+#        source: kratos-sqlite
         target: /var/lib/sqlite
         read_only: false
       - type: bind
@@ -62,13 +62,21 @@ services:
       POSTGRES_PASSWORD: test_insigfig
     ports:
       - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     networks:
       - intranet
 
 networks:
   intranet:
 volumes:
-  kratos-sqlite:
+#  kratos-sqlite:
+  pgdata:
+    driver: local
+    driver_opts:
+      type: 'none'
+      o: 'bind'
+      device: './test-db-data'
 
 # docker-compose -f quickstart.yml -f quickstart-standalone.yml up --build --force-recreate
 

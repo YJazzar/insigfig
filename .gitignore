@@ -4,3 +4,6 @@ users/
 .DS_STORE
 insigfig_ios/.DS_Store
 UserInterfaceState.xcuserstate
+
+
+test-db-data/
