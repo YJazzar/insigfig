@@ -31,10 +31,8 @@ impl MultipartParser {
             // Field in turn is stream of *Bytes* object
             while let Some(chunk) = field.next().await {
                 let chunk = chunk.map_err(|err| {
-                    InSigError::build(
-                        "Something went wrong while parsing a multipart chunk",
-                    )
-                    .error_obj_as_str(format!("{err:#?}"))
+                    InSigError::build("Something went wrong while parsing a multipart chunk")
+                        .error_obj_as_str(format!("{err:#?}"))
                 })?;
 
                 new_thing.bytes.extend_from_slice(chunk.as_ref());

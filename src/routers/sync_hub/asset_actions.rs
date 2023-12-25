@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::path::PathBuf;
 
+use super::client_types::AssetDelta;
 use crate::file_server::FileServer;
 use crate::routers::sync_hub::client_types;
 use crate::routers::sync_hub::sync_token_actions;
@@ -8,7 +9,6 @@ use crate::routers::sync_hub::sync_types::SyncRecordParams;
 use crate::schema::sync_token::SyncToken;
 use crate::utils::insigerror::InSigError;
 use crate::utils::multipart_parser::MultipartParsedField;
-use super::client_types::AssetDelta;
 
 pub async fn process_asset_delta(
     params: &mut SyncRecordParams<'_>,

@@ -1,7 +1,6 @@
 use actix_web::web;
 
 mod base;
-mod photos;
 pub mod sync_hub;
 mod user;
 

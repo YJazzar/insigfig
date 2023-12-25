@@ -38,10 +38,7 @@ impl FileServer {
     /// `server_path: &Path` will determine where to save the data to \
     /// `photo_data: &[u8]` should be the bytes data containing the image file \
     /// Returns the size of the file stored to disk
-    pub async fn store_photo<'a>(
-        server_path: &Path,
-        photo_data: &[u8],
-    ) -> Result<u64, InSigError> {
+    pub async fn store_photo<'a>(server_path: &Path, photo_data: &[u8]) -> Result<u64, InSigError> {
         // Write the modified data.
         tracing::debug!("Saving new file to path: {server_path:#?}");
 
@@ -105,11 +102,13 @@ impl FileServer {
         backup_path: &Path,
         original_path: &Path,
     ) -> Result<(), InSigError> {
-
         if !backup_path.exists() {
             return Err(InSigError::build(
-                "Tried to reinstate an asset's backup, but could not find the backup asset.")
-                .error_obj_as_str(format!("Original asset path: {original_path:#?}. Backup path used: {backup_path:#?}")));
+                "Tried to reinstate an asset's backup, but could not find the backup asset.",
+            )
+            .error_obj_as_str(format!(
+                "Original asset path: {original_path:#?}. Backup path used: {backup_path:#?}"
+            )));
         }
 
         tracing::debug!(
@@ -127,14 +126,15 @@ impl FileServer {
         Ok(())
     }
 
-    pub fn move_asset_to_backup<'a>(
-        original_path: &PathBuf
-    ) -> Result<PathBuf, InSigError> {
+    pub fn move_asset_to_backup<'a>(original_path: &PathBuf) -> Result<PathBuf, InSigError> {
         if !original_path.exists() {
             return Err(InSigError::simple(
-                "Could not find the existing asset when trying to make a backup for it.", 
-                "Maybe it got deleted by another in-flight request")
-                .error_obj_as_str(format!("Original asset path that we expected to have data in: {original_path:#?}")));
+                "Could not find the existing asset when trying to make a backup for it.",
+                "Maybe it got deleted by another in-flight request",
+            )
+            .error_obj_as_str(format!(
+                "Original asset path that we expected to have data in: {original_path:#?}"
+            )));
         }
 
         let mut backup_path_str = original_path.as_os_str().to_owned();
@@ -147,9 +147,12 @@ impl FileServer {
 
         if backup_path.exists() {
             return Err(InSigError::simple(
-                "Could not create a backup for the asset.", 
-                "Maybe there's already another in-flight request to update this asset?")
-                .error_obj_as_str(format!("Original asset path: {original_path:#?}. Backup path used: {backup_path_str:#?}")));
+                "Could not create a backup for the asset.",
+                "Maybe there's already another in-flight request to update this asset?",
+            )
+            .error_obj_as_str(format!(
+                "Original asset path: {original_path:#?}. Backup path used: {backup_path_str:#?}"
+            )));
         }
         tracing::debug!(
             "Original asset path: {original_path:#?}. Backup path used: {backup_path_str:#?}"

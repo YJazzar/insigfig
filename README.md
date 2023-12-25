@@ -9,11 +9,16 @@
 - Have it store pictures
 - Display pictures
 
-# Starting dev processes: 
+~~# Starting dev processes: 
 - react:    `cd client           ;   yarn dev`
 - kratos:   `cd docker/kratos    ;   docker compose -f quickstart.yml up --build --force-recreate`
 - minio:    `cd docker/minio     ;   docker compose up`
-- `sea-orm-cli generate entity -v -o ./src/schema --with-serde=both -s "tnydrms"`
+- `sea-orm-cli generate entity -v -o ./src/schema --with-serde=both -s "tnydrms"`~~
+
+
+# Starting dev processes:
+- react:    `cd client        ;   yarn dev`
+- kratos:   `cd docker        ;   docker compose -f local_docker.yml up --build --force-recreate`
 
 
 # URls

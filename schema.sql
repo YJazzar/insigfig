@@ -89,7 +89,7 @@ CREATE TABLE insigfig."RecipeRecord" (
     -- IDs 
     id serial not null,
     sync_token_id INT not null,
-    user_id varchar(255) NOT NULL,
+
     -- Data
     title varchar(255),
     category_ref INT,
