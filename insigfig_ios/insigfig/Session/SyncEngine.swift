@@ -1,5 +1,5 @@
 //
-//  SyncContextInfo.swift
+//  SyncEngine.swift
 //  insigfig
 //
 //  Created by Yousuf Jazzar on 7/2/23.
@@ -11,7 +11,7 @@ import Foundation
 import SwiftUI
 
 /// All the public functions that views are expected to call into
-class SyncContext: ObservableObject {
+class SyncEngine: ObservableObject {
     public var mainObjectContext: NSManagedObjectContext
 
     @Published private(set) var isUploadInProgress: Bool
@@ -96,7 +96,7 @@ class SyncContext: ObservableObject {
 
 // MARK: Quick Sync (delta upload)
 
-private extension SyncContext {
+private extension SyncEngine {
     /// Used to sync all records:
     ///     - Recipe records
     ///     - Category records
@@ -284,7 +284,7 @@ private extension SyncContext {
 
 // MARK: Download updates
 
-private extension SyncContext {
+private extension SyncEngine {
     private func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncDeltasPacket>? {
         guard let deviceState = CR_DeviceSyncState.toCodable(fromRecord: DeviceSyncState.getOrCreateDeviceState(vc: vc)) else { return nil }
         guard let serverResponse = await self.sendDownloadRequest(withState: deviceState) else { return nil }
@@ -335,7 +335,7 @@ private extension SyncContext {
 }
 
 // MARK: Helper functions
-extension SyncContext {
+extension SyncEngine {
     private func saveChanges(vc: NSManagedObjectContext) {
         do {
             try vc.save()
@@ -352,7 +352,7 @@ extension SyncContext {
 }
 
 // MARK: Env Switching logic
-extension SyncContext {
+extension SyncEngine {
     // TODO: rename to handleChange...
     public func trySwitchEnvironment(oldServerId: Int, newServerId: Int) {
         // If the environment we're switching to is the same one that's currently active, then there's nothing to do
@@ -429,8 +429,8 @@ extension SyncContext {
     }
 }
 
-// MARK: Nested SyncContext types:
-extension SyncContext {
+// MARK: Nested SyncEngine types:
+extension SyncEngine {
     /// Represents what the server expects to receive when we want to sync records
     struct SyncDeltasPacket: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?

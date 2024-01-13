@@ -104,7 +104,7 @@ struct TnyByteView: View {
                     }
                     ToolbarItem {
                         Button("Sync") {
-                            self.inSigSession.syncContext.sendChangesToServer(onComplete: { _ in
+                            self.inSigSession.syncEngine.sendChangesToServer(onComplete: { _ in
                                 self.viewData.resortRecipes(recipes: self.recipes)
                             })
                         }

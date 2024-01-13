@@ -10,12 +10,12 @@ import SwiftUI
 struct EnvironmentPickerView: View {
     @EnvironmentObject var userSettings: UserSettings
     @EnvironmentObject var envManager: EnvironmentManager
-    @EnvironmentObject var syncContext: SyncContext
+    @EnvironmentObject var syncEngine: SyncEngine
 
     private var selectedEnvId: Binding<Int> {
         Binding(
             get: { self.envManager.activeEnvironmentId },
-            set: { self.syncContext.trySwitchEnvironment(oldServerId: self.envManager.activeEnvironmentId, newServerId: $0) }
+            set: { self.syncEngine.trySwitchEnvironment(oldServerId: self.envManager.activeEnvironmentId, newServerId: $0) }
         )
     }
 

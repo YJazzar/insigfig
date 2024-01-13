@@ -196,7 +196,7 @@ extension ServerConnection {
         print(result)
     }
 
-    func sendAssetRecord<Payload: Decodable>(assetPacket: SyncContext.SyncAssetPacket, data: Data) async -> InSigResult<Payload> {
+    func sendAssetRecord<Payload: Decodable>(assetPacket: SyncEngine.SyncAssetPacket, data: Data) async -> InSigResult<Payload> {
         let payload = MultipartPacket()
 
         do {

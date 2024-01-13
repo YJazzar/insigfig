@@ -118,7 +118,7 @@ extension View {
         return self.environmentObject(session)
             .environmentObject(session.userState)
             .environmentObject(session.userSettings)
-            .environmentObject(session.syncContext)
+            .environmentObject(session.syncEngine)
             .environmentObject(session.kratosClient)
             .environmentObject(session.serverConnection)
             .environmentObject(session.envManager)

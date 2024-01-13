@@ -9,7 +9,7 @@ import SwiftUI
 
 struct TnySyncView: View {
     @Environment(\.managedObjectContext) private var viewContext
-    @EnvironmentObject var syncContext: SyncContext
+    @EnvironmentObject var syncEngine: SyncEngine
     @EnvironmentObject var userState: UserInfo
 
     @FetchRequest(
@@ -59,7 +59,7 @@ struct TnySyncView: View {
 
                         Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
                         Button("test get updates") {
-                            self.syncContext.requestUpdatesFromServer(onComplete: { response in
+                            self.syncEngine.requestUpdatesFromServer(onComplete: { response in
                                 let result = String(describing: response)
                                 Task { @MainActor in
                                     self.refreshId = UUID()
@@ -95,7 +95,7 @@ struct TnySyncView: View {
                                     self.quickSyncPreviewButton()
                                     Button("refresh", action: self.onAppear)
                                     Button("Quick Sync") {
-                                        self.syncContext.sendChangesToServer(onComplete: { response in
+                                        self.syncEngine.sendChangesToServer(onComplete: { response in
                                             var result = String(describing: response)
                                             if case let .success(response) = response, response.payload.syncTokens.count > 1 {
                                                 result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
@@ -170,7 +170,7 @@ struct TnySyncView: View {
                 LazyVStack {
                     GroupBox {
 //                        Text("is this really needed?")
-//                        let (content, map) = syncContext. SyncActions.createSyncPacket(vc: self.viewContext)
+//                        let (content, map) = syncEngine. SyncActions.createSyncPacket(vc: self.viewContext)
 //                        let finalString = [self.getPrettyJson(content), "\n\n\n", String(reflecting: map)]
 //                        Text(self.getPrettyJson(content))
 //
