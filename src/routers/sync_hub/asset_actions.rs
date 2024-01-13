@@ -6,15 +6,24 @@ use crate::file_server::FileServer;
 use crate::routers::sync_hub::client_types;
 use crate::routers::sync_hub::sync_token_actions;
 use crate::routers::sync_hub::sync_types::SyncRecordParams;
+use crate::schema::device_sync_state::DeviceSyncState;
 use crate::schema::sync_token::SyncToken;
 use crate::utils::insigerror::InSigError;
 use crate::utils::multipart_parser::MultipartParsedField;
 
 pub async fn process_asset_delta(
     params: &mut SyncRecordParams<'_>,
+    device_state: &DeviceSyncState,
     asset_delta: AssetDelta,
     asset_data: &MultipartParsedField,
 ) -> Result<client_types::ClientSyncToken, InSigError> {
+    if device_state.server_device_id != asset_delta.src_server_device_id {
+        return Err(InSigError::simple(
+            "Cannot sync an asset if the src_server_device_id does not match the device sending the request",
+            "Make sure the device syncing/uploading the asset is registered and is populating the src_server_device_id correctly.",
+        ));
+    }
+
     let (is_existing_path, new_path) = FileServer::get_path_for_asset(params, &asset_delta).await?;
 
     let mut backup_path: Option<PathBuf> = None;
@@ -119,12 +128,12 @@ async fn insert_new_asset(
         size,
         server_file_path.to_str() // Might be lossy lol
     )
-    .fetch_one(params.db.as_mut())
-    .await
-    .map_err(InSigError::map_db_err(
-        "Failed to insert new photo into assets table",
-        None,
-    ))?;
+        .fetch_one(params.db.as_mut())
+        .await
+        .map_err(InSigError::map_db_err(
+            "Failed to insert new photo into assets table",
+            None,
+        ))?;
 
     Ok(())
 }
@@ -159,12 +168,12 @@ async fn update_existing_asset(
         server_file_path.to_str(), // Might be lossy lol
         sync_token.id
     )
-    .execute(params.db.as_mut())
-    .await
-    .map_err(|err| {
-        InSigError::build("Failed to update existing category into CategoryRecord table")
-            .error_obj(err.into())
-    })?;
+        .execute(params.db.as_mut())
+        .await
+        .map_err(|err| {
+            InSigError::build("Failed to update existing category into CategoryRecord table")
+                .error_obj(err.into())
+        })?;
 
     Ok(())
 }

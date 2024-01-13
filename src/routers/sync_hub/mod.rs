@@ -28,9 +28,42 @@ use actix_web::{
 use sqlx::PgPool;
 
 pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
+    configurator.service(register_device);
     configurator.service(upload_sync_packet);
     configurator.service(request_device_updates);
     configurator.service(upload_asset);
+}
+
+
+/// Entry point for client requests for getting a server device id
+#[post("sync_hub/register_device")]
+async fn register_device(
+    req: HttpRequest,
+    client_device_state: web::Json<client_types::ClientDeviceSyncState>,
+    db: Data<PgPool>,
+    config: Data<ApplicationConfig>,
+) -> InSigResponseType<client_types::ClientDeviceSyncState> {
+    let user_id = match authenticator::get_user(&req, config).await {
+        Ok(user) => user.get_id(),
+        Err(err) => Err(err)?, // String::from("no_user"),
+    };
+
+    let mut trx = db_utils::start_new_transaction(&db).await?;
+
+    // Get the device sync state or insert it
+    let result =
+        device_state_actions::get_device_state(&mut trx, &user_id, &client_device_state)
+            .await;
+
+    match result {
+        Ok(_) => db_utils::commit_transaction(trx).await?,
+        Err(_) => db_utils::rollback_transaction(trx).await?,
+    };
+
+    println!("{}", serde_json::to_string_pretty(&result).unwrap());
+    dbg!(&result);
+
+    Ok(InSigSuccess::new(result?.into()))
 }
 
 /// Entry point for client requests that want to send updates to the server
@@ -132,7 +165,7 @@ pub async fn upload_asset(
     };
 
     let result =
-        asset_actions::process_asset_delta(&mut params, asset_delta, asset_data_field).await;
+        asset_actions::process_asset_delta(&mut params, &device_state, asset_delta, asset_data_field).await;
 
     match result {
         Ok(_) => db_utils::commit_transaction(trx).await?,

@@ -13,7 +13,7 @@ impl AssetDescriptor {
         }
     }
 
-    /// Maps the rust enum to a string the client expects
+    /// Maps the rust enum to a string the client/database expects
     pub fn to_client(&self) -> &str {
         match self {
             AssetDescriptor::RecipeAsset => "recipeAsset",
@@ -21,7 +21,7 @@ impl AssetDescriptor {
         }
     }
 
-    /// Maps the client string to a rust enum
+    /// Maps the client/database string to a rust enum
     pub fn from_client(value: &str) -> Self {
         match value {
             "recipeAsset" => AssetDescriptor::RecipeAsset,

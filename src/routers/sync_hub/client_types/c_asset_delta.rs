@@ -9,7 +9,7 @@ use uuid::Uuid;
 pub struct AssetDelta {
     pub caption: String,
     pub file_name: String,
-    pub original_identifier: Option<String>,
+    pub original_identifier: String,
     pub asset_type: String,
     pub asset_descriptor: AssetDescriptor,
     pub src_server_device_id: Uuid,

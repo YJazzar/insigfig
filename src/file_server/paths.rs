@@ -62,7 +62,7 @@ impl PathConstructor {
         loop {
             n = n + 1;
             let mut test_path = path_no_ext.to_owned();
-            test_path.push(format!(" ({n})"));
+            test_path.push(format!(" ({n})."));
             test_path.push(ext);
             let path = Path::new(&test_path);
 

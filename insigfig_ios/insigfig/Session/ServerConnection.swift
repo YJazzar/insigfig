@@ -18,6 +18,7 @@ enum ServerEndpoints_GET: String {
 enum ServerEndpoints_POST: String {
     case afterRegistrationHook = "/user/after_registration"
     case uploadImage = "/sync_hub/upload/asset_packet"
+    case registerDevice = "/sync_hub/register_device"
     case sendSyncPacket = "/sync_hub/upload/sync_packet"
     case getDeviceUpdates = "/sync_hub/download/device_updates"
     case randomPayload = "/randomPayload"

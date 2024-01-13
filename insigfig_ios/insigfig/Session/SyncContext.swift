@@ -101,9 +101,11 @@ private extension SyncContext {
     ///     - Recipe records
     ///     - Category records
     private func quickSyncRecordChanges(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
+        // Make sure the device is registered with the server before we do anything
+        guard await self.registerDevice(vc: vc) else { return .none }
+
         // Sync all assets one-by-one
-        let successful = await self.sendAssetDeltas(vc: vc)
-        guard successful else { return .none }
+        guard await self.sendAssetDeltas(vc: vc) else { return .none }
 
         // Create the sync packet for all other data
         let (syncPacket, syncActionCache) = await vc.perform {
@@ -115,7 +117,6 @@ private extension SyncContext {
         if let result = result {
             if case .failure(let inSigError) = result {
                 print(inSigError)
-                print()
                 print((inSigError.call_stack ?? []).joined(separator: "\n"))
             }
 
@@ -127,6 +128,35 @@ private extension SyncContext {
         }
 
         return result
+    }
+
+    private func registerDevice(vc: NSManagedObjectContext) async -> Bool {
+        let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        guard deviceState.serverDeviceId == nil else { return true }
+
+        // Create the packet
+        guard let codedDeviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState) else { return false }
+        let jsonEncoder = ServerConnection.createEncoder()
+        guard let jsonData = try? jsonEncoder.encode(codedDeviceState) else { return false }
+
+        // Send to server
+        let result: InSigResult<CR_DeviceSyncState> = await self.server.sendPostReq(.registerDevice, body: jsonData, isJsonData: true)
+
+        // Parse response
+        if case .failure(let inSigError) = result {
+            print(inSigError)
+            print((inSigError.call_stack ?? []).joined(separator: "\n"))
+            return false
+        }
+
+        if case .success(let syncResponse) = result {
+            await vc.perform {
+                // Update the device state based on what the server says
+                _ = syncResponse.payload.mergeToRecord(vc: vc, destRecord: deviceState)
+            }
+        }
+
+        return true
     }
 
     /// Processes all the new AssetRecords created on the device and sends them to the server
@@ -154,6 +184,7 @@ private extension SyncContext {
             guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToSync) else { continue }
             guard let imageData = assetToSync.loadAssetData() else { continue }
             let assetSyncPacket = SyncAssetPacket(deviceSyncState: cr_deviceState, asset: codedRecord)
+            syncActionCache.addToCacheMap(syncableRecord: assetToSync)
 
             // Send to server
             let result: InSigResult<SyncPacketResponse> = await self.server.sendAssetRecord(assetPacket: assetSyncPacket, data: imageData)
@@ -405,6 +436,7 @@ extension SyncContext {
         var deviceSyncState: CR_DeviceSyncState?
         var recipeDeltas: [CR_RecipeRecord] = []
         var categoryDeltas: [CR_CategoryRecord] = []
+        var assetDeltas: [CR_AssetRecord] = []
     }
 
     /// Represents the server response after a successful sync happens

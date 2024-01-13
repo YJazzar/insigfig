@@ -26,6 +26,7 @@ pub struct SyncPacketCache {
     category_index: HashSet<Uuid>,
     category_deltas: Vec<client_types::CategoryDelta>,
     recipe_deltas: Vec<client_types::RecipeDelta>,
+    asset_deltas: Vec<client_types::AssetDelta>,
 }
 impl SyncPacketCache {
     pub fn new() -> SyncPacketCache {
@@ -33,6 +34,7 @@ impl SyncPacketCache {
             category_index: HashSet::new(),
             category_deltas: Vec::new(),
             recipe_deltas: Vec::new(),
+            asset_deltas: Vec::new(),
         }
     }
 
@@ -49,11 +51,16 @@ impl SyncPacketCache {
         self.recipe_deltas.push(recipe)
     }
 
+    pub fn add_asset(&mut self, asset: client_types::AssetDelta) {
+        self.asset_deltas.push(asset);
+    }
+
     pub fn convert_to_packet(self, device_state: DeviceSyncState) -> client_types::SyncPacket {
         client_types::SyncPacket {
             device_sync_state: device_state.into(),
             recipe_deltas: self.recipe_deltas,
             category_deltas: self.category_deltas,
+            asset_deltas: self.asset_deltas,
         }
     }
 }

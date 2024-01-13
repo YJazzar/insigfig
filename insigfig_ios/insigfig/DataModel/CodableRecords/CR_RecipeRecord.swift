@@ -12,6 +12,8 @@ struct CR_RecipeRecord: CodableRecordProtocol {
     typealias DestRecord = RecipeRecord
 
     var title: String?
+    var thumbnail: SyncTokenRef?
+    var assets: [SyncTokenRef]
     var category: SyncTokenRef?
     var ingredients: [CR_Ingredient]
     var sections: [CR_RecipeSection]
@@ -43,6 +45,7 @@ struct CR_RecipeRecord: CodableRecordProtocol {
     static func toCodable(fromRecord: RecipeRecord?) -> CR_RecipeRecord? {
         guard let fromRecord else { return nil }
         let ingredients = fromRecord.ingredients?.array as? [Ingredient] ?? []
+        let assets = fromRecord.assets?.array as? [AssetRecord] ?? []
         let sections = fromRecord.sections?.array as? [RecipeSection] ?? []
 
         assert(fromRecord.syncToken != nil, "We always expect a RecipeRecord to have a sync token, even if it was recently created")
@@ -50,6 +53,8 @@ struct CR_RecipeRecord: CodableRecordProtocol {
 
         return CR_RecipeRecord(
             title: fromRecord.title,
+            thumbnail: fromRecord.thumbnail?.syncToken?.tokenRef,
+            assets: assets.compactMap { $0.syncToken?.tokenRef },
             category: fromRecord.category?.syncToken?.tokenRef,
             ingredients: ingredients.compactMap { CR_Ingredient.toCodable(fromRecord: $0) },
             sections: sections.compactMap { CR_RecipeSection.toCodable(fromRecord: $0) },

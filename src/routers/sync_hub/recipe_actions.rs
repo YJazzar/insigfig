@@ -4,6 +4,8 @@ use crate::{
     },
     utils::insigerror::InSigError,
 };
+use crate::file_server::asset_descriptor::AssetDescriptor;
+use crate::routers::sync_hub::client_types::AssetDelta;
 
 use super::{
     category_actions,
@@ -55,11 +57,11 @@ async fn delete_old_recipe(
     );", 
         sync_token.token_id,
     params.user_id)
-    .execute(params.db.as_mut())
-    .await
-    .map_err(
-        InSigError::map_db_err("Failed to delete an old recipe record during an update", None)
-    )?;
+        .execute(params.db.as_mut())
+        .await
+        .map_err(
+            InSigError::map_db_err("Failed to delete an old recipe record during an update", None)
+        )?;
 
     Ok(())
 }
@@ -86,28 +88,28 @@ async fn create_new_recipe(
     let recipe_id = sqlx::query!(
         "INSERT INTO insigfig.\"RecipeRecord\" (sync_token_id, user_id, title, category_ref)
         VALUES ($1, $2, $3, $4)
-       RETURNING id",
+        RETURNING id",
         sync_token.id,
         params.user_id,
         new_recipe_data.title,
         recipe_category_id
     )
-    .fetch_one(params.db.as_mut())
-    .await
-    .map_err(InSigError::map_db_err(
-        "Failed to insert a new recipe record",
-        None,
-    ))?
-    .id;
+        .fetch_one(params.db.as_mut())
+        .await
+        .map_err(InSigError::map_db_err(
+            "Failed to insert a new recipe record",
+            None,
+        ))?
+        .id;
 
     // Step 2: Create all the ingredients
     let ingredient_arr = &new_recipe_data.ingredients;
     for (index, ingredient) in ingredient_arr.iter().enumerate() {
         // Convert index from a usize to an i32
         let index = i32::try_from(index).map_err(|err: std::num::TryFromIntError| {
-                InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the ingredients in a recipe. Perhaps this recipe is too complicated...")
+            InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the ingredients in a recipe. Perhaps this recipe is too complicated...")
                 .error_obj(err.into())
-            })?;
+        })?;
         let category_ref = category_actions::get_category_id(params, &ingredient.category).await?;
 
         let _temp_result = sqlx::query!(
@@ -131,9 +133,9 @@ async fn create_new_recipe(
     for (section_index, section) in sections_arr.iter().enumerate() {
         // Convert index from a usize to an i32
         let section_index = i32::try_from(section_index).map_err(|err: std::num::TryFromIntError| {
-                InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the sections in a recipe. Perhaps this recipe is too complicated...")
+            InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the sections in a recipe. Perhaps this recipe is too complicated...")
                 .error_obj(err.into())
-            })?;
+        })?;
 
         // Insert the new section record
         let recipe_section = sqlx::query_as!(
@@ -145,22 +147,22 @@ async fn create_new_recipe(
             section_index,
             section.title
         )
-        .fetch_one(params.db.as_mut())
-        .await
-        .map_err(InSigError::map_db_err(
-            format!(
-                "Failed to insert a new recipe section record at section index: {}",
-                section_index
-            ),
-            None,
-        ))?;
+            .fetch_one(params.db.as_mut())
+            .await
+            .map_err(InSigError::map_db_err(
+                format!(
+                    "Failed to insert a new recipe section record at section index: {}",
+                    section_index
+                ),
+                None,
+            ))?;
 
         // For each step in the section, create a new step record:
         for (step_index, step) in section.steps.iter().enumerate() {
             // Convert index from a usize to an i32
             let step_index = i32::try_from(step_index).map_err(|err: std::num::TryFromIntError| {
                 InSigError::build("Could not convert a usize type to an i32 type... This happened while trying to enumerate all the steps in a recipe section. Perhaps this recipe is too complicated...")
-                .error_obj(err.into())
+                    .error_obj(err.into())
             })?;
 
             let _recipe_step = sqlx::query!(
@@ -189,23 +191,32 @@ pub async fn get_updated_recipes(
     // Filter any records that had been last synced by this device
     // filter any records where the last_synced_at column is before the device's last synced at time stamp
     let recipes_to_send = sqlx::query!(
-        "SELECT \"RecipeRecord\".id as recipe_id, \"RecipeRecord\".sync_token_id, \"RecipeRecord\".title, \"RecipeRecord\".category_ref, \"SyncToken\".*
+        "SELECT \
+            \"RecipeRecord\".id as recipe_id, \
+            \"RecipeRecord\".sync_token_id, \
+            \"RecipeRecord\".title, \
+            \"RecipeRecord\".category_ref, \
+            \"RecipeRecord\".thumbnail_ref, \
+            \"SyncToken\".*
         FROM insigfig.\"RecipeRecord\"
         INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id 
-        WHERE  insigfig.\"SyncToken\".user_id = $1 AND (
-            insigfig.\"SyncToken\".synced_by_device_id != $2
-            OR insigfig.\"SyncToken\".last_synced_at >= $3
-        );", 
+        WHERE
+            insigfig.\"SyncToken\".user_id = $1
+            AND (
+                insigfig.\"SyncToken\".synced_by_device_id != $2
+                OR insigfig.\"SyncToken\".last_synced_at >= $3
+            )
+        ;",
         params.user_id,
         params.device_state.id,
         params.device_state.last_synced_at // TODO: What if this is null?
     ).fetch_all(params.db.as_mut())
-    .await
-    .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client", None))?;
+        .await
+        .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client", None))?;
 
     // Separate out recipes and tokens so that we can load related records using the .load_many() functions
     for recipe_data in recipes_to_send.into_iter() {
-        let token = SyncToken {
+        let recipe_sync_token = SyncToken {
             id: recipe_data.id,
             user_id: recipe_data.user_id,
             token_id: recipe_data.token_id,
@@ -222,10 +233,12 @@ pub async fn get_updated_recipes(
 
         let recipe_delta = RecipeDelta {
             title: recipe_data.title,
+            thumbnail: convert_asset_id_to_token_ref(params, recipe_data.thumbnail_ref).await?,
+            assets: load_recipe_assets(params, recipe_data.recipe_id).await?,
             category: convert_category_id_to_token_ref(params, recipe_data.category_ref).await?,
             ingredients: convert_ingredients_to_client(params, &ingredients).await?,
             sections: load_recipe_sections(params, recipe_data.recipe_id).await?,
-            sync_token: ClientSyncToken::from_model(&token, None),
+            sync_token: ClientSyncToken::from_model(&recipe_sync_token, None),
         };
         params.response_cache.add_recipe(recipe_delta);
     }
@@ -244,12 +257,41 @@ async fn load_recipe_ingredients(
         WHERE recipe_id = $1",
         recipe_id
     )
-    .fetch_all(params.db.as_mut())
-    .await
-    .map_err(InSigError::map_db_err(
-        "Failed to fetch recipe ingredients associated with recipes",
-        None,
-    ))
+        .fetch_all(params.db.as_mut())
+        .await
+        .map_err(InSigError::map_db_err(
+            "Failed to fetch recipe ingredients associated with recipes",
+            None,
+        ))
+}
+
+async fn load_recipe_assets(
+    params: &mut UpdatedRecordRequestParams<'_>,
+    recipe_id: i32,
+) -> Result<Vec<client_types::SyncTokenRef>, InSigError> {
+    let found_assets = sqlx::query!(
+        "SELECT *
+        FROM insigfig.\"RecipeAssetLink\"
+        WHERE recipe_id = $1",
+        recipe_id
+    )
+        .fetch_all(params.db.as_mut())
+        .await
+        .map_err(InSigError::map_db_err(
+            "Failed to fetch recipe ingredients associated with recipes",
+            None,
+        ))?;
+
+
+    let mut asset_sync_tokens: Vec<client_types::SyncTokenRef> = Vec::new();
+
+    for asset in found_assets {
+        if let Some(asset_token) = convert_asset_id_to_token_ref(params, Some(asset.asset_id)).await? {
+            asset_sync_tokens.push(asset_token);
+        }
+    }
+
+    return Ok(asset_sync_tokens);
 }
 
 async fn load_recipe_sections(
@@ -267,18 +309,18 @@ async fn load_recipe_sections(
             AND insigfig.\"RecipeStep\".recipe_id = $1
         ORDER BY recipe_section_index ASC, recipe_step_index ASC", 
     recipe_id)
-    .fetch_all(params.db.as_mut())
-    .await
-    .map_err(InSigError::map_db_err(
-        "Failed to fetch recipe ingredients associated with recipes",
-        None
-    ))?;
+        .fetch_all(params.db.as_mut())
+        .await
+        .map_err(InSigError::map_db_err(
+            "Failed to fetch recipe ingredients associated with recipes",
+            None,
+        ))?;
 
     let mut mapped_recipe_sections: Vec<client_types::Section> = Vec::new();
     for section in recipe_sections.iter() {
         let section_index = usize::try_from(section.recipe_section_index).map_err(|err: std::num::TryFromIntError| {
             InSigError::build("Could not convert an i32 to a usize type... This happened while trying to enumerate all the sections in a recipe. Perhaps this recipe is too complicated...")
-            .error_obj(err.into())
+                .error_obj(err.into())
         })?;
 
         if let Some(partial_section) = mapped_recipe_sections.get_mut(section_index) {
@@ -310,11 +352,11 @@ async fn convert_category_id_to_token_ref(
         WHERE insigfig.\"CategoryRecord\".id = $1;",
         category_id
     ).fetch_optional(params.db.as_mut())
-    .await
-    .map_err(InSigError::map_db_err(
-        "Could not get the sync token associated with a category",
-        None
-    ))?;
+        .await
+        .map_err(InSigError::map_db_err(
+            "Could not get the sync token associated with a category",
+            None,
+        ))?;
 
     if let Some(category) = category {
         let saved_token_id = category.token_id;
@@ -340,6 +382,74 @@ async fn convert_category_id_to_token_ref(
         };
 
         params.response_cache.add_category(client_category_record);
+
+        return Ok(Some(client_types::SyncTokenRef {
+            token_id: Some(saved_token_id),
+            transient_id: None,
+        }));
+    }
+    Ok(None)
+}
+
+
+/// Given an asset record ID, this function will fetch it's sync token and return a client_types::SyncTokenRef
+/// it will also add the asset to the list of records to send back to the client
+async fn convert_asset_id_to_token_ref(
+    params: &mut UpdatedRecordRequestParams<'_>,
+    asset_id: Option<i32>,
+) -> Result<Option<client_types::SyncTokenRef>, InSigError> {
+    let asset = sqlx::query!(
+        "SELECT \
+            insigfig.\"SyncToken\".*, \
+            insigfig.\"DeviceSyncState\".server_device_id as src_server_device_id, \
+            insigfig.\"AssetRecord\".asset_descriptor, \
+            insigfig.\"AssetRecord\".src_device_id, \
+            insigfig.\"AssetRecord\".caption, \
+            insigfig.\"AssetRecord\".client_file_name, \
+            insigfig.\"AssetRecord\".client_identifier,\
+            insigfig.\"AssetRecord\".asset_type
+        FROM insigfig.\"SyncToken\"
+        INNER JOIN \
+            insigfig.\"AssetRecord\" ON insigfig.\"SyncToken\".id = insigfig.\"AssetRecord\".sync_token_id
+        INNER JOIN \
+            insigfig.\"DeviceSyncState\" ON insigfig.\"DeviceSyncState\".id = insigfig.\"AssetRecord\".src_device_id
+        WHERE insigfig.\"AssetRecord\".id = $1;",
+        asset_id
+    ).fetch_optional(params.db.as_mut())
+        .await
+        .map_err(InSigError::map_db_err(
+            "Could not get the sync token associated with a category",
+            None,
+        ))?;
+
+    if let Some(asset) = asset {
+        let saved_token_id = asset.token_id;
+        // Add the category record to the list of things to send to the client
+        let client_asset_record = AssetDelta {
+            caption: asset.caption,
+            file_name: asset.client_file_name,
+            original_identifier: asset.client_identifier,
+            asset_type: asset.asset_type,
+            asset_descriptor: AssetDescriptor::from_client(&asset.asset_descriptor),
+            sync_token: ClientSyncToken::from_model(
+                &SyncToken {
+                    id: asset.id,
+                    user_id: asset.user_id,
+                    token_id: asset.token_id,
+                    synced_by_device_id: asset.synced_by_device_id,
+                    sync_status: asset.sync_status,
+                    last_synced_at: asset.last_synced_at,
+                    last_updated_at: asset.last_updated_at,
+                    created_at: asset.created_at,
+                    soft_deleted_at: asset.soft_deleted_at,
+                    hard_deleted_at: asset.hard_deleted_at,
+                },
+                None,
+            ),
+            src_server_device_id: asset.src_server_device_id,
+        };
+
+        params.response_cache.add_asset(client_asset_record);
 
         return Ok(Some(client_types::SyncTokenRef {
             token_id: Some(saved_token_id),

@@ -16,7 +16,7 @@ struct CR_AssetRecord: CodableRecordProtocol {
     var originalIdentifier: String? // Should be defined if this is a cloned asset
     var assetType: AssetRecordType
     var assetDescriptor: AssetRecordDescriptor
-    var srcServerDeviceId: UUID?
+    var srcServerDeviceId: UUID
     var syncToken: CR_SyncToken
 
     func mergeToRecord(vc: NSManagedObjectContext, destRecord: AssetRecord?) -> AssetRecord {
@@ -42,6 +42,7 @@ struct CR_AssetRecord: CodableRecordProtocol {
         guard let fromRecord else { return nil }
         guard let fileName = fromRecord.fileName else { return nil }
         guard let syncToken = fromRecord.syncToken else { return nil }
+        guard let srcServerDeviceId = fromRecord.srcServerDeviceId else { return nil }
         guard let syncToken = CR_SyncToken.toCodable(fromRecord: syncToken) else { return nil }
 
         // TODO: make sure a server device id always gets assigned before we try to sync assets
@@ -52,7 +53,7 @@ struct CR_AssetRecord: CodableRecordProtocol {
             originalIdentifier: fromRecord.originalIdentifier,
             assetType: fromRecord.assetType,
             assetDescriptor: fromRecord.assetDescriptor,
-            srcServerDeviceId: fromRecord.srcServerDeviceId,
+            srcServerDeviceId: srcServerDeviceId,
             syncToken: syncToken)
     }
 

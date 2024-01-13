@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "camelCase")]
 pub struct RecipeDelta {
     pub title: Option<String>,
+    pub thumbnail: Option<SyncTokenRef>,
+    pub assets: Vec<SyncTokenRef>,
     pub category: Option<SyncTokenRef>,
     pub ingredients: Vec<Ingredient>,
     pub sections: Vec<Section>,
