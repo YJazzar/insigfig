@@ -34,7 +34,6 @@ pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
     configurator.service(upload_asset);
 }
 
-
 /// Entry point for client requests for getting a server device id
 #[post("sync_hub/register_device")]
 async fn register_device(
@@ -52,8 +51,7 @@ async fn register_device(
 
     // Get the device sync state or insert it
     let result =
-        device_state_actions::get_device_state(&mut trx, &user_id, &client_device_state)
-            .await;
+        device_state_actions::get_device_state(&mut trx, &user_id, &client_device_state).await;
 
     match result {
         Ok(_) => db_utils::commit_transaction(trx).await?,
@@ -109,7 +107,13 @@ async fn request_device_updates<'a>(
 
     let mut trx = db_utils::start_new_transaction(&db).await?;
 
-    device_state_actions::get_device_updates(user_id, &mut trx, &device_state).await
+    let result = device_state_actions::get_device_updates(user_id, &mut trx, &device_state).await;
+    match result {
+        Ok(_) => db_utils::commit_transaction(trx).await?,
+        Err(_) => db_utils::rollback_transaction(trx).await?,
+    }
+
+    return result;
 }
 
 #[post("sync_hub/upload/asset_packet")]
@@ -164,8 +168,13 @@ pub async fn upload_asset(
         transient_id_map: HashMap::new(),
     };
 
-    let result =
-        asset_actions::process_asset_delta(&mut params, &device_state, asset_delta, asset_data_field).await;
+    let result = asset_actions::process_asset_delta(
+        &mut params,
+        &device_state,
+        asset_delta,
+        asset_data_field,
+    )
+    .await;
 
     match result {
         Ok(_) => db_utils::commit_transaction(trx).await?,

@@ -1,4 +1,7 @@
-use super::{c_device_sync_state::ClientDeviceSyncState, {CategoryDelta, RecipeDelta}, AssetDelta};
+use super::{
+    c_device_sync_state::ClientDeviceSyncState,
+    AssetDelta, {CategoryDelta, RecipeDelta},
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]

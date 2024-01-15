@@ -1,14 +1,14 @@
+use crate::file_server::asset_descriptor::AssetDescriptor;
+use crate::routers::sync_hub::client_types::AssetDelta;
 use crate::{
     schema::{
         recipe_ingredient::RecipeIngredient, recipe_section::RecipeSection, sync_token::SyncToken,
     },
     utils::insigerror::InSigError,
 };
-use crate::file_server::asset_descriptor::AssetDescriptor;
-use crate::routers::sync_hub::client_types::AssetDelta;
 
 use super::{
-    category_actions,
+    asset_actions, category_actions,
     client_types::{self, CategoryDelta, ClientSyncToken, RecipeDelta},
     sync_token_actions,
     sync_types::{SyncRecordParams, UpdatedRecordRequestParams},
@@ -47,17 +47,19 @@ async fn delete_old_recipe(
     // - RecipeIngredients
     // TODO: Add unit tests for the cascade deletion
 
-    let _result = sqlx::query!("
-    DELETE FROM insigfig.\"RecipeRecord\"
-    WHERE id = (
-        SELECT insigfig.\"RecipeRecord\".id 
-        FROM insigfig.\"RecipeRecord\"
-        INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id 
-        WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2
-    );", 
+    let deleted_recipe = sqlx::query!("
+        DELETE FROM insigfig.\"RecipeRecord\"
+        WHERE id = (
+            SELECT insigfig.\"RecipeRecord\".id
+            FROM insigfig.\"RecipeRecord\"
+            INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id
+            WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2
+        )
+        RETURNING insigfig.\"RecipeRecord\".id;",
         sync_token.token_id,
-    params.user_id)
-        .execute(params.db.as_mut())
+        params.user_id
+    )
+        .fetch_one(params.db.as_mut())
         .await
         .map_err(
             InSigError::map_db_err("Failed to delete an old recipe record during an update", None)
@@ -73,8 +75,9 @@ async fn create_new_recipe(
 ) -> Result<(), InSigError> {
     // Plan is to create the records in this order to make sure all FK are valid:
     // 1. RecipeRecord
-    // 2. RecipeIngredients[]
-    // 3. RecipeSections[]
+    // 2. RecipeAssetLink
+    // 3. RecipeIngredients[]
+    // 4. RecipeSections[]
     //     3a. RecipeStep[]
 
     // Step 1: Create and insert the RecipeRecord and get the ID
@@ -85,15 +88,40 @@ async fn create_new_recipe(
         None => None,
     };
 
+    let recipe_thumbnail_id = match &new_recipe_data.thumbnail {
+        Some(thumbnail_token) => asset_actions::get_asset_id(params, &thumbnail_token).await?,
+        None => None,
+    };
+
     let recipe_id = sqlx::query!(
-        "INSERT INTO insigfig.\"RecipeRecord\" (sync_token_id, user_id, title, category_ref)
-        VALUES ($1, $2, $3, $4)
+        "INSERT INTO insigfig.\"RecipeRecord\" (sync_token_id, user_id, title, category_ref, thumbnail_ref)
+        VALUES ($1, $2, $3, $4, $5)
         RETURNING id",
         sync_token.id,
         params.user_id,
         new_recipe_data.title,
-        recipe_category_id
+        recipe_category_id,
+        recipe_thumbnail_id
     )
+    .fetch_one(params.db.as_mut())
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to insert a new recipe record",
+        None,
+    ))?
+    .id;
+
+    // Step 2: Create all the RecipeAssetLink records
+    for asset_to_insert in new_recipe_data.assets.iter() {
+        let asset_id = asset_actions::get_asset_id(params, asset_to_insert).await?;
+
+        let recipe_id = sqlx::query!(
+            "INSERT INTO insigfig.\"RecipeAssetLink\" (recipe_id, asset_id) \
+            VALUES ($1, $2) \
+            RETURNING id",
+            recipe_id,
+            asset_id
+        )
         .fetch_one(params.db.as_mut())
         .await
         .map_err(InSigError::map_db_err(
@@ -101,8 +129,9 @@ async fn create_new_recipe(
             None,
         ))?
         .id;
+    }
 
-    // Step 2: Create all the ingredients
+    // Step 3: Create all the ingredients
     let ingredient_arr = &new_recipe_data.ingredients;
     for (index, ingredient) in ingredient_arr.iter().enumerate() {
         // Convert index from a usize to an i32
@@ -128,7 +157,7 @@ async fn create_new_recipe(
             )?;
     }
 
-    // Step 3: Create all the RecipeSections
+    // Step 4: Create all the RecipeSections
     let sections_arr = &new_recipe_data.sections;
     for (section_index, section) in sections_arr.iter().enumerate() {
         // Convert index from a usize to an i32
@@ -147,15 +176,15 @@ async fn create_new_recipe(
             section_index,
             section.title
         )
-            .fetch_one(params.db.as_mut())
-            .await
-            .map_err(InSigError::map_db_err(
-                format!(
-                    "Failed to insert a new recipe section record at section index: {}",
-                    section_index
-                ),
-                None,
-            ))?;
+        .fetch_one(params.db.as_mut())
+        .await
+        .map_err(InSigError::map_db_err(
+            format!(
+                "Failed to insert a new recipe section record at section index: {}",
+                section_index
+            ),
+            None,
+        ))?;
 
         // For each step in the section, create a new step record:
         for (step_index, step) in section.steps.iter().enumerate() {
@@ -186,6 +215,9 @@ async fn create_new_recipe(
 pub async fn get_updated_recipes(
     params: &mut UpdatedRecordRequestParams<'_>,
 ) -> Result<(), InSigError> {
+
+    tracing::debug!("device last: {:?}", params.device_state);
+
     // First get all the recipe records that the device is missing (aka should be sent)
     // Filter by user_id to make sure we're only sending this users data back to them
     // Filter any records that had been last synced by this device
@@ -202,13 +234,9 @@ pub async fn get_updated_recipes(
         INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id 
         WHERE
             insigfig.\"SyncToken\".user_id = $1
-            AND (
-                insigfig.\"SyncToken\".synced_by_device_id != $2
-                OR insigfig.\"SyncToken\".last_synced_at >= $3
-            )
+            AND insigfig.\"SyncToken\".last_synced_at >= $2
         ;",
         params.user_id,
-        params.device_state.id,
         params.device_state.last_synced_at // TODO: What if this is null?
     ).fetch_all(params.db.as_mut())
         .await
@@ -257,12 +285,12 @@ async fn load_recipe_ingredients(
         WHERE recipe_id = $1",
         recipe_id
     )
-        .fetch_all(params.db.as_mut())
-        .await
-        .map_err(InSigError::map_db_err(
-            "Failed to fetch recipe ingredients associated with recipes",
-            None,
-        ))
+    .fetch_all(params.db.as_mut())
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to fetch recipe ingredients associated with recipes",
+        None,
+    ))
 }
 
 async fn load_recipe_assets(
@@ -275,18 +303,19 @@ async fn load_recipe_assets(
         WHERE recipe_id = $1",
         recipe_id
     )
-        .fetch_all(params.db.as_mut())
-        .await
-        .map_err(InSigError::map_db_err(
-            "Failed to fetch recipe ingredients associated with recipes",
-            None,
-        ))?;
-
+    .fetch_all(params.db.as_mut())
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to fetch recipe ingredients associated with recipes",
+        None,
+    ))?;
 
     let mut asset_sync_tokens: Vec<client_types::SyncTokenRef> = Vec::new();
 
     for asset in found_assets {
-        if let Some(asset_token) = convert_asset_id_to_token_ref(params, Some(asset.asset_id)).await? {
+        if let Some(asset_token) =
+            convert_asset_id_to_token_ref(params, Some(asset.asset_id)).await?
+        {
             asset_sync_tokens.push(asset_token);
         }
     }
@@ -390,7 +419,6 @@ async fn convert_category_id_to_token_ref(
     }
     Ok(None)
 }
-
 
 /// Given an asset record ID, this function will fetch it's sync token and return a client_types::SyncTokenRef
 /// it will also add the asset to the list of records to send back to the client

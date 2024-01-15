@@ -40,6 +40,15 @@ struct TnySyncView: View {
     )
     private var categoryRecords: FetchedResults<CategoryRecord>
 
+    @FetchRequest(
+        entity: AssetRecord.entity(),
+        sortDescriptors: [
+            NSSortDescriptor(keyPath: \AssetRecord.syncToken?.softDeletedAt, ascending: true),
+            NSSortDescriptor(keyPath: \AssetRecord.syncToken?.createdAt, ascending: true)
+        ]
+    )
+    private var assetRecords: FetchedResults<AssetRecord>
+
     @State private var refreshId = UUID()
     @State private var syncResponse = ""
     @State private var isSyncResponseShown = false
@@ -52,76 +61,77 @@ struct TnySyncView: View {
 
     var body: some View {
         NavigationStack {
-            NavigationView {
-                ScrollView {
-                    VStack {
-                        self.showConnectionState()
+            ScrollView {
+                VStack {
+                    self.showConnectionState()
 
-                        Text("[Recipe count: \(self.recipeRecords.count)] [Category count: \(self.categoryRecords.count)]")
-                        Button("test get updates") {
-                            self.syncEngine.requestUpdatesFromServer(onComplete: { response in
-                                let result = String(describing: response)
-                                Task { @MainActor in
-                                    self.refreshId = UUID()
-                                    self.syncResponse = result
-                                }
-                            })
-                        }
-
-                        // Create the list of recipes
-                        self.recordListGenerator(
-                            recordList: self.recipeRecords,
-                            rowFormatter: self.recipeRecordRow
-                        )
-
-                        Spacer()
-
-                        // Create the list of categories
-                        self.recordListGenerator(
-                            recordList: self.categoryRecords,
-                            rowFormatter: self.categoryRecordRow
-                        )
-
-                        GroupBox {
-                            Text(self.syncResponse)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                    Text("[Recipe count: \(self.recipeRecords.count)]")
+                    Text("[Category count: \(self.categoryRecords.count)]")
+                    Text("[Assets count: \(self.assetRecords.count)]")
+                    
+                    Button("test get updates") {
+                        self.syncEngine.requestUpdatesFromServer(onComplete: { response in
+                            let result = String(describing: response)
+                            Task { @MainActor in
+                                self.refreshId = UUID()
+                                self.syncResponse = result
+                            }
+                        })
                     }
-                    .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
-                    .toolbar {
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            Menu(
-                                content: {
-                                    self.quickSyncPreviewButton()
-                                    Button("refresh", action: self.onAppear)
-                                    Button("Quick Sync") {
-                                        self.syncEngine.sendChangesToServer(onComplete: { response in
-                                            var result = String(describing: response)
-                                            if case let .success(response) = response, response.payload.syncTokens.count > 1 {
-                                                result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
-                                                result.append("\n createdAt: \(prettyDate(describing: response.payload.syncTokens[0].createdAt))")
-                                                result.append("\n lastSyncedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
-                                                result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
-                                            }
 
-                                            Task { @MainActor in
-                                                self.refreshId = UUID()
-                                                self.syncResponse = result
-                                            }
-                                        })
-                                    }
+                    // Create the list of recipes
+                    self.recordListGenerator(
+                        recordList: self.recipeRecords,
+                        rowFormatter: self.recipeRecordRow
+                    )
+
+                    Spacer()
+
+                    // Create the list of categories
+                    self.recordListGenerator(
+                        recordList: self.categoryRecords,
+                        rowFormatter: self.categoryRecordRow
+                    )
+
+                    GroupBox {
+                        Text(self.syncResponse)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Menu(
+                            content: {
+                                self.quickSyncPreviewButton()
+                                Button("refresh", action: self.onAppear)
+                                Button("Quick Sync") {
+                                    self.syncEngine.sendChangesToServer(onComplete: { response in
+                                        var result = String(describing: response)
+                                        if case let .success(response) = response, response.payload.syncTokens.count > 1 {
+                                            result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
+                                            result.append("\n createdAt: \(prettyDate(describing: response.payload.syncTokens[0].createdAt))")
+                                            result.append("\n lastSyncedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
+                                            result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
+                                        }
+
+                                        Task { @MainActor in
+                                            self.refreshId = UUID()
+                                            self.syncResponse = result
+                                        }
+                                    })
+                                }
 //                                    Button("print preview") {
 //                                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
 //
 //                                        let finalString = [self.getPrettyJson(content.recipeDeltas.compactMap { $0.syncToken }), "\n\n\n", String(reflecting: map)]
 //                                        print(finalString.joined())
 //                                    }
-                                },
-                                label: {
-                                    Label("Sync", systemImage: "arrow.up.circle")
-                                }
-                            )
-                        }
+                            },
+                            label: {
+                                Label("Sync", systemImage: "arrow.up.circle")
+                            }
+                        )
                     }
                 }
             }

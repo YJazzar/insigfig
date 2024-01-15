@@ -40,7 +40,7 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
         return CR_DeviceSyncState(
             clientDeviceId: fromRecord.clientDeviceId!,
             serverDeviceId: fromRecord.serverDeviceId,
-            lastSyncedAt: Date.distantPast // fromRecord.lastSyncedAt
+            lastSyncedAt: fromRecord.lastSyncedAt // Date.distantPast
         )
     }
 }

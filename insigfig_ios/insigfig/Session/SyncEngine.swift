@@ -41,7 +41,7 @@ class SyncEngine: ObservableObject {
         self.isUploadInProgress = true
 
         Task {
-            let response = await self.quickSyncRecordChanges(backgroundContext: backgroundContext)
+            let response = await self.sendRecordChanges(backgroundContext: backgroundContext)
 
             await MainActor.run {
                 self.isUploadInProgress = false
@@ -69,10 +69,10 @@ class SyncEngine: ObservableObject {
     public func prepareDataForEnvironmentSwitch(backgroundContext vc: NSManagedObjectContext) async throws {
 //        throw EnvironmentManagerError.invalidEnvironmentID // test code to show the failure message when something wrong happens here.
 
-        let response = await self.quickSyncRecordChanges(backgroundContext: vc)
+        let response = await self.sendRecordChanges(backgroundContext: vc)
 
         if case .failure = response {
-            throw EnvironmentManagerError.invalidEnvironmentID
+            throw EnvironmentManagerError.serverSyncFailed
         }
 
         // Clear the server ID on the device token
@@ -97,10 +97,13 @@ class SyncEngine: ObservableObject {
 // MARK: Quick Sync (delta upload)
 
 private extension SyncEngine {
-    /// Used to sync all records:
-    ///     - Recipe records
-    ///     - Category records
-    private func quickSyncRecordChanges(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
+    /// Registers the device with the server if needed. Then sends all syncable records that need to be sent
+    ///
+    /// Current record types synced with the server:
+    /// - Asset records
+    /// - Recipe records
+    /// - Category records
+    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
         // Make sure the device is registered with the server before we do anything
         guard await self.registerDevice(vc: vc) else { return .none }
 
@@ -320,6 +323,8 @@ private extension SyncEngine {
 
     private func mergeNewDeltas(using response: SyncDeltasPacket, _ vc: NSManagedObjectContext) async {
         await vc.perform {
+            _ = response.deviceSyncState?.mergeToRecord(vc: vc, destRecord: nil)
+
             // Merge each category as necessary:
             response.categoryDeltas.forEach { categoryToSave in
                 _ = categoryToSave.mergeToRecord(vc: vc, destRecord: nil)
@@ -327,6 +332,10 @@ private extension SyncEngine {
 
             response.recipeDeltas.forEach { recipeToSave in
                 _ = recipeToSave.mergeToRecord(vc: vc, destRecord: nil)
+            }
+
+            response.assetDeltas.forEach { assetToSave in
+                _ = assetToSave.mergeToRecord(vc: vc, destRecord: nil)
             }
 
             self.saveChanges(vc: vc)

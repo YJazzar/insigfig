@@ -1,11 +1,11 @@
 use std::path::Path;
 use std::path::PathBuf;
 
-use super::client_types::AssetDelta;
+use super::client_types::{AssetDelta, CategoryDelta, ClientSyncToken, SyncTokenRef};
 use crate::file_server::FileServer;
 use crate::routers::sync_hub::client_types;
 use crate::routers::sync_hub::sync_token_actions;
-use crate::routers::sync_hub::sync_types::SyncRecordParams;
+use crate::routers::sync_hub::sync_types::{SyncRecordParams, UpdatedRecordRequestParams};
 use crate::schema::device_sync_state::DeviceSyncState;
 use crate::schema::sync_token::SyncToken;
 use crate::utils::insigerror::InSigError;
@@ -128,12 +128,12 @@ async fn insert_new_asset(
         size,
         server_file_path.to_str() // Might be lossy lol
     )
-        .fetch_one(params.db.as_mut())
-        .await
-        .map_err(InSigError::map_db_err(
-            "Failed to insert new photo into assets table",
-            None,
-        ))?;
+    .fetch_one(params.db.as_mut())
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to insert new photo into assets table",
+        None,
+    ))?;
 
     Ok(())
 }
@@ -168,12 +168,64 @@ async fn update_existing_asset(
         server_file_path.to_str(), // Might be lossy lol
         sync_token.id
     )
-        .execute(params.db.as_mut())
+    .execute(params.db.as_mut())
+    .await
+    .map_err(|err| {
+        InSigError::build("Failed to update existing category into CategoryRecord table")
+            .error_obj(err.into())
+    })?;
+
+    Ok(())
+}
+
+pub async fn get_asset_id(
+    params: &mut SyncRecordParams<'_>,
+    asset_sync_token: &SyncTokenRef,
+) -> Result<Option<i32>, InSigError> {
+    let server_token_id = match asset_sync_token.token_id {
+        Some(token) => token,
+        None => return Ok(None),
+    };
+
+    // Now that we have a server token_id, we can look up the CategoryRecord that it belongs to
+    let result = sqlx::query!(
+        "SELECT insigfig.\"AssetRecord\".id
+        FROM insigfig.\"AssetRecord\"
+        INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"AssetRecord\".sync_token_id = insigfig.\"SyncToken\".id
+        WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2;",
+        server_token_id,
+        params.user_id,
+    )
+        .fetch_optional(params.db.as_mut())
         .await
-        .map_err(|err| {
-            InSigError::build("Failed to update existing category into CategoryRecord table")
-                .error_obj(err.into())
-        })?;
+        .map_err(
+            InSigError::map_db_err(
+                "Failed to retrieve an asset record from it's client sync token ref. This will fail if we couldn't find a AssetRecord that belongs to the passed sync token.",
+                Some(format!("server_token_id=[{:?}] user_id=[{}]",  server_token_id, params.user_id).as_str())
+            )
+        )?;
+
+    if let Some(fetched_asset) = result {
+        return Ok(Some(fetched_asset.id));
+    }
+
+    return Ok(None);
+}
+
+pub async fn get_updated_assets(
+    params: &mut UpdatedRecordRequestParams<'_>,
+) -> Result<(), InSigError> {
+    // Coerce the last_synced_at date to be sometime in the past
+    let last_synced_at = params.device_state.last_synced_at;
+
+    // TODO: this is a design question
+    // Should I send back all the asset tokens that aren't attached to a recipe?
+    // Right now, recipe assets and recipe thumbnails are the only assets that could
+    // be saved to the server so it doesn't matter now, but in the future when we start
+    // backing up all the device's images, then this will matter.
+
+    // If we do start sending back all assets, then it means all images from all devices
+    // will exist on all devices, which may or may not be ideal.
 
     Ok(())
 }

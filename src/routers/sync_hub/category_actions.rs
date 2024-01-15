@@ -150,7 +150,7 @@ pub async fn get_updated_categories(
         FROM insigfig.\"CategoryRecord\"
         INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"CategoryRecord\".sync_token_id = insigfig.\"SyncToken\".id 
         WHERE insigfig.\"SyncToken\".synced_by_device_id != $1
-            OR insigfig.\"SyncToken\".last_synced_at >= $2",
+            AND insigfig.\"SyncToken\".last_synced_at >= $2",
             params.device_state.id,
             last_synced_at
         ).fetch_all(params.db.as_mut())

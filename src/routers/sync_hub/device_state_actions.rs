@@ -8,7 +8,7 @@ use crate::utils::InSigResponseType;
 use crate::{schema::device_sync_state::DeviceSyncState, utils::insigerror::InSigError};
 
 use super::sync_types::{SyncPacketCache, UpdatedRecordRequestParams};
-use super::{category_actions, client_types, recipe_actions};
+use super::{asset_actions, category_actions, client_types, recipe_actions};
 
 pub async fn get_device_state(
     db: &mut PgConnection,
@@ -105,6 +105,8 @@ pub async fn update_device_state(
 ) -> Result<DeviceSyncState, InSigError> {
     let last_synced_at = using_last_synced_at.unwrap_or_else(chrono::Utc::now);
 
+    tracing::debug!("Updating device's last_synced_at time to be: {}", last_synced_at);
+
     let updated_device_state = sqlx::query_as!(
         DeviceSyncState,
         "UPDATE insigfig.\"DeviceSyncState\"
@@ -142,6 +144,7 @@ pub async fn get_device_updates(
     };
     recipe_actions::get_updated_recipes(&mut params).await?;
     category_actions::get_updated_categories(&mut params).await?;
+    asset_actions::get_updated_assets(&mut params).await?;
 
     // Update the device state's last synced at time
     let updated_device_state = update_device_state(params.db, params.device_state, None).await?;

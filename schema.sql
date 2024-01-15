@@ -41,7 +41,7 @@ CREATE TABLE insigfig."SyncToken"
     hard_deleted_at     timestamptz,
     -- All the constraints
     PRIMARY KEY (id),
-    CONSTRAINT fk_last_synced_by_device FOREIGN KEY (synced_by_device_id) REFERENCES insigfig."DeviceSyncState" ON DELETE set null
+    CONSTRAINT fk_last_synced_by_device FOREIGN KEY (synced_by_device_id) REFERENCES insigfig."DeviceSyncState" ON DELETE RESTRICT
 );
 
 --NEW_QUERY_START
@@ -68,7 +68,7 @@ CREATE TABLE insigfig."AssetRecord"
 
     -- Constraints
     PRIMARY KEY (id),
-    CONSTRAINT fk_sync_token FOREIGN KEY (sync_token_id) REFERENCES insigfig."SyncToken" ON DELETE SET NULL,
+    CONSTRAINT fk_sync_token FOREIGN KEY (sync_token_id) REFERENCES insigfig."SyncToken" ON DELETE RESTRICT,
     CONSTRAINT fk_src_device_id FOREIGN KEY (src_device_id) REFERENCES insigfig."DeviceSyncState" ON DELETE SET NULL
 );
 
@@ -120,8 +120,8 @@ CREATE TABLE insigfig."RecipeAssetLink"
 
     -- Constraints
     PRIMARY KEY (id),
-    CONSTRAINT fk_recipe_id FOREIGN KEY (recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE SET NULL,
-    CONSTRAINT fk_asset_id FOREIGN KEY (asset_id) REFERENCES insigfig."AssetRecord" ON DELETE SET NULL
+    CONSTRAINT fk_recipe_id FOREIGN KEY (recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE CASCADE,
+    CONSTRAINT fk_asset_id FOREIGN KEY (asset_id) REFERENCES insigfig."AssetRecord" ON DELETE CASCADE
 );
 
 --NEW_QUERY_START
@@ -139,8 +139,8 @@ CREATE TABLE insigfig."RecipeIngredient"
 
     -- All the different constraints
     PRIMARY KEY (id),
-    CONSTRAINT fk_recipe_id FOREIGN KEY (recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE cascade,
-    CONSTRAINT fk_category_ref FOREIGN KEY (category_ref) REFERENCES insigfig."CategoryRecord" ON DELETE set null
+    CONSTRAINT fk_recipe_id FOREIGN KEY (recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE CASCADE,
+    CONSTRAINT fk_category_ref FOREIGN KEY (category_ref) REFERENCES insigfig."CategoryRecord" ON DELETE RESTRICT
 );
 
 --NEW_QUERY_START
@@ -156,7 +156,7 @@ CREATE TABLE insigfig."RecipeSection"
 
     -- All the different constraints
     PRIMARY KEY (id),
-    CONSTRAINT fk_recipe_id FOREIGN KEY (recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE cascade
+    CONSTRAINT fk_recipe_id FOREIGN KEY (recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE CASCADE
 );
 
 --NEW_QUERY_START
@@ -173,6 +173,6 @@ CREATE TABLE insigfig."RecipeStep"
 
     -- All the different constraints
     PRIMARY KEY (id),
-    CONSTRAINT fk_recipe_id FOREIGN KEY (recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE cascade,
-    CONSTRAINT fk_recipe_section_id FOREIGN KEY (recipe_section_id) REFERENCES insigfig."RecipeSection" ON DELETE cascade
+    CONSTRAINT fk_recipe_id FOREIGN KEY (recipe_id) REFERENCES insigfig."RecipeRecord" ON DELETE CASCADE,
+    CONSTRAINT fk_recipe_section_id FOREIGN KEY (recipe_section_id) REFERENCES insigfig."RecipeSection" ON DELETE CASCADE
 );
