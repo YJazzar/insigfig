@@ -73,6 +73,8 @@ pub async fn get_device_state(
         // its data for all we know)
         if let Some(last_synced_at) = state.last_synced_at {
             return update_device_state(db, fetched_state, Some(last_synced_at)).await;
+        } else {
+            return update_device_state(db, fetched_state, Some(Utc.timestamp_nanos(0).into())).await;
         }
 
         // If no update is needed for the last_synced_at column, then we can just return the info we have

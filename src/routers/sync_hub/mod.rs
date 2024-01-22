@@ -9,6 +9,7 @@ mod sync_token_actions;
 pub mod sync_types;
 
 use std::collections::HashMap;
+use actix_files::NamedFile;
 
 use crate::authentication::authenticator;
 use crate::core::config::ApplicationConfig;
@@ -20,11 +21,8 @@ use crate::utils::insigsuccess::InSigSuccess;
 use crate::utils::multipart_parser::MultipartParser;
 use crate::utils::InSigResponseType;
 
-use actix_web::{
-    post,
-    web::{self, Data},
-    HttpRequest,
-};
+use actix_web::{post, web::{self, Data}, HttpRequest, HttpResponse};
+use actix_web::web::JsonBody::Body;
 use sqlx::PgPool;
 
 pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
@@ -32,6 +30,7 @@ pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
     configurator.service(upload_sync_packet);
     configurator.service(request_device_updates);
     configurator.service(upload_asset);
+    configurator.service(download_asset);
 }
 
 /// Entry point for client requests for getting a server device id
@@ -195,4 +194,51 @@ pub async fn upload_asset(
         sync_tokens: vec![result?],
         perf: None,
     }))
+}
+
+
+
+#[post("sync_hub/download/asset_packet")]
+pub async fn download_asset(
+    req: HttpRequest,
+    requested_asset: web::Json<client_types::SyncAssetPacket>,
+    db: Data<PgPool>,
+    config: Data<ApplicationConfig>,
+) -> Result<NamedFile, InSigError> {
+    let user_id = match authenticator::get_user(&req, config).await {
+        Ok(user) => user.get_id(),
+        Err(err) => Err(err)?, // String::from("no_user"),
+    };
+
+    tracing::debug!("received a request to download an asset");
+
+    let mut trx = db_utils::start_new_transaction(&db).await?;
+    let device_state =
+        device_state_actions::get_device_state(&mut trx, &user_id, &requested_asset.device_sync_state).await?;
+
+    // Array of all the updated sync tokens to insert
+    let mut params = SyncRecordParams {
+        user_id,
+        device_id: device_state.id,
+        db: &mut trx,
+        transient_id_map: HashMap::new(),
+    };
+
+    let result = asset_actions::get_asset_path(
+        &mut params,
+        &requested_asset.asset,
+    ).await;
+
+    match result {
+        Ok(_) => db_utils::commit_transaction(trx).await?,
+        Err(_) => db_utils::rollback_transaction(trx).await?,
+    };
+
+    let asset_path = result?;
+
+    Ok(NamedFile::open(&asset_path).map_err(|error| {
+        InSigError::build("Could not server a static file ")
+            .msg(format!("Check for any name conflicts and try again, or debug. File path tried to read from: {:#?}", asset_path))
+            .error_obj(error.into())
+    })?)
 }

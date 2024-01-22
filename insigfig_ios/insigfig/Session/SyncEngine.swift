@@ -66,19 +66,26 @@ class SyncEngine: ObservableObject {
     /// If we expect the app to switch to a different environment, then this function should be run to make sure things get saved
     ///  off to the server we're switching away from
     ///  - Returns true if we successfully saved off all the data to the active server (before the switch), false if an error occurred
-    public func prepareDataForEnvironmentSwitch(backgroundContext vc: NSManagedObjectContext) async throws {
+    public func prepareDataForEnvironmentSwitch(backgroundContext vc: NSManagedObjectContext, isOnline: Bool) async throws {
 //        throw EnvironmentManagerError.invalidEnvironmentID // test code to show the failure message when something wrong happens here.
 
-        let response = await self.sendRecordChanges(backgroundContext: vc)
+        if isOnline {
+            let response = await self.sendRecordChanges(backgroundContext: vc)
 
-        if case .failure = response {
-            throw EnvironmentManagerError.serverSyncFailed
+            if case .failure = response {
+                throw EnvironmentManagerError.serverSyncFailed
+            }
         }
 
         // Clear the server ID on the device token
         let device = DeviceSyncState.getOrCreateDeviceState(vc: vc)
         device.serverDeviceId = nil
         device.lastSyncedAt = nil
+        self.saveChanges(vc: vc)
+
+        let device2 = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        print("new device data")
+        print(String(describing: device2))
 
         // Delete all relevant records
         await self.deleteAllRecords(backgroundContext: vc)
@@ -89,6 +96,7 @@ class SyncEngine: ObservableObject {
             CoreDataUtils.deleteEntity(using: RecipeRecord.fetchRequest(), vc)
             CoreDataUtils.deleteEntity(using: CategoryRecord.fetchRequest(), vc)
             CoreDataUtils.deleteEntity(using: SyncToken.fetchRequest(), vc)
+            CoreDataUtils.deleteEntity(using: AssetRecord.fetchRequest(), vc)
             self.saveChanges(vc: vc)
         }
     }
@@ -300,6 +308,7 @@ private extension SyncEngine {
 
         if case .success(let inSigSuccess) = serverResponse {
             await self.mergeNewDeltas(using: inSigSuccess.payload, vc)
+            await self.downloadAssets(vc)
         }
 
         return serverResponse
@@ -330,16 +339,58 @@ private extension SyncEngine {
                 _ = categoryToSave.mergeToRecord(vc: vc, destRecord: nil)
             }
 
-            response.recipeDeltas.forEach { recipeToSave in
-                _ = recipeToSave.mergeToRecord(vc: vc, destRecord: nil)
-            }
-
             response.assetDeltas.forEach { assetToSave in
                 _ = assetToSave.mergeToRecord(vc: vc, destRecord: nil)
             }
 
+            response.recipeDeltas.forEach { recipeToSave in
+                _ = recipeToSave.mergeToRecord(vc: vc, destRecord: nil)
+            }
+
             self.saveChanges(vc: vc)
         }
+    }
+
+    /// Downloads the assets data to store on the device (ex: an image that was uploaded from a different device)
+    /// - Parameter vc: managed object context for all core data stuff
+    /// - Returns: The error if something bad happened. Returns `nil` if nothing went wrong
+    private func downloadAssets(_ vc: NSManagedObjectContext) async -> InSigError? {
+        let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        let cr_deviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState)
+
+        // Fetch all assets that we have that need to be updated from the server
+        let staleAssets = await vc.perform {
+            CoreDataUtils.wrappedFetchRequest(fetchRequest: AssetRecord.fetchAllStaleAssetsRequest(), vc: vc)
+        }
+
+        for assetToDownload in staleAssets {
+            guard let syncToken = assetToDownload.syncToken else { continue }
+            guard assetToDownload.srcServerDeviceId != deviceState.serverDeviceId else { continue }
+            print("type: \(assetToDownload.assetDescriptor)")
+
+            // Create the packet
+            guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToDownload) else { continue }
+            let assetSyncPacket = SyncAssetPacket(deviceSyncState: cr_deviceState, asset: codedRecord)
+
+            // Send to server
+            let result: InSigResultNoSuccessWrapper<Data> = await self.server.downloadAssetData(assetPacket: assetSyncPacket)
+
+            // Parse response
+            if case .failure(let inSigError) = result {
+                print(inSigError)
+                print()
+                print((inSigError.call_stack ?? []).joined(separator: "\n"))
+                return inSigError
+            }
+
+            if case .success(let assetData) = result {
+                await vc.perform {
+                    assetToDownload.onDownloadedDataFromServer(assetData: assetData)
+                }
+            }
+        }
+
+        return nil
     }
 }
 
@@ -385,7 +436,7 @@ extension SyncEngine {
             await self.inSigOverlays.showShield()
             do {
                 // Sync all changes to the server
-                try await self.prepareDataForEnvironmentSwitch(backgroundContext: context)
+                try await self.prepareDataForEnvironmentSwitch(backgroundContext: context, isOnline: true)
                 try await self.onSwitchEnvironmentCore(using: newServerId)
             } catch {
                 // If we failed to make the switch, then just revert back the switch
@@ -421,7 +472,7 @@ extension SyncEngine {
         let context = PersistenceController.getNewBackgroundContext()
         Task {
             await self.inSigOverlays.showShield()
-            await self.deleteAllRecords(backgroundContext: context)
+            try await self.prepareDataForEnvironmentSwitch(backgroundContext: context, isOnline: false)
             try await self.onSwitchEnvironmentCore(using: newServerId)
             await self.inSigOverlays.hideShield()
         }

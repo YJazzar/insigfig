@@ -12,13 +12,14 @@ import UIKit
 
 @objc(AssetRecord)
 public class AssetRecord: SyncableRecord {
-    // The URL where all AssetRecord data should be saved to
-    internal static var fileManager: URL? {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
-    }
-
     @nonobjc public class func fetchRequest() -> NSFetchRequest<AssetRecord> {
         return NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
+    }
+
+    @nonobjc public class func fetchAllStaleAssetsRequest() -> NSFetchRequest<AssetRecord> {
+        let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
+        request.predicate = NSPredicate(format: "%K == true", #keyPath(AssetRecord.needsUpdateFromServer))
+        return request
     }
 
     @NSManaged public var caption: String?
@@ -90,23 +91,24 @@ public extension AssetRecord {
         descriptor: AssetRecordDescriptor,
         vc: NSManagedObjectContext
     ) -> AssetRecord? {
+        guard let saveDirectory = FileManagerUtils.AssetDirectory else { return nil }
+
         // Create the filename that we'll use to save a copy of the image
-        let clonedFileName = DateUtils.filePathFriendlyDate(Date.now) + "-" + inputFileUrl.lastPathComponent
+        let resolvedFileName = FileManagerUtils.getNewUniqueFileName(fileName: inputFileUrl.lastPathComponent, inDirectory: saveDirectory)
 
         // Construct the path that we should be saving to
-        let clonedFileUrl = AssetRecord.fileManager?.appendingPathComponent(clonedFileName)
-        guard let clonedFileUrl else { return nil }
+        let resolvedFileUrl = saveDirectory.appendingPathComponent(resolvedFileName)
 
         print("url copying: \(inputFileUrl.absoluteString)")
-        print("url saving : \(clonedFileUrl.absoluteString)")
+        print("url saving : \(resolvedFileUrl.absoluteString)")
 
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
 
         do {
-            try FileManager.default.copyItem(at: inputFileUrl, to: clonedFileUrl)
+            try FileManager.default.copyItem(at: inputFileUrl, to: resolvedFileUrl)
 
             let newAsset = AssetRecord(context: vc)
-            newAsset.fileName = clonedFileName
+            newAsset.fileName = resolvedFileName
             newAsset.isClonedAsset = true
             newAsset.originalIdentifier = phAsset?.localIdentifier
             newAsset.srcServerDeviceId = deviceState.serverDeviceId
@@ -116,7 +118,7 @@ public extension AssetRecord {
             if let phAsset {
                 newAsset.assetType = AssetRecordType.getType(with: phAsset)
             } else {
-                newAsset.assetType = AssetRecordType.getType(fileName: clonedFileName)
+                newAsset.assetType = AssetRecordType.getType(fileName: resolvedFileName)
             }
 
             return newAsset
@@ -134,7 +136,7 @@ public extension AssetRecord {
     func loadAssetData() -> Data? {
         if self.assetType == .image, let fileName = self.fileName {
             // Get the URL that we need to load from
-            guard let urlToLoad = AssetRecord.fileManager?.appendingPathComponent(fileName) else { return nil }
+            guard let urlToLoad = FileManagerUtils.AssetDirectory?.appendingPathComponent(fileName) else { return nil }
 
             guard FileManager.default.fileExists(atPath: urlToLoad.path) else {
                 _ = InSigError(
@@ -176,12 +178,12 @@ public extension AssetRecord {
 
     /// Clears out the old asset data. Should NOT be called outside of soft-deleting or outside of server syncing
     func cleanUpClonedAssetData() {
-        // Get the URL that we need to load from
-        guard let fileName = self.fileName else { return }
-        guard let urlToDelete = AssetRecord.fileManager?.appendingPathComponent(fileName) else { return }
-
         // Make sure the asset hasn't been synced with the server yet
         guard self.isClonedAsset == true else { return }
+
+        // Get the URL that we need to load from
+        guard let fileName = self.fileName else { return }
+        guard let urlToDelete = FileManagerUtils.AssetDirectory?.appendingPathComponent(fileName) else { return }
 
         guard FileManager.default.fileExists(atPath: urlToDelete.path) else {
             AssetRecord.logger.warning("Attempted to delete an asset that doesn't actually exist")
@@ -210,6 +212,40 @@ public extension AssetRecord {
         do {
             try FileManager.default.removeItem(at: urlToDelete)
             self.fileName = nil
+        } catch {
+            _ = InSigError(
+                title: "Failed to delete an old image references by a AssetRecord",
+                msg: "An asset was being loaded, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
+                inner_err: String(describing: error)
+            )
+        }
+    }
+
+    func onDownloadedDataFromServer(assetData: Data) {
+        guard self.isClonedAsset == true else { return }
+        guard self.needsUpdateFromServer == true else { return }
+        guard let assetDirectory = FileManagerUtils.AssetDirectory else { return }
+        guard let serverSuggestedFileName = self.fileName else { return }
+
+        // Get the URL that we need to load from
+        let resolvedFileName = FileManagerUtils.getNewUniqueFileName(fileName: serverSuggestedFileName, inDirectory: assetDirectory)
+        let resolvedSavePath = assetDirectory.appendingPathComponent(resolvedFileName)
+
+        if FileManager.default.fileExists(atPath: resolvedSavePath.path) {
+            _ = InSigError(
+                title: "Failed to save a AssetRecord because the destination URL already exists on the device",
+                msg: "Maybe the logic to figure out a client file path is broken? This case should have been handled when creating the resolved file name",
+                inner_err: ""
+            )
+            return
+        }
+
+        // Save the data to a file, update the asset record
+        do {
+            try assetData.write(to: resolvedSavePath)
+            self.fileName = resolvedFileName
+            self.needsUpdateFromServer = false
+            self.markRecordAsSynced()
         } catch {
             _ = InSigError(
                 title: "Failed to delete an old image references by a AssetRecord",

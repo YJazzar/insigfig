@@ -13,7 +13,7 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
 
     var clientDeviceId: UUID
     var serverDeviceId: UUID?
-    var lastSyncedAt: Date?
+    var lastSyncedAt: Date
 
     public func mergeToRecord(vc: NSManagedObjectContext, destRecord: DestRecord?) -> DestRecord {
         let existingRecord = destRecord ?? DeviceSyncState.getOrCreateDeviceState(vc: vc)
@@ -40,7 +40,7 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
         return CR_DeviceSyncState(
             clientDeviceId: fromRecord.clientDeviceId!,
             serverDeviceId: fromRecord.serverDeviceId,
-            lastSyncedAt: fromRecord.lastSyncedAt // Date.distantPast
+            lastSyncedAt: fromRecord.lastSyncedAt ?? Date.distantPast
         )
     }
 }

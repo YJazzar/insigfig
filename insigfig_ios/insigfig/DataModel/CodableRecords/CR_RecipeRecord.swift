@@ -83,6 +83,19 @@ struct CR_RecipeRecord: CodableRecordProtocol {
             let categoryRecord = CoreDataUtils.fetchRecord(usingRef: categoryRef, usingRequest: CategoryRecord.fetchRequest(), vc)
             destRecord.category = categoryRecord
         }
+
+        // Add the thumbnail data
+        if let thumbnailRef = self.thumbnail {
+            // Look up the asset based on the ref
+            let assetRecord = CoreDataUtils.fetchRecord(usingRef: thumbnailRef, usingRequest: AssetRecord.fetchRequest(), vc)
+            destRecord.thumbnail = assetRecord
+        }
+
+        // Add all the asset records
+        let assetRecords = self.assets.compactMap { assetRef in
+            CoreDataUtils.fetchRecord(usingRef: assetRef, usingRequest: AssetRecord.fetchRequest(), vc)
+        }
+        destRecord.assets = NSOrderedSet(array: assetRecords)
     }
 }
 

@@ -11,6 +11,22 @@ use crate::schema::sync_token::SyncToken;
 use crate::utils::insigerror::InSigError;
 use crate::utils::multipart_parser::MultipartParsedField;
 
+pub async fn get_asset_path(
+    params: &mut SyncRecordParams<'_>,
+    asset_delta: &AssetDelta,
+) -> Result<PathBuf, InSigError>  {
+
+    let (is_existing_path, asset_path) = FileServer::get_path_for_asset(params, asset_delta, false).await?;
+    if !is_existing_path {
+        return Err(InSigError::simple("The API FileServer::get_path_for_asset() created a new asset filepath. This should never happen inside of asset_actions::get_asset_data()",
+        "Check that the underlying API didn't change/any of the assumptions around this function have changed."))
+    }
+
+    // let data: Vec<u8> = FileServer::read_asset(&asset_path);
+
+    Ok(asset_path)
+}
+
 pub async fn process_asset_delta(
     params: &mut SyncRecordParams<'_>,
     device_state: &DeviceSyncState,
@@ -24,7 +40,7 @@ pub async fn process_asset_delta(
         ));
     }
 
-    let (is_existing_path, new_path) = FileServer::get_path_for_asset(params, &asset_delta).await?;
+    let (is_existing_path, new_path) = FileServer::get_path_for_asset(params, &asset_delta, true).await?;
 
     let mut backup_path: Option<PathBuf> = None;
     if is_existing_path {

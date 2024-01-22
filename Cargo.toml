@@ -14,6 +14,7 @@ doctest = false # to avoid running doc tests
 actix-web = "4"
 actix-cors = "0.6.2"
 actix-multipart = "0.6.1"
+actix-files = "0.6.5"
 env_logger = "0.9.0"
 uuid = { version = "1.1.2", features = ["serde", "v4"] }
 serde = { version = "1", features = ["derive"] }

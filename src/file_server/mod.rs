@@ -3,6 +3,7 @@ use std::{
     io::{BufWriter, Write},
     path::{Path, PathBuf},
 };
+use std::io::{BufReader, Read};
 
 use crate::{
     routers::sync_hub::{client_types::AssetDelta, sync_types::SyncRecordParams},
@@ -32,6 +33,26 @@ impl FileServer {
         Ok(())
     }
 
+    /// Fetches an asset stored in the server_path and returns the file in bytes
+    pub async fn read_asset(server_path: &Path) -> Result<Vec<u8>, InSigError> {
+        let f = File::open(server_path).map_err(|error| {
+            InSigError::build("Could not get a file handle when reading an existing asset")
+                .msg(format!("Check for any name conflicts and try again, or debug. File path tried to read from: {:#?}", server_path))
+                .error_obj(error.into())
+        })?;
+        let mut reader = BufReader::new(f);
+        let mut buffer = Vec::new();
+
+        // Read file into vector.
+        reader.read_to_end(&mut buffer).map_err(|error| {
+            InSigError::build("Could not read the a file and load it into memory")
+                .msg(format!("Check for any name conflicts and try again, or debug. File path tried to read from: {:#?}", server_path))
+                .error_obj(error.into())
+        })?;
+
+        return Ok(buffer);
+    }
+
     /// Stores payload data as a file
     ///
     /// Parameters: \
@@ -45,7 +66,7 @@ impl FileServer {
         FileServer::create_dir(&server_path)?;
 
         let file_handle = File::create(&server_path).map_err(|error| {
-            InSigError::build("Could not get a file handle when saving new image")
+            InSigError::build("Could not get a file handle when saving new asset")
                 .msg("Check for any name conflicts and try again, or debug")
                 .error_obj(error.into())
         })?;
@@ -181,14 +202,15 @@ impl FileServer {
         Ok(())
     }
 
-    /// Looks up the file path for a given asset if it exits. If it does not exist, we'll allocate
-    /// a new file path to be stored on the server
+    /// Looks up the file path for a given asset if it exits. If it does not exist and the `create_new` param is
+    /// true, then we'll allocate a new file path to be stored on the server
     /// Returns a tuple: (bool, PathBuf)
     /// - The bool will be true if the path returned is for an asset that already exists. False if we allocated a new path
     /// - The PathBuf is the actual path returned.
     pub async fn get_path_for_asset<'a>(
         params: &mut SyncRecordParams<'_>,
         asset_delta: &AssetDelta,
+        create_new: bool
     ) -> Result<(bool, PathBuf), InSigError> {
         // If the asset already has a server token, then we likely have an older version of the asset
         // So we'll try to return the path for the existing asset
@@ -218,6 +240,12 @@ impl FileServer {
             return Err(InSigError::simple(
                     "We loaded an AssetRecord and found a server file path, but there is not file that exists in the path we found.",
                     format!("The path we were expecting something to be found: {}", &existing_path.server_file_path)));
+        }
+
+        if !create_new {
+            return Err(InSigError::simple(
+                "get_path_for_asset() was called on an asset that doesn't exist on the server yet.",
+                "Check that the called passing in false for create_new is only calling it in a place where we the asset should already be created"));
         }
 
         // If there is no server token in the AssetDelta, then assume the user is trying to create a new asset

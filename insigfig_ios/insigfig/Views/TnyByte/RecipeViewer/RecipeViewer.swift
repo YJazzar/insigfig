@@ -67,7 +67,7 @@ struct RecipeViewer: View {
 
     func loadAllImages() {
         // Load all the images attached to the recipe
-        assetImages = (recipe.assets?.array as? [AssetRecord] ?? []).compactMap { asset in
+        self.assetImages = (self.recipe.assets?.array as? [AssetRecord] ?? []).compactMap { asset in
             guard let data = asset.loadAssetData() else { return nil }
             guard let image = UIImage(data: data) else { return nil }
             return LoadedImageAsset(assetRecord: asset, imageData: image)
@@ -77,7 +77,7 @@ struct RecipeViewer: View {
         guard let asset = recipe.thumbnail else { return }
         guard let data = asset.loadAssetData() else { return }
         guard let thumbnailImage = UIImage(data: data) else { return }
-        assetImages.insert(LoadedImageAsset(assetRecord: asset, imageData: thumbnailImage), at: 0)
+        self.assetImages.insert(LoadedImageAsset(assetRecord: asset, imageData: thumbnailImage), at: 0)
     }
 }
 

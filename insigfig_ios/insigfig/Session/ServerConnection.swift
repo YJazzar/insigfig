@@ -17,7 +17,8 @@ enum ServerEndpoints_GET: String {
 
 enum ServerEndpoints_POST: String {
     case afterRegistrationHook = "/user/after_registration"
-    case uploadImage = "/sync_hub/upload/asset_packet"
+    case uploadAsset = "/sync_hub/upload/asset_packet"
+    case downloadAsset = "/sync_hub/download/asset_packet"
     case registerDevice = "/sync_hub/register_device"
     case sendSyncPacket = "/sync_hub/upload/sync_packet"
     case getDeviceUpdates = "/sync_hub/download/device_updates"
@@ -115,6 +116,27 @@ extension ServerConnection {
     }
 
     func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, body bodyData: Data? = nil, isJsonData: Bool = false) async -> InSigResult<Payload> {
+        do {
+            let response = await sendRawPostReq(type, headers: headers, body: bodyData, isJsonData: isJsonData)
+
+            if case .failure(let inSigErr) = response {
+                return .failure(inSigErr)
+            }
+
+            if case .success(let data) = response {
+                let inSigSuccess = try Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data)
+                return .success(inSigSuccess)
+            }
+
+        } catch {
+            print("HTTP Request Failed \(error)")
+            return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is the main server running?", inner_err: String(describing: error)))
+        }
+
+        return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is something wrong with the decodable object? Is the main server running?"))
+    }
+
+    private func sendRawPostReq(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, body bodyData: Data? = nil, isJsonData: Bool = false) async -> InSigResultNoSuccessWrapper<Data> {
         guard let url = URL(string: getAddress(for: type)) else {
             return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: ""))
         }
@@ -142,9 +164,7 @@ extension ServerConnection {
                 return .failure(inSigErr)
             }
 
-            let inSigSuccess = try Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data)
-            return .success(inSigSuccess)
-
+            return .success(data)
         } catch {
             print("HTTP Request Failed \(error)")
             return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is the main server running?", inner_err: String(describing: error)))
@@ -164,37 +184,37 @@ extension ServerConnection {
 }
 
 extension ServerConnection {
-    func sendImage(asset: PHAsset, metaData: [String: Any], imageUrl: URL?) async {
-//        // image.pngData()
-//        image.loadData(withTypeIdentifier: UTType.image.identifier, forItemProviderCompletionHandler: {
-//            data, err in
-//            Task {
-//                print("Data: ", data)
-//                let result = await Server.sendPostReq(.uploadImage, body: data)
-//                print("Checking any errs: ", err)
-//            }
-//        })
-
-//        let imageData = image.pngData()
-
-        var headers: [String: String] = [:]
-        if let date = asset.creationDate?.ISO8601Format() {
-            headers["creation_date"] = date
-        }
-        if let date = asset.modificationDate?.ISO8601Format() {
-            headers["modification_date"] = date
-        }
-
-//        let temp = try? JSONSerialization.data(withJSONObject: metaData)
-        headers["metadata"] = "{}" // String(decoding: temp!, as: Unicode.UTF8.self)
-        headers["device_path"] = String(describing: imageUrl!)
-        headers["image_name"] = imageUrl!.lastPathComponent
-
-        let newData = try? Data(contentsOf: imageUrl!)
-        let result: InSigResult<String> = await sendPostReq(.uploadImage, headers: headers, body: newData)
-        print("Response from image upload: ")
-        print(result)
-    }
+//    func sendImage(asset: PHAsset, metaData: [String: Any], imageUrl: URL?) async {
+    ////        // image.pngData()
+    ////        image.loadData(withTypeIdentifier: UTType.image.identifier, forItemProviderCompletionHandler: {
+    ////            data, err in
+    ////            Task {
+    ////                print("Data: ", data)
+    ////                let result = await Server.sendPostReq(.uploadImage, body: data)
+    ////                print("Checking any errs: ", err)
+    ////            }
+    ////        })
+//
+    ////        let imageData = image.pngData()
+//
+//        var headers: [String: String] = [:]
+//        if let date = asset.creationDate?.ISO8601Format() {
+//            headers["creation_date"] = date
+//        }
+//        if let date = asset.modificationDate?.ISO8601Format() {
+//            headers["modification_date"] = date
+//        }
+//
+    ////        let temp = try? JSONSerialization.data(withJSONObject: metaData)
+//        headers["metadata"] = "{}" // String(decoding: temp!, as: Unicode.UTF8.self)
+//        headers["device_path"] = String(describing: imageUrl!)
+//        headers["image_name"] = imageUrl!.lastPathComponent
+//
+//        let newData = try? Data(contentsOf: imageUrl!)
+//        let result: InSigResult<String> = await sendPostReq(.uploadImage, headers: headers, body: newData)
+//        print("Response from image upload: ")
+//        print(result)
+//    }
 
     func sendAssetRecord<Payload: Decodable>(assetPacket: SyncEngine.SyncAssetPacket, data: Data) async -> InSigResult<Payload> {
         let payload = MultipartPacket()
@@ -210,6 +230,21 @@ extension ServerConnection {
             )
         }
 
-        return await sendPostReq(.uploadImage, headers: payload.headers, body: payload.getPacketData())
+        return await sendPostReq(.uploadAsset, headers: payload.headers, body: payload.getPacketData())
+    }
+
+    func downloadAssetData(assetPacket: SyncEngine.SyncAssetPacket) async -> InSigResultNoSuccessWrapper<Data> {
+        do {
+            let jsonEncoder = ServerConnection.createEncoder()
+            let jsonData = try jsonEncoder.encode(assetPacket)
+            return await sendRawPostReq(.downloadAsset, body: jsonData, isJsonData: true)
+        } catch {
+            let error = InSigError(
+                title: "Failed to create a multipart packet",
+                msg: "Was there a malformed json object passed?",
+                inner_err: String(describing: error)
+            )
+            return .failure(error)
+        }
     }
 }

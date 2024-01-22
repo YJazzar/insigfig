@@ -105,6 +105,13 @@ public class SyncableRecord: NSManagedObject {
         }
     }
 
+    /// For some record (such as AssetRecords), they need to have the ability to mutate themselves without causing
+    /// the record to be resent to the sever. This function can be used after the mutations are done to reset the updated timestamp
+    /// back to a state that wouldn't cause the record to be resent
+    func markRecordAsSynced() {
+        self.syncToken?.lastUpdatedAt = self.syncToken?.lastSyncedAt
+    }
+
     // MARK: Overriding Core Data default behavior
 
     var syncToken: SyncToken? {
