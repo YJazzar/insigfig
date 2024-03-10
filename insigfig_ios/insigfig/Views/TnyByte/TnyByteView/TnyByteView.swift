@@ -9,8 +9,6 @@ import Combine
 import CoreData
 import SwiftUI
 
-var thing: AnyCancellable?
-
 struct TnyByteView: View {
     @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var inSigSession: InSigSession

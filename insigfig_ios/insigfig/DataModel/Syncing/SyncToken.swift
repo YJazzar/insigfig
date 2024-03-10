@@ -117,7 +117,8 @@ public class SyncToken: NSManagedObject {
            let softDeletedAt = self.softDeletedAt,
            let hardDeletedAt = self.hardDeletedAt,
            lastSyncedAt > softDeletedAt,
-           lastSyncedAt > hardDeletedAt {
+           lastSyncedAt > hardDeletedAt
+        {
             return
         }
 
@@ -132,5 +133,6 @@ public class SyncToken: NSManagedObject {
 public enum SyncStatus: String, Encodable, Decodable {
     case synced
     case hasChanges
+    case isSyncing
     case unknown
 }

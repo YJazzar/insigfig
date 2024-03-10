@@ -4,7 +4,7 @@
 //
 //  Created by Yousuf Jazzar on 7/2/23.
 //
-
+import Combine
 import SwiftUI
 
 struct SpinningSyncIcon: View {
@@ -14,13 +14,18 @@ struct SpinningSyncIcon: View {
     var body: some View {
         Image(systemName: "arrow.2.circlepath")
             .rotationEffect(.degrees(rotationDegrees))
-            .onAppear {
-                withAnimation(.linear(duration: 1)
-                    .speed(1).repeatForever(autoreverses: false))
-                {
-                    self.rotationDegrees = self.isRotating ? 360.0 : 0
-                }
+            .onChange(of: isRotating) { prev, new in
+                print("Received new state IN SPUNNGER THING \(prev) -> \(new)")
+                self.updateAnimation()
             }
+    }
+
+    private func updateAnimation() {
+        withAnimation(.linear(duration: 1)
+            .speed(1).repeatForever(autoreverses: false))
+        {
+            self.rotationDegrees = self.isRotating ? 360.0 : 0
+        }
     }
 }
 

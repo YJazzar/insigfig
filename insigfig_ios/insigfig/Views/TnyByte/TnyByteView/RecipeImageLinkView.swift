@@ -53,9 +53,6 @@ struct RecipeImageLinkView: View {
                 .aspectRatio(contentMode: .fill)
         } else {
             ProgressView()
-//            Image(systemName: "exclamationmark.octagon")
-//                .resizable()
-//                .aspectRatio(contentMode: .fit)
         }
     }
 
@@ -83,51 +80,15 @@ struct RecipeImageLinkView_Previews: PreviewProvider {
     }
 }
 
-// enum SharedRecipeLinkView {
-//    private static func getTitleForegroundColor(for recipe: RecipeRecord) -> Color {
-//        if recipe.isSoftDeleted() {
-//            return .red
-//        }
-//
-//        if recipe.syncToken?.isTokenOutOfDate() ?? true {
-//            return .orange
-//        }
-//
-//        return .green
-//    }
-//
-//    @ViewBuilder
-//    static func getTitleView(for recipe: RecipeRecord) -> some View {
-//        HStack(alignment: .center) {
-//            Group {
-//                if false {
-//                    SpinningSyncIcon()
-//                } else if recipe.syncToken?.isTokenOutOfDate() ?? true {
-//                    Image(systemName: "arrow.triangle.2.circlepath")
-//                } else {
-//                    Image(systemName: "checkmark")
-//                }
-//            }
-//
-//            Text(recipe.title ?? "")
-//        }.foregroundColor(SharedRecipeLinkView.getTitleForegroundColor(for: recipe))
-//    }
-// }
-
 struct RecipeLinkTitleView: View {
     @ObservedObject var recipe: RecipeRecord
     @EnvironmentObject var inSigSession: InSigSession
 
     var body: some View {
         HStack(alignment: .center) {
-            Group {
-                if self.recipe.syncToken?.isTokenOutOfDate() ?? true {
-                    SpinningSyncIcon(isRotating: self.inSigSession.syncEngine.isUploadInProgress)
-                } else {
-                    Image(systemName: "checkmark")
-                }
+            if let syncToken = self.recipe.syncToken {
+                SyncTokenStatusIcon(syncToken: syncToken)
             }
-
             Text(self.recipe.title ?? "")
         }.foregroundColor(self.getTitleForegroundColor())
     }
@@ -142,5 +103,17 @@ struct RecipeLinkTitleView: View {
         }
 
         return .green
+    }
+}
+
+struct SyncTokenStatusIcon: View {
+    @ObservedObject var syncToken: SyncToken
+
+    var body: some View {
+        if self.syncToken.isTokenOutOfDate() {
+            SpinningSyncIcon(isRotating: self.syncToken.syncStatus == .isSyncing)
+        } else {
+            Image(systemName: "checkmark")
+        }
     }
 }

@@ -37,17 +37,19 @@ class SyncEngine: ObservableObject {
     }
 
     public func quickSync(onComplete: @escaping (Bool) -> Void) {
+        // First send any pending changes
         self.sendChangesToServer { result in
             if case .failure = result {
                 onComplete(false)
                 return
             }
-        }
 
-        self.sendChangesToServer { result in
-            if case .failure = result {
-                onComplete(false)
-                return
+            // Then get any new updates if the prev operation worked
+            self.requestUpdatesFromServer { result in
+                if case .failure = result {
+                    onComplete(false)
+                    return
+                }
             }
         }
     }
@@ -207,6 +209,8 @@ private extension SyncEngine {
                 assetToSync.srcServerDeviceId = deviceState.serverDeviceId
             }
 
+            syncToken.syncStatus = .isSyncing
+
             // Create the packet
             guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToSync) else { continue }
             guard let imageData = assetToSync.loadAssetData() else { continue }
@@ -247,6 +251,8 @@ private extension SyncEngine {
             guard syncToken.isTokenOutOfDate() else { continue }
 
             guard let codedRecord = CR_RecipeRecord.toCodable(fromRecord: recipeToSync) else { continue }
+
+            syncToken.syncStatus = .isSyncing
             syncPacket.recipeDeltas.append(codedRecord)
             syncCache.addToCacheMap(syncableRecord: recipeToSync)
         }
@@ -258,9 +264,13 @@ private extension SyncEngine {
             guard syncToken.isTokenOutOfDate() else { continue }
 
             guard let codedRecord = CR_CategoryRecord.toCodable(fromRecord: categoryToSync) else { continue }
+
+            syncToken.syncStatus = .isSyncing
             syncPacket.categoryDeltas.append(codedRecord)
             syncCache.addToCacheMap(syncableRecord: categoryToSync)
         }
+
+        self.saveChanges(vc: vc)
 
         return (syncPacket, syncCache)
     }
