@@ -129,7 +129,7 @@ public class SyncableRecord: NSManagedObject {
     }
 
     override public func didChangeValue(forKey key: String) {
-        print("Syncable record had changes in the property: \(key)")
+//        print("Syncable record had changes in the property: \(key)")
         if key != "syncToken" {
             self.syncToken?.lastUpdatedAt = Date.now
             self.syncToken?.syncStatus = .hasChanges

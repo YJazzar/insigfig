@@ -126,7 +126,7 @@ public class SyncToken: NSManagedObject {
     }
 
     override public func didChangeValue(forKey key: String) {
-        print("Synctoken changed in the property: \(key) to value: \(self.primitiveValue(forKey: key))")
+//        print("Synctoken changed in the property: \(key) to value: \(self.primitiveValue(forKey: key))")
     }
 }
 

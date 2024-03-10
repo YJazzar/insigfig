@@ -35,13 +35,14 @@ struct SettingsView: View {
                         Task {
                             let action = await self.inSigSession.inSigOverlays.showAlert(using: InSigAlerts.ContinueDeleteDeviceId())
                             guard action == .continueAction else { return }
-                            
+
                             await self.viewContext.perform {
                                 CoreDataUtils.deleteEntity(using: DeviceSyncState.fetchRequest(), self.viewContext)
                                 try? self.viewContext.save()
                             }
                         }
                     }
+
                     Button("Download from server") {
                         self.inSigSession.syncEngine.requestUpdatesFromServer { _ in }
                     }

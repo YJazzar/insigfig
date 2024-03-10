@@ -34,13 +34,6 @@ struct TnyByteView: View {
                         ProgressView()
                     }
                 }
-//                .onAppear {
-//                    thing = self.recipes.publisher.print().sink(receiveCompletion: {
-//                        print("received completion: \($0)")
-//                    }, receiveValue: {
-//                        print("received value: \($0)")
-//                    })
-//                }
                 .task {
                     self.viewData.resortRecipes(recipes: self.recipes)
                 }
