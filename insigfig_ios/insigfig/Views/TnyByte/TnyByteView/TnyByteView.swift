@@ -5,8 +5,11 @@
 //  Created by Yousuf Jazzar on 1/14/23.
 //
 
+import Combine
 import CoreData
 import SwiftUI
+
+var thing: AnyCancellable?
 
 struct TnyByteView: View {
     @Environment(\.managedObjectContext) private var viewContext
@@ -33,6 +36,13 @@ struct TnyByteView: View {
                         ProgressView()
                     }
                 }
+//                .onAppear {
+//                    thing = self.recipes.publisher.print().sink(receiveCompletion: {
+//                        print("received completion: \($0)")
+//                    }, receiveValue: {
+//                        print("received value: \($0)")
+//                    })
+//                }
                 .task {
                     self.viewData.resortRecipes(recipes: self.recipes)
                 }
@@ -48,7 +58,7 @@ struct TnyByteView: View {
                         self.viewData.rowsInNoImage += 1
                         self.viewData.columns += 1
                     }
-                    self.viewData.resortRecipes(recipes: recipes)
+                    self.viewData.resortRecipes(recipes: self.recipes)
                 })
                 .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
                 .toolbar {
@@ -71,20 +81,20 @@ struct TnyByteView: View {
 
                                 Button("+ rows") {
                                     self.viewData.rowsInNoImage += 1
-                                    self.viewData.resortRecipes(recipes: recipes)
+                                    self.viewData.resortRecipes(recipes: self.recipes)
                                 }
                                 Button("- rows") {
                                     self.viewData.rowsInNoImage = max(self.viewData.rowsInNoImage - 1, 0)
-                                    self.viewData.resortRecipes(recipes: recipes)
+                                    self.viewData.resortRecipes(recipes: self.recipes)
                                 }
 
                                 Button("+ cols") {
                                     self.viewData.columns += 1
-                                    self.viewData.resortRecipes(recipes: recipes)
+                                    self.viewData.resortRecipes(recipes: self.recipes)
                                 }
                                 Button("- cols") {
                                     self.viewData.columns = max(self.viewData.columns - 1, 0)
-                                    self.viewData.resortRecipes(recipes: recipes)
+                                    self.viewData.resortRecipes(recipes: self.recipes)
                                 }
                             },
                             label: {
@@ -103,10 +113,12 @@ struct TnyByteView: View {
                         }
                     }
                     ToolbarItem {
-                        Button("Sync") {
-                            self.inSigSession.syncEngine.sendChangesToServer(onComplete: { _ in
+                        Button {
+                            self.inSigSession.syncEngine.quickSync(onComplete: { _ in
                                 self.viewData.resortRecipes(recipes: self.recipes)
                             })
+                        } label: {
+                            Label("Sync", systemImage: "arrow.2.circlepath")
                         }
                     }
                 }
@@ -117,6 +129,13 @@ struct TnyByteView: View {
 
     @ViewBuilder
     func recipeListMainView() -> some View {
+//        LazyVStack {
+//            ForEach(self.recipes, id: \.self) { recipe in
+//                RecipeLinkView(recipe: recipe, onShouldRefresh: self.refreshView)
+//                    .matchedGeometryEffect(id: recipe, in: self.animation)
+//                Spacer(minLength: 15)
+//            }
+//        }.padding([.leading, .trailing], 5)
         LazyVStack {
             ForEach(self.viewData.sortedCategoryGroups, id: \.category) { sortedCategory in
                 Section {
@@ -175,15 +194,15 @@ struct TnyByteView: View {
     func softDeleteRecipe(offsets: IndexSet) {
         withAnimation {
             // Get the recipes from the offsets and soft delete them
-            offsets.map { recipes[$0] }.forEach { recipeToDelete in
+            offsets.map { self.recipes[$0] }.forEach { recipeToDelete in
                 recipeToDelete.softDelete()
             }
 
             do {
-                try viewContext.save()
-                log.debug("Recipe soft deleted")
+                try self.viewContext.save()
+                self.log.debug("Recipe soft deleted")
             } catch {
-                log.error("Error while trying to soft delete a recipe. Check error view for callstack")
+                self.log.error("Error while trying to soft delete a recipe. Check error view for callstack")
                 let nsError = error as NSError
                 _ = InSigError(title: "Could not soft delete recipe", msg: "Action was triggered by user", inner_err: String(describing: nsError))
             }

@@ -116,18 +116,19 @@ struct RecipeImageLinkView_Previews: PreviewProvider {
 
 struct RecipeLinkTitleView: View {
     @ObservedObject var recipe: RecipeRecord
+    @EnvironmentObject var inSigSession: InSigSession
 
     var body: some View {
         HStack(alignment: .center) {
             Group {
                 if self.recipe.syncToken?.isTokenOutOfDate() ?? true {
-                    SpinningSyncIcon()
+                    SpinningSyncIcon(isRotating: self.inSigSession.syncEngine.isUploadInProgress)
                 } else {
                     Image(systemName: "checkmark")
                 }
             }
 
-            Text(recipe.title ?? "")
+            Text(self.recipe.title ?? "")
         }.foregroundColor(self.getTitleForegroundColor())
     }
 

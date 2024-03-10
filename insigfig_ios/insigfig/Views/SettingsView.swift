@@ -12,6 +12,7 @@ struct SettingsView: View {
     @State private var alertMessage: (() -> Text)?
     @State private var showAlert: Bool = false
 
+    @Environment(\.managedObjectContext) private var viewContext
     @EnvironmentObject var inSigSession: InSigSession
 
     var body: some View {
@@ -22,12 +23,33 @@ struct SettingsView: View {
                 }
 
                 Section("Account") {
-                    Button(action: self.inSigSession.userSettings.clearUserSettings, label: getText("Reset settings", .orange))
-                    Button(action: self.logOut, label: getText("Logout", .red))
-                    Button(action: self.logOutAndClearCredentials, label: getText("Logout permanently", .red))
+                    Button(action: self.inSigSession.userSettings.clearUserSettings, label: self.getText("Reset settings", .orange))
+                    Button(action: self.logOut, label: self.getText("Logout", .red))
+                    Button(action: self.logOutAndClearCredentials, label: self.getText("Logout permanently", .red))
                 }
 
                 EnvironmentPickerView()
+
+                Section("Debug Actions") {
+                    Button("Clear Client Device ID", role: .destructive) {
+                        Task {
+                            let action = await self.inSigSession.inSigOverlays.showAlert(using: InSigAlerts.ContinueDeleteDeviceId())
+                            guard action == .continueAction else { return }
+                            
+                            await self.viewContext.perform {
+                                CoreDataUtils.deleteEntity(using: DeviceSyncState.fetchRequest(), self.viewContext)
+                                try? self.viewContext.save()
+                            }
+                        }
+                    }
+                    Button("Download from server") {
+                        self.inSigSession.syncEngine.requestUpdatesFromServer { _ in }
+                    }
+
+                    Button("Upload from server") {
+                        self.inSigSession.syncEngine.sendChangesToServer { _ in }
+                    }
+                }
 
                 Button("Test alert") {
                     Task {
@@ -48,7 +70,7 @@ struct SettingsView: View {
                     }
                 }
             }
-            .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? getText(""))
+            .alert(self.alertTitle, isPresented: self.$showAlert, actions: {}, message: self.alertMessage ?? self.getText(""))
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
         }.navigationViewStyle(StackNavigationViewStyle())

@@ -1,7 +1,8 @@
 version: v0.7.1-alpha.1
 
-#dsn: memory
-dsn: postgres://test_insigfig:test_insigfig@192.168.0.102/test_insigfig
+dsn: memory
+#dsn: postgres://test_insigfig:test_insigfig@127.0.0.1/test_insigfig
+#dsn: postgres://test_insigfig:test_insigfig@192.168.0.102/test_insigfig
 
 serve:
   public:

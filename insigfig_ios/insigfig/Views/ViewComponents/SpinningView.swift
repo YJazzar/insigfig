@@ -8,27 +8,24 @@
 import SwiftUI
 
 struct SpinningSyncIcon: View {
-    @State private var isRotating = 0.0
-    @EnvironmentObject var inSigSession: InSigSession
+    public var isRotating: Bool
+    @State private var rotationDegrees = 0.0
 
     var body: some View {
-        if self.inSigSession.syncEngine.isUploadInProgress {
-            Image(systemName: "arrow.2.circlepath")
-                .rotationEffect(.degrees(isRotating))
-                .onAppear {
-                    withAnimation(.linear(duration: 1)
-                        .speed(1).repeatForever(autoreverses: false)) {
-                            isRotating = self.inSigSession.syncEngine.isUploadInProgress ? 360.0 : 0
-                        }
+        Image(systemName: "arrow.2.circlepath")
+            .rotationEffect(.degrees(rotationDegrees))
+            .onAppear {
+                withAnimation(.linear(duration: 1)
+                    .speed(1).repeatForever(autoreverses: false))
+                {
+                    self.rotationDegrees = self.isRotating ? 360.0 : 0
                 }
-        } else {
-            Image(systemName: "arrow.2.circlepath")
-        }
+            }
     }
 }
 
 struct SpinningSyncIcon_Previews: PreviewProvider {
     static var previews: some View {
-        SpinningSyncIcon()
+        SpinningSyncIcon(isRotating: false)
     }
 }

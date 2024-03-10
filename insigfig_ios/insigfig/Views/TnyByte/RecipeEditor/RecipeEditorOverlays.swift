@@ -69,4 +69,25 @@ extension InSigAlerts {
             Text("")
         }
     }
+
+    /// An alert shown whenever the debug toggle to delete the client device id is being used
+    class ContinueDeleteDeviceId: Template<AlertReturnValues.ContinueOrNot>, InSigAlertViewProtocol {
+        public var title: String = "Delete client device ID?"
+
+        @ViewBuilder
+        public var actions: some View {
+            Button("Cancel", role: .cancel) {
+                self.returnValue = .stopAction
+            }
+            Button("Delete", role: .destructive) {
+                self.returnValue = .continueAction
+            }
+        }
+
+        @ViewBuilder
+        public var message: some View {
+            Text("")
+        }
+    }
 }
+

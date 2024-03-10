@@ -36,6 +36,22 @@ class SyncEngine: ObservableObject {
         self.envManager = envManager
     }
 
+    public func quickSync(onComplete: @escaping (Bool) -> Void) {
+        self.sendChangesToServer { result in
+            if case .failure = result {
+                onComplete(false)
+                return
+            }
+        }
+
+        self.sendChangesToServer { result in
+            if case .failure = result {
+                onComplete(false)
+                return
+            }
+        }
+    }
+
     public func sendChangesToServer(onComplete: @escaping (InSigResult<SyncPacketResponse>?) -> Void) {
         let backgroundContext = PersistenceController.getNewBackgroundContext()
         self.isUploadInProgress = true
@@ -335,15 +351,15 @@ private extension SyncEngine {
             _ = response.deviceSyncState?.mergeToRecord(vc: vc, destRecord: nil)
 
             // Merge each category as necessary:
-            response.categoryDeltas.forEach { categoryToSave in
+            for categoryToSave in response.categoryDeltas {
                 _ = categoryToSave.mergeToRecord(vc: vc, destRecord: nil)
             }
 
-            response.assetDeltas.forEach { assetToSave in
+            for assetToSave in response.assetDeltas {
                 _ = assetToSave.mergeToRecord(vc: vc, destRecord: nil)
             }
 
-            response.recipeDeltas.forEach { recipeToSave in
+            for recipeToSave in response.recipeDeltas {
                 _ = recipeToSave.mergeToRecord(vc: vc, destRecord: nil)
             }
 
