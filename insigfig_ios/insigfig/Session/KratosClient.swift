@@ -32,6 +32,7 @@ enum KratosUrl: String {
     case loginFlowInit = "/self-service/login/api"
     case loginSubmit = "/self-service/login"
     case registrationFlowInit = "/self-service/registration/api"
+    case registrationSubmit = "/self-service/registration"
 }
 
 class KratosClient: ObservableObject {
@@ -112,7 +113,13 @@ class KratosClient: ObservableObject {
 
     func register(_ email: String, _ username: String, _ password: String) async {
         guard await self.refreshFlow(.register) else { return }
-        guard let url = URL(string: self.activeFlow?.ui.action ?? "") else { return }
+
+        // TODO: use this. I create my own URL here for local testing: guard let url = URL(string: self.activeFlow?.ui.action ?? "") else { return }
+        guard let flowID = self.activeFlow?.id else { return }
+        guard var url = URL(string: self.getAddress(.registrationSubmit)) else { return }
+        url.append(queryItems: [URLQueryItem(name: "flow", value: flowID)])
+
+        print("Requesting again: \(url.absoluteString)")
 
         let body = KratosRegistrationRequestBody(csrf_token: "adas", method: .password, password: password, traits: .init(username: username, email: email))
 
@@ -176,6 +183,8 @@ class KratosClient: ObservableObject {
         guard let url = URL(string: url) else { return false }
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
+
+        print("Requesting: \(url.absoluteString)")
 
         do {
             let (data, _) = try await URLSession.shared.data(for: request)
