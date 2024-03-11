@@ -11,28 +11,37 @@ import PopupView
 import SwiftUI
 
 class InSigOverlays: ObservableObject {
-    @Published public var activeToastType: (any InSigToastProtocol)?
-    @Published public var activeAlertView: (any InSigAlertViewProtocol)?
+    public var overlayQueue: [OverlayTypes] = []
+
     @Published public var isLoadingShieldActive: Bool = false
-
-    @MainActor public func showAlert<AlertReturnType>(using alert: any InSigAlertViewProtocol & InSigAlerts.Template<AlertReturnType>) async -> AlertReturnType {
-        guard self.activeAlertView == nil else {
-            fatalError("Please make a queue of alerts that should be shown")
+    @Published public var activeToastType: (any InSigToastProtocol)? {
+        didSet {
+            if self.activeToastType == nil {
+                self.popNextFromQueue()
+            }
         }
+    }
 
-        self.activeAlertView = alert
+    @Published public var activeAlertView: (any InSigAlertViewProtocol)? {
+        didSet {
+            if self.activeToastType == nil {
+                self.popNextFromQueue()
+            }
+        }
+    }
 
-        let result = await alert.run()
+    @MainActor public func showAlert<AlertReturnType>(using alertData: any InSigAlertViewProtocol & InSigAlerts.Template<AlertReturnType>) async -> AlertReturnType {
+        self.overlayQueue.append(.alert(alertData))
+        self.popNextFromQueue()
+
+        let result = await alertData.run()
         assert(result != nil, "This should never be null. Investigate the workflow to see what happened")
         return result!
     }
 
-    @MainActor public func showToast(using toast: any InSigToastProtocol) {
-//        guard self.activeToastType == nil else {
-//            fatalError("Please make a queue of alerts that should be shown")
-//        }
-
-        self.activeToastType = toast
+    @MainActor public func showToast(using toastData: any InSigToastProtocol) {
+        self.overlayQueue.append(.toast(toastData))
+        self.popNextFromQueue()
     }
 
     @MainActor public func showShield() {
@@ -46,6 +55,30 @@ class InSigOverlays: ObservableObject {
             self.isLoadingShieldActive = false
         }
     }
+
+    private func popNextFromQueue() {
+        guard !self.overlayQueue.isEmpty else { return }
+
+        switch self.overlayQueue.first {
+        case .toast(let toastData):
+            guard self.activeToastType == nil else { return }
+            self.activeToastType = toastData
+            self.overlayQueue.removeFirst()
+
+        case .alert(let alertData):
+            guard self.activeAlertView == nil else { return }
+            self.activeAlertView = alertData
+            self.overlayQueue.removeFirst()
+
+        default:
+            break
+        }
+    }
+}
+
+enum OverlayTypes {
+    case toast(any InSigToastProtocol)
+    case alert(any InSigAlertViewProtocol)
 }
 
 //

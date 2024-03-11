@@ -61,6 +61,8 @@ struct SettingsView: View {
 
                 Button("Test status toast") {
                     self.inSigSession.inSigOverlays.showToast(using: InSigToasts.UserStatusChanged(userStatus: self.inSigSession.userState.status))
+                    self.inSigSession.inSigOverlays.showToast(using: InSigToasts.FailedToSwitchEnv())
+                    self.inSigSession.inSigOverlays.showToast(using: InSigToasts.UserStatusChanged(userStatus: self.inSigSession.userState.status))
                 }
 
                 Button("Test loading shield") {
