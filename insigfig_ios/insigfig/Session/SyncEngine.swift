@@ -222,15 +222,19 @@ private extension SyncEngine {
 
             // Parse response
             if case .failure(let inSigError) = result {
-                print(inSigError)
-                print()
-                print((inSigError.call_stack ?? []).joined(separator: "\n"))
                 return false
             }
 
             if case .success(let syncResponse) = result {
                 await vc.perform {
                     self.parseSyncResponse(syncResponse: syncResponse.payload, syncActionCache: syncActionCache, vc: vc)
+
+                    // Make sure we clean up any stale data if this token is no longer owned by the device
+                    if assetToSync.srcServerDeviceId != deviceState.serverDeviceId {
+                        assetToSync.cleanUpClonedAssetData()
+                        assetToSync.needsUpdateFromServer = true
+                        assetToSync.isClonedAsset = true
+                    }
                 }
             }
         }
@@ -298,24 +302,26 @@ private extension SyncEngine {
         // Update the device state based on what the server says
         _ = syncResponse.deviceSyncState.mergeToRecord(vc: vc, destRecord: syncActionCache.deviceSyncState)
 
-        // TODO: Have the server search for all records that the device is not aware of, and to send them to the device
-        // The device should then create new entities based on the data received
-
         // For each syncToken passed back in the response, merge the changes in:
         for serverToken in syncResponse.syncTokens {
             // Get the SyncableRecord to avoid an extra fetch if possible
             let record = syncActionCache.getRecordFromCache(tokenRefId: serverToken.id)
-            let _syncedToken = serverToken.mergeToRecord(vc: vc, destRecord: record?.syncToken)
-
-            // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
-            // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
-            // should actually finish off hard deleting the record from here
-            if let record, record.syncToken?.hardDeletedAt != nil {
-                vc.delete(record)
-            }
+            self.updateSyncTokenAndMergeRecord(serverSyncToken: serverToken, record: record, vc: vc)
         }
 
         self.saveChanges(vc: vc)
+    }
+
+    private func updateSyncTokenAndMergeRecord(serverSyncToken: CR_SyncToken, record: SyncableRecord?, vc: NSManagedObjectContext) {
+        // Get the SyncableRecord to avoid an extra fetch if possible
+        let _updatedSyncToken = serverSyncToken.mergeToRecord(vc: vc, destRecord: record?.syncToken)
+
+        // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
+        // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
+        // should actually finish off hard deleting the record from here
+        if let record, record.syncToken?.hardDeletedAt != nil {
+            vc.delete(record)
+        }
     }
 }
 

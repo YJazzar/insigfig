@@ -58,11 +58,8 @@ struct CR_AssetRecord: CodableRecordProtocol {
     }
 
     private func doMerge(_ vc: NSManagedObjectContext, destRecord: AssetRecord) {
-        // Make sure we clean up any stale data
-        destRecord.cleanUpClonedAssetData()
-        destRecord.needsUpdateFromServer = true
-        destRecord.isClonedAsset = true
-
+        // We make sure that the actual image data is synchronized/downloaded/deleted correctly
+        // in the caller of mergeToRecord() (SyncEngine)
         destRecord.srcServerDeviceId = self.srcServerDeviceId
         destRecord.caption = self.caption
         destRecord.assetType = self.assetType

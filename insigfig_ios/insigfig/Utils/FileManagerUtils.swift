@@ -9,8 +9,8 @@ import Foundation
 
 class FileManagerUtils {
     // The URL where all AssetRecord data should be saved to
-    internal static var AssetDirectory: URL? {
-        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+    static var AssetDirectory: URL? {
+        try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
     }
 
     /// Figures out what to call a file such that there isn't a file with that name yet

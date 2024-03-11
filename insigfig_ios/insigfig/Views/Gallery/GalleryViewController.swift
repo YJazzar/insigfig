@@ -30,7 +30,6 @@ struct GalleryViewControllerRepresentable: UIViewControllerRepresentable {
 class GalleryViewController: UIViewController {
     // Holds a reference to the UI component
     weak var collectionView: UICollectionView!
-//    weak var navigation
 
     // Date used by the UICollectionViewDataSource extension
     var photoFetchResults: PHFetchResult<PHAsset>!
@@ -56,8 +55,8 @@ class GalleryViewController: UIViewController {
         ])
 
         collectionView.contentInsetAdjustmentBehavior = .never
-        collectionView.backgroundColor = .black
-        self.view.backgroundColor = .black
+        collectionView.backgroundColor = .clear
+        self.view.backgroundColor = .clear
 
         // Store the reference for later use, init the data source
         self.collectionView = collectionView

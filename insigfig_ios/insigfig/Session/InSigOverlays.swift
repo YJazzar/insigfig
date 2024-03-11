@@ -36,19 +36,15 @@ class InSigOverlays: ObservableObject {
     }
 
     @MainActor public func showShield() {
-//        Task { @MainActor
         withAnimation {
             self.isLoadingShieldActive = true
         }
-//        }
     }
 
     @MainActor public func hideShield() {
-//        Task { @MainActor
         withAnimation {
             self.isLoadingShieldActive = false
         }
-//        }
     }
 }
 
@@ -75,7 +71,7 @@ protocol InSigAlertViewProtocol {
 enum InSigAlerts {
     /// This should be the base class of all custom InSigAlerts. It contains the actual function that makes async alerts possible.
     /// Any subclass of `InSigAlertTemplate` needs to define a return type, and also needs to conform to `InSigAlertViewProtocol`
-    internal class Template<ReturnType>: ObservableObject {
+    class Template<ReturnType>: ObservableObject {
         @Published fileprivate var isCompleted: Bool = false
         @Published public var returnValue: ReturnType? = nil {
             didSet {
