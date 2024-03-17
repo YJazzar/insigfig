@@ -53,10 +53,22 @@ services:
       - '4437:4437'
     networks:
       - intranet
+  db:
+    image: postgres:14.1-alpine
+    restart: always
+    environment:
+      - POSTGRES_USER=test_insigfig
+      - POSTGRES_PASSWORD=test_insigfig
+    ports:
+      - '5432:5432'
+    volumes:
+      - db:/var/lib/postgresql/data
 networks:
   intranet:
 volumes:
   kratos-sqlite:
+  db:
+    driver: local
 
 # docker-compose -f quickstart.yml -f quickstart-standalone.yml up --build --force-recreate
 
