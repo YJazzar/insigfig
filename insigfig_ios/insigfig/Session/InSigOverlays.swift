@@ -16,6 +16,7 @@ class InSigOverlays: ObservableObject {
     @Published public var isLoadingShieldActive: Bool = false
     @Published public var activeToastType: (any InSigToastProtocol)? {
         didSet {
+            print(String(describing: self.overlayQueue))
             if self.activeToastType == nil {
                 self.popNextFromQueue()
             }
@@ -24,7 +25,8 @@ class InSigOverlays: ObservableObject {
 
     @Published public var activeAlertView: (any InSigAlertViewProtocol)? {
         didSet {
-            if self.activeToastType == nil {
+            print(String(describing: self.overlayQueue))
+            if self.activeAlertView == nil {
                 self.popNextFromQueue()
             }
         }
@@ -57,6 +59,7 @@ class InSigOverlays: ObservableObject {
     }
 
     private func popNextFromQueue() {
+        print("YSJ: Checking alert queue")
         guard !self.overlayQueue.isEmpty else { return }
 
         switch self.overlayQueue.first {
@@ -64,11 +67,13 @@ class InSigOverlays: ObservableObject {
             guard self.activeToastType == nil else { return }
             self.activeToastType = toastData
             self.overlayQueue.removeFirst()
+            print("YSJ: Showing a toast overlay")
 
         case .alert(let alertData):
             guard self.activeAlertView == nil else { return }
             self.activeAlertView = alertData
             self.overlayQueue.removeFirst()
+            print("YSJ: Showing an alert overlay")
 
         default:
             break
@@ -170,7 +175,7 @@ enum AlertReturnValues {
 
 protocol InSigToastProtocol {
     associatedtype ToastView: View
-    @ViewBuilder func buildToast() -> ToastView
+    @ViewBuilder var toastView: ToastView { get }
 }
 
 /// Defines all the possible toast messages we currently support
@@ -179,7 +184,7 @@ enum InSigToasts {
         public var userStatus: SignInStatus
 
         @ViewBuilder
-        func buildToast() -> some View {
+        public var toastView: some View {
             Text(self.userStatus.getText())
                 .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
                 .background(self.userStatus.getColor())
@@ -189,7 +194,7 @@ enum InSigToasts {
 
     struct FailedToSwitchEnv: InSigToastProtocol {
         @ViewBuilder
-        func buildToast() -> some View {
+        public var toastView: some View {
             Text("Failed to switch environments")
                 .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
                 .background(.red)
@@ -200,7 +205,7 @@ enum InSigToasts {
     // Used by RecipeEditor
     struct UnknownSaveError: InSigToastProtocol {
         @ViewBuilder
-        func buildToast() -> some View {
+        public var toastView: some View {
             Text("Failed to save. Check error log")
                 .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
                 .background(.red)
@@ -211,7 +216,7 @@ enum InSigToasts {
     // Used by RecipeEditor
     struct FixValidationErrors: InSigToastProtocol {
         @ViewBuilder
-        func buildToast() -> some View {
+        public var toastView: some View {
             Text("Fix errors to save")
                 .padding(EdgeInsets(top: 10, leading: 15, bottom: 10, trailing: 15))
                 .background(.red)

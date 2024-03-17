@@ -13,38 +13,14 @@ struct InSigOverlaysView: ViewModifier {
     @EnvironmentObject var alerts: InSigOverlays
 
     @State var test: Bool = false
+    @State var isAlertPresented: Bool = false
+    @State var isPopupPresented: Bool = false
 
     func body(content: Content) -> some View {
-        var isAlertPresented: Binding<Bool> {
-            return Binding<Bool>(
-                get: { self.alerts.activeAlertView != nil },
-                set: { newValue in
-                    if newValue == false {
-                        withAnimation {
-                            self.alerts.activeAlertView = nil
-                        }
-                    }
-                }
-            )
-        }
-
-        var isPopupPresented: Binding<Bool> {
-            return Binding<Bool>(
-                get: { self.alerts.activeToastType != nil },
-                set: { newValue in
-                    if newValue == false {
-                        withAnimation {
-                            self.alerts.activeToastType = nil
-                        }
-                    }
-                }
-            )
-        }
-
         ZStack {
             content
                 .alert(self.alerts.activeAlertView?.title ?? "No title found",
-                       isPresented: isAlertPresented,
+                       isPresented: self.$isAlertPresented,
                        presenting: self.alerts.activeAlertView,
                        actions: { alertDefinition in
                            AnyView(alertDefinition.actions)
@@ -52,18 +28,50 @@ struct InSigOverlaysView: ViewModifier {
                            AnyView(alertDefinition.message)
                        })
         }
-        .popup(isPresented: isPopupPresented) {
-            if let toastView = self.alerts.activeToastType?.buildToast() {
-                AnyView(toastView)
+        .popup(isPresented: self.$isPopupPresented) {
+            if let toast = self.alerts.activeToastType {
+                AnyView(toast.toastView)
             } else {
                 EmptyView()
             }
         } customize: {
             $0.type(.floater(verticalPadding: 70))
                 .position(.bottom)
-                .autohideIn(2)
+                .autohideIn(1.5)
         }
         .viewLoadingShield(isLoading: self.$alerts.isLoadingShieldActive)
+        .onReceive(self.alerts.$activeAlertView) { active in
+            guard active != nil else { return }
+            // Detect when the next alert needs to be shown
+            withAnimation {
+                self.isAlertPresented = true
+            }
+        }
+        .onChange(of: self.isAlertPresented) { old, new in
+            // Detect when the alert finishes running
+            if old == true, new == false {
+                withAnimation {
+                    self.alerts.activeAlertView = nil
+                }
+            }
+        }
+        .onReceive(self.alerts.$activeToastType) { active in
+            guard active != nil else { return }
+            // Delay to make sure the existing toast has time to close
+            TaskHelper.background(delay: 0.5, completion: {
+                withAnimation {
+                    self.isPopupPresented = true
+                }
+            })
+        }
+        .onChange(of: self.isPopupPresented) { old, new in
+            // Detect when the toast notification auto hides
+            if old == true, new == false {
+                withAnimation {
+                    self.alerts.activeToastType = nil
+                }
+            }
+        }
     }
 }
 

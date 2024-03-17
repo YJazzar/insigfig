@@ -54,7 +54,10 @@ struct SettingsView: View {
 
                 Button("Test alert") {
                     Task {
-                        let ret = await self.inSigSession.inSigOverlays.showAlert(using: InSigAlerts.ForceSwitchEnvAlert())
+                        var ret = await self.inSigSession.inSigOverlays.showAlert(using: InSigAlerts.ForceSwitchEnvAlert())
+                        ret = await self.inSigSession.inSigOverlays.showAlert(using: InSigAlerts.ForceSwitchEnvAlert())
+                        ret = await self.inSigSession.inSigOverlays.showAlert(using: InSigAlerts.ForceSwitchEnvAlert())
+                        ret = await self.inSigSession.inSigOverlays.showAlert(using: InSigAlerts.ForceSwitchEnvAlert())
                         print("alert returned: \(String(describing: ret))")
                     }
                 }
