@@ -68,15 +68,16 @@ struct TnySyncView: View {
                     Text("[Recipe count: \(self.recipeRecords.count)]")
                     Text("[Category count: \(self.categoryRecords.count)]")
                     Text("[Assets count: \(self.assetRecords.count)]")
-                    
+
                     Button("test get updates") {
-                        self.syncEngine.requestUpdatesFromServer(onComplete: { response in
+                        Task {
+                            let response = await self.syncEngine.requestUpdatesFromServer()
                             let result = String(describing: response)
                             Task { @MainActor in
                                 self.refreshId = UUID()
                                 self.syncResponse = result
                             }
-                        })
+                        }
                     }
 
                     // Create the list of recipes
@@ -106,20 +107,21 @@ struct TnySyncView: View {
                                 self.quickSyncPreviewButton()
                                 Button("refresh", action: self.onAppear)
                                 Button("Quick Sync") {
-                                    self.syncEngine.sendChangesToServer(onComplete: { response in
+                                    Task {
+                                        let response = await self.syncEngine.sendChangesToServer()
                                         var result = String(describing: response)
                                         if case let .success(response) = response, response.payload.syncTokens.count > 1 {
-                                            result.append("\n\n deletedAt: \(prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
-                                            result.append("\n createdAt: \(prettyDate(describing: response.payload.syncTokens[0].createdAt))")
-                                            result.append("\n lastSyncedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
-                                            result.append("\n lastUpdatedAt: \(prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
+                                            result.append("\n\n deletedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
+                                            result.append("\n createdAt: \(self.prettyDate(describing: response.payload.syncTokens[0].createdAt))")
+                                            result.append("\n lastSyncedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
+                                            result.append("\n lastUpdatedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
                                         }
 
                                         Task { @MainActor in
                                             self.refreshId = UUID()
                                             self.syncResponse = result
                                         }
-                                    })
+                                    }
                                 }
 //                                    Button("print preview") {
 //                                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)

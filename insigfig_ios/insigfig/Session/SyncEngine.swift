@@ -23,8 +23,6 @@ class SyncEngine: ObservableObject {
     let inSigOverlays: InSigOverlays
     let envManager: EnvironmentManager
 
-    var subscriptions = Set<AnyCancellable>()
-
     init(connection: ServerConnection, userState: UserInfo, userSettings: UserSettings, inSigOverlays: InSigOverlays, envManager: EnvironmentManager) {
         self.mainObjectContext = PersistenceController.getViewContext()
         self.isUploadInProgress = false
@@ -36,49 +34,47 @@ class SyncEngine: ObservableObject {
         self.envManager = envManager
     }
 
-    public func quickSync(onComplete: @escaping (Bool) -> Void) {
+    public func quickSync() async -> Bool {
         // First send any pending changes
-        self.sendChangesToServer { result in
-            if case .failure = result {
-                onComplete(false)
-                return
-            }
-
-            // Then get any new updates if the prev operation worked
-            self.requestUpdatesFromServer { result in
-                if case .failure = result {
-                    onComplete(false)
-                    return
-                }
-            }
+        let uploadResult = await self.sendChangesToServer()
+        if case .failure = uploadResult {
+            return false
         }
+
+        // Then get any new updates if the prev operation worked
+        let downloadResult = await self.requestUpdatesFromServer()
+        if case .failure = downloadResult {
+            return false
+        }
+
+        return true
     }
 
-    public func sendChangesToServer(onComplete: @escaping (InSigResult<SyncPacketResponse>?) -> Void) {
-        let backgroundContext = PersistenceController.getNewBackgroundContext()
-        self.isUploadInProgress = true
+    public func sendChangesToServer() async -> InSigResult<SyncPacketResponse>? {
+        let backgroundContext = await PersistenceController.getNewBackgroundContext()
 
-        Task {
-            let response = await self.sendRecordChanges(backgroundContext: backgroundContext)
-
-            await MainActor.run {
-                self.isUploadInProgress = false
-                onComplete(response)
-            }
+        await MainActor.run {
+            self.isUploadInProgress = true
         }
+        let response = await self.sendRecordChanges(backgroundContext: backgroundContext)
+        await MainActor.run {
+            self.isUploadInProgress = false
+        }
+
+        return response
     }
 
-    public func requestUpdatesFromServer(onComplete: @escaping (InSigResult<SyncDeltasPacket>?) -> Void) {
-        let backgroundContext = PersistenceController.getNewBackgroundContext()
-        self.isDownloadInProgress = true
-
-        Task {
-            let response = await self.downloadNewServerChanges(vc: backgroundContext)
-            await MainActor.run {
-                self.isDownloadInProgress = false
-                onComplete(response)
-            }
+    public func requestUpdatesFromServer() async -> InSigResult<SyncDeltasPacket>? {
+        let backgroundContext = await PersistenceController.getNewBackgroundContext()
+        await MainActor.run {
+            self.isDownloadInProgress = true
         }
+
+        let response = await self.downloadNewServerChanges(vc: backgroundContext)
+        await MainActor.run {
+            self.isDownloadInProgress = false
+        }
+        return response
     }
 
     /// If we expect the app to switch to a different environment, then this function should be run to make sure things get saved
@@ -463,8 +459,8 @@ extension SyncEngine {
     ///   - oldServerId: The environment ID that the device is currently connected to
     ///   - newServerId: The environment ID that the user is trying to switch to
     private func continueOnlineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
-        let context = PersistenceController.getNewBackgroundContext()
         Task {
+            let context = await PersistenceController.getNewBackgroundContext()
             await self.inSigOverlays.showShield()
             do {
                 // Sync all changes to the server
@@ -501,8 +497,8 @@ extension SyncEngine {
     }
 
     private func continueOfflineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
-        let context = PersistenceController.getNewBackgroundContext()
         Task {
+            let context = await PersistenceController.getNewBackgroundContext()
             await self.inSigOverlays.showShield()
             try await self.prepareDataForEnvironmentSwitch(backgroundContext: context, isOnline: false)
             try await self.onSwitchEnvironmentCore(using: newServerId)

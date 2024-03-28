@@ -105,9 +105,12 @@ struct TnyByteView: View {
                     }
                     ToolbarItem {
                         Button {
-                            self.inSigSession.syncEngine.quickSync(onComplete: { _ in
-                                self.viewData.resortRecipes(recipes: self.recipes)
-                            })
+                            Task {
+                                let _ = await self.inSigSession.syncEngine.quickSync()
+                                Task { @MainActor in
+                                    self.viewData.resortRecipes(recipes: self.recipes)
+                                }
+                            }
                         } label: {
                             Label("Sync", systemImage: "arrow.2.circlepath")
                         }
