@@ -292,6 +292,7 @@ public enum AssetRecordType: String, Codable {
 }
 
 public enum AssetRecordDescriptor: String, Codable {
+    case photosAsset
     case recipeAsset
     case unknown
 }

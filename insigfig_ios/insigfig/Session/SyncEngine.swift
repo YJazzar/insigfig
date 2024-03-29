@@ -131,13 +131,7 @@ private extension SyncEngine {
         // Make sure the device is registered with the server before we do anything
         guard await self.registerDevice(vc: vc) else { return .none }
 
-        var syncPlan = SyncRequestPlan()
-        switch type {
-        case .recipe:
-            await RecipeSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
-        case .all:
-            await RecipeSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
-        }
+        let syncPlan = self.getSyncPlan(backgroundContext: vc, type)
 
         // Sync all assets one-by-one
         for assetRecord in syncPlan.assetSet {
@@ -164,6 +158,20 @@ private extension SyncEngine {
         }
 
         return result
+    }
+
+    private func getSyncPlan(backgroundContext vc: NSManagedObjectContext, _ type: SyncDataType) async -> SyncRequestPlan {
+        var syncPlan = SyncRequestPlan()
+        switch type {
+        case .photos:
+            await PhotosSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
+        case .recipe:
+            await RecipeSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
+        case .all:
+            await RecipeSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
+        }
+
+        return syncPlan
     }
 
     private func registerDevice(vc: NSManagedObjectContext) async -> Bool {
@@ -555,6 +563,7 @@ extension SyncEngine {
 
 extension SyncEngine {
     public enum SyncDataType: String, Encodable, Decodable {
+        case photos
         case recipe
         case all
     }
