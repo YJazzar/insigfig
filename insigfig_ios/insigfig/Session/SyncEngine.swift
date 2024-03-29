@@ -34,15 +34,15 @@ class SyncEngine: ObservableObject {
         self.envManager = envManager
     }
 
-    public func quickSync() async -> Bool {
+    public func quickSync(_ type: SyncDataType) async -> Bool {
         // First send any pending changes
-        let uploadResult = await self.sendChangesToServer()
+        let uploadResult = await self.sendChangesToServer(type)
         if case .failure = uploadResult {
             return false
         }
 
         // Then get any new updates if the prev operation worked
-        let downloadResult = await self.requestUpdatesFromServer()
+        let downloadResult = await self.requestUpdatesFromServer(type)
         if case .failure = downloadResult {
             return false
         }
@@ -50,13 +50,15 @@ class SyncEngine: ObservableObject {
         return true
     }
 
-    public func sendChangesToServer() async -> InSigResult<SyncPacketResponse>? {
+    public func sendChangesToServer(_ type: SyncDataType) async -> InSigResult<SyncPacketResponse>? {
         let backgroundContext = await PersistenceController.getNewBackgroundContext()
 
         await MainActor.run {
             self.isUploadInProgress = true
         }
-        let response = await self.sendRecordChanges(backgroundContext: backgroundContext)
+
+        let response = await self.sendRecordChanges(backgroundContext: backgroundContext, type)
+
         await MainActor.run {
             self.isUploadInProgress = false
         }
@@ -64,13 +66,13 @@ class SyncEngine: ObservableObject {
         return response
     }
 
-    public func requestUpdatesFromServer() async -> InSigResult<SyncDeltasPacket>? {
+    public func requestUpdatesFromServer(_ type: SyncDataType) async -> InSigResult<SyncDeltasPacket>? {
         let backgroundContext = await PersistenceController.getNewBackgroundContext()
         await MainActor.run {
             self.isDownloadInProgress = true
         }
 
-        let response = await self.downloadNewServerChanges(vc: backgroundContext)
+        let response = await self.downloadNewServerChanges(vc: backgroundContext, type)
         await MainActor.run {
             self.isDownloadInProgress = false
         }
@@ -84,7 +86,7 @@ class SyncEngine: ObservableObject {
 //        throw EnvironmentManagerError.invalidEnvironmentID // test code to show the failure message when something wrong happens here.
 
         if isOnline {
-            let response = await self.sendRecordChanges(backgroundContext: vc)
+            let response = await self.sendRecordChanges(backgroundContext: vc, .all)
 
             if case .failure = response {
                 throw EnvironmentManagerError.serverSyncFailed
@@ -125,17 +127,26 @@ private extension SyncEngine {
     /// - Asset records
     /// - Recipe records
     /// - Category records
-    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext) async -> InSigResult<SyncPacketResponse>? {
+    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext, _ type: SyncDataType) async -> InSigResult<SyncPacketResponse>? {
         // Make sure the device is registered with the server before we do anything
         guard await self.registerDevice(vc: vc) else { return .none }
 
+        var syncPlan = SyncRequestPlan()
+        switch type {
+        case .recipe:
+            await RecipeSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
+        case .all:
+            await RecipeSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
+        }
+
         // Sync all assets one-by-one
-        guard await self.sendAssetDeltas(vc: vc) else { return .none }
+        for assetRecord in syncPlan.assetSet {
+            let error = await self.sendAssetRecord(vc: vc, assetToSend: assetRecord)
+            if let error { return .failure(error) }
+        }
 
         // Create the sync packet for all other data
-        let (syncPacket, syncActionCache) = await vc.perform {
-            self.createSyncPacket(vc: vc)
-        }
+        let (syncPacket, syncActionCache) = self.createSyncPacket(vc: vc, syncPlan: syncPlan)
 
         // TODO: send to the server. Maybe the server should pass back a struct with info about that records where synced properly
         let result = await self.sendSyncPacket(packet: syncPacket)
@@ -185,71 +196,61 @@ private extension SyncEngine {
     }
 
     /// Processes all the new AssetRecords created on the device and sends them to the server
-    private func sendAssetDeltas(vc: NSManagedObjectContext) async -> Bool {
+    private func sendAssetRecord(vc: NSManagedObjectContext, assetToSend: AssetRecord) async -> InSigError? {
+        guard let syncToken = assetToSend.syncToken else { return nil }
+        guard syncToken.isTokenOutOfDate() else { return nil }
+
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
         let cr_deviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState)
         let syncActionCache = SyncActionCache(deviceSyncState: deviceState)
 
-        // Sync all recipe objects that need syncing
-        let allAssets = await vc.perform {
-            CoreDataUtils.wrappedFetchRequest(fetchRequest: AssetRecord.fetchRequest(), vc: vc)
+        // If the asset was created before the device ID was created, then lets set the src device ID now
+        if assetToSend.srcServerDeviceId == nil {
+            assetToSend.srcServerDeviceId = deviceState.serverDeviceId
         }
 
-        for assetToSync in allAssets {
-            guard let syncToken = assetToSync.syncToken else { continue }
-            print("type: \(assetToSync.assetDescriptor)")
-            guard syncToken.isTokenOutOfDate() else { continue }
+        syncToken.syncStatus = .isSyncing
 
-            // If the asset was created before the device ID was created, then lets set the src device ID now
-            if assetToSync.srcServerDeviceId == nil {
-                assetToSync.srcServerDeviceId = deviceState.serverDeviceId
-            }
+        // Create the packet
+        guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToSend) else { return nil }
+        guard let imageData = assetToSend.loadAssetData() else { return nil }
+        let assetSyncPacket = SyncAssetPacket(deviceSyncState: cr_deviceState, asset: codedRecord)
+        syncActionCache.addToCacheMap(syncableRecord: assetToSend)
 
-            syncToken.syncStatus = .isSyncing
+        // Send to server
+        let result: InSigResult<SyncPacketResponse> = await self.server.sendAssetRecord(assetPacket: assetSyncPacket, data: imageData)
 
-            // Create the packet
-            guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToSync) else { continue }
-            guard let imageData = assetToSync.loadAssetData() else { continue }
-            let assetSyncPacket = SyncAssetPacket(deviceSyncState: cr_deviceState, asset: codedRecord)
-            syncActionCache.addToCacheMap(syncableRecord: assetToSync)
+        // Parse response
+        if case .failure(let inSigError) = result {
+            return inSigError
+        }
 
-            // Send to server
-            let result: InSigResult<SyncPacketResponse> = await self.server.sendAssetRecord(assetPacket: assetSyncPacket, data: imageData)
+        if case .success(let syncResponse) = result {
+            await vc.perform {
+                self.parseSyncResponse(syncResponse: syncResponse.payload, syncActionCache: syncActionCache, vc: vc)
 
-            // Parse response
-            if case .failure(let inSigError) = result {
-                return false
-            }
-
-            if case .success(let syncResponse) = result {
-                await vc.perform {
-                    self.parseSyncResponse(syncResponse: syncResponse.payload, syncActionCache: syncActionCache, vc: vc)
-
-                    // Make sure we clean up any stale data if this token is no longer owned by the device
-                    if assetToSync.srcServerDeviceId != deviceState.serverDeviceId {
-                        assetToSync.cleanUpClonedAssetData()
-                        assetToSync.needsUpdateFromServer = true
-                        assetToSync.isClonedAsset = true
-                    }
+                // Make sure we clean up any stale data if this token is no longer owned by the device
+                if assetToSend.srcServerDeviceId != deviceState.serverDeviceId {
+                    assetToSend.cleanUpClonedAssetData()
+                    assetToSend.needsUpdateFromServer = true
+                    assetToSend.isClonedAsset = true
                 }
             }
         }
 
-        return true
+        return nil
     }
 
     /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
-    private func createSyncPacket(vc: NSManagedObjectContext) -> (SyncDeltasPacket, SyncActionCache) {
+    private func createSyncPacket(vc: NSManagedObjectContext, syncPlan: SyncRequestPlan) -> (SyncDeltasPacket, SyncActionCache) {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
         var syncPacket = SyncDeltasPacket(deviceSyncState: CR_DeviceSyncState.toCodable(fromRecord: deviceState))
         let syncCache: SyncActionCache = .init(deviceSyncState: deviceState)
 
         // Sync all recipe objects that need syncing
-        let allRecipes = CoreDataUtils.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
-        for recipeToSync in allRecipes {
+        for recipeToSync in syncPlan.recipeSet {
             guard let syncToken = recipeToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
-
             guard let codedRecord = CR_RecipeRecord.toCodable(fromRecord: recipeToSync) else { continue }
 
             syncToken.syncStatus = .isSyncing
@@ -258,11 +259,9 @@ private extension SyncEngine {
         }
 
         // Sync all category objects that need syncing
-        let allCategories = CoreDataUtils.wrappedFetchRequest(fetchRequest: CategoryRecord.fetchRequest(), vc: vc)
-        for categoryToSync in allCategories {
+        for categoryToSync in syncPlan.categorySet {
             guard let syncToken = categoryToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
-
             guard let codedRecord = CR_CategoryRecord.toCodable(fromRecord: categoryToSync) else { continue }
 
             syncToken.syncStatus = .isSyncing
@@ -324,9 +323,11 @@ private extension SyncEngine {
 // MARK: Download updates
 
 private extension SyncEngine {
-    private func downloadNewServerChanges(vc: NSManagedObjectContext) async -> InSigResult<SyncDeltasPacket>? {
+    private func downloadNewServerChanges(vc: NSManagedObjectContext, _ type: SyncDataType) async -> InSigResult<SyncDeltasPacket>? {
         guard let deviceState = CR_DeviceSyncState.toCodable(fromRecord: DeviceSyncState.getOrCreateDeviceState(vc: vc)) else { return nil }
-        guard let serverResponse = await self.sendDownloadRequest(withState: deviceState) else { return nil }
+
+        let downloadRequest = SyncDownloadRequest(deviceSyncState: deviceState, dataType: type)
+        guard let serverResponse = await self.sendDownloadRequest(using: downloadRequest) else { return nil }
 
         if case .failure(let inSigError) = serverResponse {
             print(inSigError)
@@ -336,15 +337,16 @@ private extension SyncEngine {
 
         if case .success(let inSigSuccess) = serverResponse {
             await self.mergeNewDeltas(using: inSigSuccess.payload, vc)
-            await self.downloadAssets(vc)
+            let result = await self.downloadAssets(vc) // TODO: maybe there's a better way to do this than having to refetch all the assets again
+            if let result { return .failure(result) }
         }
 
         return serverResponse
     }
 
-    private func sendDownloadRequest(withState state: CR_DeviceSyncState) async -> InSigResult<SyncDeltasPacket>? {
+    private func sendDownloadRequest(using request: SyncDownloadRequest) async -> InSigResult<SyncDeltasPacket>? {
         do {
-            let jsonData = try ServerConnection.createEncoder().encode(state)
+            let jsonData = try ServerConnection.createEncoder().encode(request)
             let result: InSigResult<SyncDeltasPacket> = await server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
             return result
         } catch {
@@ -519,8 +521,14 @@ extension SyncEngine {
 
 // MARK: Nested SyncEngine types:
 extension SyncEngine {
+    public struct SyncRequestPlan {
+        var recipeSet: Set<RecipeRecord> = []
+        var categorySet: Set<CategoryRecord> = []
+        var assetSet: Set<AssetRecord> = []
+    }
+
     /// Represents what the server expects to receive when we want to sync records
-    struct SyncDeltasPacket: Encodable, Decodable {
+    public struct SyncDeltasPacket: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
         var recipeDeltas: [CR_RecipeRecord] = []
         var categoryDeltas: [CR_CategoryRecord] = []
@@ -528,14 +536,26 @@ extension SyncEngine {
     }
 
     /// Represents the server response after a successful sync happens
-    struct SyncPacketResponse: Decodable {
+    public struct SyncPacketResponse: Decodable {
         var deviceSyncState: CR_DeviceSyncState
         var syncTokens: [CR_SyncToken]
     }
 
     /// Used when sending an receiving synced assets
-    struct SyncAssetPacket: Encodable, Decodable {
+    public struct SyncAssetPacket: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
         var asset: CR_AssetRecord
+    }
+
+    public struct SyncDownloadRequest: Encodable, Decodable {
+        var deviceSyncState: CR_DeviceSyncState
+        var dataType: SyncDataType
+    }
+}
+
+extension SyncEngine {
+    public enum SyncDataType: String, Encodable, Decodable {
+        case recipe
+        case all
     }
 }

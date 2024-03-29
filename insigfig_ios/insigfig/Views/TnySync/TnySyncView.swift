@@ -71,7 +71,7 @@ struct TnySyncView: View {
 
                     Button("test get updates") {
                         Task {
-                            let response = await self.syncEngine.requestUpdatesFromServer()
+                            let response = await self.syncEngine.requestUpdatesFromServer(.all)
                             let result = String(describing: response)
                             Task { @MainActor in
                                 self.refreshId = UUID()
@@ -108,7 +108,7 @@ struct TnySyncView: View {
                                 Button("refresh", action: self.onAppear)
                                 Button("Quick Sync") {
                                     Task {
-                                        let response = await self.syncEngine.sendChangesToServer()
+                                        let response = await self.syncEngine.sendChangesToServer(.all)
                                         var result = String(describing: response)
                                         if case let .success(response) = response, response.payload.syncTokens.count > 1 {
                                             result.append("\n\n deletedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")

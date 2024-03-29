@@ -45,13 +45,13 @@ struct SettingsView: View {
 
                     Button("Download from server") {
                         Task {
-                            await self.inSigSession.syncEngine.requestUpdatesFromServer()
+                            await self.inSigSession.syncEngine.requestUpdatesFromServer(.all)
                         }
                     }
 
                     Button("Upload from server") {
                         Task {
-                            await self.inSigSession.syncEngine.sendChangesToServer()
+                            await self.inSigSession.syncEngine.sendChangesToServer(.all)
                         }
                     }
                 }

@@ -106,7 +106,7 @@ struct TnyByteView: View {
                     ToolbarItem {
                         Button {
                             Task {
-                                let _ = await self.inSigSession.syncEngine.quickSync()
+                                let _ = await self.inSigSession.syncEngine.quickSync(.recipe)
                                 Task { @MainActor in
                                     self.viewData.resortRecipes(recipes: self.recipes)
                                 }
