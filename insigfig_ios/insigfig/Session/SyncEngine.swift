@@ -50,7 +50,7 @@ class SyncEngine: ObservableObject {
         return true
     }
 
-    public func sendChangesToServer(_ type: SyncDataType) async -> InSigResult<SyncPacketResponse>? {
+    public func sendChangesToServer(_ type: SyncDataType) async -> InSigResult<SyncUploadResponse>? {
         let backgroundContext = await PersistenceController.getNewBackgroundContext()
 
         await MainActor.run {
@@ -66,7 +66,7 @@ class SyncEngine: ObservableObject {
         return response
     }
 
-    public func requestUpdatesFromServer(_ type: SyncDataType) async -> InSigResult<SyncDeltasPacket>? {
+    public func requestUpdatesFromServer(_ type: SyncDataType) async -> InSigResult<SyncUploadRequest>? {
         let backgroundContext = await PersistenceController.getNewBackgroundContext()
         await MainActor.run {
             self.isDownloadInProgress = true
@@ -127,7 +127,7 @@ private extension SyncEngine {
     /// - Asset records
     /// - Recipe records
     /// - Category records
-    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext, _ type: SyncDataType) async -> InSigResult<SyncPacketResponse>? {
+    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext, _ type: SyncDataType) async -> InSigResult<SyncUploadResponse>? {
         // Make sure the device is registered with the server before we do anything
         guard await self.registerDevice(vc: vc) else { return .none }
 
@@ -214,11 +214,11 @@ private extension SyncEngine {
         // Create the packet
         guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToSend) else { return nil }
         guard let imageData = assetToSend.loadAssetData() else { return nil }
-        let assetSyncPacket = SyncAssetPacket(deviceSyncState: cr_deviceState, asset: codedRecord)
+        let assetSyncPacket = SyncAssetUploadRequest(deviceSyncState: cr_deviceState, asset: codedRecord)
         syncActionCache.addToCacheMap(syncableRecord: assetToSend)
 
         // Send to server
-        let result: InSigResult<SyncPacketResponse> = await self.server.sendAssetRecord(assetPacket: assetSyncPacket, data: imageData)
+        let result: InSigResult<SyncUploadResponse> = await self.server.sendAssetRecord(assetPacket: assetSyncPacket, data: imageData)
 
         // Parse response
         if case .failure(let inSigError) = result {
@@ -242,9 +242,9 @@ private extension SyncEngine {
     }
 
     /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
-    private func createSyncPacket(vc: NSManagedObjectContext, syncPlan: SyncRequestPlan) -> (SyncDeltasPacket, SyncActionCache) {
+    private func createSyncPacket(vc: NSManagedObjectContext, syncPlan: SyncRequestPlan) -> (SyncUploadRequest, SyncActionCache) {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
-        var syncPacket = SyncDeltasPacket(deviceSyncState: CR_DeviceSyncState.toCodable(fromRecord: deviceState))
+        var syncPacket = SyncUploadRequest(deviceSyncState: CR_DeviceSyncState.toCodable(fromRecord: deviceState))
         let syncCache: SyncActionCache = .init(deviceSyncState: deviceState)
 
         // Sync all recipe objects that need syncing
@@ -274,11 +274,11 @@ private extension SyncEngine {
         return (syncPacket, syncCache)
     }
 
-    private func sendSyncPacket(packet: SyncDeltasPacket) async -> InSigResult<SyncPacketResponse>? {
+    private func sendSyncPacket(packet: SyncUploadRequest) async -> InSigResult<SyncUploadResponse>? {
         do {
             let jsonEncoder = ServerConnection.createEncoder()
             let jsonData = try jsonEncoder.encode(packet)
-            let result: InSigResult<SyncPacketResponse> = await server.sendPostReq(.sendSyncPacket, body: jsonData, isJsonData: true)
+            let result: InSigResult<SyncUploadResponse> = await server.sendPostReq(.sendSyncPacket, body: jsonData, isJsonData: true)
             return result
         } catch {
             _ = InSigError(
@@ -293,7 +293,7 @@ private extension SyncEngine {
 
     /// Once we confirmed that a successful sync action happened, this function will parse the data returned by the server
     /// This is where we update all the sync tokens to match the server, and we clean up data that should be deleted
-    private func parseSyncResponse(syncResponse: SyncPacketResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) {
+    private func parseSyncResponse(syncResponse: SyncUploadResponse, syncActionCache: SyncActionCache, vc: NSManagedObjectContext) {
         // Update the device state based on what the server says
         _ = syncResponse.deviceSyncState.mergeToRecord(vc: vc, destRecord: syncActionCache.deviceSyncState)
 
@@ -323,7 +323,7 @@ private extension SyncEngine {
 // MARK: Download updates
 
 private extension SyncEngine {
-    private func downloadNewServerChanges(vc: NSManagedObjectContext, _ type: SyncDataType) async -> InSigResult<SyncDeltasPacket>? {
+    private func downloadNewServerChanges(vc: NSManagedObjectContext, _ type: SyncDataType) async -> InSigResult<SyncUploadRequest>? {
         guard let deviceState = CR_DeviceSyncState.toCodable(fromRecord: DeviceSyncState.getOrCreateDeviceState(vc: vc)) else { return nil }
 
         let downloadRequest = SyncDownloadRequest(deviceSyncState: deviceState, dataType: type)
@@ -344,10 +344,10 @@ private extension SyncEngine {
         return serverResponse
     }
 
-    private func sendDownloadRequest(using request: SyncDownloadRequest) async -> InSigResult<SyncDeltasPacket>? {
+    private func sendDownloadRequest(using request: SyncDownloadRequest) async -> InSigResult<SyncUploadRequest>? {
         do {
             let jsonData = try ServerConnection.createEncoder().encode(request)
-            let result: InSigResult<SyncDeltasPacket> = await server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
+            let result: InSigResult<SyncUploadRequest> = await server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
             return result
         } catch {
             _ = InSigError(
@@ -360,7 +360,7 @@ private extension SyncEngine {
         return nil
     }
 
-    private func mergeNewDeltas(using response: SyncDeltasPacket, _ vc: NSManagedObjectContext) async {
+    private func mergeNewDeltas(using response: SyncUploadRequest, _ vc: NSManagedObjectContext) async {
         await vc.perform {
             _ = response.deviceSyncState?.mergeToRecord(vc: vc, destRecord: nil)
 
@@ -400,7 +400,7 @@ private extension SyncEngine {
 
             // Create the packet
             guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToDownload) else { continue }
-            let assetSyncPacket = SyncAssetPacket(deviceSyncState: cr_deviceState, asset: codedRecord)
+            let assetSyncPacket = SyncAssetUploadRequest(deviceSyncState: cr_deviceState, asset: codedRecord)
 
             // Send to server
             let result: InSigResultNoSuccessWrapper<Data> = await self.server.downloadAssetData(assetPacket: assetSyncPacket)
@@ -528,7 +528,7 @@ extension SyncEngine {
     }
 
     /// Represents what the server expects to receive when we want to sync records
-    public struct SyncDeltasPacket: Encodable, Decodable {
+    public struct SyncUploadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
         var recipeDeltas: [CR_RecipeRecord] = []
         var categoryDeltas: [CR_CategoryRecord] = []
@@ -536,13 +536,13 @@ extension SyncEngine {
     }
 
     /// Represents the server response after a successful sync happens
-    public struct SyncPacketResponse: Decodable {
+    public struct SyncUploadResponse: Decodable {
         var deviceSyncState: CR_DeviceSyncState
         var syncTokens: [CR_SyncToken]
     }
 
     /// Used when sending an receiving synced assets
-    public struct SyncAssetPacket: Encodable, Decodable {
+    public struct SyncAssetUploadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
         var asset: CR_AssetRecord
     }

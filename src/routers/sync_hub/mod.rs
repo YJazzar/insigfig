@@ -95,7 +95,7 @@ async fn upload_sync_packet(
 #[post("sync_hub/download/device_updates")]
 async fn request_device_updates<'a>(
     req: HttpRequest,
-    device_state: web::Json<client_types::ClientDeviceSyncState>,
+    download_request: web::Json<client_types::ClientSyncDownloadRequest>,
     db: Data<PgPool>,
     config: Data<ApplicationConfig>,
 ) -> InSigResponseType<client_types::SyncPacket> {
@@ -106,7 +106,7 @@ async fn request_device_updates<'a>(
 
     let mut trx = db_utils::start_new_transaction(&db).await?;
 
-    let result = device_state_actions::get_device_updates(user_id, &mut trx, &device_state).await;
+    let result = device_state_actions::get_device_updates(user_id, &mut trx, &download_request.device_sync_state).await;
     match result {
         Ok(_) => db_utils::commit_transaction(trx).await?,
         Err(_) => db_utils::rollback_transaction(trx).await?,
