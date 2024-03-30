@@ -19,6 +19,7 @@ class InSigSession: ObservableObject {
     @Published public var inSigOverlays: InSigOverlays
     @Published public var envManager: EnvironmentManager
     @Published public var serverConnection: ServerConnection
+    @Published public var photosBatcher: PhotosBatcher
 
     init() {
         let inSigOverlays = InSigOverlays()
@@ -28,11 +29,13 @@ class InSigSession: ObservableObject {
         let userSettings = UserSettings()
         let userState = UserInfo(kratosClient: kratosClient, userSettings: userSettings, envManager: envManager)
         let syncEngine = SyncEngine(connection: connection, userState: userState, userSettings: userSettings, inSigOverlays: inSigOverlays, envManager: envManager)
+        let photosBatcher = PhotosBatcher(syncEngine: syncEngine)
 
         self.userState = userState
         self.kratosClient = kratosClient
         self.userSettings = userSettings
         self.syncEngine = syncEngine
+        self.photosBatcher = photosBatcher
         self.inSigOverlays = inSigOverlays
         self.envManager = envManager
         self.serverConnection = connection

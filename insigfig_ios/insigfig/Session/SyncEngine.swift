@@ -131,7 +131,7 @@ private extension SyncEngine {
         // Make sure the device is registered with the server before we do anything
         guard await self.registerDevice(vc: vc) else { return .none }
 
-        let syncPlan = self.getSyncPlan(backgroundContext: vc, type)
+        let syncPlan = await self.getSyncPlan(backgroundContext: vc, type)
 
         // Sync all assets one-by-one
         for assetRecord in syncPlan.assetSet {

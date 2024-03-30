@@ -18,4 +18,5 @@ pub enum SyncDownloadRequestType {
     Unknown,
     All,
     Recipe,
+    Photos
 }

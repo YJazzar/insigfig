@@ -9,6 +9,8 @@ import PhotosUI
 import SwiftUI
 
 struct GalleryView: View {
+    @EnvironmentObject var inSigSession: InSigSession
+
     @State var photoAuthorizationStatus: PHAuthorizationStatus?
     @StateObject var viewData: SelectedImageData = .init()
     @State var photoFetchResults: PHFetchResult<PHAsset>?
@@ -27,7 +29,7 @@ struct GalleryView: View {
                             photoFetchResults: self.photoFetchResults
                         )
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                        .edgesIgnoringSafeArea(.all)
+                        .edgesIgnoringSafeArea([.horizontal, .bottom])
                     }
                 }
 
@@ -46,6 +48,17 @@ struct GalleryView: View {
                     isActive: self.$viewData.showExpandedImage
                 ) {
                     EmptyView()
+                }
+            }
+            .toolbar {
+                ToolbarItem {
+                    Button {
+                        Task {
+                            let _ = await self.inSigSession.syncEngine.quickSync(.photos)
+                        }
+                    } label: {
+                        Label("Sync", systemImage: "arrow.2.circlepath")
+                    }
                 }
             }
         }
