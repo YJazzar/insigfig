@@ -15,7 +15,7 @@ struct TnySyncView: View {
     @FetchRequest(
         entity: DeviceSyncState.entity(),
         sortDescriptors: [
-            NSSortDescriptor(keyPath: \DeviceSyncState.clientDeviceId, ascending: false)
+            NSSortDescriptor(keyPath: \DeviceSyncState.clientDeviceId, ascending: false),
         ]
     )
     private var deviceStateRecords: FetchedResults<DeviceSyncState>
@@ -25,7 +25,7 @@ struct TnySyncView: View {
         sortDescriptors: [
             NSSortDescriptor(keyPath: \RecipeRecord.syncToken?.softDeletedAt, ascending: true),
             NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false),
-            NSSortDescriptor(keyPath: \RecipeRecord.title, ascending: false)
+            NSSortDescriptor(keyPath: \RecipeRecord.title, ascending: false),
         ]
     )
     private var recipeRecords: FetchedResults<RecipeRecord>
@@ -35,7 +35,7 @@ struct TnySyncView: View {
         sortDescriptors: [
             NSSortDescriptor(keyPath: \CategoryRecord.syncToken?.softDeletedAt, ascending: true),
             NSSortDescriptor(keyPath: \CategoryRecord.descriptor, ascending: true),
-            NSSortDescriptor(keyPath: \CategoryRecord.name, ascending: true)
+            NSSortDescriptor(keyPath: \CategoryRecord.name, ascending: true),
         ]
     )
     private var categoryRecords: FetchedResults<CategoryRecord>
@@ -44,7 +44,7 @@ struct TnySyncView: View {
         entity: AssetRecord.entity(),
         sortDescriptors: [
             NSSortDescriptor(keyPath: \AssetRecord.syncToken?.softDeletedAt, ascending: true),
-            NSSortDescriptor(keyPath: \AssetRecord.syncToken?.createdAt, ascending: true)
+            NSSortDescriptor(keyPath: \AssetRecord.syncToken?.createdAt, ascending: true),
         ]
     )
     private var assetRecords: FetchedResults<AssetRecord>
@@ -73,7 +73,7 @@ struct TnySyncView: View {
                         Task {
                             let response = await self.syncEngine.requestUpdatesFromServer(.all)
                             let result = String(describing: response)
-                            Task { @MainActor in
+                            await MainActor.run {
                                 self.refreshId = UUID()
                                 self.syncResponse = result
                             }

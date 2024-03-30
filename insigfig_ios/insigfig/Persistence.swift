@@ -90,18 +90,16 @@ class PersistenceController: ObservableObject {
         return PersistenceController.shared.container.viewContext
     }
 
-    static func getNewBackgroundContext() async -> NSManagedObjectContext {
-        return await MainActor.run {
-            let context: NSManagedObjectContext
-            if PersistenceController.usePreviewViewContext {
-                context = PersistenceController.preview.container.newBackgroundContext()
-            } else {
-                context = PersistenceController.shared.container.newBackgroundContext()
-            }
-
-            context.automaticallyMergesChangesFromParent = true
-            return context
+    static func getNewBackgroundContext() -> NSManagedObjectContext {
+        let context: NSManagedObjectContext
+        if PersistenceController.usePreviewViewContext {
+            context = PersistenceController.preview.container.newBackgroundContext()
+        } else {
+            context = PersistenceController.shared.container.newBackgroundContext()
         }
+
+        context.automaticallyMergesChangesFromParent = true
+        return context
     }
 }
 

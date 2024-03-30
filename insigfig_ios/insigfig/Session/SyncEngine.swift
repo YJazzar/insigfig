@@ -51,7 +51,7 @@ class SyncEngine: ObservableObject {
     }
 
     public func sendChangesToServer(_ type: SyncDataType) async -> InSigResult<SyncUploadResponse>? {
-        let backgroundContext = await PersistenceController.getNewBackgroundContext()
+        let backgroundContext = PersistenceController.getNewBackgroundContext()
 
         await MainActor.run {
             self.isUploadInProgress = true
@@ -67,7 +67,7 @@ class SyncEngine: ObservableObject {
     }
 
     public func requestUpdatesFromServer(_ type: SyncDataType) async -> InSigResult<SyncUploadRequest>? {
-        let backgroundContext = await PersistenceController.getNewBackgroundContext()
+        let backgroundContext = PersistenceController.getNewBackgroundContext()
         await MainActor.run {
             self.isDownloadInProgress = true
         }
@@ -133,10 +133,21 @@ private extension SyncEngine {
 
         let syncPlan = await self.getSyncPlan(backgroundContext: vc, type)
 
-        // Sync all assets one-by-one
-        for assetRecord in syncPlan.assetSet {
-            let error = await self.sendAssetRecord(vc: vc, assetToSend: assetRecord)
-            if let error { return .failure(error) }
+        try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
+            // Sync all assets one-by-one
+            for assetRecord in syncPlan.assetSet {
+                let wasAdded = group.addTaskUnlessCancelled {
+                    let error = await self.sendAssetRecord(vc: vc, assetToSend: assetRecord)
+                    return error
+                }
+                if !wasAdded { break }
+            }
+
+            for try await error in group {
+                if let error {
+                    group.cancelAll()
+                }
+            }
         }
 
         // Create the sync packet for all other data
@@ -175,7 +186,7 @@ private extension SyncEngine {
     }
 
     private func registerDevice(vc: NSManagedObjectContext) async -> Bool {
-        let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+        let deviceState = await vc.perform { DeviceSyncState.getOrCreateDeviceState(vc: vc) }
         guard deviceState.serverDeviceId == nil else { return true }
 
         // Create the packet
@@ -470,7 +481,7 @@ extension SyncEngine {
     ///   - newServerId: The environment ID that the user is trying to switch to
     private func continueOnlineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
         Task {
-            let context = await PersistenceController.getNewBackgroundContext()
+            let context = PersistenceController.getNewBackgroundContext()
             await self.inSigOverlays.showShield()
             do {
                 // Sync all changes to the server
@@ -508,7 +519,7 @@ extension SyncEngine {
 
     private func continueOfflineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
         Task {
-            let context = await PersistenceController.getNewBackgroundContext()
+            let context = PersistenceController.getNewBackgroundContext()
             await self.inSigOverlays.showShield()
             try await self.prepareDataForEnvironmentSwitch(backgroundContext: context, isOnline: false)
             try await self.onSwitchEnvironmentCore(using: newServerId)

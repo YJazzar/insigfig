@@ -50,6 +50,9 @@ struct GalleryView: View {
                     EmptyView()
                 }
             }
+            .task {
+                await self.inSigSession.photosBatcher.startBatching()
+            }
             .toolbar {
                 ToolbarItem {
                     Button {

@@ -80,6 +80,31 @@ public extension AssetRecord {
 
     /// Assumes that it's not running on the main thread. Clones the file pointed by `withURL` and saves the new asset
     /// - Parameters:
+    ///   - localIdentifier: An identifier that belongs to the PHAsset (if it exists), optional to include
+    ///   - descriptor: Gives the server a hint for where this image will be used (also controls directory used to save the image on the server)
+    ///   - vc: managed object context
+    /// - Returns: The new AssetRecord objects that should be saved
+    static func createNewNonClonedAsset(
+        phAsset: PHAsset,
+        descriptor: AssetRecordDescriptor,
+        vc: NSManagedObjectContext
+    ) -> AssetRecord {
+        let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+
+        let newAsset = AssetRecord(context: vc)
+        newAsset.fileName = ""
+        newAsset.isClonedAsset = false
+        newAsset.originalIdentifier = phAsset.localIdentifier
+        newAsset.srcServerDeviceId = deviceState.serverDeviceId
+        newAsset.needsUpdateFromServer = false
+        newAsset.assetDescriptor = descriptor
+        newAsset.assetType = AssetRecordType.getType(with: phAsset)
+
+        return newAsset
+    }
+
+    /// Assumes that it's not running on the main thread. Clones the file pointed by `withURL` and saves the new asset
+    /// - Parameters:
     ///   - inputFileUrl: File location of where the original asset exists at (will be copied into our own managed directory of images)
     ///   - localIdentifier: An identifier that belongs to the PHAsset (if it exists), optional to include
     ///   - descriptor: Gives the server a hint for where this image will be used (also controls directory used to save the image on the server)
