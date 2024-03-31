@@ -25,7 +25,7 @@ class RecipeSyncPlanner {
         for recipeToSync in allRecipes {
             guard let syncToken = recipeToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
-            syncPlan.recipeSet.insert(recipeToSync)
+            syncPlan.addRecipe(recipeToSync)
         }
     }
 
@@ -42,7 +42,7 @@ class RecipeSyncPlanner {
         for categoryToSync in allCategories {
             guard let syncToken = categoryToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
-            syncPlan.categorySet.insert(categoryToSync)
+            syncPlan.addCategory(categoryToSync)
         }
     }
 
@@ -59,7 +59,7 @@ class RecipeSyncPlanner {
         for assetToSync in allAssets {
             guard let syncToken = assetToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
-            syncPlan.assetSet.insert(assetToSync)
+            syncPlan.addAsset(assetToSync)
         }
     }
 }
