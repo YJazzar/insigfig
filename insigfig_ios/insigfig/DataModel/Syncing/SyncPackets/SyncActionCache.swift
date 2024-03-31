@@ -1,19 +1,20 @@
 //
-//  SyncActionCache.swift
+//  SyncPacketCache.swift
 //  insigfig
 //
 //  Created by Yousuf Jazzar on 5/20/23.
 //
 
+import CoreData
 import Foundation
 
-class SyncActionCache {
-    public var deviceSyncState: DeviceSyncState
-    private var tokenIdMap: [UUID: SyncableRecord] = [:]
-    private var transientIdMap: [String: SyncableRecord] = [:]
+public class SyncPacketCache {
+    public let deviceStateObjectId: NSManagedObjectID
+    private var tokenIdMap: [UUID: NSManagedObjectID] = [:]
+    private var transientIdMap: [String: NSManagedObjectID] = [:]
 
-    init(deviceSyncState: DeviceSyncState) {
-        self.deviceSyncState = deviceSyncState
+    init(deviceStateObjectId: NSManagedObjectID) {
+        self.deviceStateObjectId = deviceStateObjectId
         self.tokenIdMap = [:]
         self.transientIdMap = [:]
     }
@@ -23,26 +24,28 @@ class SyncActionCache {
 
         // If there's a tokenId (which comes from the server), use that as the ID to cache
         if let tokenId = syncToken.tokenId {
-            self.tokenIdMap[tokenId] = syncableRecord
+            self.tokenIdMap[tokenId] = syncableRecord.objectID
         }
 
         // Always add the record to the transientID map since we don't know if the server might want to change the tokenId
         if let transientId = syncToken.transientId {
-            self.transientIdMap[transientId] = syncableRecord
+            self.transientIdMap[transientId] = syncableRecord.objectID
         }
     }
 
-    func getRecordFromCache(tokenRefId: SyncTokenRef) -> SyncableRecord? {
+    func getRecordFromCache(_ vc: NSManagedObjectContext, tokenRefId: SyncTokenRef) -> SyncableRecord? {
         // If there's a token ID and the tokenId was previously cached, return that.
         if let tokenId = tokenRefId.tokenId,
-           let recordFound = self.tokenIdMap[tokenId] {
-            return recordFound
+           let objectIdFound = self.tokenIdMap[tokenId]
+        {
+            return CoreDataUtils.loadRecord(vc, using: objectIdFound)
         }
 
         // Otherwise, use the transient ID to get the cached record
         if let transientId = tokenRefId.transientId,
-           let recordFound = self.transientIdMap[transientId] {
-            return recordFound
+           let objectIdFound = self.transientIdMap[transientId]
+        {
+            return CoreDataUtils.loadRecord(vc, using: objectIdFound)
         }
 
         fatalError("We should never reach here")

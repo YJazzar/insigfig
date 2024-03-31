@@ -5,13 +5,14 @@
 //  Created by Yousuf Jazzar on 3/31/24.
 //
 
+import CoreData
 import Foundation
 
-enum SyncPackets {}
+public enum SyncPackets {}
 
-extension SyncPackets {
+public extension SyncPackets {
     /// Represents what the server expects to receive when we want to sync records
-    public struct UploadRequest: Encodable, Decodable {
+    struct UploadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
         var recipeDeltas: [CR_RecipeRecord] = []
         var categoryDeltas: [CR_CategoryRecord] = []
@@ -19,21 +20,59 @@ extension SyncPackets {
     }
 
     /// Represents the server response after a successful sync happens
-    public struct UploadResponse: Decodable {
+    struct UploadResponse: Decodable {
         var deviceSyncState: CR_DeviceSyncState
         var syncTokens: [CR_SyncToken]
     }
 
     /// Used when sending an receiving synced assets
-    public struct AssetUploadRequest: Encodable, Decodable {
+    struct AssetUploadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
         var asset: CR_AssetRecord
     }
 
-    public struct DownloadRequest: Encodable, Decodable {
+    struct DownloadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState
         var dataType: SyncPlan.SyncDataType
     }
 
-    typealias DownloadResponse = UploadRequest
+    internal typealias DownloadResponse = UploadRequest
+}
+
+public extension SyncPackets.UploadRequest {
+    static func create(_ vc: NSManagedObjectContext, plan syncPlan: SyncPlan) async -> (SyncPackets.UploadRequest, SyncPacketCache) {
+        return await vc.perform {
+            let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+            var syncPacket = SyncPackets.UploadRequest(deviceSyncState: CR_DeviceSyncState.toCodable(fromRecord: deviceState))
+            let syncCache = SyncPacketCache(deviceStateObjectId: deviceState.objectID)
+
+            // Sync all recipe objects that need syncing
+            for recipeObjectID in syncPlan.recipeSet {
+                guard let recipeToSync: RecipeRecord = CoreDataUtils.loadRecord(vc, using: recipeObjectID) else { continue }
+                guard let syncToken = recipeToSync.syncToken else { continue }
+                guard syncToken.isTokenOutOfDate() else { continue }
+                guard let codedRecord = CR_RecipeRecord.toCodable(fromRecord: recipeToSync) else { continue }
+
+                syncToken.syncStatus = .isSyncing
+                syncPacket.recipeDeltas.append(codedRecord)
+                syncCache.addToCacheMap(syncableRecord: recipeToSync)
+            }
+
+            // Sync all category objects that need syncing
+            for categoryObjectID in syncPlan.categorySet {
+                guard let categoryToSync: CategoryRecord = CoreDataUtils.loadRecord(vc, using: categoryObjectID) else { continue }
+                guard let syncToken = categoryToSync.syncToken else { continue }
+                guard syncToken.isTokenOutOfDate() else { continue }
+                guard let codedRecord = CR_CategoryRecord.toCodable(fromRecord: categoryToSync) else { continue }
+
+                syncToken.syncStatus = .isSyncing
+                syncPacket.categoryDeltas.append(codedRecord)
+                syncCache.addToCacheMap(syncableRecord: categoryToSync)
+            }
+
+            CoreDataUtils.safeSaveChanges(vc)
+
+            return (syncPacket, syncCache)
+        }
+    }
 }

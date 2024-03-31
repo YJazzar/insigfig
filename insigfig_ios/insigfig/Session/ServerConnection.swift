@@ -115,6 +115,17 @@ extension ServerConnection {
         return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: ""))
     }
 
+    func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, json: Codable) async -> InSigResult<Payload> {
+        let jsonEncoder = ServerConnection.createEncoder()
+        guard let jsonData = try? jsonEncoder.encode(json) else {
+            return .failure(InSigError(
+                title: "Cannot send an empty body in a POST request",
+                msg: "Tried to send a post request, but coding the struct did not result in a json object"
+            ))
+        }
+        return await self.sendPostReq(type, headers: headers, body: jsonData, isJsonData: true)
+    }
+
     func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, body bodyData: Data? = nil, isJsonData: Bool = false) async -> InSigResult<Payload> {
         do {
             let response = await sendRawPostReq(type, headers: headers, body: bodyData, isJsonData: isJsonData)

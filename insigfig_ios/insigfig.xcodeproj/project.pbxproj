@@ -360,7 +360,6 @@
 				3B4D541F29F5AC21002FEDE0 /* SyncError.swift */,
 				3BE19E1C2A11870F00646C8C /* DeviceSyncState.swift */,
 				3BE19E1E2A19503C00646C8C /* SyncTokenRef.swift */,
-				3BE19E202A19596F00646C8C /* SyncActionCache.swift */,
 			);
 			path = Syncing;
 			sourceTree = "<group>";
@@ -562,6 +561,7 @@
 		3BF150392BB9F02C00A04981 /* SyncPackets */ = {
 			isa = PBXGroup;
 			children = (
+				3BE19E202A19596F00646C8C /* SyncActionCache.swift */,
 				3BF1503A2BB9F06F00A04981 /* SyncPackets.swift */,
 			);
 			path = SyncPackets;

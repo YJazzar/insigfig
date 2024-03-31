@@ -15,7 +15,8 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
     var serverDeviceId: UUID?
     var lastSyncedAt: Date
 
-    public func mergeToRecord(vc: NSManagedObjectContext, destRecord: DestRecord?) -> DestRecord {
+    public func mergeToRecord(vc: NSManagedObjectContext, destRecord: NSManagedObjectID?) -> DestRecord {
+        guard let deviceState: DeviceSyncState = CoreDataUtils.loadRecord(vc, using: deviceObjectId)
         let existingRecord = destRecord ?? DeviceSyncState.getOrCreateDeviceState(vc: vc)
 
         // Assert that the client and server IDs are what we expect them to.

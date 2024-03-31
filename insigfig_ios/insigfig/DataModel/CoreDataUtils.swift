@@ -9,7 +9,48 @@ import CoreData
 import Foundation
 
 class CoreDataUtils {
-    public static func wrappedFetchRequest<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> [T] {
+    public static func loadRecord<T: NSManagedObject>(_ vc: NSManagedObjectContext, using objectID: NSManagedObjectID) -> T? {
+        do {
+            let record = try vc.existingObject(with: objectID)
+            if let castedRecord = record as? T {
+                return castedRecord
+            }
+
+            _ = InSigError(
+                title: "Could not cast a CoreData object to the correct type",
+                msg: "We tried to load some record in CoreDataUtils.loadRecord for type T, but the cast to T failed",
+                context: vc
+            )
+
+        } catch {
+            _ = InSigError(
+                title: "Unable to look up an entity from CoreData from an object ID",
+                msg: "We tried to get some record in CoreDataUtils.loadRecord, but for some reason failed",
+                inner_err: String(describing: error),
+                context: vc
+            )
+        }
+
+        return nil
+    }
+
+    public static func safeSaveChanges(_ vc: NSManagedObjectContext) {
+        guard vc.hasChanges else { return }
+
+        do {
+            try vc.save()
+        } catch {
+            _ = InSigError(
+                title: "Failed to save the new sync tokens",
+                msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
+                inner_err: String(describing: error.localizedDescription)
+            )
+        }
+        print("finished saving")
+        print("has changes: \(vc.hasChanges)")
+    }
+
+    public static func wrappedFetchRequest<T: NSManagedObject>(_ vc: NSManagedObjectContext, fetchRequest: NSFetchRequest<T>) -> [T] {
         do {
             // Perform Fetch Request
             let allObjects = try vc.fetch(fetchRequest)
@@ -25,8 +66,8 @@ class CoreDataUtils {
         return []
     }
 
-    public static func fetchSingleObject<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> T? {
-        let allObjects = CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
+    public static func fetchSingleObject<T: NSManagedObject>(_ vc: NSManagedObjectContext, fetchRequest: NSFetchRequest<T>) -> T? {
+        let allObjects = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
         if allObjects.count == 1, let foundToken = allObjects.first {
             return foundToken
         }
@@ -44,7 +85,7 @@ class CoreDataUtils {
         if let tokenId = tokenRef.tokenId {
             let request: NSFetchRequest = SyncToken.fetchRequest()
             request.predicate = NSPredicate(format: "tokenId == %@", tokenId as NSUUID)
-            if let foundToken = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
+            if let foundToken = CoreDataUtils.fetchSingleObject(vc, fetchRequest: request) {
                 return foundToken
             }
         }
@@ -53,7 +94,7 @@ class CoreDataUtils {
         if let transientId = tokenRef.transientId {
             let request: NSFetchRequest = SyncToken.fetchRequest()
             request.predicate = NSPredicate(format: "transientId == %@", transientId)
-            if let foundToken = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
+            if let foundToken = CoreDataUtils.fetchSingleObject(vc, fetchRequest: request) {
                 return foundToken
             }
         }
@@ -63,11 +104,11 @@ class CoreDataUtils {
     }
 
     /// Fetches a record with a sync token matching the passed in ref
-    public static func fetchRecord<T: SyncableRecord>(usingRef tokenRef: SyncTokenRef, usingRequest request: NSFetchRequest<T>, _ vc: NSManagedObjectContext) -> T? {
+    public static func fetchRecord<T: SyncableRecord>(_ vc: NSManagedObjectContext, usingRef tokenRef: SyncTokenRef, usingRequest request: NSFetchRequest<T>) -> T? {
         // First check if we have a SyncToken with the same tokenId
         if let tokenId = tokenRef.tokenId {
             request.predicate = NSPredicate(format: "syncToken.tokenId == %@", tokenId as NSUUID)
-            if let foundRecord = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
+            if let foundRecord = CoreDataUtils.fetchSingleObject(vc, fetchRequest: request) {
                 return foundRecord
             }
         }
@@ -75,7 +116,7 @@ class CoreDataUtils {
         // Otherwise, check if there's a match with a transient ID
         if let transientId = tokenRef.transientId {
             request.predicate = NSPredicate(format: "syncToken.transientId == %@", transientId)
-            if let foundRecord = CoreDataUtils.fetchSingleObject(fetchRequest: request, vc: vc) {
+            if let foundRecord = CoreDataUtils.fetchSingleObject(vc, fetchRequest: request) {
                 return foundRecord
             }
         }
@@ -86,7 +127,7 @@ class CoreDataUtils {
 
     /// Deletes all records from an entity (using the provided request). It does so using an NSBatchDeleteRequest, which operates on the persistence layer,
     /// rather than the context layer, and then merges all the changes to the view context.
-    public static func deleteEntity(using request: NSFetchRequest<NSFetchRequestResult>, _ vc: NSManagedObjectContext) {
+    public static func deleteEntity(_ vc: NSManagedObjectContext, using request: NSFetchRequest<NSFetchRequestResult>) {
         let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
         deleteRequest.resultType = .resultTypeObjectIDs
 

@@ -28,7 +28,7 @@ actor PhotosBatcher: ObservableObject {
         let result = await self.syncEngine.quickSync(.photos)
         guard result else { return }
 
-        let vc =  PersistenceController.getNewBackgroundContext()
+        let vc = PersistenceController.getNewBackgroundContext()
 
         let fetchedAssetRecords = await self.fetchAssetRecords(vc)
         let fetchedPhotos = self.fetchPhotos()
@@ -51,7 +51,7 @@ actor PhotosBatcher: ObservableObject {
         )
 
         let allAssets = await vc.perform {
-            CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
+            CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
         }
 
         return allAssets
