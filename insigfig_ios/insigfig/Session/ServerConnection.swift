@@ -227,7 +227,7 @@ extension ServerConnection {
 //        print(result)
 //    }
 
-    func sendAssetRecord<Payload: Decodable>(assetPacket: SyncPackets.AssetUploadRequest, data: Data) async -> InSigResult<Payload> {
+    func sendAssetRecord<Payload: Decodable>(assetPacket: SyncPackets.AssetDownloadRequest, data: Data) async -> InSigResult<Payload> {
         let payload = MultipartPacket()
 
         do {
@@ -244,7 +244,7 @@ extension ServerConnection {
         return await sendPostReq(.uploadAsset, headers: payload.headers, body: payload.getPacketData())
     }
 
-    func downloadAssetData(assetPacket: SyncPackets.AssetUploadRequest) async -> InSigResultNoSuccessWrapper<Data> {
+    func downloadAssetData(assetPacket: SyncPackets.AssetDownloadRequest) async -> InSigResultNoSuccessWrapper<Data> {
         do {
             let jsonEncoder = ServerConnection.createEncoder()
             let jsonData = try jsonEncoder.encode(assetPacket)

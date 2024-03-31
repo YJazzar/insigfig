@@ -29,7 +29,13 @@ public extension SyncPackets {
     struct AssetUploadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
         var asset: CR_AssetRecord
+
+        @CodableIgnored
+        var assetRecordObjectId: NSManagedObjectID?
     }
+
+    /// Used when sending an receiving synced assets
+    internal typealias AssetDownloadRequest = AssetUploadRequest
 
     struct DownloadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState

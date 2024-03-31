@@ -37,8 +37,8 @@ struct SettingsView: View {
                             guard action == .continueAction else { return }
 
                             await self.viewContext.perform {
-                                CoreDataUtils.deleteEntity(using: DeviceSyncState.fetchRequest(), self.viewContext)
-                                try? self.viewContext.save()
+                                CoreDataUtils.deleteEntity(self.viewContext, using: DeviceSyncState.fetchRequest())
+                                CoreDataUtils.safeSaveChanges(self.viewContext)
                             }
                         }
                     }

@@ -246,7 +246,7 @@ public extension AssetRecord {
         }
     }
 
-    func onDownloadedDataFromServer(assetData: Data) {
+    func onDownloadedDataFromServer(_ vc: NSManagedObjectContext, assetData: Data) {
         guard self.isClonedAsset == true else { return }
         guard self.needsUpdateFromServer == true else { return }
         guard let assetDirectory = FileManagerUtils.AssetDirectory else { return }
@@ -278,6 +278,8 @@ public extension AssetRecord {
                 inner_err: String(describing: error)
             )
         }
+
+        CoreDataUtils.safeSaveChanges(vc)
     }
 }
 
