@@ -9,22 +9,20 @@ import CoreData
 import Foundation
 
 /// All the public functions that views are expected to call into
-class PhotosSyncer {
-    public static func addAffectedRecords(vc: NSManagedObjectContext, syncPlan: inout SyncEngine.SyncRequestPlan) async {
-        await getPhotosAssets(vc, &syncPlan)
+class PhotosSyncPlanner {
+    public static func addAffectedRecords(vc: NSManagedObjectContext, syncPlan: inout SyncPlan) {
+        getPhotosAssets(vc, &syncPlan)
     }
 
     /// Processes all the new AssetRecords created on the device and sends them to the server
-    private static func getPhotosAssets(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncEngine.SyncRequestPlan) async {
+    private static func getPhotosAssets(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncPlan) {
         let fetchRequest = AssetRecord.fetchRequest()
         fetchRequest.predicate = NSPredicate(
             format: "rawAssetDescriptor == %@",
             AssetRecordDescriptor.photosAsset.rawValue
         )
 
-        let allAssets = await vc.perform {
-            CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
-        }
+        let allAssets = CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
 
         for assetToSync in allAssets {
             guard let syncToken = assetToSync.syncToken else { continue }

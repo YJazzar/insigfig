@@ -11,17 +11,14 @@ import Foundation
 import SwiftUI
 
 /// All the public functions that views are expected to call into
-class RecipeSyncer {
-    public static func addAffectedRecords(vc: NSManagedObjectContext, syncPlan: inout SyncEngine.SyncRequestPlan) async {
-        await vc.perform { [weak syncPlan] in
-            guard var syncPlan else { return }
-            self.getAllRecipes(vc, &syncPlan)
-            self.getRecipeCategories(vc, &syncPlan)
-            self.getRecipeAssets(vc, &syncPlan)
-        }
+class RecipeSyncPlanner {
+    public static func addAffectedRecords(vc: NSManagedObjectContext, syncPlan: inout SyncPlan) {
+        self.getAllRecipes(vc, &syncPlan)
+        self.getRecipeCategories(vc, &syncPlan)
+        self.getRecipeAssets(vc, &syncPlan)
     }
 
-    private static func getAllRecipes(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncEngine.SyncRequestPlan) {
+    private static func getAllRecipes(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncPlan) {
         // Sync all recipe objects that need syncing
         let allRecipes = CoreDataUtils.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
 
@@ -32,7 +29,7 @@ class RecipeSyncer {
         }
     }
 
-    private static func getRecipeCategories(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncEngine.SyncRequestPlan) {
+    private static func getRecipeCategories(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncPlan) {
         let fetchRequest = CategoryRecord.fetchRequest()
         fetchRequest.predicate = NSPredicate(
             format: "descriptor == %@ OR descriptor == %@",
@@ -50,7 +47,7 @@ class RecipeSyncer {
     }
 
     /// Processes all the new AssetRecords created on the device and sends them to the server
-    private static func getRecipeAssets(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncEngine.SyncRequestPlan) {
+    private static func getRecipeAssets(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncPlan) {
         let fetchRequest = AssetRecord.fetchRequest()
         fetchRequest.predicate = NSPredicate(
             format: "rawAssetDescriptor == %@",

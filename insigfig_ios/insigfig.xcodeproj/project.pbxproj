@@ -17,7 +17,7 @@
 		3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B459297355B50000EBC7 /* TnyByteView.swift */; };
 		3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */; };
 		3B26B45F29735DFB0000EBC7 /* RecipeViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45E29735DFB0000EBC7 /* RecipeViewer.swift */; };
-		3B2AEC642BB781BA0066F6AA /* PhotosSyncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2AEC632BB781BA0066F6AA /* PhotosSyncer.swift */; };
+		3B2AEC642BB781BA0066F6AA /* PhotosSyncPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2AEC632BB781BA0066F6AA /* PhotosSyncPlanner.swift */; };
 		3B2AEC672BB787200066F6AA /* PhotosBatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2AEC662BB787200066F6AA /* PhotosBatcher.swift */; };
 		3B2B859E29B191780088FA96 /* ExpandableTextEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B859D29B191780088FA96 /* ExpandableTextEditor.swift */; };
 		3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2B85A529B4E0820088FA96 /* CategorySelector.swift */; };
@@ -90,7 +90,7 @@
 		3BBE503529DBA09F009088D6 /* RecipeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503429DBA09F009088D6 /* RecipeRecord.swift */; };
 		3BBE503729E32F97009088D6 /* RecordEncoders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503629E32F97009088D6 /* RecordEncoders.swift */; };
 		3BCC172F2B5DF93F00C3A381 /* FileManagerUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCC172E2B5DF93F00C3A381 /* FileManagerUtils.swift */; };
-		3BCDCC342BA7787000D89319 /* RecipeSyncer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCDCC332BA7787000D89319 /* RecipeSyncer.swift */; };
+		3BCDCC342BA7787000D89319 /* RecipeSyncPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCDCC332BA7787000D89319 /* RecipeSyncPlanner.swift */; };
 		3BE19E152A07CF5E00646C8C /* TnyByteViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E142A07CF5E00646C8C /* TnyByteViewData.swift */; };
 		3BE19E192A07E3F600646C8C /* RecipeContextMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E182A07E3F600646C8C /* RecipeContextMenu.swift */; };
 		3BE19E1D2A11870F00646C8C /* DeviceSyncState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E1C2A11870F00646C8C /* DeviceSyncState.swift */; };
@@ -103,6 +103,7 @@
 		3BE19E2C2A2509DC00646C8C /* CR_RecipeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */; };
 		3BE19E2E2A250AB300646C8C /* CR_CategoryRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */; };
 		3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BEBBD9729271EDD008BC2CB /* LoginView.swift */; };
+		3BF150382BB9EBCA00A04981 /* SyncPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF150372BB9EBCA00A04981 /* SyncPlan.swift */; };
 		3BFAF1BC2A9BF0210090088B /* CategorySelector_Old.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */; };
 		3BFAF1BE2AAFB96B0090088B /* InSigOverlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BFAF1BD2AAFB96B0090088B /* InSigOverlays.swift */; };
 /* End PBXBuildFile section */
@@ -134,7 +135,7 @@
 		3B26B459297355B50000EBC7 /* TnyByteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteView.swift; sourceTree = "<group>"; };
 		3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteMocks.swift; sourceTree = "<group>"; };
 		3B26B45E29735DFB0000EBC7 /* RecipeViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewer.swift; sourceTree = "<group>"; };
-		3B2AEC632BB781BA0066F6AA /* PhotosSyncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosSyncer.swift; sourceTree = "<group>"; };
+		3B2AEC632BB781BA0066F6AA /* PhotosSyncPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosSyncPlanner.swift; sourceTree = "<group>"; };
 		3B2AEC662BB787200066F6AA /* PhotosBatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosBatcher.swift; sourceTree = "<group>"; };
 		3B2B859D29B191780088FA96 /* ExpandableTextEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpandableTextEditor.swift; sourceTree = "<group>"; wrapsLines = 1; };
 		3B2B85A529B4E0820088FA96 /* CategorySelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySelector.swift; sourceTree = "<group>"; };
@@ -210,7 +211,7 @@
 		3BBE503429DBA09F009088D6 /* RecipeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeRecord.swift; sourceTree = "<group>"; };
 		3BBE503629E32F97009088D6 /* RecordEncoders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordEncoders.swift; sourceTree = "<group>"; };
 		3BCC172E2B5DF93F00C3A381 /* FileManagerUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileManagerUtils.swift; sourceTree = "<group>"; };
-		3BCDCC332BA7787000D89319 /* RecipeSyncer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSyncer.swift; sourceTree = "<group>"; };
+		3BCDCC332BA7787000D89319 /* RecipeSyncPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSyncPlanner.swift; sourceTree = "<group>"; };
 		3BE19E142A07CF5E00646C8C /* TnyByteViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteViewData.swift; sourceTree = "<group>"; };
 		3BE19E182A07E3F600646C8C /* RecipeContextMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeContextMenu.swift; sourceTree = "<group>"; };
 		3BE19E1C2A11870F00646C8C /* DeviceSyncState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceSyncState.swift; sourceTree = "<group>"; };
@@ -223,6 +224,7 @@
 		3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_RecipeRecord.swift; sourceTree = "<group>"; };
 		3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_CategoryRecord.swift; sourceTree = "<group>"; };
 		3BEBBD9729271EDD008BC2CB /* LoginView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LoginView.swift; sourceTree = "<group>"; usesTabs = 0; wrapsLines = 1; };
+		3BF150372BB9EBCA00A04981 /* SyncPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncPlan.swift; sourceTree = "<group>"; };
 		3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CategorySelector_Old.swift; sourceTree = "<group>"; };
 		3BFAF1BD2AAFB96B0090088B /* InSigOverlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigOverlays.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -349,7 +351,7 @@
 		3B4D541129F58924002FEDE0 /* Syncing */ = {
 			isa = PBXGroup;
 			children = (
-				3BCDCC352BA7787A00D89319 /* Syncers */,
+				3BCDCC352BA7787A00D89319 /* SyncPlanner */,
 				3BBE503229DB8944009088D6 /* SyncToken.swift */,
 				3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */,
 				3B4D541F29F5AC21002FEDE0 /* SyncError.swift */,
@@ -531,13 +533,14 @@
 			path = insigfigUITests;
 			sourceTree = "<group>";
 		};
-		3BCDCC352BA7787A00D89319 /* Syncers */ = {
+		3BCDCC352BA7787A00D89319 /* SyncPlanner */ = {
 			isa = PBXGroup;
 			children = (
-				3BCDCC332BA7787000D89319 /* RecipeSyncer.swift */,
-				3B2AEC632BB781BA0066F6AA /* PhotosSyncer.swift */,
+				3BF150372BB9EBCA00A04981 /* SyncPlan.swift */,
+				3BCDCC332BA7787000D89319 /* RecipeSyncPlanner.swift */,
+				3B2AEC632BB781BA0066F6AA /* PhotosSyncPlanner.swift */,
 			);
-			path = Syncers;
+			path = SyncPlanner;
 			sourceTree = "<group>";
 		};
 		3BE19E222A2400E700646C8C /* CodableRecords */ = {
@@ -710,7 +713,7 @@
 				3BFAF1BE2AAFB96B0090088B /* InSigOverlays.swift in Sources */,
 				3B3C2D2629417910001D2E62 /* GalleryViewController.swift in Sources */,
 				3B77976A29441BFD00269B16 /* PhotoActions.swift in Sources */,
-				3BCDCC342BA7787000D89319 /* RecipeSyncer.swift in Sources */,
+				3BCDCC342BA7787000D89319 /* RecipeSyncPlanner.swift in Sources */,
 				3BBE503129DA6549009088D6 /* RecipeReflection.swift in Sources */,
 				3B086F482A3BF1F80094EBE1 /* EnvironmentPickerView.swift in Sources */,
 				3B086F452A2D46EB0094EBE1 /* InSigFigNavigator.swift in Sources */,
@@ -760,6 +763,7 @@
 				3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */,
 				3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */,
 				3B086F4A2A3F81DB0094EBE1 /* LoadingView.swift in Sources */,
+				3BF150382BB9EBCA00A04981 /* SyncPlan.swift in Sources */,
 				3B5580662AFC9D01008D2857 /* RecipeSectionEditView.swift in Sources */,
 				3B2F8DD8296BC11000BE7336 /* InSigResult.swift in Sources */,
 				3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */,
@@ -779,7 +783,7 @@
 				3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */,
 				3B69B5FB2B014B93008661FA /* RecipeViewerTitle.swift in Sources */,
 				3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */,
-				3B2AEC642BB781BA0066F6AA /* PhotosSyncer.swift in Sources */,
+				3B2AEC642BB781BA0066F6AA /* PhotosSyncPlanner.swift in Sources */,
 				3B5580642AFC9CE3008D2857 /* RecipeAssetEditView.swift in Sources */,
 				3B2F8DD4296BC0E300BE7336 /* InSigError.swift in Sources */,
 				3BBE503729E32F97009088D6 /* RecordEncoders.swift in Sources */,

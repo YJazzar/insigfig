@@ -14,8 +14,8 @@ import SwiftUI
 actor SyncEngine: ObservableObject {
     public var mainObjectContext: NSManagedObjectContext
 
-    private(set) var isUploadInProgress: Bool
-    private(set) var isDownloadInProgress: Bool
+    @MainActor @Published private(set) var isUploadInProgress: Bool = false
+    @MainActor @Published private(set) var isDownloadInProgress: Bool = false
 
     let server: ServerConnection
     let userState: UserInfo
@@ -25,8 +25,6 @@ actor SyncEngine: ObservableObject {
 
     init(connection: ServerConnection, userState: UserInfo, userSettings: UserSettings, inSigOverlays: InSigOverlays, envManager: EnvironmentManager) {
         self.mainObjectContext = PersistenceController.getViewContext()
-        self.isUploadInProgress = false
-        self.isDownloadInProgress = false
         self.server = connection
         self.userState = userState
         self.userSettings = userSettings
@@ -34,7 +32,7 @@ actor SyncEngine: ObservableObject {
         self.envManager = envManager
     }
 
-    public func quickSync(_ type: SyncDataType) async -> Bool {
+    public func quickSync(_ type: SyncPlan.SyncDataType) async -> Bool {
         // First send any pending changes
         let uploadResult = await self.sendChangesToServer(type)
         if case .failure = uploadResult {
@@ -50,32 +48,23 @@ actor SyncEngine: ObservableObject {
         return true
     }
 
-    public func sendChangesToServer(_ type: SyncDataType) async -> InSigResult<SyncUploadResponse>? {
+    public func sendChangesToServer(_ type: SyncPlan.SyncDataType) async -> InSigResult<SyncUploadResponse>? {
         let backgroundContext = PersistenceController.getNewBackgroundContext()
 
-//        await MainActor.run {
-        self.isUploadInProgress = true
-//        }
-
+        await MainActor.run { self.isUploadInProgress = true }
         let response = await self.sendRecordChanges(backgroundContext: backgroundContext, type)
-
-//        await MainActor.run {
-        self.isUploadInProgress = false
-//        }
+        await MainActor.run { self.isUploadInProgress = false }
 
         return response
     }
 
-    public func requestUpdatesFromServer(_ type: SyncDataType) async -> InSigResult<SyncUploadRequest>? {
+    public func requestUpdatesFromServer(_ type: SyncPlan.SyncDataType) async -> InSigResult<SyncUploadRequest>? {
         let backgroundContext = PersistenceController.getNewBackgroundContext()
-//        await MainActor.run {
-        self.isDownloadInProgress = true
-//        }
 
+        await MainActor.run { self.isDownloadInProgress = true }
         let response = await self.downloadNewServerChanges(vc: backgroundContext, type)
-//        await MainActor.run {
-        self.isDownloadInProgress = false
-//        }
+        await MainActor.run { self.isDownloadInProgress = false }
+
         return response
     }
 
@@ -127,11 +116,11 @@ private extension SyncEngine {
     /// - Asset records
     /// - Recipe records
     /// - Category records
-    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext, _ type: SyncDataType) async -> InSigResult<SyncUploadResponse>? {
+    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext, _ type: SyncPlan.SyncDataType) async -> InSigResult<SyncUploadResponse>? {
         // Make sure the device is registered with the server before we do anything
         guard await self.registerDevice(vc: vc) else { return .none }
 
-        let syncPlan = await self.getSyncPlan(backgroundContext: vc, type)
+        let syncPlan = await SyncPlan.createPlan(backgroundContext: vc, type)
 
         try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
             // Sync all assets one-by-one
@@ -169,20 +158,6 @@ private extension SyncEngine {
         }
 
         return result
-    }
-
-    private func getSyncPlan(backgroundContext vc: NSManagedObjectContext, _ type: SyncDataType) async -> SyncRequestPlan {
-        var syncPlan = SyncRequestPlan()
-        switch type {
-        case .photos:
-            await PhotosSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
-        case .recipe:
-            await RecipeSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
-        case .all:
-            await RecipeSyncer.addAffectedRecords(vc: vc, syncPlan: &syncPlan)
-        }
-
-        return syncPlan
     }
 
     private func registerDevice(vc: NSManagedObjectContext) async -> Bool {
@@ -264,7 +239,7 @@ private extension SyncEngine {
     }
 
     /// Creates the packet to send, and creates a SyncActionCache that's necessary to process the server's response
-    private func createSyncPacket(vc: NSManagedObjectContext, syncPlan: SyncRequestPlan) -> (SyncUploadRequest, SyncActionCache) {
+    private func createSyncPacket(vc: NSManagedObjectContext, syncPlan: SyncPlan) -> (SyncUploadRequest, SyncActionCache) {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
         var syncPacket = SyncUploadRequest(deviceSyncState: CR_DeviceSyncState.toCodable(fromRecord: deviceState))
         let syncCache: SyncActionCache = .init(deviceSyncState: deviceState)
@@ -345,7 +320,7 @@ private extension SyncEngine {
 // MARK: Download updates
 
 private extension SyncEngine {
-    private func downloadNewServerChanges(vc: NSManagedObjectContext, _ type: SyncDataType) async -> InSigResult<SyncUploadRequest>? {
+    private func downloadNewServerChanges(vc: NSManagedObjectContext, _ type: SyncPlan.SyncDataType) async -> InSigResult<SyncUploadRequest>? {
         guard let deviceState = CR_DeviceSyncState.toCodable(fromRecord: DeviceSyncState.getOrCreateDeviceState(vc: vc)) else { return nil }
 
         let downloadRequest = SyncDownloadRequest(deviceSyncState: deviceState, dataType: type)
@@ -543,12 +518,6 @@ extension SyncEngine {
 
 // MARK: Nested SyncEngine types:
 extension SyncEngine {
-    public struct SyncRequestPlan {
-        var recipeSet: Set<RecipeRecord> = []
-        var categorySet: Set<CategoryRecord> = []
-        var assetSet: Set<AssetRecord> = []
-    }
-
     /// Represents what the server expects to receive when we want to sync records
     public struct SyncUploadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState?
@@ -571,14 +540,6 @@ extension SyncEngine {
 
     public struct SyncDownloadRequest: Encodable, Decodable {
         var deviceSyncState: CR_DeviceSyncState
-        var dataType: SyncDataType
-    }
-}
-
-extension SyncEngine {
-    public enum SyncDataType: String, Encodable, Decodable {
-        case photos
-        case recipe
-        case all
+        var dataType: SyncPlan.SyncDataType
     }
 }
