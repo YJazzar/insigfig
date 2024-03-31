@@ -12,13 +12,13 @@ import SwiftUI
 
 /// All the public functions that views are expected to call into
 class RecipeSyncPlanner {
-    public static func addAffectedRecords(vc: NSManagedObjectContext, syncPlan: inout SyncPlan) {
-        self.getAllRecipes(vc, &syncPlan)
-        self.getRecipeCategories(vc, &syncPlan)
-        self.getRecipeAssets(vc, &syncPlan)
+    public static func addAffectedRecords(vc: NSManagedObjectContext, syncPlan: SyncPlan) {
+        self.getAllRecipes(vc, syncPlan)
+        self.getRecipeCategories(vc, syncPlan)
+        self.getRecipeAssets(vc, syncPlan)
     }
 
-    private static func getAllRecipes(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncPlan) {
+    private static func getAllRecipes(_ vc: NSManagedObjectContext, _ syncPlan: SyncPlan) {
         // Sync all recipe objects that need syncing
         let allRecipes = CoreDataUtils.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
 
@@ -29,7 +29,7 @@ class RecipeSyncPlanner {
         }
     }
 
-    private static func getRecipeCategories(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncPlan) {
+    private static func getRecipeCategories(_ vc: NSManagedObjectContext, _ syncPlan: SyncPlan) {
         let fetchRequest = CategoryRecord.fetchRequest()
         fetchRequest.predicate = NSPredicate(
             format: "descriptor == %@ OR descriptor == %@",
@@ -47,7 +47,7 @@ class RecipeSyncPlanner {
     }
 
     /// Processes all the new AssetRecords created on the device and sends them to the server
-    private static func getRecipeAssets(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncPlan) {
+    private static func getRecipeAssets(_ vc: NSManagedObjectContext, _ syncPlan: SyncPlan) {
         let fetchRequest = AssetRecord.fetchRequest()
         fetchRequest.predicate = NSPredicate(
             format: "rawAssetDescriptor == %@",
