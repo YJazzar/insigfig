@@ -15,7 +15,7 @@ struct EnvironmentPickerView: View {
     private var selectedEnvId: Binding<Int> {
         Binding(
             get: { self.envManager.activeEnvironmentId },
-            set: { self.syncEngine.trySwitchEnvironment(oldServerId: self.envManager.activeEnvironmentId, newServerId: $0) }
+            set: { newServerId in Task { await self.syncEngine.trySwitchEnvironment(oldServerId: self.envManager.activeEnvironmentId, newServerId: newServerId) } }
         )
     }
 

@@ -13,14 +13,18 @@ import SwiftUI
 /// All the public functions that views are expected to call into
 class RecipeSyncer {
     public static func addAffectedRecords(vc: NSManagedObjectContext, syncPlan: inout SyncEngine.SyncRequestPlan) async {
-        self.getAllRecipes(vc, &syncPlan)
-        self.getRecipeCategories(vc, &syncPlan)
-        await self.getRecipeAssets(vc, &syncPlan)
+        await vc.perform { [weak syncPlan] in
+            guard var syncPlan else { return }
+            self.getAllRecipes(vc, &syncPlan)
+            self.getRecipeCategories(vc, &syncPlan)
+            self.getRecipeAssets(vc, &syncPlan)
+        }
     }
 
     private static func getAllRecipes(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncEngine.SyncRequestPlan) {
         // Sync all recipe objects that need syncing
         let allRecipes = CoreDataUtils.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
+
         for recipeToSync in allRecipes {
             guard let syncToken = recipeToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
@@ -46,16 +50,14 @@ class RecipeSyncer {
     }
 
     /// Processes all the new AssetRecords created on the device and sends them to the server
-    private static func getRecipeAssets(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncEngine.SyncRequestPlan) async {
+    private static func getRecipeAssets(_ vc: NSManagedObjectContext, _ syncPlan: inout SyncEngine.SyncRequestPlan) {
         let fetchRequest = AssetRecord.fetchRequest()
         fetchRequest.predicate = NSPredicate(
             format: "rawAssetDescriptor == %@",
             AssetRecordDescriptor.recipeAsset.rawValue
         )
 
-        let allAssets = await vc.perform {
-            CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
-        }
+        let allAssets = CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
 
         for assetToSync in allAssets {
             guard let syncToken = assetToSync.syncToken else { continue }

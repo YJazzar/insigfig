@@ -10,19 +10,21 @@ import Foundation
 
 class CoreDataUtils {
     public static func wrappedFetchRequest<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> [T] {
-        do {
-            // Perform Fetch Request
-            let allObjects = try vc.fetch(fetchRequest)
-            return allObjects
-        } catch {
-            _ = InSigError(
-                title: "Unable to fetch an entity from CoreData",
-                msg: "We tried to fetch some records in CoreDataUtils.wrappedFetchRequest, but for some reason failed",
-                inner_err: String(describing: error),
-                context: vc
-            )
-        }
-        return []
+        // return vc.performAndWait {
+            do {
+                // Perform Fetch Request
+                let allObjects = try vc.fetch(fetchRequest)
+                return allObjects
+            } catch {
+                _ = InSigError(
+                    title: "Unable to fetch an entity from CoreData",
+                    msg: "We tried to fetch some records in CoreDataUtils.wrappedFetchRequest, but for some reason failed",
+                    inner_err: String(describing: error),
+                    context: vc
+                )
+            }
+            return []
+        // }
     }
 
     public static func fetchSingleObject<T: NSManagedObject>(fetchRequest: NSFetchRequest<T>, vc: NSManagedObjectContext) -> T? {

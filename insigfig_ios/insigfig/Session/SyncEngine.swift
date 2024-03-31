@@ -11,11 +11,11 @@ import Foundation
 import SwiftUI
 
 /// All the public functions that views are expected to call into
-class SyncEngine: ObservableObject {
+actor SyncEngine: ObservableObject {
     public var mainObjectContext: NSManagedObjectContext
 
-    @Published private(set) var isUploadInProgress: Bool
-    @Published private(set) var isDownloadInProgress: Bool
+    private(set) var isUploadInProgress: Bool
+    private(set) var isDownloadInProgress: Bool
 
     let server: ServerConnection
     let userState: UserInfo
@@ -53,29 +53,29 @@ class SyncEngine: ObservableObject {
     public func sendChangesToServer(_ type: SyncDataType) async -> InSigResult<SyncUploadResponse>? {
         let backgroundContext = PersistenceController.getNewBackgroundContext()
 
-        await MainActor.run {
-            self.isUploadInProgress = true
-        }
+//        await MainActor.run {
+        self.isUploadInProgress = true
+//        }
 
         let response = await self.sendRecordChanges(backgroundContext: backgroundContext, type)
 
-        await MainActor.run {
-            self.isUploadInProgress = false
-        }
+//        await MainActor.run {
+        self.isUploadInProgress = false
+//        }
 
         return response
     }
 
     public func requestUpdatesFromServer(_ type: SyncDataType) async -> InSigResult<SyncUploadRequest>? {
         let backgroundContext = PersistenceController.getNewBackgroundContext()
-        await MainActor.run {
-            self.isDownloadInProgress = true
-        }
+//        await MainActor.run {
+        self.isDownloadInProgress = true
+//        }
 
         let response = await self.downloadNewServerChanges(vc: backgroundContext, type)
-        await MainActor.run {
-            self.isDownloadInProgress = false
-        }
+//        await MainActor.run {
+        self.isDownloadInProgress = false
+//        }
         return response
     }
 
@@ -186,31 +186,34 @@ private extension SyncEngine {
     }
 
     private func registerDevice(vc: NSManagedObjectContext) async -> Bool {
-        let deviceState = await vc.perform { DeviceSyncState.getOrCreateDeviceState(vc: vc) }
-        guard deviceState.serverDeviceId == nil else { return true }
+        await vc.perform {
+            let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+            guard deviceState.serverDeviceId == nil else { return }
 
-        // Create the packet
-        guard let codedDeviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState) else { return false }
-        let jsonEncoder = ServerConnection.createEncoder()
-        guard let jsonData = try? jsonEncoder.encode(codedDeviceState) else { return false }
+            // Create the packet
+            guard let codedDeviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState) else { return }
+            let jsonEncoder = ServerConnection.createEncoder()
+            guard let jsonData = try? jsonEncoder.encode(codedDeviceState) else { return }
 
-        // Send to server
-        let result: InSigResult<CR_DeviceSyncState> = await self.server.sendPostReq(.registerDevice, body: jsonData, isJsonData: true)
+            Task {
+                // Send to server
+                let result: InSigResult<CR_DeviceSyncState> = await self.server.sendPostReq(.registerDevice, body: jsonData, isJsonData: true)
 
-        // Parse response
-        if case .failure(let inSigError) = result {
-            print(inSigError)
-            print((inSigError.call_stack ?? []).joined(separator: "\n"))
-            return false
-        }
+                // Parse response
+                if case .failure(let inSigError) = result {
+                    print(inSigError)
+                    print((inSigError.call_stack ?? []).joined(separator: "\n"))
+                    //                return false
+                }
 
-        if case .success(let syncResponse) = result {
-            await vc.perform {
-                // Update the device state based on what the server says
-                _ = syncResponse.payload.mergeToRecord(vc: vc, destRecord: deviceState)
+                if case .success(let syncResponse) = result {
+                    await vc.perform {
+                        // Update the device state based on what the server says
+                        _ = syncResponse.payload.mergeToRecord(vc: vc, destRecord: deviceState)
+                    }
+                }
             }
         }
-
         return true
     }
 
