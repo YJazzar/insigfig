@@ -20,7 +20,8 @@ struct CR_SyncToken: CodableRecordProtocol {
     var createdAt: Date?
 
     /// Fetches and merges an existing sync token matching the current struct, or creates a new one
-    func mergeToRecord(vc: NSManagedObjectContext, destRecord: SyncToken?) -> SyncToken {
+    func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> SyncToken {
+        let destRecord: SyncToken? = CoreDataUtils.loadRecord(vc, using: destRecordId)
         let token = destRecord ?? CoreDataUtils.fetchSyncTokenOrCreateNew(vc, usingRef: self.id)
 
         // Make sure that if there's a transient ID attached to the codable object, that it matches the record we're merging into

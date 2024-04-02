@@ -9,7 +9,8 @@ import CoreData
 import Foundation
 
 class CoreDataUtils {
-    public static func loadRecord<T: NSManagedObject>(_ vc: NSManagedObjectContext, using objectID: NSManagedObjectID) -> T? {
+    public static func loadRecord<T: NSManagedObject>(_ vc: NSManagedObjectContext, using objectID: NSManagedObjectID?) -> T? {
+        guard let objectID else { return nil }
         do {
             let record = try vc.existingObject(with: objectID)
             if let castedRecord = record as? T {

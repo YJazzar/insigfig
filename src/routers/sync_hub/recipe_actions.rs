@@ -46,24 +46,64 @@ async fn delete_old_recipe(
     // - RecipeSteps
     // - RecipeIngredients
     // TODO: Add unit tests for the cascade deletion
-
-    let deleted_recipe = sqlx::query!("
-        DELETE FROM insigfig.\"RecipeRecord\"
-        WHERE id = (
-            SELECT insigfig.\"RecipeRecord\".id
-            FROM insigfig.\"RecipeRecord\"
-            INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id
-            WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2
-        )
-        RETURNING insigfig.\"RecipeRecord\".id;",
+    let old_recipe =  sqlx::query!("
+        SELECT insigfig.\"RecipeRecord\".id
+        FROM insigfig.\"RecipeRecord\"
+        INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id
+        WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2;",
         sync_token.token_id,
         params.user_id
+        )
+    .fetch_one(params.db.as_mut())
+    .await
+    .map_err(
+        InSigError::map_db_err("Failed to fetch the previous recipe_id during an update", None)
+    )?;
+
+    _ = sqlx::query!(
+        "DELETE FROM insigfig.\"RecipeAssetLink\" WHERE recipe_id = $1;",
+        old_recipe.id,
     )
-        .fetch_one(params.db.as_mut())
-        .await
-        .map_err(
-            InSigError::map_db_err("Failed to delete an old recipe record during an update", None)
-        )?;
+    .execute(params.db.as_mut())
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to delete an old recipe record during an update",
+        None,
+    ))?;
+
+    _ = sqlx::query!(
+        "DELETE FROM insigfig.\"RecipeIngredient\" WHERE recipe_id = $1;",
+        old_recipe.id,
+    )
+    .execute(params.db.as_mut())
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to delete an old recipe record during an update",
+        None,
+    ))?;
+
+    _ = sqlx::query!(
+        "DELETE FROM insigfig.\"RecipeSection\" WHERE recipe_id = $1;",
+        old_recipe.id,
+    )
+    .execute(params.db.as_mut())
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to delete an old recipe record during an update",
+        None,
+    ))?;
+
+
+    _ = sqlx::query!(
+        "DELETE FROM insigfig.\"RecipeRecord\" WHERE id = $1;",
+        old_recipe.id,
+    )
+    .execute(params.db.as_mut())
+    .await
+    .map_err(InSigError::map_db_err(
+        "Failed to delete an old recipe record during an update",
+        None,
+    ))?;
 
     Ok(())
 }
@@ -215,7 +255,6 @@ async fn create_new_recipe(
 pub async fn get_updated_recipes(
     params: &mut UpdatedRecordRequestParams<'_>,
 ) -> Result<(), InSigError> {
-
     tracing::debug!("device last: {:?}", params.device_state);
 
     // First get all the recipe records that the device is missing (aka should be sent)

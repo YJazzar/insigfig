@@ -166,7 +166,7 @@ private extension SyncEngine {
         if case .success(let syncResponse) = result {
             let ret: Bool = await vc.perform {
                 // Update the device state based on what the server says
-                _ = syncResponse.payload.mergeToRecord(vc: vc, destRecord: deviceObjectId)
+                _ = syncResponse.payload.mergeToRecord(vc: vc, destRecordId: deviceObjectId)
                 CoreDataUtils.safeSaveChanges(vc)
                 return true
             }
@@ -273,7 +273,7 @@ private extension SyncEngine {
     /// This is where we update all the sync tokens to match the server, and we clean up data that should be deleted
     private func parseSyncResponse(_ vc: NSManagedObjectContext, syncResponse: SyncPackets.UploadResponse, cache: SyncPacketCache) {
         // Update the device state based on what the server says
-        _ = syncResponse.deviceSyncState.mergeToRecord(vc: vc, destRecord: cache.deviceStateObjectId)
+        _ = syncResponse.deviceSyncState.mergeToRecord(vc: vc, destRecordId: cache.deviceStateObjectId)
 
         // For each syncToken passed back in the response, merge the changes in:
         for serverToken in syncResponse.syncTokens {
@@ -287,7 +287,7 @@ private extension SyncEngine {
 
     private func updateSyncTokenAndMergeRecord(serverSyncToken: CR_SyncToken, record: SyncableRecord?, vc: NSManagedObjectContext) {
         // Get the SyncableRecord to avoid an extra fetch if possible
-        let _updatedSyncToken = serverSyncToken.mergeToRecord(vc: vc, destRecord: record?.syncToken)
+        let _updatedSyncToken = serverSyncToken.mergeToRecord(vc: vc, destRecordId: record?.syncToken?.objectID)
 
         // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
         // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
@@ -344,19 +344,19 @@ private extension SyncEngine {
 
     private func mergeNewDeltas(_ vc: NSManagedObjectContext, using response: SyncPackets.DownloadResponse) async {
         await vc.perform {
-            _ = response.deviceSyncState?.mergeToRecord(vc: vc, destRecord: nil)
+            _ = response.deviceSyncState?.mergeToRecord(vc: vc, destRecordId: nil)
 
             // Merge each category as necessary:
             for categoryToSave in response.categoryDeltas {
-                _ = categoryToSave.mergeToRecord(vc: vc, destRecord: nil)
+                _ = categoryToSave.mergeToRecord(vc: vc, destRecordId: nil)
             }
 
             for assetToSave in response.assetDeltas {
-                _ = assetToSave.mergeToRecord(vc: vc, destRecord: nil)
+                _ = assetToSave.mergeToRecord(vc: vc, destRecordId: nil)
             }
 
             for recipeToSave in response.recipeDeltas {
-                _ = recipeToSave.mergeToRecord(vc: vc, destRecord: nil)
+                _ = recipeToSave.mergeToRecord(vc: vc, destRecordId: nil)
             }
 
             CoreDataUtils.safeSaveChanges(vc)
@@ -385,7 +385,7 @@ private extension SyncEngine {
             return downloadRequests
         }
 
-        try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
+        return try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
             // Sync all assets one-by-one
             for request in downloadRequests {
                 let wasAdded = group.addTaskUnlessCancelled {
@@ -398,8 +398,11 @@ private extension SyncEngine {
             for try await error in group {
                 if let error {
                     group.cancelAll()
+                    return error
                 }
             }
+
+            return nil
         }
     }
 

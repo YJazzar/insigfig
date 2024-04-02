@@ -22,5 +22,5 @@ public protocol DecodableRecordProtocol: Decodable {
 
     /// Given the data decoded from the server, we'll convert it to a CoreData record (or fetch an existing one, and merge the new data with it)
     /// If there is a destRecord defined, then that's what will be used for the merge
-    func mergeToRecord(vc: NSManagedObjectContext, destRecord: NSManagedObjectID?) -> DestRecord
+    func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> DestRecord
 }

@@ -8,7 +8,11 @@
 import CoreData
 import Foundation
 
+// TODO: fix all of this so it saves right
+
 class InSigError: NSManagedObject, Decodable {
+    private static var backgroundViewContext = PersistenceController.getNewBackgroundContext()
+
     enum CodingKeys: String, CodingKey {
         case title
         case msg
@@ -30,7 +34,7 @@ class InSigError: NSManagedObject, Decodable {
         let call_stack = try container.decodeIfPresent([String].self, forKey: .call_stack)
 
         // If we were all able to get all the properties off the JSON, then create the instance
-        self.init(title: title, msg: msg, time: time, inner_err: inner_err, call_stack: call_stack, context: context)
+        self.init(title: title, msg: msg, time: time, inner_err: inner_err, call_stack: call_stack)
     }
 
     required convenience init(
@@ -39,12 +43,15 @@ class InSigError: NSManagedObject, Decodable {
         time: Date = Date.now,
         inner_err: String = "",
         call_stack: [String]? = nil,
-        context: NSManagedObjectContext = PersistenceController.getViewContext())
+        context oldContext: NSManagedObjectContext? = PersistenceController.getViewContext())
     {
-        guard let entity = NSEntityDescription.entity(forEntityName: "InSigError", in: context) else { fatalError("Couldn't get the entity before decoding the object") }
+        let context: NSManagedObjectContext? = nil
+
+        guard let entity = NSEntityDescription.entity(forEntityName: "InSigError", in: InSigError.backgroundViewContext) else {
+            fatalError("Couldn't get the entity before decoding the object")
+        }
 
         self.init(entity: entity, insertInto: context)
-
         self.title = title
         self.msg = msg
         self.time = time
@@ -52,13 +59,13 @@ class InSigError: NSManagedObject, Decodable {
         self.inner_err = inner_err
 
         // make sure to save your data once decoding is complete
-        do {
-            if context.hasChanges {
-                try context.save()
-            }
-        } catch {
-            print("Couldn't save the InSigfigError object. Error details: \(error)")
-        }
+//        do {
+//            if context?.hasChanges {
+//                try context.save()
+//            }
+//        } catch {
+//            print("Couldn't save the InSigfigError object. Error details: \(error)")
+//        }
     }
 }
 

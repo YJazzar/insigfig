@@ -19,19 +19,20 @@ struct CR_AssetRecord: CodableRecordProtocol {
     var srcServerDeviceId: UUID
     var syncToken: CR_SyncToken
 
-    func mergeToRecord(vc: NSManagedObjectContext, destRecord: AssetRecord?) -> AssetRecord {
-        let assetRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: AssetRecord.fetchRequest(), vc)
+    func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> AssetRecord {
+        let destRecord: AssetRecord? = CoreDataUtils.loadRecord(vc, using: destRecordId)
+        let assetRecord = destRecord ?? CoreDataUtils.fetchRecord(vc, usingRef: self.syncToken.id, usingRequest: AssetRecord.fetchRequest())
 
         // If we found an existing asset linked to the token, then merge with the record
         if let assetRecord {
             self.doMerge(vc, destRecord: assetRecord)
             // Update the sync token record after the merge to ensure the lastUpdatedAt timestamp is accurate
-            _ = self.syncToken.mergeToRecord(vc: vc, destRecord: assetRecord.syncToken)
+            _ = self.syncToken.mergeToRecord(vc: vc, destRecordId: assetRecord.syncToken?.objectID)
             return assetRecord
         }
 
         // Otherwise, we need to create a new recipe record
-        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: nil)
+        let token = self.syncToken.mergeToRecord(vc: vc, destRecordId: nil)
         let newAssetRecord = AssetRecord(context: vc)
         self.doMerge(vc, destRecord: newAssetRecord)
         newAssetRecord.setSyncToken(newToken: token)

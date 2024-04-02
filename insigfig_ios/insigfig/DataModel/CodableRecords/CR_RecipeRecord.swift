@@ -23,20 +23,21 @@ struct CR_RecipeRecord: CodableRecordProtocol {
 
     /// Create/merge into Recipe Records. It's expected that all the category records have been processed at this point
     /// (otherwise ref lookups will fail silently)
-    func mergeToRecord(vc: NSManagedObjectContext, destRecord: RecipeRecord?) -> RecipeRecord {
-        let recipeRecord = destRecord ?? CoreDataUtils.fetchRecord(usingRef: self.syncToken.id, usingRequest: RecipeRecord.fetchRequest(), vc)
+    func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> RecipeRecord {
+        let destRecord: RecipeRecord? = CoreDataUtils.loadRecord(vc, using: destRecordId)
+        let recipeRecord = destRecord ?? CoreDataUtils.fetchRecord(vc, usingRef: self.syncToken.id, usingRequest: RecipeRecord.fetchRequest())
 
         // If we found an existing recipe linked to the token, then merge with the record
         if let recipeRecord {
             self.doMerge(vc: vc, destRecord: recipeRecord)
             // Update the sync token record after the merge to ensure the lastUpdatedAt timestamp is accurate
-            _ = self.syncToken.mergeToRecord(vc: vc, destRecord: recipeRecord.syncToken)
+            _ = self.syncToken.mergeToRecord(vc: vc, destRecordId: recipeRecord.syncToken?.objectID)
             return recipeRecord
         }
 
         // Otherwise, we need to create a new recipe record
         let newRecipeRecord = RecipeRecord(context: vc)
-        let token = self.syncToken.mergeToRecord(vc: vc, destRecord: nil)
+        let token = self.syncToken.mergeToRecord(vc: vc, destRecordId: nil)
         self.doMerge(vc: vc, destRecord: newRecipeRecord)
         newRecipeRecord.setSyncToken(newToken: token)
         return newRecipeRecord
@@ -75,25 +76,25 @@ struct CR_RecipeRecord: CodableRecordProtocol {
         }
 
         destRecord.title = self.title
-        destRecord.ingredients = NSOrderedSet(array: self.ingredients.compactMap { $0.mergeToRecord(vc: vc, destRecord: nil) })
-        destRecord.sections = NSOrderedSet(array: self.sections.compactMap { $0.mergeToRecord(vc: vc, destRecord: nil) })
+        destRecord.ingredients = NSOrderedSet(array: self.ingredients.compactMap { $0.mergeToRecord(vc: vc, destRecordId: nil) })
+        destRecord.sections = NSOrderedSet(array: self.sections.compactMap { $0.mergeToRecord(vc: vc, destRecordId: nil) })
 
         if let categoryRef = self.category {
             // Look up the category based on the ref
-            let categoryRecord = CoreDataUtils.fetchRecord(usingRef: categoryRef, usingRequest: CategoryRecord.fetchRequest(), vc)
+            let categoryRecord = CoreDataUtils.fetchRecord(vc, usingRef: categoryRef, usingRequest: CategoryRecord.fetchRequest())
             destRecord.category = categoryRecord
         }
 
         // Add the thumbnail data
         if let thumbnailRef = self.thumbnail {
             // Look up the asset based on the ref
-            let assetRecord = CoreDataUtils.fetchRecord(usingRef: thumbnailRef, usingRequest: AssetRecord.fetchRequest(), vc)
+            let assetRecord = CoreDataUtils.fetchRecord(vc, usingRef: thumbnailRef, usingRequest: AssetRecord.fetchRequest())
             destRecord.thumbnail = assetRecord
         }
 
         // Add all the asset records
         let assetRecords = self.assets.compactMap { assetRef in
-            CoreDataUtils.fetchRecord(usingRef: assetRef, usingRequest: AssetRecord.fetchRequest(), vc)
+            CoreDataUtils.fetchRecord(vc, usingRef: assetRef, usingRequest: AssetRecord.fetchRequest())
         }
         destRecord.assets = NSOrderedSet(array: assetRecords)
     }
@@ -106,14 +107,15 @@ struct CR_Ingredient: CodableRecordProtocol {
     var category: SyncTokenRef?
 
     /// Unless a destRecord is specified, this merge implementation will always create a new Ingredient record
-    func mergeToRecord(vc: NSManagedObjectContext, destRecord: Ingredient?) -> Ingredient {
+    func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> Ingredient {
+        let destRecord: Ingredient? = CoreDataUtils.loadRecord(vc, using: destRecordId)
         let ingredient = destRecord ?? Ingredient(context: vc)
 
         ingredient.amount = self.amount
         if let categoryRef = self.category {
             // Look up the category based on the ref
 //            ingredient.category = CoreDataUtils.fetchSyncToken(vc, usingRef: categoryRef).parentCategory
-            let categoryRecord = CoreDataUtils.fetchRecord(usingRef: categoryRef, usingRequest: CategoryRecord.fetchRequest(), vc)
+            let categoryRecord = CoreDataUtils.fetchRecord(vc, usingRef: categoryRef, usingRequest: CategoryRecord.fetchRequest())
             ingredient.category = categoryRecord
         }
         return ingredient
@@ -135,7 +137,8 @@ struct CR_RecipeSection: CodableRecordProtocol {
     var steps: [CR_RecipeStep]
 
     /// Unless a destRecord is specified, this merge implementation will always create a new RecipeSection record
-    func mergeToRecord(vc: NSManagedObjectContext, destRecord: RecipeSection?) -> RecipeSection {
+    func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> RecipeSection {
+        let destRecord: RecipeSection? = CoreDataUtils.loadRecord(vc, using: destRecordId)
         let sectionRecord = destRecord ?? RecipeSection(context: vc)
 
         // Clear out old steps if necessary
@@ -144,7 +147,7 @@ struct CR_RecipeSection: CodableRecordProtocol {
         }
 
         sectionRecord.title = self.title
-        sectionRecord.steps = NSOrderedSet(array: self.steps.compactMap { $0.mergeToRecord(vc: vc, destRecord: nil) })
+        sectionRecord.steps = NSOrderedSet(array: self.steps.compactMap { $0.mergeToRecord(vc: vc, destRecordId: nil) })
         return sectionRecord
     }
 
@@ -164,7 +167,8 @@ struct CR_RecipeStep: CodableRecordProtocol {
     var instruction: String?
 
     /// Unless a destRecord is specified, this merge implementation will always create a new RecipeStep record
-    func mergeToRecord(vc: NSManagedObjectContext, destRecord: RecipeStep?) -> RecipeStep {
+    func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> RecipeStep {
+        let destRecord: RecipeStep? = CoreDataUtils.loadRecord(vc, using: destRecordId)
         let stepRecord = destRecord ?? RecipeStep(context: vc)
         stepRecord.instruction = self.instruction
         return stepRecord

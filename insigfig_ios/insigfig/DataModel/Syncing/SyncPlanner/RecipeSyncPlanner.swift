@@ -20,7 +20,7 @@ class RecipeSyncPlanner {
 
     private static func getAllRecipes(_ vc: NSManagedObjectContext, _ syncPlan: SyncPlan) {
         // Sync all recipe objects that need syncing
-        let allRecipes = CoreDataUtils.wrappedFetchRequest(fetchRequest: RecipeRecord.fetchRequest(), vc: vc)
+        let allRecipes = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: RecipeRecord.fetchRequest())
 
         for recipeToSync in allRecipes {
             guard let syncToken = recipeToSync.syncToken else { continue }
@@ -38,7 +38,7 @@ class RecipeSyncPlanner {
         )
 
         // Sync all category objects that need syncing
-        let allCategories = CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
+        let allCategories = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
         for categoryToSync in allCategories {
             guard let syncToken = categoryToSync.syncToken else { continue }
             guard syncToken.isTokenOutOfDate() else { continue }
@@ -54,7 +54,7 @@ class RecipeSyncPlanner {
             AssetRecordDescriptor.recipeAsset.rawValue
         )
 
-        let allAssets = CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
+        let allAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
 
         for assetToSync in allAssets {
             guard let syncToken = assetToSync.syncToken else { continue }

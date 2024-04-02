@@ -22,7 +22,7 @@ class PhotosSyncPlanner {
             AssetRecordDescriptor.photosAsset.rawValue
         )
 
-        let allAssets = CoreDataUtils.wrappedFetchRequest(fetchRequest: fetchRequest, vc: vc)
+        let allAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
 
         for assetToSync in allAssets {
             guard let syncToken = assetToSync.syncToken else { continue }

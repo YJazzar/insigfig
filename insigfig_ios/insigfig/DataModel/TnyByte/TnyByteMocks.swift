@@ -10,7 +10,7 @@ import Foundation
 
 class TnyByteMocks {
     private static func getCategory(_ vc: NSManagedObjectContext) -> CategoryRecord {
-        let records = CoreDataUtils.wrappedFetchRequest(fetchRequest: CategoryRecord.fetchRequest(), vc: vc)
+        let records = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: CategoryRecord.fetchRequest())
         if let first = records.first(where: { $0.descriptor == CategoryDescriptors.TB_RecipeCategory.rawValue }) {
             return first
         }
