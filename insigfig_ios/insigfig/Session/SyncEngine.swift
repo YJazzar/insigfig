@@ -82,28 +82,23 @@ actor SyncEngine: ObservableObject {
             }
         }
 
-        // Clear the server ID on the device token
-        let device = DeviceSyncState.getOrCreateDeviceState(vc: vc)
-        device.serverDeviceId = nil
-        device.lastSyncedAt = nil
-        CoreDataUtils.safeSaveChanges(vc)
+        await vc.perform {
+            // Clear the server ID on the device token
+            let device = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+            device.serverDeviceId = nil
+            device.lastSyncedAt = nil
 
-        let device2 = DeviceSyncState.getOrCreateDeviceState(vc: vc)
-        print("new device data")
-        print(String(describing: device2))
-
-        // Delete all relevant records
-        await self.deleteAllRecords(backgroundContext: vc)
+            // Delete all relevant records
+            self.deleteAllRecords(backgroundContext: vc)
+        }
     }
 
-    public func deleteAllRecords(backgroundContext vc: NSManagedObjectContext) async {
-        await vc.perform {
-            CoreDataUtils.deleteEntity(vc, using: RecipeRecord.fetchRequest())
-            CoreDataUtils.deleteEntity(vc, using: CategoryRecord.fetchRequest())
-            CoreDataUtils.deleteEntity(vc, using: SyncToken.fetchRequest())
-            CoreDataUtils.deleteEntity(vc, using: AssetRecord.fetchRequest())
-            CoreDataUtils.safeSaveChanges(vc)
-        }
+    public func deleteAllRecords(backgroundContext vc: NSManagedObjectContext) {
+        CoreDataUtils.deleteEntity(vc, using: RecipeRecord.fetchRequest())
+        CoreDataUtils.deleteEntity(vc, using: CategoryRecord.fetchRequest())
+        CoreDataUtils.deleteEntity(vc, using: SyncToken.fetchRequest())
+        CoreDataUtils.deleteEntity(vc, using: AssetRecord.fetchRequest())
+        CoreDataUtils.safeSaveChanges(vc)
     }
 }
 
@@ -164,7 +159,7 @@ private extension SyncEngine {
 
         // Parse response
         if case .success(let syncResponse) = result {
-            let ret: Bool = await vc.perform {
+            return await vc.perform {
                 // Update the device state based on what the server says
                 _ = syncResponse.payload.mergeToRecord(vc: vc, destRecordId: deviceObjectId)
                 CoreDataUtils.safeSaveChanges(vc)
@@ -222,14 +217,6 @@ private extension SyncEngine {
         if case .success(let syncResponse) = result {
             await vc.perform {
                 self.parseSyncResponse(vc, syncResponse: syncResponse.payload, cache: syncCache)
-
-                // Make sure we clean up any stale data if this token is no longer owned by the device
-                guard let assetRecord: AssetRecord = CoreDataUtils.loadRecord(vc, using: assetObjectId) else { return }
-                if assetRecord.srcServerDeviceId != uploadRequest.deviceSyncState?.serverDeviceId {
-                    assetRecord.cleanUpClonedAssetData()
-                    assetRecord.needsUpdateFromServer = true
-                    assetRecord.isClonedAsset = true
-                }
                 CoreDataUtils.safeSaveChanges(vc)
             }
         }
@@ -344,7 +331,7 @@ private extension SyncEngine {
 
     private func mergeNewDeltas(_ vc: NSManagedObjectContext, using response: SyncPackets.DownloadResponse) async {
         await vc.perform {
-            _ = response.deviceSyncState?.mergeToRecord(vc: vc, destRecordId: nil)
+            guard let deviceSyncState = response.deviceSyncState?.mergeToRecord(vc: vc, destRecordId: nil) else { return }
 
             // Merge each category as necessary:
             for categoryToSave in response.categoryDeltas {
@@ -352,7 +339,14 @@ private extension SyncEngine {
             }
 
             for assetToSave in response.assetDeltas {
-                _ = assetToSave.mergeToRecord(vc: vc, destRecordId: nil)
+                let assetRecord = assetToSave.mergeToRecord(vc: vc, destRecordId: nil)
+
+                // Make sure we clean up any stale data if this token is no longer owned by the device
+                if assetRecord.srcServerDeviceId != deviceSyncState.serverDeviceId {
+                    assetRecord.cleanUpClonedAssetData()
+                    assetRecord.needsUpdateFromServer = true
+                    assetRecord.isClonedAsset = true
+                }
             }
 
             for recipeToSave in response.recipeDeltas {

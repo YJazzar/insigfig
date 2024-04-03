@@ -43,6 +43,7 @@ class PersistenceController: ObservableObject {
             description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
         })
         container.viewContext.automaticallyMergesChangesFromParent = true
+        container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
 
         if !inMemory {
             // Properly handle regular saves from child contexts

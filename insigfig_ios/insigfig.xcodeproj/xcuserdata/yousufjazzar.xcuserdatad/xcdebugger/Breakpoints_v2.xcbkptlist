@@ -7,151 +7,125 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "BEBC0E2D-BB5E-45D7-8BE1-2F591C33DFF6"
-            shouldBeEnabled = "No"
+            uuid = "201A8E77-E4FC-47EA-9A45-DC26FD884948"
+            shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/InSigOverlays.swift"
+            filePath = "insigfig/Session/SyncEngine.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "65"
-            endingLineNumber = "65"
-            landmarkName = "popNextFromQueue()"
+            startingLineNumber = "345"
+            endingLineNumber = "345"
+            landmarkName = "mergeNewDeltas(_:using:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "82840A9D-7DFF-4E52-B3B2-8B9FF0A24023"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/InSigOverlays.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "21"
-            endingLineNumber = "21"
-            landmarkName = "activeToastType"
-            landmarkType = "24">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "8CC2F7CE-0084-41A8-BB47-14E91E30891B"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/InSigOverlays.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "20"
-            endingLineNumber = "20"
-            landmarkName = "activeToastType"
-            landmarkType = "24">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
-            uuid = "A6936965-4DD1-41CC-A344-AB52EED065B3"
+            uuid = "DEEEE40A-1A14-4C87-AEED-E0E68B9A36F1"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "insigfig/Session/SyncEngine.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "388"
-            endingLineNumber = "388"
+            startingLineNumber = "379"
+            endingLineNumber = "379"
+            landmarkName = "downloadAssets(_:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "FBC6EBE1-D982-40F9-927C-E7863CA83919"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/SyncEngine.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "386"
+            endingLineNumber = "386"
             landmarkName = "downloadAssets(_:)"
             landmarkType = "7">
             <Locations>
                <Location
-                  uuid = "A6936965-4DD1-41CC-A344-AB52EED065B3 - 309abac0a3c0a6ba"
+                  uuid = "FBC6EBE1-D982-40F9-927C-E7863CA83919 - 99954887a18b5f4d"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(3) suspend resume partial function for insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
+                  symbolName = "closure #1 @Sendable () async -&gt; Swift.Optional&lt;insigfig.InSigError&gt; in closure #2 (inout Swift.ThrowingTaskGroup&lt;Swift.Optional&lt;insigfig.InSigError&gt;, Swift.Error&gt;) async throws -&gt; Swift.Optional&lt;insigfig.InSigError&gt; in insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
                   urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncEngine.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "388"
-                  endingLineNumber = "388">
+                  startingLineNumber = "386"
+                  endingLineNumber = "386">
                </Location>
                <Location
-                  uuid = "A6936965-4DD1-41CC-A344-AB52EED065B3 - 4b791b7fdbdf5e9b"
+                  uuid = "FBC6EBE1-D982-40F9-927C-E7863CA83919 - c77f0a8c259e1668"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(4) await resume partial function for insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
+                  symbolName = "(1) await resume partial function for closure #1 @Sendable () async -&gt; Swift.Optional&lt;insigfig.InSigError&gt; in closure #2 (inout Swift.ThrowingTaskGroup&lt;Swift.Optional&lt;insigfig.InSigError&gt;, Swift.Error&gt;) async throws -&gt; Swift.Optional&lt;insigfig.InSigError&gt; in insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
                   urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncEngine.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "388"
-                  endingLineNumber = "388">
+                  startingLineNumber = "386"
+                  endingLineNumber = "386">
                </Location>
                <Location
-                  uuid = "A6936965-4DD1-41CC-A344-AB52EED065B3 - b06ef7b99f9fab8"
+                  uuid = "FBC6EBE1-D982-40F9-927C-E7863CA83919 - 7b07a202d07fd41b"
                   shouldBeEnabled = "Yes"
                   ignoreCount = "0"
                   continueAfterRunningActions = "No"
-                  symbolName = "(5) suspend resume partial function for insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
+                  symbolName = "(2) suspend resume partial function for closure #1 @Sendable () async -&gt; Swift.Optional&lt;insigfig.InSigError&gt; in closure #2 (inout Swift.ThrowingTaskGroup&lt;Swift.Optional&lt;insigfig.InSigError&gt;, Swift.Error&gt;) async throws -&gt; Swift.Optional&lt;insigfig.InSigError&gt; in insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
                   moduleName = "insigfig"
                   usesParentBreakpointCondition = "Yes"
                   urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncEngine.swift"
                   startingColumnNumber = "9223372036854775807"
                   endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "388"
-                  endingLineNumber = "388">
-               </Location>
-               <Location
-                  uuid = "A6936965-4DD1-41CC-A344-AB52EED065B3 - eb006cef41558bf"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(6) suspend resume partial function for insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncEngine.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "388"
-                  endingLineNumber = "388">
-               </Location>
-               <Location
-                  uuid = "A6936965-4DD1-41CC-A344-AB52EED065B3 - 5edfb9df27d1e68f"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "closure #2 (inout Swift.ThrowingTaskGroup&lt;Swift.Optional&lt;insigfig.InSigError&gt;, Swift.Error&gt;) async throws -&gt; Swift.Optional&lt;insigfig.InSigError&gt; in insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncEngine.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "388"
-                  endingLineNumber = "388">
-               </Location>
-               <Location
-                  uuid = "A6936965-4DD1-41CC-A344-AB52EED065B3 - 95a34ed1f4e90b56"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "(1) suspend resume partial function for closure #2 (inout Swift.ThrowingTaskGroup&lt;Swift.Optional&lt;insigfig.InSigError&gt;, Swift.Error&gt;) async throws -&gt; Swift.Optional&lt;insigfig.InSigError&gt; in insigfig.SyncEngine.downloadAssets(__C.NSManagedObjectContext) async -&gt; Swift.Optional&lt;insigfig.InSigError&gt;"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncEngine.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "388"
-                  endingLineNumber = "388">
+                  startingLineNumber = "386"
+                  endingLineNumber = "386">
                </Location>
             </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "6F453D67-6763-4A49-A2D4-C446ED622E75"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Views/TnyByte/RecipeEditor/RecipeEditor.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "245"
+            endingLineNumber = "245"
+            landmarkName = "handleSaveStatus(saveStatus:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "6392AC2C-1945-4F1E-9FD8-442B08B1656A"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Views/TnyByte/RecipeEditor/RecipeEditor.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "234"
+            endingLineNumber = "234"
+            landmarkName = "revertChanges()"
+            landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>
