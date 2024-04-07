@@ -13,8 +13,9 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(\.managedObjectContext) private var viewContext
-
+    @EnvironmentObject private var inSigSession: InSigSession
     var body: some View {
+        SyncStatusBanner(engineStatus: self.inSigSession.syncEngine.engineStatus)
         TabView {
             TnyByteView()
                 .tabItem {

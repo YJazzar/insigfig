@@ -41,6 +41,10 @@ public class SyncPlan {
     public func addAsset(_ record: AssetRecord) {
         self.assetSet.insert(record.objectID)
     }
+
+    public func getTotalRecordCount() -> Int {
+        return self.assetSet.count + self.categorySet.count + self.recipeSet.count
+    }
 }
 
 public extension SyncPlan {

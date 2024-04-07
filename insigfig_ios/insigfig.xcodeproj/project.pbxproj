@@ -37,6 +37,7 @@
 		3B3C2D1C293DBD0C001D2E62 /* UserInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D1B293DBD0C001D2E62 /* UserInfo.swift */; };
 		3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D2329412B92001D2E62 /* GalleryView.swift */; };
 		3B3C2D2629417910001D2E62 /* GalleryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D2529417910001D2E62 /* GalleryViewController.swift */; };
+		3B4B7A652BC3352A0011316E /* SyncStatusBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A642BC3352A0011316E /* SyncStatusBanner.swift */; };
 		3B4D541529F589C5002FEDE0 /* RecipeBackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541429F589C5002FEDE0 /* RecipeBackupManager.swift */; };
 		3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541B29F58F3D002FEDE0 /* TnySyncView.swift */; };
 		3B4D541E29F5ABEF002FEDE0 /* SyncableRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */; };
@@ -156,6 +157,7 @@
 		3B3C2D1B293DBD0C001D2E62 /* UserInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserInfo.swift; sourceTree = "<group>"; };
 		3B3C2D2329412B92001D2E62 /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryView.swift; sourceTree = "<group>"; };
 		3B3C2D2529417910001D2E62 /* GalleryViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryViewController.swift; sourceTree = "<group>"; };
+		3B4B7A642BC3352A0011316E /* SyncStatusBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncStatusBanner.swift; sourceTree = "<group>"; };
 		3B4D541429F589C5002FEDE0 /* RecipeBackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeBackupManager.swift; sourceTree = "<group>"; };
 		3B4D541B29F58F3D002FEDE0 /* TnySyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnySyncView.swift; sourceTree = "<group>"; };
 		3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncableRecord.swift; sourceTree = "<group>"; };
@@ -386,6 +388,7 @@
 			isa = PBXGroup;
 			children = (
 				3B4D541B29F58F3D002FEDE0 /* TnySyncView.swift */,
+				3B4B7A642BC3352A0011316E /* SyncStatusBanner.swift */,
 			);
 			path = TnySync;
 			sourceTree = "<group>";
@@ -746,6 +749,7 @@
 				3BE19E2C2A2509DC00646C8C /* CR_RecipeRecord.swift in Sources */,
 				3B4D541529F589C5002FEDE0 /* RecipeBackupManager.swift in Sources */,
 				3BA94C1329D00A45005C9AE9 /* AssetRecord.swift in Sources */,
+				3B4B7A652BC3352A0011316E /* SyncStatusBanner.swift in Sources */,
 				3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */,
 				3B5580602AFC9C81008D2857 /* RecipeIngredientSection.swift in Sources */,
 				3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */,

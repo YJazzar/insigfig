@@ -10,12 +10,51 @@ import CoreData
 import Foundation
 import SwiftUI
 
+class SyncEngineStatus: ObservableObject {
+    enum NetworkActivity {
+        case inProgressUpload
+        case inProgressDownload
+        case idle
+    }
+
+    @Published private(set) var networkActivity: NetworkActivity = .idle
+    @Published private(set) var completedPendingRecords: Int? = nil
+    @Published private(set) var totalPendingRecords: Int? = nil
+
+    public func setNetworkStatus(_ status: NetworkActivity) async {
+        await MainActor.run {
+            withAnimation {
+                self.completedPendingRecords = nil
+                self.totalPendingRecords = nil
+                self.networkActivity = status
+            }
+        }
+    }
+
+    public func updatePendingRecordCount(completed completedPendingRecords: Int?, total totalPendingRecords: Int) async {
+        await MainActor.run {
+            withAnimation {
+                self.completedPendingRecords = completedPendingRecords
+                self.totalPendingRecords = totalPendingRecords
+            }
+        }
+    }
+
+    public func onIncrementCompletedRecords(by incrementCount: Int = 1) async {
+        await MainActor.run {
+            withAnimation {
+                self.completedPendingRecords = (self.completedPendingRecords ?? 0) + incrementCount
+                assert((self.completedPendingRecords ?? 0) <= (self.totalPendingRecords ?? 0))
+            }
+        }
+    }
+}
+
 /// All the public functions that views are expected to call into
 actor SyncEngine: ObservableObject {
     public var mainObjectContext: NSManagedObjectContext
 
-    @MainActor @Published private(set) var isUploadInProgress: Bool = false
-    @MainActor @Published private(set) var isDownloadInProgress: Bool = false
+    @MainActor @Published private(set) var engineStatus = SyncEngineStatus()
 
     let server: ServerConnection
     let userState: UserInfo
@@ -51,9 +90,9 @@ actor SyncEngine: ObservableObject {
     public func sendChangesToServer(_ type: SyncPlan.SyncDataType) async -> InSigResult<SyncPackets.UploadResponse>? {
         let backgroundContext = PersistenceController.getNewBackgroundContext()
 
-        await MainActor.run { self.isUploadInProgress = true }
+        await self.engineStatus.setNetworkStatus(.inProgressUpload)
         let response = await self.sendRecordChanges(backgroundContext: backgroundContext, type)
-        await MainActor.run { self.isUploadInProgress = false }
+        await self.engineStatus.setNetworkStatus(.idle)
 
         return response
     }
@@ -61,9 +100,9 @@ actor SyncEngine: ObservableObject {
     public func requestUpdatesFromServer(_ type: SyncPlan.SyncDataType) async -> InSigResult<SyncPackets.UploadRequest>? {
         let backgroundContext = PersistenceController.getNewBackgroundContext()
 
-        await MainActor.run { self.isDownloadInProgress = true }
+        await self.engineStatus.setNetworkStatus(.inProgressDownload)
         let response = await self.downloadNewServerChanges(vc: backgroundContext, type)
-        await MainActor.run { self.isDownloadInProgress = false }
+        await self.engineStatus.setNetworkStatus(.idle)
 
         return response
     }
@@ -128,6 +167,7 @@ private extension SyncEngine {
 
         // plan out what needs to be sent
         let syncPlan = await SyncPlan.createPlan(backgroundContext: vc, type)
+        await self.engineStatus.updatePendingRecordCount(completed: 0, total: syncPlan.getTotalRecordCount())
 
         // Send all images and videos individually since those can be large
         await self.sendChangedAssets(vc, syncPlan)
@@ -230,6 +270,7 @@ private extension SyncEngine {
                 self.parseSyncResponse(vc, syncResponse: syncResponse.payload, cache: syncCache)
                 CoreDataUtils.safeSaveChanges(vc)
             }
+            await self.engineStatus.onIncrementCompletedRecords()
         }
 
         return nil
@@ -263,6 +304,7 @@ private extension SyncEngine {
                 await vc.perform {
                     self.parseSyncResponse(vc, syncResponse: syncResponse.payload, cache: cache)
                 }
+                await self.engineStatus.onIncrementCompletedRecords(by: syncResponse.payload.syncTokens.count)
             }
         }
     }
@@ -385,6 +427,7 @@ private extension SyncEngine {
         }
 
         guard !downloadRequests.isEmpty else { return nil }
+        await self.engineStatus.updatePendingRecordCount(completed: 0, total: downloadRequests.count)
 
         return try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
             // Sync all assets one-by-one
@@ -430,6 +473,7 @@ private extension SyncEngine {
                 assert(assetRecord != nil, "How did we just try to download an asset if there's no record of it in CoreData?")
                 assetRecord!.onDownloadedDataFromServer(vc, assetData: assetData)
             }
+            await self.engineStatus.onIncrementCompletedRecords()
         }
         return nil
     }
