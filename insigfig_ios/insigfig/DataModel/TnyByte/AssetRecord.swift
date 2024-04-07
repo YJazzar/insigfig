@@ -22,6 +22,12 @@ public class AssetRecord: SyncableRecord {
         return request
     }
 
+    @nonobjc public class func fetchClonedAssetsRequest() -> NSFetchRequest<AssetRecord> {
+        let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
+        request.predicate = NSPredicate(format: "%K == true", #keyPath(AssetRecord.isClonedAsset))
+        return request
+    }
+
     @NSManaged public var caption: String?
     @NSManaged public var fileName: String?
     @NSManaged public var originalIdentifier: String? // Should be defined if this is a cloned asset

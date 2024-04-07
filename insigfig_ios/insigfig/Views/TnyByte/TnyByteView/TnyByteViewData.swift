@@ -10,7 +10,7 @@ import Foundation
 import SwiftUI
 
 /// This class will be used to convert the Core Data model into a format that's easy to display
-public class TnyByteViewData: ObservableObject {
+public class TnyByteViewData: NSObject, ObservableObject, NSFetchedResultsControllerDelegate {
     /// An array of sections to display in TnyByteView
     @Published public var sortedCategoryGroups: [RecipeCategorySection]
     /// Should be used to display a progress view when the data might be stale
@@ -22,16 +22,46 @@ public class TnyByteViewData: ObservableObject {
     /// Controls whether soft deleted recipes should be hidden
     @Published public var showHidden: Bool
 
+    private let fetchedResultsController: NSFetchedResultsController<RecipeRecord>
+
     init(sortedCategoryGroups: [RecipeCategorySection], rowsInNoImage: Int = 4, columns: Int = 2) {
         self.sortedCategoryGroups = sortedCategoryGroups
         self.isResorting = true
         self.rowsInNoImage = rowsInNoImage
         self.columns = 2
         self.showHidden = false
+
+        self.fetchedResultsController = NSFetchedResultsController(
+            fetchRequest: RecipeRecord.fetchRequestWithSortedNames(),
+            managedObjectContext: PersistenceController.getViewContext(),
+            sectionNameKeyPath: nil,
+            cacheName: nil)
+
+        super.init()
+
+        fetchedResultsController.delegate = self
+        try! fetchedResultsController.performFetch()
+        let records = fetchedResultsController.fetchedObjects ?? []
+
+        Task { @MainActor in
+            self.resortRecipes(recipes: records)
+        }
+    }
+
+    public func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+        let newRecords = controller.fetchedObjects as? [RecipeRecord] ?? []
+
+        Task { @MainActor in
+            self.resortRecipes(recipes: newRecords)
+        }
+    }
+
+    @MainActor public func refresh() {
+        self.resortRecipes(recipes: fetchedResultsController.fetchedObjects ?? [])
     }
 
     /// When the list of recipes changes, this function can be used to re-compute the view data
-    @MainActor public func resortRecipes(recipes: FetchedResults<RecipeRecord>) {
+    @MainActor private func resortRecipes(recipes: [RecipeRecord]) { // FetchedResults<RecipeRecord>) {
         withAnimation {
             self.isResorting = true
         }
@@ -48,7 +78,7 @@ public class TnyByteViewData: ObservableObject {
     }
 
     /// Once we're in a background thread, this function will be used to actually sort the new recipes into the data structure we need
-    private func resortRecipesBackgroundTask(recipes: FetchedResults<RecipeRecord>) -> [RecipeCategorySection] {
+    private func resortRecipesBackgroundTask(recipes: [RecipeRecord]) -> [RecipeCategorySection] {
         // Create a map where we sort the recipes within each category group
         // (We don't yet sort across category groups
         var recipeCategoryMap: [CategoryRecord: RecipeCategorySection] = [:]

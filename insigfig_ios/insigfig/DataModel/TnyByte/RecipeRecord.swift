@@ -19,6 +19,12 @@ public class RecipeRecord: SyncableRecord {
         return NSFetchRequest<RecipeRecord>(entityName: "RecipeRecord")
     }
 
+    @nonobjc public class func fetchRequestWithSortedNames() -> NSFetchRequest<RecipeRecord> {
+        let request = NSFetchRequest<RecipeRecord>(entityName: "RecipeRecord")
+        request.sortDescriptors = [NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false)]
+        return request
+    }
+
     @NSManaged public var title: String?
     @NSManaged public var category: CategoryRecord?
     @NSManaged public var ingredients: NSOrderedSet?

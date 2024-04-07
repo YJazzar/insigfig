@@ -88,12 +88,21 @@ actor SyncEngine: ObservableObject {
             device.serverDeviceId = nil
             device.lastSyncedAt = nil
 
-            // Delete all relevant records
-            self.deleteAllRecords(backgroundContext: vc)
+            // Delete all relevant records and data
+            self.deleteClonedAssetData(vc)
+            self.deleteAllRecords(vc)
         }
     }
 
-    public func deleteAllRecords(backgroundContext vc: NSManagedObjectContext) {
+    /// Deletes all the image data in the file system for cloned assets
+    private func deleteClonedAssetData(_ vc: NSManagedObjectContext) {
+        let clonedAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: AssetRecord.fetchClonedAssetsRequest())
+        for singleAsset in clonedAssets {
+            singleAsset.cleanUpClonedAssetData()
+        }
+    }
+
+    public func deleteAllRecords(_ vc: NSManagedObjectContext) {
         CoreDataUtils.deleteEntity(vc, using: RecipeRecord.fetchRequest())
         CoreDataUtils.deleteEntity(vc, using: CategoryRecord.fetchRequest())
         CoreDataUtils.deleteEntity(vc, using: SyncToken.fetchRequest())
@@ -361,6 +370,7 @@ private extension SyncEngine {
     /// - Parameter vc: managed object context for all core data stuff
     /// - Returns: The error if something bad happened. Returns `nil` if nothing went wrong
     private func downloadAssets(_ vc: NSManagedObjectContext) async -> InSigError? {
+        try? await Task.sleep(nanoseconds: 1000)
         let downloadRequests = await vc.perform {
             let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
             let cr_deviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState)
@@ -368,7 +378,7 @@ private extension SyncEngine {
             // Find all assets that we have that need to be updated from the server
             let staleAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: AssetRecord.fetchAllStaleAssetsRequest())
             let downloadRequests: [SyncPackets.AssetDownloadRequest] = staleAssets.compactMap { assetToDownload in
-                guard let syncToken = assetToDownload.syncToken else { return nil }
+                guard let _syncToken = assetToDownload.syncToken else { return nil }
                 guard assetToDownload.srcServerDeviceId != deviceState.serverDeviceId else { return nil }
 
                 // Create the packet

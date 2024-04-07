@@ -14,11 +14,6 @@ struct TnyByteView: View {
     @EnvironmentObject var inSigSession: InSigSession
     private var log = LoggerFactory("TnyByteView")
 
-    @FetchRequest(
-        sortDescriptors: [NSSortDescriptor(keyPath: \RecipeRecord.category?.name, ascending: false)]
-    )
-    var recipes: FetchedResults<RecipeRecord>
-
     @Namespace private var animation
     @StateObject private var viewData: TnyByteViewData = .init(sortedCategoryGroups: [])
     @State private var viewID = UUID()
@@ -34,11 +29,8 @@ struct TnyByteView: View {
                         ProgressView()
                     }
                 }
-                .task {
-                    self.viewData.resortRecipes(recipes: self.recipes)
-                }
                 .refreshable {
-                    self.viewData.resortRecipes(recipes: self.recipes)
+                    self.refreshView()
                     self.viewID = UUID()
                 }
                 .gesture(MagnificationGesture().onEnded { amount in
@@ -49,14 +41,14 @@ struct TnyByteView: View {
                         self.viewData.rowsInNoImage += 1
                         self.viewData.columns += 1
                     }
-                    self.viewData.resortRecipes(recipes: self.recipes)
+                    self.refreshView()
                 })
                 .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarLeading) {
                         Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
                             self.viewData.showHidden.toggle()
-                            self.viewData.resortRecipes(recipes: self.recipes)
+                            self.refreshView()
                         }
                     }
                     ToolbarItem(placement: .navigationBarLeading) {
@@ -72,20 +64,20 @@ struct TnyByteView: View {
 
                                 Button("+ rows") {
                                     self.viewData.rowsInNoImage += 1
-                                    self.viewData.resortRecipes(recipes: self.recipes)
+                                    self.refreshView()
                                 }
                                 Button("- rows") {
                                     self.viewData.rowsInNoImage = max(self.viewData.rowsInNoImage - 1, 0)
-                                    self.viewData.resortRecipes(recipes: self.recipes)
+                                    self.refreshView()
                                 }
 
                                 Button("+ cols") {
                                     self.viewData.columns += 1
-                                    self.viewData.resortRecipes(recipes: self.recipes)
+                                    self.refreshView()
                                 }
                                 Button("- cols") {
                                     self.viewData.columns = max(self.viewData.columns - 1, 0)
-                                    self.viewData.resortRecipes(recipes: self.recipes)
+                                    self.refreshView()
                                 }
                             },
                             label: {
@@ -108,7 +100,7 @@ struct TnyByteView: View {
                             Task {
                                 let _ = await self.inSigSession.syncEngine.quickSync(.recipe)
                                 Task { @MainActor in
-                                    self.viewData.resortRecipes(recipes: self.recipes)
+                                    self.refreshView()
                                 }
                             }
                         } label: {
@@ -182,15 +174,15 @@ struct TnyByteView: View {
     // MARK: Helper functions
 
     func refreshView() {
-        self.viewData.resortRecipes(recipes: self.recipes)
+        self.viewData.refresh()
     }
 
     func softDeleteRecipe(offsets: IndexSet) {
         withAnimation {
             // Get the recipes from the offsets and soft delete them
-            offsets.map { self.recipes[$0] }.forEach { recipeToDelete in
-                recipeToDelete.softDelete()
-            }
+//            offsets.map { self.recipes[$0] }.forEach { recipeToDelete in
+//                recipeToDelete.softDelete()
+//            }
 
             do {
                 try self.viewContext.save()
