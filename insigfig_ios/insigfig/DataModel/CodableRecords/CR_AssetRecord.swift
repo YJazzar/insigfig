@@ -50,7 +50,7 @@ struct CR_AssetRecord: CodableRecordProtocol {
 
         return CR_AssetRecord(
             caption: fromRecord.caption,
-            fileName: fileName,
+            fileName: fileName, //fromRecord.fileName ?? "nil",
             originalIdentifier: fromRecord.originalIdentifier,
             assetType: fromRecord.assetType,
             assetDescriptor: fromRecord.assetDescriptor,

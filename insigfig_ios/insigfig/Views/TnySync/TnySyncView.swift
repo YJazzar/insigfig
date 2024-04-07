@@ -53,6 +53,7 @@ struct TnySyncView: View {
     @State private var syncResponse = ""
     @State private var isSyncResponseShown = false
     @State private var isPreviewOpen = false
+    @State private var previewContent: String = ""
 
     func onAppear() {
         // Change the refreshId so that the lists refresh properly
@@ -83,7 +84,8 @@ struct TnySyncView: View {
                     // Create the list of recipes
                     self.recordListGenerator(
                         recordList: self.recipeRecords,
-                        rowFormatter: self.recipeRecordRow
+                        rowFormatter: self.recipeRecordRow,
+                        codableFormatter: { CR_RecipeRecord.toCodable(fromRecord: $0) }
                     )
 
                     Spacer()
@@ -91,7 +93,16 @@ struct TnySyncView: View {
                     // Create the list of categories
                     self.recordListGenerator(
                         recordList: self.categoryRecords,
-                        rowFormatter: self.categoryRecordRow
+                        rowFormatter: self.categoryRecordRow,
+                        codableFormatter: { CR_CategoryRecord.toCodable(fromRecord: $0) }
+                    )
+                    Spacer()
+
+                    // Create the list of categories
+                    self.recordListGenerator(
+                        recordList: self.assetRecords,
+                        rowFormatter: self.assetRecordRow,
+                        codableFormatter: { CR_AssetRecord.toCodable(fromRecord: $0) }
                     )
 
                     GroupBox {
@@ -138,7 +149,7 @@ struct TnySyncView: View {
                 }
             }
         }
-        .sheet(isPresented: self.$isPreviewOpen, content: { self.quickSyncPreviewView() })
+        .sheet(isPresented: self.$isPreviewOpen, content: { self.recordPreview() })
         .sheet(isPresented: self.$isSyncResponseShown, content: { self.syncResponseView() })
         .onAppear(perform: self.onAppear)
         .navigationViewStyle(StackNavigationViewStyle())
@@ -176,7 +187,7 @@ struct TnySyncView: View {
     }
 
     @ViewBuilder
-    func quickSyncPreviewView() -> some View {
+    func recordPreview() -> some View {
         ScrollView {
             ScrollView(.horizontal) {
                 LazyVStack {
@@ -188,6 +199,8 @@ struct TnySyncView: View {
 //
 //                        Text(finalString.joined())
 //                            .fixedSize()
+                        Text(self.previewContent)
+                            .fixedSize()
                     }
                 }
             }
@@ -214,15 +227,16 @@ struct TnySyncView: View {
             jsonEncoder.outputFormatting = .prettyPrinted
             let jsonData = try jsonEncoder.encode(value)
             return String(data: jsonData, encoding: .utf8) ?? "no data"
-        } catch {}
+        }
+        catch {}
         return "crashed"
     }
 
     @ViewBuilder
     func recipeRecordRow(_ recipe: RecipeRecord) -> some View {
-        NavigationLink(value: InSigFigNavDests.recipeViewer(recipe: recipe)) {
-            RecipeLinkView(recipe: recipe, onShouldRefresh: self.onAppear)
-        }
+//        NavigationLink(value: InSigFigNavDests.recipeViewer(recipe: recipe)) {
+        RecipeLinkView(recipe: recipe, onShouldRefresh: self.onAppear)
+//        }
     }
 
     @ViewBuilder
@@ -240,9 +254,28 @@ struct TnySyncView: View {
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
+    @ViewBuilder
+    func assetRecordRow(_ asset: AssetRecord) -> some View {
+        // Imitates a group box, but with less padding
+        HStack(alignment: .center) {
+            Spacer()
+            VStack(alignment: .leading) {
+                Text(asset.fileName ?? asset.originalIdentifier ?? "Nil filename and originalIdentifier")
+            }
+            Spacer()
+        }
+        .padding([.top, .bottom], 5)
+        .background(Color(.systemGroupedBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
     // Given a list of records and a row formatter, this function will create a UI list of the syncable records
     @ViewBuilder
-    private func recordListGenerator<T: SyncableRecord>(recordList: FetchedResults<T>, rowFormatter: @escaping (T) -> some View) -> some View {
+    private func recordListGenerator<T: SyncableRecord>(
+        recordList: FetchedResults<T>,
+        rowFormatter: @escaping (T) -> some View,
+        codableFormatter: @escaping (T) -> (some CodableRecordProtocol)?
+    ) -> some View {
         HStack {
             Text(recordList.first?.entity.name ?? "-")
             Spacer()
@@ -250,9 +283,27 @@ struct TnySyncView: View {
 
         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
             ForEach(recordList, id: \.objectID) { record in
-                if let token = record.syncToken, token.isTokenOutOfDate() {
-                    rowFormatter(record)
-                        .strikethrough(record.isSoftDeleted())
+                Button(action: {
+                    let temp = codableFormatter(record)
+                    self.previewContent = self.getPrettyJson(temp)
+                    print(self.previewContent)
+                    print(temp)
+                    self.isPreviewOpen = true
+                }) {
+                    if let token = record.syncToken, token.isTokenOutOfDate() {
+                        rowFormatter(record)
+                            .foregroundStyle(.red)
+                            .strikethrough(record.isSoftDeleted())
+                    }
+
+                    else if let token = record.syncToken {
+                        rowFormatter(record)
+                            .foregroundStyle(.orange)
+                    }
+                    else {
+                        rowFormatter(record)
+                            .foregroundStyle(.gray)
+                    }
                 }
             }.id(self.refreshId)
         }

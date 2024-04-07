@@ -110,6 +110,7 @@ public class SyncableRecord: NSManagedObject {
     /// back to a state that wouldn't cause the record to be resent
     func markRecordAsSynced() {
         self.syncToken?.lastUpdatedAt = self.syncToken?.lastSyncedAt
+        self.syncToken?.changedProps = []
     }
 
     // MARK: Overriding Core Data default behavior
@@ -134,6 +135,7 @@ public class SyncableRecord: NSManagedObject {
             self.syncToken?.lastUpdatedAt = Date.now
             self.syncToken?.syncStatus = .hasChanges
             super.didChangeValue(forKey: key)
+            self.syncToken?.changedProps.append(key)
         }
     }
 

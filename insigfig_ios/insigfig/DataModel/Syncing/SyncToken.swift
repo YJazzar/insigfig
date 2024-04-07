@@ -13,6 +13,8 @@ import Foundation
 public class SyncToken: NSManagedObject {
     // MARK: SyncToken helper (computed) properties
 
+    var changedProps: [String] = []
+
     // converts the raw string to and from the actual enum (raw value is stored in self.SyncStatus_raw)
     var syncStatus: SyncStatus {
         get {
@@ -106,6 +108,7 @@ public class SyncToken: NSManagedObject {
         // We can only delete the syncToken in these cases:
         // Case 1: The sync token was never synced to the server
         // Case 2: The record that this sync token points to was hard deleted, and the server was informed of the hard deletion
+        // Case 3: The record has already been synced
 
         // Case 1
         if self.lastSyncedAt == nil, self.tokenId == nil {
@@ -121,6 +124,9 @@ public class SyncToken: NSManagedObject {
         {
             return
         }
+
+        // Case 3
+        if !self.isTokenOutOfDate() { return }
 
         throw SyncError.illegalDeleteAttempt("Cannot hard delete a sync token without the server being informed first!")
     }

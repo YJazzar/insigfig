@@ -88,7 +88,6 @@
 		3BBE503129DA6549009088D6 /* RecipeReflection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503029DA6549009088D6 /* RecipeReflection.swift */; };
 		3BBE503329DB8944009088D6 /* SyncToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503229DB8944009088D6 /* SyncToken.swift */; };
 		3BBE503529DBA09F009088D6 /* RecipeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503429DBA09F009088D6 /* RecipeRecord.swift */; };
-		3BBE503729E32F97009088D6 /* RecordEncoders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503629E32F97009088D6 /* RecordEncoders.swift */; };
 		3BCC172F2B5DF93F00C3A381 /* FileManagerUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCC172E2B5DF93F00C3A381 /* FileManagerUtils.swift */; };
 		3BCDCC342BA7787000D89319 /* RecipeSyncPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCDCC332BA7787000D89319 /* RecipeSyncPlanner.swift */; };
 		3BE19E152A07CF5E00646C8C /* TnyByteViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E142A07CF5E00646C8C /* TnyByteViewData.swift */; };
@@ -211,7 +210,6 @@
 		3BBE503029DA6549009088D6 /* RecipeReflection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeReflection.swift; sourceTree = "<group>"; };
 		3BBE503229DB8944009088D6 /* SyncToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncToken.swift; sourceTree = "<group>"; };
 		3BBE503429DBA09F009088D6 /* RecipeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeRecord.swift; sourceTree = "<group>"; };
-		3BBE503629E32F97009088D6 /* RecordEncoders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecordEncoders.swift; sourceTree = "<group>"; };
 		3BCC172E2B5DF93F00C3A381 /* FileManagerUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileManagerUtils.swift; sourceTree = "<group>"; };
 		3BCDCC332BA7787000D89319 /* RecipeSyncPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSyncPlanner.swift; sourceTree = "<group>"; };
 		3BE19E142A07CF5E00646C8C /* TnyByteViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteViewData.swift; sourceTree = "<group>"; };
@@ -277,7 +275,6 @@
 				3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */,
 				3B2B85A729B4EBCF0088FA96 /* TnyByteRequests.swift */,
 				3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */,
-				3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */,
 				3BBE503029DA6549009088D6 /* RecipeReflection.swift */,
 				3BBE503429DBA09F009088D6 /* RecipeRecord.swift */,
 			);
@@ -314,8 +311,8 @@
 				3B4D541229F58937002FEDE0 /* InSig */,
 				3B4D541129F58924002FEDE0 /* Syncing */,
 				3B26B45B2973560D0000EBC7 /* TnyByte */,
+				3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */,
 				3B2B85A929B4EE1B0088FA96 /* CategoryRecord.swift */,
-				3BBE503629E32F97009088D6 /* RecordEncoders.swift */,
 				3BE19E292A246AF600646C8C /* CoreDataUtils.swift */,
 			);
 			path = DataModel;
@@ -802,7 +799,6 @@
 				3B5580642AFC9CE3008D2857 /* RecipeAssetEditView.swift in Sources */,
 				3B2F8DD4296BC0E300BE7336 /* InSigError.swift in Sources */,
 				3BF1503D2BBA246E00A04981 /* CodableIgnored.swift in Sources */,
-				3BBE503729E32F97009088D6 /* RecordEncoders.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

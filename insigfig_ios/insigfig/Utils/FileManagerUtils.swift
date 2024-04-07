@@ -9,8 +9,13 @@ import Foundation
 
 class FileManagerUtils {
     // The URL where all AssetRecord data should be saved to
-    static var AssetDirectory: URL? {
-        try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    static var AssetDirectory: URL {
+        var url = try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        url = url.appendingPathComponent("Assets", isDirectory: true)
+        if !FileManager.default.fileExists(atPath: url.path(percentEncoded: true)) {
+            try! FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        }
+        return url
     }
 
     /// Figures out what to call a file such that there isn't a file with that name yet
@@ -51,4 +56,19 @@ class FileManagerUtils {
 
         return resolvedFileName
     }
+//
+//    public static func deleteAllClonedAssetData() {
+//        do {
+//            let assetDirectory = FileManagerUtils.AssetDirectory
+//            let allAssetFileURLs = try FileManager.default.contentsOfDirectory(at: assetDirectory,
+//                                                                               includingPropertiesForKeys: nil,
+//                                                                               options: .skipsHiddenFiles)
+//            for singleAssetURL in allAssetFileURLs {
+//                // TODO: for some reason the type is .unknown
+//                let type = AssetRecordType.getType(fileName: singleAssetURL.absoluteString)
+//                guard type == .image || type == .video else { continue }
+//                try FileManager.default.removeItem(at: singleAssetURL)
+//            }
+//        } catch { print(error) }
+//    }
 }

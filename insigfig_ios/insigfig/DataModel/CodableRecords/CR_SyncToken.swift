@@ -37,6 +37,7 @@ struct CR_SyncToken: CodableRecordProtocol {
         token.lastSyncedAt = self.lastSyncedAt
         token.lastUpdatedAt = self.lastUpdatedAt
         token.syncStatus = self.syncStatus
+        token.changedProps = []
         return token
     }
 

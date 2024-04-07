@@ -49,6 +49,8 @@ struct TnyByteView: View {
                         Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
                             self.viewData.showHidden.toggle()
                             self.refreshView()
+                            
+                            self.viewID = UUID()
                         }
                     }
                     ToolbarItem(placement: .navigationBarLeading) {

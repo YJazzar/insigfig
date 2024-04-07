@@ -274,9 +274,11 @@ pub async fn get_updated_recipes(
         WHERE
             insigfig.\"SyncToken\".user_id = $1
             AND insigfig.\"SyncToken\".last_synced_at >= $2
+            AND insigfig.\"SyncToken\".synced_by_device_id <> $3
         ;",
         params.user_id,
-        params.device_state.last_synced_at // TODO: What if this is null?
+        params.device_state.last_synced_at, // TODO: What if this is null?
+        params.device_state.id
     ).fetch_all(params.db.as_mut())
         .await
         .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client", None))?;

@@ -18,13 +18,15 @@ public class AssetRecord: SyncableRecord {
 
     @nonobjc public class func fetchAllStaleAssetsRequest() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
-        request.predicate = NSPredicate(format: "%K == true", #keyPath(AssetRecord.needsUpdateFromServer))
+        request.predicate = NSPredicate(format: "%K == %@ && %K == %@",
+                                        #keyPath(AssetRecord.needsUpdateFromServer), NSNumber(booleanLiteral: true),
+                                        #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: true))
         return request
     }
 
     @nonobjc public class func fetchClonedAssetsRequest() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
-        request.predicate = NSPredicate(format: "%K == true", #keyPath(AssetRecord.isClonedAsset))
+        request.predicate = NSPredicate(format: "%K == %@", #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: true))
         return request
     }
 
@@ -45,7 +47,7 @@ public class AssetRecord: SyncableRecord {
     }
 
     override public func onUndoSoftDelete() {
-        // todo
+        self.markAssetAsStale()
     }
 }
 
@@ -122,7 +124,7 @@ public extension AssetRecord {
         descriptor: AssetRecordDescriptor,
         vc: NSManagedObjectContext
     ) -> AssetRecord? {
-        guard let saveDirectory = FileManagerUtils.AssetDirectory else { return nil }
+        let saveDirectory = FileManagerUtils.AssetDirectory
 
         // Create the filename that we'll use to save a copy of the image
         let resolvedFileName = FileManagerUtils.getNewUniqueFileName(fileName: inputFileUrl.lastPathComponent, inDirectory: saveDirectory)
@@ -165,9 +167,11 @@ public extension AssetRecord {
     }
 
     func loadAssetData() -> Data? {
+        guard self.isClonedAsset else { return nil }
+
         if self.assetType == .image, let fileName = self.fileName {
             // Get the URL that we need to load from
-            guard let urlToLoad = FileManagerUtils.AssetDirectory?.appendingPathComponent(fileName) else { return nil }
+            let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
 
             guard FileManager.default.fileExists(atPath: urlToLoad.path) else {
                 _ = InSigError(
@@ -207,14 +211,21 @@ public extension AssetRecord {
         return nil
     }
 
+    func markAssetAsStale() {
+        self.cleanUpClonedAssetData()
+        self.needsUpdateFromServer = true
+        self.isClonedAsset = true
+    }
+
     /// Clears out the old asset data. Should NOT be called outside of soft-deleting or outside of server syncing
     func cleanUpClonedAssetData() {
         // Make sure the asset hasn't been synced with the server yet
         guard self.isClonedAsset == true else { return }
+        guard self.needsUpdateFromServer == false else { return }
 
         // Get the URL that we need to load from
         guard let fileName = self.fileName else { return }
-        guard let urlToDelete = FileManagerUtils.AssetDirectory?.appendingPathComponent(fileName) else { return }
+        let urlToDelete = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
 
         guard FileManager.default.fileExists(atPath: urlToDelete.path) else {
             AssetRecord.logger.warning("Attempted to delete an asset that doesn't actually exist")
@@ -242,7 +253,6 @@ public extension AssetRecord {
         // delete the file, update the asset record
         do {
             try FileManager.default.removeItem(at: urlToDelete)
-            self.fileName = nil
         } catch {
             _ = InSigError(
                 title: "Failed to delete an old image references by a AssetRecord",
@@ -255,10 +265,10 @@ public extension AssetRecord {
     func onDownloadedDataFromServer(_ vc: NSManagedObjectContext, assetData: Data) {
         guard self.isClonedAsset == true else { return }
         guard self.needsUpdateFromServer == true else { return }
-        guard let assetDirectory = FileManagerUtils.AssetDirectory else { return }
         guard let serverSuggestedFileName = self.fileName else { return }
 
         // Get the URL that we need to load from
+        let assetDirectory = FileManagerUtils.AssetDirectory
         let resolvedFileName = FileManagerUtils.getNewUniqueFileName(fileName: serverSuggestedFileName, inDirectory: assetDirectory)
         let resolvedSavePath = assetDirectory.appendingPathComponent(resolvedFileName)
 

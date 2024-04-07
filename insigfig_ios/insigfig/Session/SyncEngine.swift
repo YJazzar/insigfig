@@ -85,12 +85,15 @@ actor SyncEngine: ObservableObject {
         await vc.perform {
             // Clear the server ID on the device token
             let device = DeviceSyncState.getOrCreateDeviceState(vc: vc)
+            device.clientDeviceId = UUID()
             device.serverDeviceId = nil
             device.lastSyncedAt = nil
+            CoreDataUtils.safeSaveChanges(vc)
 
             // Delete all relevant records and data
             self.deleteClonedAssetData(vc)
             self.deleteAllRecords(vc)
+            CoreDataUtils.safeSaveChanges(vc)
         }
     }
 
@@ -107,7 +110,6 @@ actor SyncEngine: ObservableObject {
         CoreDataUtils.deleteEntity(vc, using: CategoryRecord.fetchRequest())
         CoreDataUtils.deleteEntity(vc, using: SyncToken.fetchRequest())
         CoreDataUtils.deleteEntity(vc, using: AssetRecord.fetchRequest())
-        CoreDataUtils.safeSaveChanges(vc)
     }
 }
 
@@ -349,13 +351,7 @@ private extension SyncEngine {
 
             for assetToSave in response.assetDeltas {
                 let assetRecord = assetToSave.mergeToRecord(vc: vc, destRecordId: nil)
-
-                // Make sure we clean up any stale data if this token is no longer owned by the device
-                if assetRecord.srcServerDeviceId != deviceSyncState.serverDeviceId {
-                    assetRecord.cleanUpClonedAssetData()
-                    assetRecord.needsUpdateFromServer = true
-                    assetRecord.isClonedAsset = true
-                }
+                assetRecord.markAssetAsStale()
             }
 
             for recipeToSave in response.recipeDeltas {
@@ -370,7 +366,7 @@ private extension SyncEngine {
     /// - Parameter vc: managed object context for all core data stuff
     /// - Returns: The error if something bad happened. Returns `nil` if nothing went wrong
     private func downloadAssets(_ vc: NSManagedObjectContext) async -> InSigError? {
-        try? await Task.sleep(nanoseconds: 1000)
+//        try? await Task.sleep(nanoseconds: 1000)
         let downloadRequests = await vc.perform {
             let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
             let cr_deviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState)
@@ -379,7 +375,6 @@ private extension SyncEngine {
             let staleAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: AssetRecord.fetchAllStaleAssetsRequest())
             let downloadRequests: [SyncPackets.AssetDownloadRequest] = staleAssets.compactMap { assetToDownload in
                 guard let _syncToken = assetToDownload.syncToken else { return nil }
-                guard assetToDownload.srcServerDeviceId != deviceState.serverDeviceId else { return nil }
 
                 // Create the packet
                 guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToDownload) else { return nil }
@@ -389,10 +384,14 @@ private extension SyncEngine {
             return downloadRequests
         }
 
+        guard !downloadRequests.isEmpty else { return nil }
+
         return try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
             // Sync all assets one-by-one
             for request in downloadRequests {
+//                try? await Task.sleep(nanoseconds: 1000)
                 let wasAdded = group.addTaskUnlessCancelled {
+//                    try? await Task.sleep(nanoseconds: 1000)
                     let error = await self.downloadSingleAsset(vc, req: request)
                     return error
                 }
