@@ -57,10 +57,21 @@ struct GalleryView: View {
                 ToolbarItem {
                     Button {
                         Task {
-                            let _ = await self.inSigSession.syncEngine.quickSync(.photos)
+                            //                            let _ = await self.inSigSession.syncEngine.quickSync(.photos)
+                            await self.inSigSession.photosBatcher.startBatching()
                         }
                     } label: {
                         Label("Sync", systemImage: "arrow.2.circlepath")
+                    }
+                }
+                ToolbarItem {
+                    Button {
+                        Task {
+//                            let _ = await self.inSigSession.syncEngine.quickSync(.photos)
+                            await self.inSigSession.photosBatcher.cancelTask()
+                        }
+                    } label: {
+                        Text("Stop sync")
                     }
                 }
             }

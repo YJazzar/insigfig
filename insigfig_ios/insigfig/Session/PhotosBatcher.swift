@@ -11,8 +11,8 @@ import Photos
 
 actor PhotosBatcher: ObservableObject {
     // Maps "originalIdentifier" to object IDs
-//    typealias AssetRecordMap = [String: NSManagedObjectID]
 
+    private var task: Task<Void, Never>? = nil
     private let syncEngine: SyncEngine
     private var currentPhotoIndex: Int = 0
 
@@ -20,22 +20,35 @@ actor PhotosBatcher: ObservableObject {
         return Task.isCancelled
     }
 
+    var isTaskActive: Bool {
+        return self.task != nil
+    }
+
     init(syncEngine: SyncEngine) {
         self.syncEngine = syncEngine
     }
 
-    func startBatching() async {
-        let vc = PersistenceController.getNewBackgroundContext()
-        var fetchedAssetRecordMap = await self.fetchAssetRecords(vc)
-        let fetchedPhotos = self.fetchPhotos()
+    public func startBatching() async {
+        guard self.task == nil || self.task?.isCancelled == true else { return }
 
-        while !self.isTaskCancelled {
-            // Sync once before just in case there's unsynced data
-            let result = await self.syncEngine.sendChangesToServer(.photos)
-            guard case .success = result else { return }
+        self.task = Task {
+            let vc = PersistenceController.getNewBackgroundContext()
+            var fetchedAssetRecordMap = await self.fetchAssetRecords(vc)
+            let fetchedPhotos = self.fetchPhotos()
 
-            guard await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos) > 0 else { return }
+            while !self.isTaskCancelled {
+                // Sync once before just in case there's unsynced data
+                let result = await self.syncEngine.sendChangesToServer(.photos)
+                guard case .success = result else { return }
+
+                guard await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos) > 0 else { return }
+            }
         }
+    }
+
+    public func cancelTask() {
+        self.task?.cancel()
+        self.task = nil
     }
 
     private func fetchAssetRecords(_ vc: NSManagedObjectContext) async -> AssetRecordMap {
