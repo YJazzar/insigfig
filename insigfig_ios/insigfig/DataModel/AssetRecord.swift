@@ -95,12 +95,13 @@ public extension AssetRecord {
     static func createNewNonClonedAsset(
         phAsset: PHAsset,
         descriptor: AssetRecordDescriptor,
+        originalFileName: String,
         vc: NSManagedObjectContext
     ) -> AssetRecord {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
 
         let newAsset = AssetRecord(context: vc)
-        newAsset.fileName = ""
+        newAsset.fileName = originalFileName
         newAsset.isClonedAsset = false
         newAsset.originalIdentifier = phAsset.localIdentifier
         newAsset.srcServerDeviceId = deviceState.serverDeviceId
@@ -163,51 +164,6 @@ public extension AssetRecord {
             )
         }
         AssetRecord.logger.error("Could not create a new AssetRecord.")
-        return nil
-    }
-
-    func loadAssetData() -> Data? {
-        guard self.isClonedAsset else { return nil }
-
-        if self.assetType == .image, let fileName = self.fileName {
-            // Get the URL that we need to load from
-            let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
-
-            guard FileManager.default.fileExists(atPath: urlToLoad.path) else {
-                _ = InSigError(
-                    title: "Failed to load a AssetRecord because the input URL does not actually exist on the device",
-                    msg: "It looks like the image data never actually copied over successfully",
-                    inner_err: ""
-                )
-                return nil
-            }
-
-            guard urlToLoad.isFileURL else {
-                _ = InSigError(
-                    title: "Failed to load a AssetRecord because the input URL was not a file",
-                    msg: "For some reason the input URL was a directory, rather than a file",
-                    inner_err: ""
-                )
-                return nil
-            }
-
-            // Load the data
-            do {
-                return try Data(contentsOf: urlToLoad)
-            } catch {
-                _ = InSigError(
-                    title: "Failed to load a AssetRecord",
-                    msg: "An asset was being loaded, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
-                    inner_err: String(describing: error)
-                )
-            }
-        }
-
-        if self.assetType == .video {
-            return UIImage(named: "play.circle")?.pngData() ?? nil
-        }
-
-        AssetRecord.logger.error("Could not load a AssetRecord's data")
         return nil
     }
 

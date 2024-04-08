@@ -199,6 +199,8 @@ impl FileServer {
         // This can fail if the path already exists
         _ = std::fs::create_dir_all(parent_dir);
 
+        tracing::debug!("Created folder at: {parent_dir:#?}");
+        
         Ok(())
     }
 

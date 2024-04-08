@@ -66,18 +66,29 @@ struct RecipeViewer: View {
     }
 
     func loadAllImages() {
-        // Load all the images attached to the recipe
-        self.assetImages = (self.recipe.assets?.array as? [AssetRecord] ?? []).compactMap { asset in
-            guard let data = asset.loadAssetData() else { return nil }
-            guard let image = UIImage(data: data) else { return nil }
-            return LoadedImageAsset(assetRecord: asset, imageData: image)
-        }
+        Task {
+            let assetsToLoad = self.recipe.assets?.array as? [AssetRecord] ?? []
 
-        // Load the thumbnail and set it as the first image
-        guard let asset = recipe.thumbnail else { return }
-        guard let data = asset.loadAssetData() else { return }
-        guard let thumbnailImage = UIImage(data: data) else { return }
-        self.assetImages.insert(LoadedImageAsset(assetRecord: asset, imageData: thumbnailImage), at: 0)
+            // Load all the images attached to the recipe
+            var tempAssetImages: [LoadedImageAsset] = []
+            for singleAsset in assetsToLoad {
+                guard let data = await PhotoUtils.loadImageData(assetRecord: singleAsset) else { continue }
+                guard let image = UIImage(data: data) else { continue }
+                tempAssetImages.append(LoadedImageAsset(assetRecord: singleAsset, imageData: image))
+            }
+
+            // Load the thumbnail and set it as the first image
+            if let asset = recipe.thumbnail,
+               let data = await PhotoUtils.loadImageData(assetRecord: asset),
+               let thumbnailImage = UIImage(data: data)
+            {
+                tempAssetImages.insert(LoadedImageAsset(assetRecord: asset, imageData: thumbnailImage), at: 0)
+            }
+
+            await MainActor.run {
+                self.assetImages = tempAssetImages
+            }
+        }
     }
 }
 

@@ -42,6 +42,8 @@ struct HomeView: View {
                     Image(systemName: "gear")
                     Text("Settings")
                 }
+        }.task {
+            await self.inSigSession.photosBatcher.startBatching()
         }
     }
 }

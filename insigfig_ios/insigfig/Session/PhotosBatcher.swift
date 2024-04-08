@@ -10,10 +10,11 @@ import Foundation
 import Photos
 
 actor PhotosBatcher: ObservableObject {
-    private let syncEngine: SyncEngine
+    // Maps "originalIdentifier" to object IDs
+//    typealias AssetRecordMap = [String: NSManagedObjectID]
 
+    private let syncEngine: SyncEngine
     private var currentPhotoIndex: Int = 0
-    private var processingAssets: [AssetRecord] = []
 
     var isTaskCancelled: Bool {
         return Task.isCancelled
@@ -24,37 +25,39 @@ actor PhotosBatcher: ObservableObject {
     }
 
     func startBatching() async {
-        // Sync once before just in case there's unsynced data
-        let result = await self.syncEngine.quickSync(.photos)
-        guard result else { return }
-
         let vc = PersistenceController.getNewBackgroundContext()
-
-        let fetchedAssetRecords = await self.fetchAssetRecords(vc)
+        var fetchedAssetRecordMap = await self.fetchAssetRecords(vc)
         let fetchedPhotos = self.fetchPhotos()
-        let maps = self.createMaps(fetchedAssetRecords, fetchedPhotos)
 
         while !self.isTaskCancelled {
-            self.generateNextSetOfAssets(vc, maps.0, fetchedPhotos)
-            guard !self.processingAssets.isEmpty else { return }
+            // Sync once before just in case there's unsynced data
+            let result = await self.syncEngine.sendChangesToServer(.photos)
+            guard case .success = result else { return }
 
-            let result = await self.syncEngine.quickSync(.photos)
-            guard result else { return }
+            guard await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos) > 0 else { return }
         }
     }
 
-    private func fetchAssetRecords(_ vc: NSManagedObjectContext) async -> [AssetRecord] {
+    private func fetchAssetRecords(_ vc: NSManagedObjectContext) async -> AssetRecordMap {
         let fetchRequest = AssetRecord.fetchRequest()
         fetchRequest.predicate = NSPredicate(
             format: "rawAssetDescriptor == %@",
             AssetRecordDescriptor.photosAsset.rawValue
         )
 
-        let allAssets = await vc.perform {
-            CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
+        let allAssetsMap = await vc.perform {
+            let allAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
+            var recordMap: AssetRecordMap = .init()
+
+            for assetRecord in allAssets {
+                guard let assetRecordIdentifier = assetRecord.originalIdentifier else { continue }
+                recordMap.map[assetRecordIdentifier] = assetRecord.objectID
+            }
+
+            return recordMap
         }
 
-        return allAssets
+        return allAssetsMap
     }
 
     private func fetchPhotos() -> PHFetchResult<PHAsset> {
@@ -65,38 +68,43 @@ actor PhotosBatcher: ObservableObject {
         return PHAsset.fetchAssets(with: fetchOptions)
     }
 
-    private func createMaps(_ fetchedAssetRecords: [AssetRecord], _ fetchedPhotos: PHFetchResult<PHAsset>) -> ([String: AssetRecord], [String: PHAsset]) {
-        var recordMap: [String: AssetRecord] = [:]
-        var phAssetMap: [String: PHAsset] = [:]
-
-        for assetRecord in fetchedAssetRecords {
-            guard let assetRecordIdentifier = assetRecord.originalIdentifier else { continue }
-            recordMap[assetRecordIdentifier] = assetRecord
-        }
-
-//        for phAssetIndex in 0 ..< (fetchedPhotos.count - 1) {
-//            let phAsset = fetchedPhotos.object(at: phAssetIndex)
-//            phAssetMap[phAsset.localIdentifier] = phAsset
-//        }
-
-        return (recordMap, phAssetMap)
-    }
-
-    private func generateNextSetOfAssets(_ vc: NSManagedObjectContext, _ fetchedAssetRecords: [String: AssetRecord], _ fetchedPhotos: PHFetchResult<PHAsset>) {
+    private func generateNextSetOfAssets(
+        _ vc: NSManagedObjectContext,
+        _ fetchedAssetRecords: AssetRecordMap,
+        _ fetchedPhotos: PHFetchResult<PHAsset>
+    ) async -> Int {
         // check if we're done
-        guard self.currentPhotoIndex >= fetchedPhotos.count else { return }
+        guard self.currentPhotoIndex < fetchedPhotos.count else { return 0 }
 
-        let index = self.currentPhotoIndex
-        var processingRecords: [AssetRecord] = []
+        var index = self.currentPhotoIndex
+        var processingRecordsCount = 0
 
-        while processingRecords.count < 10, index >= fetchedPhotos.count {
+        while processingRecordsCount < 10, index < fetchedPhotos.count {
             let currentPhAsset = fetchedPhotos.object(at: index)
-            guard fetchedAssetRecords[currentPhAsset.localIdentifier] == nil else { continue }
-            let newAssetRecord = AssetRecord.createNewNonClonedAsset(phAsset: currentPhAsset, descriptor: .photosAsset, vc: vc)
-            processingRecords.append(newAssetRecord)
+            guard fetchedAssetRecords.map[currentPhAsset.localIdentifier] == nil else { index += 1; continue }
+
+            let fileName = await PhotoUtils.getImageURL(asset: currentPhAsset)
+
+            await vc.perform {
+                let newAssetRecord = AssetRecord.createNewNonClonedAsset(
+                    phAsset: currentPhAsset,
+                    descriptor: .photosAsset,
+                    originalFileName: fileName?.lastPathComponent ?? currentPhAsset.localIdentifier,
+                    vc: vc
+                )
+                processingRecordsCount += 1
+                fetchedAssetRecords.map[currentPhAsset.localIdentifier] = newAssetRecord.objectID
+                CoreDataUtils.safeSaveChanges(vc)
+            }
+            index += 1
         }
 
         self.currentPhotoIndex = index
-        self.processingAssets = processingRecords
+        return processingRecordsCount
+    }
+
+    class AssetRecordMap {
+        // Maps "originalIdentifier" to object IDs
+        var map: [String: NSManagedObjectID] = [:]
     }
 }

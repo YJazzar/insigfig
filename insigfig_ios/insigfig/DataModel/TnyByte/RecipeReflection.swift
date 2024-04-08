@@ -61,10 +61,12 @@ class RecipeReflection: ObservableObject {
             self.stableId = UUID().uuidString
             self.caption = coreDataAsset?.caption ?? ""
 
-            if let asset = coreDataAsset, asset.fileName != nil {
-                self.isEmpty = false
-                if let data = asset.loadAssetData() {
-                    self.imageData = UIImage(data: data)
+            Task {
+                if let asset = coreDataAsset, asset.fileName != nil {
+                    self.isEmpty = false
+                    if let data = await PhotoUtils.loadImageData(assetRecord: asset) {
+                        self.imageData = UIImage(data: data)
+                    }
                 }
             }
         }

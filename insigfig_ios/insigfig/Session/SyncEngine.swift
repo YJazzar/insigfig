@@ -180,20 +180,27 @@ private extension SyncEngine {
     }
 
     private func sendChangedAssets(_ vc: NSManagedObjectContext, _ syncPlan: SyncPlan) async {
-        try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
-            // Sync all assets one-by-one
-            for assetRecordObjectId in syncPlan.assetSet {
-                let wasAdded = group.addTaskUnlessCancelled {
-                    let error = await self.uploadSingleAssetRecord(vc, assetObjectId: assetRecordObjectId)
-                    return error
-                }
-                if !wasAdded { break }
-            }
-
-            for try await error in group {
-                if let error {
-                    group.cancelAll()
-                }
+//        try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
+//            // Sync all assets one-by-one
+//            for assetRecordObjectId in syncPlan.assetSet {
+//                let wasAdded = group.addTaskUnlessCancelled {
+//                    let error = await self.uploadSingleAssetRecord(vc, assetObjectId: assetRecordObjectId)
+//                    return error
+//                }
+//                if !wasAdded { break }
+//            }
+//
+//            for try await error in group {
+//                if error != nil {
+//                    group.cancelAll()
+//                }
+//            }
+//        }
+        // Sync all assets one-by-one
+        for assetRecordObjectId in syncPlan.assetSet {
+            let error = await self.uploadSingleAssetRecord(vc, assetObjectId: assetRecordObjectId)
+            if error != nil {
+                return
             }
         }
     }
@@ -228,7 +235,7 @@ private extension SyncEngine {
 
     /// Processes all the new AssetRecords created on the device and sends them to the server
     private func uploadSingleAssetRecord(_ vc: NSManagedObjectContext, assetObjectId: NSManagedObjectID) async -> InSigError? {
-        let uploadInfo: (SyncPacketCache?, SyncPackets.AssetUploadRequest?, Data?) = await vc.perform {
+        let uploadInfo: (SyncPacketCache?, CR_AssetRecord?, CR_DeviceSyncState?) = await vc.perform {
             guard let assetRecord: AssetRecord = CoreDataUtils.loadRecord(vc, using: assetObjectId) else { return (nil, nil, nil) }
             guard let syncToken = assetRecord.syncToken else { return (nil, nil, nil) }
             guard syncToken.isTokenOutOfDate() else { return (nil, nil, nil) }
@@ -243,21 +250,22 @@ private extension SyncEngine {
             syncToken.syncStatus = .isSyncing
             CoreDataUtils.safeSaveChanges(vc)
 
-            // Create the packet
             guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetRecord) else { return (nil, nil, nil) }
-            guard let imageData = assetRecord.loadAssetData() else { return (nil, nil, nil) }
-            let uploadRequest = SyncPackets.AssetUploadRequest(deviceSyncState: cr_deviceState, asset: codedRecord)
 
             let syncCache = SyncPacketCache(deviceStateObjectId: deviceState.objectID)
             syncCache.addToCacheMap(syncableRecord: assetRecord)
 
-            return (syncCache, uploadRequest, imageData)
+            return (syncCache, codedRecord, cr_deviceState)
         }
 
-        // Send to server
+        // Create the packet
         guard let syncCache = uploadInfo.0 else { return nil }
-        guard let uploadRequest = uploadInfo.1 else { return nil }
-        guard let imageData = uploadInfo.2 else { return nil }
+        guard let codedRecord = uploadInfo.1 else { return nil }
+        guard let cr_deviceState = uploadInfo.2 else { return nil }
+        guard let imageData = await PhotoUtils.loadImageData(codedAsset: codedRecord) else { return nil }
+        let uploadRequest = SyncPackets.AssetUploadRequest(deviceSyncState: cr_deviceState, asset: codedRecord)
+
+        // Send to server
         let result: InSigResult<SyncPackets.UploadResponse> = await self.server.sendAssetRecord(assetPacket: uploadRequest, data: imageData)
 
         // Parse response
@@ -327,7 +335,7 @@ private extension SyncEngine {
 
     private func updateSyncTokenAndMergeRecord(serverSyncToken: CR_SyncToken, record: SyncableRecord?, vc: NSManagedObjectContext) {
         // Get the SyncableRecord to avoid an extra fetch if possible
-        let _updatedSyncToken = serverSyncToken.mergeToRecord(vc: vc, destRecordId: record?.syncToken?.objectID)
+        _ = serverSyncToken.mergeToRecord(vc: vc, destRecordId: record?.syncToken?.objectID)
 
         // If the record was marked for hardDeletion, and the server accepted it (we know the server accepted the
         // hard deletion because the sync token returned by the server has a hard deleted timestamp), then we
@@ -416,7 +424,7 @@ private extension SyncEngine {
             // Find all assets that we have that need to be updated from the server
             let staleAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: AssetRecord.fetchAllStaleAssetsRequest())
             let downloadRequests: [SyncPackets.AssetDownloadRequest] = staleAssets.compactMap { assetToDownload in
-                guard let _syncToken = assetToDownload.syncToken else { return nil }
+                guard assetToDownload.syncToken != nil else { return nil }
 
                 // Create the packet
                 guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToDownload) else { return nil }

@@ -7,7 +7,7 @@ use uuid::Uuid;
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AssetDelta {
-    pub caption: String,
+    pub caption: Option<String>,
     pub file_name: String,
     pub original_identifier: String,
     pub asset_type: String,

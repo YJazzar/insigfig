@@ -8,8 +8,8 @@
 import CoreData
 import Foundation
 
-struct CR_AssetRecord: CodableRecordProtocol {
-    typealias DestRecord = AssetRecord
+public struct CR_AssetRecord: CodableRecordProtocol {
+    public typealias DestRecord = AssetRecord
 
     var caption: String?
     var fileName: String
@@ -19,7 +19,10 @@ struct CR_AssetRecord: CodableRecordProtocol {
     var srcServerDeviceId: UUID
     var syncToken: CR_SyncToken
 
-    func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> AssetRecord {
+    @CodableIgnored
+    var isClonedAsset: Bool?
+
+    public func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> AssetRecord {
         let destRecord: AssetRecord? = CoreDataUtils.loadRecord(vc, using: destRecordId)
         let assetRecord = destRecord ?? CoreDataUtils.fetchRecord(vc, usingRef: self.syncToken.id, usingRequest: AssetRecord.fetchRequest())
 
@@ -50,12 +53,13 @@ struct CR_AssetRecord: CodableRecordProtocol {
 
         return CR_AssetRecord(
             caption: fromRecord.caption,
-            fileName: fileName, //fromRecord.fileName ?? "nil",
+            fileName: fileName, // fromRecord.fileName ?? "nil",
             originalIdentifier: fromRecord.originalIdentifier,
             assetType: fromRecord.assetType,
             assetDescriptor: fromRecord.assetDescriptor,
             srcServerDeviceId: srcServerDeviceId,
-            syncToken: syncToken)
+            syncToken: syncToken,
+            isClonedAsset: fromRecord.isClonedAsset)
     }
 
     private func doMerge(_ vc: NSManagedObjectContext, destRecord: AssetRecord) {

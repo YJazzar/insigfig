@@ -58,10 +58,21 @@ struct RecipeImageLinkView: View {
 
     func recipeWasChanged(to recipe: RecipeRecord) {
         // Get the image data first
-        if let asset = recipe.thumbnail, let data = asset.loadAssetData() {
-            print(data)
-            print(asset)
-            self.recipeThumbnailData = UIImage(data: data)
+        guard let asset = recipe.thumbnail,
+              let codedAsset = CR_AssetRecord.toCodable(fromRecord: asset)
+        else {
+            return
+        }
+
+        Task {
+            if let data = await PhotoUtils.loadImageData(codedAsset: codedAsset) {
+                print(data)
+                print(asset)
+
+//                await MainActor.run {
+                self.recipeThumbnailData = UIImage(data: data)
+//                }
+            }
         }
     }
 }

@@ -53,7 +53,7 @@ CREATE TABLE insigfig."AssetRecord"
     user_id           varchar(255) not null,
 
     -- Data
-    caption           varchar(255) NOT NULL,
+    caption           varchar(255) NULL,
     client_file_name  varchar(255) NOT NULL,
     client_identifier varchar(255) NOT NULL,
     asset_type        varchar(255) NOT NULL,

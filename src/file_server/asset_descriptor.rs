@@ -3,12 +3,14 @@ pub enum AssetDescriptor {
     #[default]
     Unknown,
     RecipeAsset,
+    PhotosAsset
 }
 impl AssetDescriptor {
     /// Returns the folder name for this asset descriptor
     pub fn folder_dir(&self) -> &str {
         match self {
             AssetDescriptor::RecipeAsset => "/recipe_assets",
+            AssetDescriptor::PhotosAsset => "/photos_assets",
             AssetDescriptor::Unknown => "/unknown",
         }
     }
@@ -17,6 +19,7 @@ impl AssetDescriptor {
     pub fn to_client(&self) -> &str {
         match self {
             AssetDescriptor::RecipeAsset => "recipeAsset",
+            AssetDescriptor::PhotosAsset => "photosAsset",
             _ => "/unknown",
         }
     }
@@ -25,6 +28,7 @@ impl AssetDescriptor {
     pub fn from_client(value: &str) -> Self {
         match value {
             "recipeAsset" => AssetDescriptor::RecipeAsset,
+            "photosAsset" => AssetDescriptor::PhotosAsset,
             _ => AssetDescriptor::Unknown,
         }
     }

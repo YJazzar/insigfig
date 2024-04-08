@@ -142,8 +142,8 @@
             filePath = "insigfig/DataModel/CodableRecords/CR_AssetRecord.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "68"
-            endingLineNumber = "68"
+            startingLineNumber = "71"
+            endingLineNumber = "71"
             landmarkName = "doMerge(_:destRecord:)"
             landmarkType = "7">
          </BreakpointContent>
@@ -158,9 +158,9 @@
             filePath = "insigfig/DataModel/AssetRecord.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "215"
-            endingLineNumber = "215"
-            landmarkName = "markAssetAsStale()"
+            startingLineNumber = "177"
+            endingLineNumber = "177"
+            landmarkName = "cleanUpClonedAssetData()"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
@@ -183,33 +183,153 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "F9393B11-C697-448F-99E4-3E8D8C239869"
-            shouldBeEnabled = "No"
+            uuid = "A22DA6EF-4450-45DD-BBBD-83B667937EA8"
+            shouldBeEnabled = "Yes"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/SyncEngine.swift"
+            filePath = "insigfig/Utils/PhotoUtils.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "47"
-            endingLineNumber = "47"
-            landmarkName = "onIncrementCompletedRecords(by:)"
+            startingLineNumber = "63"
+            endingLineNumber = "63"
+            landmarkName = "loadImageData(assetRecord:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "12EF6D07-F5C8-4C64-BE6B-2A6AD7C52CDE"
+            uuid = "1FA5F10C-8A6D-4B73-BBBC-1965564D5D2F"
             shouldBeEnabled = "No"
             ignoreCount = "0"
             continueAfterRunningActions = "No"
             filePath = "insigfig/Session/SyncEngine.swift"
             startingColumnNumber = "9223372036854775807"
             endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "38"
-            endingLineNumber = "38"
-            landmarkName = "updatePendingRecordCount(completed:total:)"
+            startingLineNumber = "202"
+            endingLineNumber = "202"
+            landmarkName = "sendChangedAssets(_:_:)"
             landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "2F3CADAA-54C8-425C-9F56-8977931601B0"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/SyncEngine.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "200"
+            endingLineNumber = "200"
+            landmarkName = "sendChangedAssets(_:_:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "2F3CADAA-54C8-425C-9F56-8977931601B0 - 2931f585b60924fa"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for insigfig.SyncEngine.sendChangedAssets(__C.NSManagedObjectContext, insigfig.SyncPlan) async -&gt; ()"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncEngine.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "200"
+                  endingLineNumber = "200">
+               </Location>
+               <Location
+                  uuid = "2F3CADAA-54C8-425C-9F56-8977931601B0 - dbfed41835f4eaf8"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(3) suspend resume partial function for insigfig.SyncEngine.sendChangedAssets(__C.NSManagedObjectContext, insigfig.SyncPlan) async -&gt; ()"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/SyncEngine.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "200"
+                  endingLineNumber = "200">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "5BE9647A-D762-4781-8EFF-BE663D14D109"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/PhotosBatcher.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "103"
+            endingLineNumber = "103"
+            landmarkName = "generateNextSetOfAssets(_:_:_:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "5BE9647A-D762-4781-8EFF-BE663D14D109 - 28e9caf07015a9a3"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for insigfig.PhotosBatcher.generateNextSetOfAssets(__C.NSManagedObjectContext, insigfig.PhotosBatcher.AssetRecordMap, __C.PHFetchResult&lt;__C.PHAsset&gt;) async -&gt; ()"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/PhotosBatcher.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "104"
+                  endingLineNumber = "104">
+               </Location>
+               <Location
+                  uuid = "5BE9647A-D762-4781-8EFF-BE663D14D109 - 8bd8c9d53211312f"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(5) suspend resume partial function for insigfig.PhotosBatcher.generateNextSetOfAssets(__C.NSManagedObjectContext, insigfig.PhotosBatcher.AssetRecordMap, __C.PHFetchResult&lt;__C.PHAsset&gt;) async -&gt; ()"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/PhotosBatcher.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "104"
+                  endingLineNumber = "104">
+               </Location>
+               <Location
+                  uuid = "5BE9647A-D762-4781-8EFF-BE663D14D109 - 46721deba4d766f6"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for insigfig.PhotosBatcher.generateNextSetOfAssets(__C.NSManagedObjectContext, insigfig.PhotosBatcher.AssetRecordMap, __C.PHFetchResult&lt;__C.PHAsset&gt;) async -&gt; Swift.Int"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/PhotosBatcher.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "103"
+                  endingLineNumber = "103">
+               </Location>
+               <Location
+                  uuid = "5BE9647A-D762-4781-8EFF-BE663D14D109 - b79ba15f2881aef2"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(5) suspend resume partial function for insigfig.PhotosBatcher.generateNextSetOfAssets(__C.NSManagedObjectContext, insigfig.PhotosBatcher.AssetRecordMap, __C.PHFetchResult&lt;__C.PHAsset&gt;) async -&gt; Swift.Int"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/PhotosBatcher.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "103"
+                  endingLineNumber = "103">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
    </Breakpoints>

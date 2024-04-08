@@ -132,7 +132,7 @@ async fn insert_new_asset(
             server_file_path
         )
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-        RETURNING *;",
+        RETURNING id;",
         sync_token.id,
         params.user_id,
         asset_delta.caption,
