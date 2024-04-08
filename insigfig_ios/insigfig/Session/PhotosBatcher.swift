@@ -10,11 +10,11 @@ import Foundation
 import Photos
 
 actor PhotosBatcher: ObservableObject {
-    // Maps "originalIdentifier" to object IDs
-
     private var task: Task<Void, Never>? = nil
     private let syncEngine: SyncEngine
     private var currentPhotoIndex: Int = 0
+
+    private static let MAX_UNSYNCED_ASSETS = 100
 
     var isTaskCancelled: Bool {
         return Task.isCancelled
@@ -92,7 +92,7 @@ actor PhotosBatcher: ObservableObject {
         var index = self.currentPhotoIndex
         var processingRecordsCount = 0
 
-        while processingRecordsCount < 100, index < fetchedPhotos.count {
+        while processingRecordsCount < PhotosBatcher.MAX_UNSYNCED_ASSETS, index < fetchedPhotos.count {
             let currentPhAsset = fetchedPhotos.object(at: index)
             guard fetchedAssetRecords.map[currentPhAsset.localIdentifier] == nil else { index += 1; continue }
 

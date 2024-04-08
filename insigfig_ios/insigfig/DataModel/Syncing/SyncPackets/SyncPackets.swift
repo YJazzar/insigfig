@@ -17,6 +17,10 @@ public extension SyncPackets {
         var recipeDeltas: [CR_RecipeRecord] = []
         var categoryDeltas: [CR_CategoryRecord] = []
         var assetDeltas: [CR_AssetRecord] = []
+
+        public func totalRecordCount() -> Int {
+            return self.recipeDeltas.count + self.categoryDeltas.count + self.assetDeltas.count
+        }
     }
 
     /// Represents the server response after a successful sync happens

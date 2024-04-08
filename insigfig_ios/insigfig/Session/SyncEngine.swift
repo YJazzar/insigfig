@@ -174,6 +174,7 @@ private extension SyncEngine {
 
         // Send all other data
         let (syncPacket, syncCache) = await SyncPackets.UploadRequest.create(vc, plan: syncPlan)
+        guard syncPacket.totalRecordCount() > 0 else { return nil }
         let result = await self.sendSyncUploadRequest(req: syncPacket)
         await self.handleSyncResponse(vc, response: result, cache: syncCache)
         return result
