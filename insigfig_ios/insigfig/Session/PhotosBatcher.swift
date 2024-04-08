@@ -79,7 +79,7 @@ actor PhotosBatcher: ObservableObject {
         var index = self.currentPhotoIndex
         var processingRecordsCount = 0
 
-        while processingRecordsCount < 10, index < fetchedPhotos.count {
+        while processingRecordsCount < 100, index < fetchedPhotos.count {
             let currentPhAsset = fetchedPhotos.object(at: index)
             guard fetchedAssetRecords.map[currentPhAsset.localIdentifier] == nil else { index += 1; continue }
 
