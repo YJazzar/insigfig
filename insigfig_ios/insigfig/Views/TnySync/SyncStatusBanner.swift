@@ -39,8 +39,12 @@ struct SyncStatusBanner: View {
             }
         }
         .padding(7)
-        .background(Color(.white), ignoresSafeAreaEdges: [])
+        .background(Color(.clear), ignoresSafeAreaEdges: [])
         .foregroundStyle(.blue)
+        .overlay {
+            RoundedRectangle(cornerRadius: 15)
+                .stroke(.blue, lineWidth: 5)
+        }
         // To make sure we don't have a background under the notch
         .background(Color(.clear), ignoresSafeAreaEdges: [])
         // make the background rounded
@@ -63,7 +67,7 @@ struct SyncStatusBanner: View {
     let status: SyncEngineStatus = .init()
     Task {
         await status.setNetworkStatus(.inProgressUpload)
-        await status.updatePendingRecordCount(completed: 10, total: 100)
+        await status.updatePendingRecordCount(completed: 35, total: 100)
     }
     return SyncStatusBanner(engineStatus: status)
 }
