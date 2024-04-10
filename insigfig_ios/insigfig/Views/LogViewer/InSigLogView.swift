@@ -10,11 +10,9 @@ import SwiftUI
 struct InSigLogView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
-    @FetchRequest(sortDescriptors: [NSSortDescriptor(key: InSigLog.CodingKeys.timestamp.rawValue, ascending: false)])
-    var logs: FetchedResults<InSigLog>
-
     private var logger = LoggerFactory("LogView")
 
+    @StateObject private var viewData = InSigLogViewData()
     @State private var addPadding: Bool = false
     @State private var showLongDate: Bool = false
 
@@ -24,11 +22,11 @@ struct InSigLogView: View {
                 ScrollView(.horizontal) {
                     GroupBox {
                         VStack(alignment: .leading) {
-                            ForEach(logs, id: \.self) { line in
+                            ForEach(self.viewData.logs, id: \.self) { line in
                                 self.renderLogLine(logLine: line)
                             }
                         }
-                    }
+                    }.frame(minWidth: .infinity)
                 }.padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
             }
             .toolbar {
@@ -39,11 +37,15 @@ struct InSigLogView: View {
                     Button("Show date") {
                         self.showLongDate.toggle()
                     }
+
+                    Button("log test") {
+                        self.logger.error("thing")
+                    }
                     NavigationLink("Error") { InSigErrorView() }
                 }
                 ToolbarItemGroup(placement: .navigationBarLeading) {
                     Button("Clear") {
-                        self.deleteAllLogs()
+                        self.viewData.deleteAllLogs()
                     }
                 }
             }
@@ -55,9 +57,10 @@ struct InSigLogView: View {
             self.logTimeText(logLine)
             self.logLevelText(logLine)
             Text(logLine.msg ?? "-")
-                .fontDesign(.monospaced)
                 .frame(alignment: .leading)
         }
+        .monospaced()
+        .font(.caption)
     }
 
     func logLevelText(_ logLine: InSigLog) -> some View {
@@ -81,7 +84,6 @@ struct InSigLogView: View {
         }
 
         return Text(text)
-            .fontDesign(.monospaced)
             .foregroundColor(color)
             .frame(alignment: .trailing)
     }
@@ -93,31 +95,13 @@ struct InSigLogView: View {
                 DateUtils.compactPrintDate(time)
 
             return Text("[\(timeText)]")
-                .fontDesign(.monospaced)
                 .foregroundColor(.gray)
                 .frame(alignment: .trailing)
         }
 
         return Text("[-]")
-            .fontDesign(.monospaced)
             .foregroundColor(.gray)
             .frame(alignment: .trailing)
-    }
-
-    func deleteAllLogs() {
-        for log in self.logs {
-            self.viewContext.delete(log)
-        }
-        do {
-            try self.viewContext.save()
-            self.logger.info("Cleared logs")
-        } catch {
-            _ = InSigError.create(
-                title: "Failed to delete all objects",
-                msg: "Buggy code in InSigErrorView.swift?",
-                inner_err: String(describing: error))
-            self.logger.error("Failed to delete logs")
-        }
     }
 }
 

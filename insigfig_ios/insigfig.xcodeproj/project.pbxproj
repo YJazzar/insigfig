@@ -86,6 +86,7 @@
 		3BA94C1329D00A45005C9AE9 /* AssetRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */; };
 		3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */; };
 		3BAABBC22B1998D600F218B6 /* MultipartPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */; };
+		3BAAD68D2BC66B0500BC6E4C /* InSigLogViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAAD68C2BC66B0500BC6E4C /* InSigLogViewData.swift */; };
 		3BAEFB8D292700D20047CBD2 /* InsigfigApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAEFB8C292700D20047CBD2 /* InsigfigApp.swift */; };
 		3BAEFB91292700D30047CBD2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB90292700D30047CBD2 /* Assets.xcassets */; };
 		3BAEFB94292700D30047CBD2 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3BAEFB93292700D30047CBD2 /* Preview Assets.xcassets */; };
@@ -213,6 +214,7 @@
 		3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetRecord.swift; sourceTree = "<group>"; };
 		3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoUtils.swift; sourceTree = "<group>"; };
 		3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipartPacket.swift; sourceTree = "<group>"; };
+		3BAAD68C2BC66B0500BC6E4C /* InSigLogViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigLogViewData.swift; sourceTree = "<group>"; };
 		3BAEFB89292700D20047CBD2 /* insigfig.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = insigfig.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3BAEFB8C292700D20047CBD2 /* InsigfigApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InsigfigApp.swift; sourceTree = "<group>"; };
 		3BAEFB90292700D30047CBD2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -316,6 +318,7 @@
 				3B2BDA61296244A900148A5E /* InSigErrorRowView.swift */,
 				3B2F8DD0296B3B4700BE7336 /* InSigErrorDetailedView.swift */,
 				3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */,
+				3BAAD68C2BC66B0500BC6E4C /* InSigLogViewData.swift */,
 			);
 			path = LogViewer;
 			sourceTree = "<group>";
@@ -804,6 +807,7 @@
 				3B4D541E29F5ABEF002FEDE0 /* SyncableRecord.swift in Sources */,
 				3B3B91A82AAFCF6C00D47FF1 /* ServerConnection.swift in Sources */,
 				3BE19E1F2A19503C00646C8C /* SyncTokenRef.swift in Sources */,
+				3BAAD68D2BC66B0500BC6E4C /* InSigLogViewData.swift in Sources */,
 				3B5580622AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift in Sources */,
 				3B4B7A6C2BC659100011316E /* PersistenceController.swift in Sources */,
 				3B3C2D1C293DBD0C001D2E62 /* UserInfo.swift in Sources */,

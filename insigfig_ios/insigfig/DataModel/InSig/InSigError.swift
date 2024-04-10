@@ -12,7 +12,7 @@ import Foundation
 
 public extension InSigError {
     static func create(
-        vc vc: NSManagedObjectContext? = nil,
+        vc: NSManagedObjectContext? = nil,
         title: String,
         msg: String,
         time: Date = Date.now,

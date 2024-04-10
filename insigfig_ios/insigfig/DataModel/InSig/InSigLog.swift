@@ -17,11 +17,10 @@ public enum InSigLogLevel: String, Codable {
 }
 
 extension InSigLog {
-    public enum CodingKeys: String, CodingKey {
-        case level = "raw_level"
-        case msg
-        case source
-        case timestamp
+    @nonobjc public class func fetchSortedLogs() -> NSFetchRequest<InSigLog> {
+        let request = NSFetchRequest<InSigLog>(entityName: "InSigLog")
+        request.sortDescriptors = [NSSortDescriptor(keyPath: \InSigLog.timestamp, ascending: false)]
+        return request
     }
 
     // converts the raw string to and from the actual enum (raw value is stored in self.raw_level)
