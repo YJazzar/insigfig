@@ -10,7 +10,9 @@ import SwiftUI
 struct InSigErrorView: View {
     @Environment(\.managedObjectContext) private var viewContext
 
-    @FetchRequest(sortDescriptors: [NSSortDescriptor(key: InSigError.CodingKeys.time.rawValue, ascending: false)])
+    @FetchRequest(sortDescriptors: [
+        NSSortDescriptor(keyPath: \InSigError.time, ascending: false)
+    ])
     var savedErrors: FetchedResults<InSigError>
 
     @State private var detailedSheetShown: Bool = false
@@ -48,7 +50,7 @@ struct InSigErrorView: View {
             do {
                 try self.viewContext.save()
             } catch {
-                _ = InSigError(
+                _ = InSigError.create(
                     title: "Failed to delet all objects",
                     msg: "Buggy code in InSigErrorView.swift?",
                     inner_err: String(describing: error.localizedDescription))
@@ -62,7 +64,7 @@ struct InSigErrorView: View {
         }
     }
 
-    func deleteRows(_ indexSet: IndexSet) { indexSet.forEach { index in
+    func deleteRows(_ indexSet: IndexSet) { for index in indexSet {
         withAnimation {
             viewContext.delete(self.savedErrors[index])
         }

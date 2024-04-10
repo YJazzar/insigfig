@@ -23,6 +23,10 @@ class LoggingPersistenceContext: ObservableObject {
     }
 
     // Computed properties
+    static var viewContext: NSManagedObjectContext {
+        return LoggingPersistenceContext.getInstance().viewContext
+    }
+
     var viewContext: NSManagedObjectContext {
         return self.persistenceController.viewContext
     }
@@ -31,7 +35,7 @@ class LoggingPersistenceContext: ObservableObject {
     private let persistenceController: PersistenceController
 
     private init(inMemory: Bool) {
-        self.persistenceController = PersistenceController(inMemory: inMemory, containerName: "insigfig")
+        self.persistenceController = PersistenceController(inMemory: inMemory, containerType: .insigfig_logs)
     }
 
     static func getNewBackgroundContext() -> NSManagedObjectContext {

@@ -8,7 +8,7 @@
 import CoreData
 import Foundation
 
-public enum InSigLogLevel: String {
+public enum InSigLogLevel: String, Codable {
     case info
     case debug
     case error

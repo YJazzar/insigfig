@@ -59,6 +59,9 @@ struct InSigErrorRowView: View {
 
 struct InSigErrorGroupBox_Previews: PreviewProvider {
     static var previews: some View {
-        InSigErrorRowView(error: InSigError(title: "Test title", msg: "Test message", inner_err: "Test inner error"))
+        InSigErrorRowView(error: InSigError.create(
+            title: "Test title",
+            msg: "Test message",
+            inner_err: "Test inner error"))
     }
 }

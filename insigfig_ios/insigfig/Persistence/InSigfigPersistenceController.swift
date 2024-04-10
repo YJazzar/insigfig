@@ -30,7 +30,7 @@ class InSigfigPersistenceController: ObservableObject {
     private let persistenceController: PersistenceController
 
     private init(inMemory: Bool) {
-        self.persistenceController = PersistenceController(inMemory: inMemory, containerName: "insigfig")
+        self.persistenceController = PersistenceController(inMemory: inMemory, containerType: .insigfig)
     }
 
     static func getNewBackgroundContext() -> NSManagedObjectContext {
@@ -90,4 +90,3 @@ extension InSigfigPersistenceController {
         return instance
     }
 }
-

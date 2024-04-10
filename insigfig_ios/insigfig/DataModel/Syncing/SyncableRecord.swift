@@ -39,7 +39,7 @@ public class SyncableRecord: NSManagedObject {
             self.syncToken?.markForHardDeletion()
             try viewContext.save()
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Could not hard delete a syncable record",
                 msg: "Maybe we assumed something about the syncToken state that wasn't satisfied",
                 inner_err: String(describing: error)
@@ -58,7 +58,7 @@ public class SyncableRecord: NSManagedObject {
         do {
             try self.managedObjectContext?.save()
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to undo soft delete record from the entity: \(self.entity)",
                 msg: "Maybe there was a previous validation error",
                 inner_err: String(describing: error)
@@ -79,7 +79,7 @@ public class SyncableRecord: NSManagedObject {
         do {
             try self.managedObjectContext?.save()
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to soft delete record from the entity: \(self.entity)",
                 msg: "Maybe there was a previous validation error",
                 inner_err: String(describing: error)

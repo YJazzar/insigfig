@@ -289,7 +289,7 @@ private extension SyncEngine {
             let result: InSigResult<SyncPackets.UploadResponse> = await server.sendPostReq(.sendSyncPacket, body: jsonData, isJsonData: true)
             return result
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Could not send a sync packet.",
                 msg: "Maybe we failed to encode the sync packet into JSON?",
                 inner_err: String(describing: error)
@@ -378,7 +378,7 @@ private extension SyncEngine {
             let result: InSigResult<SyncPackets.UploadRequest> = await server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
             return result
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Could not send a download sync request.",
                 msg: "Maybe we failed to encode the sync packet into JSON?",
                 inner_err: String(describing: error)
@@ -460,7 +460,10 @@ private extension SyncEngine {
 
     private func downloadSingleAsset(_ vc: NSManagedObjectContext, req: SyncPackets.AssetDownloadRequest) async -> InSigError? {
         guard let assetObjectId = req.assetRecordObjectId else {
-            return InSigError(title: "An asset object ID was supposed to be passed in", msg: "Did you forget to set the property when creating the request?")
+            return InSigError.create(
+                title: "An asset object ID was supposed to be passed in",
+                msg: "Did you forget to set the property when creating the request?"
+            )
         }
         // Send to server
         let result: InSigResultNoSuccessWrapper<Data> = await self.server.downloadAssetData(assetPacket: req)
@@ -515,7 +518,7 @@ extension SyncEngine {
             } catch {
                 // If we failed to make the switch, then just revert back the switch
                 self.revertServerUserDefaultAndShowFailure()
-                _ = InSigError(
+                _ = InSigError.create(
                     title: "Couldn't switch from the environment ID [\(oldServerId)] to the ID [\(newServerId)]",
                     msg: "It's possible that the pre-switch sync failed, or we were trying to switch to a non-valid server ID. Check what exception was thrown",
                     inner_err: String(describing: error)

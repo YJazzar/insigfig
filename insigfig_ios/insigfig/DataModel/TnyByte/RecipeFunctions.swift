@@ -30,7 +30,7 @@ class RecipeFunctions {
 
         } catch {
             Self.logger.error("Could not save the recipe being edited.")
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save in RecipeEditor",
                 msg: "A recipe was being edited, but the changes were not saved properly.",
                 inner_err: String(describing: error.localizedDescription)
@@ -52,7 +52,7 @@ class RecipeFunctions {
         } else {
             self.logger.error("Recipe edits failed validation. Data: \(record)")
             self.logger.error("Validation errors: \(validationErrors)")
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Validation errors were found while saving edits made in RecipeEditor",
                 msg: "A recipe was being edited, but the changes were not saved properly. \n\n Recipe data: \(record)",
                 inner_err: String(describing: validationErrors)
@@ -65,7 +65,7 @@ class RecipeFunctions {
         // Make sure the correct context is set
         if record.category?.managedObjectContext != vc {
             self.logger.error("A CategoryRecord record somehow had the wrong (or no) viewContext set.")
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save in RecipeEditor",
                 msg: "A CategoryRecord record somehow had the wrong (or no) viewContext set. This is not expected when saving in RecipeEditor",
                 inner_err: String(describing: self)
@@ -76,7 +76,7 @@ class RecipeFunctions {
         }
         if record.managedObjectContext != vc {
             self.logger.error("A Recipe record somehow had the wrong (or no) viewContext set.")
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save in RecipeEditor",
                 msg: "A Recipe record somehow had the wrong (or no) viewContext set. This is not expected when saving in RecipeEditor",
                 inner_err: String(describing: self)
@@ -94,7 +94,7 @@ class RecipeFunctions {
 
         } catch {
             Self.logger.error("Could not save the recipe being edited.")
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save in RecipeEditor",
                 msg: "A recipe was being edited, but the changes were not saved properly.",
                 inner_err: String(describing: error.localizedDescription)

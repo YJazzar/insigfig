@@ -127,13 +127,13 @@ struct KeychainManager {
         var password = ""
         if let result = KeychainManager.searchCredsInKeyChain(forEnv: env, &username, &password) {
             print("Keychain user credential lookup failed!: \(result)")
-            _ = InSigError(title: "Keychain user credential lookup failed!", msg: "Result: \(result)")
+            _ = InSigError.create(title: "Keychain user credential lookup failed!", msg: "Result: \(result)")
             return false
         }
 
         let result = KeychainManager.saveCredentialsToKeyChain(forEnv: env, username, "")
         if result != nil {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Removing user password resulted in an error!",
                 msg: "FieldValidationError: \(String(describing: result))"
             )

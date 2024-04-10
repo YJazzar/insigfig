@@ -157,7 +157,7 @@ public extension AssetRecord {
 
             return newAsset
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save a new AssetRecord",
                 msg: "A new asset was being created, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
                 inner_err: String(describing: error)
@@ -189,7 +189,7 @@ public extension AssetRecord {
         }
 
         guard urlToDelete.isFileURL else {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "AssetRecord was somehow trying to delete a director",
                 msg: "Uhhh, not sure why this would ever happen. Good luck future usuf...",
                 inner_err: ""
@@ -198,7 +198,7 @@ public extension AssetRecord {
         }
 
         guard FileManager.default.isDeletableFile(atPath: urlToDelete.path) else {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "AssetRecord couldn't delete the file.",
                 msg: "Maybe it's a permissions thing?",
                 inner_err: ""
@@ -210,7 +210,7 @@ public extension AssetRecord {
         do {
             try FileManager.default.removeItem(at: urlToDelete)
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to delete an old image references by a AssetRecord",
                 msg: "An asset was being loaded, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
                 inner_err: String(describing: error)
@@ -229,7 +229,7 @@ public extension AssetRecord {
         let resolvedSavePath = assetDirectory.appendingPathComponent(resolvedFileName)
 
         if FileManager.default.fileExists(atPath: resolvedSavePath.path) {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save a AssetRecord because the destination URL already exists on the device",
                 msg: "Maybe the logic to figure out a client file path is broken? This case should have been handled when creating the resolved file name",
                 inner_err: ""
@@ -244,7 +244,7 @@ public extension AssetRecord {
             self.needsUpdateFromServer = false
             self.markRecordAsSynced()
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to delete an old image references by a AssetRecord",
                 msg: "An asset was being loaded, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
                 inner_err: String(describing: error)

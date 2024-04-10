@@ -61,6 +61,8 @@ struct InSigErrorDetailedView: View {
 
 struct InSigErrorDetailedView_Previews: PreviewProvider {
     static var previews: some View {
-        InSigErrorDetailedView(error: .constant(InSigError(title: "Preview Title", msg: "Preview Message")))
+        InSigErrorDetailedView(error: .constant(InSigError.create(
+            title: "Preview Title",
+            msg: "Preview Message")))
     }
 }

@@ -35,7 +35,7 @@ class RecipeBackupManager {
         if let path = mdBackupFile?.path, FileManager.default.createFile(atPath: path, contents: textContents.data(using: .utf8), attributes: nil) {
             self.logger.info("Recipe MD backup created successfully.")
         } else {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save a backup in RecipeEditor",
                 msg: "The recipe was for some reason probably not able to successfully be encoded into JSON"
             )
@@ -47,7 +47,7 @@ class RecipeBackupManager {
         if let path = mdFile?.path, FileManager.default.createFile(atPath: path, contents: html.data(using: .utf8), attributes: nil) {
             self.logger.info("Recipe html backup created successfully.")
         } else {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save a backup in RecipeEditor",
                 msg: "The recipe was for some reason probably not able to successfully be encoded into JSON"
             )
@@ -100,7 +100,7 @@ class RecipeBackupManager {
 
         } catch {
             Self.logger.error("Could not backup a recipe that was just saved!")
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save a backup in RecipeEditor",
                 msg: "The recipe was for some reason probably not able to successfully be encoded into JSON",
                 inner_err: String(describing: error.localizedDescription)

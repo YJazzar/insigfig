@@ -112,7 +112,7 @@ struct InSigLogView: View {
             try self.viewContext.save()
             self.logger.info("Cleared logs")
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to delete all objects",
                 msg: "Buggy code in InSigErrorView.swift?",
                 inner_err: String(describing: error))

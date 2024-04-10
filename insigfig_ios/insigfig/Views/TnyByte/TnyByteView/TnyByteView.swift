@@ -49,7 +49,7 @@ struct TnyByteView: View {
                         Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
                             self.viewData.showHidden.toggle()
                             self.refreshView()
-                            
+
                             self.viewID = UUID()
                         }
                     }
@@ -192,7 +192,11 @@ struct TnyByteView: View {
             } catch {
                 self.log.error("Error while trying to soft delete a recipe. Check error view for callstack")
                 let nsError = error as NSError
-                _ = InSigError(title: "Could not soft delete recipe", msg: "Action was triggered by user", inner_err: String(describing: nsError))
+                _ = InSigError.create(
+                    title: "Could not soft delete recipe",
+                    msg: "Action was triggered by user",
+                    inner_err: String(describing: nsError)
+                )
             }
         }
     }

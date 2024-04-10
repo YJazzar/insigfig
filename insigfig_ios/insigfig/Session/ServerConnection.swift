@@ -87,7 +87,10 @@ extension ServerConnection {
 
     func sendGetReq<Payload: Decodable>(_ type: ServerEndpoints_GET) async -> InSigResult<Payload> {
         guard let url = URL(string: getAddress(for: type)) else {
-            return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: "Check if URL config is right"))
+            return .failure(InSigError.create(
+                title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)",
+                msg: "Check if URL config is right"
+            ))
         }
 
         do {
@@ -99,8 +102,8 @@ extension ServerConnection {
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
 
-            if let inSigErr = try? Self.createDecoder().decode(InSigError.self, from: data) {
-                return .failure(inSigErr)
+            if let inSigErr = try? Self.createDecoder().decode(CR_InSigError.self, from: data) {
+                return .failure(inSigErr.mergeToRecord(vc: LoggingPersistenceContext.viewContext, destRecordId: nil))
             }
 
             if let inSigSuccess = try? Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data) {
@@ -109,16 +112,23 @@ extension ServerConnection {
 
         } catch {
             print("HTTP Request Failed \(error)")
-            return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "", inner_err: String(describing: error)))
+            return .failure(InSigError.create(
+                title: "Failed to parse the HTTP response from \(type)",
+                msg: "",
+                inner_err: String(describing: error)
+            ))
         }
 
-        return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: ""))
+        return .failure(InSigError.create(
+            title: "Failed to parse the HTTP response from \(type)",
+            msg: ""
+        ))
     }
 
     func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, json: Codable) async -> InSigResult<Payload> {
         let jsonEncoder = ServerConnection.createEncoder()
         guard let jsonData = try? jsonEncoder.encode(json) else {
-            return .failure(InSigError(
+            return .failure(InSigError.create(
                 title: "Cannot send an empty body in a POST request",
                 msg: "Tried to send a post request, but coding the struct did not result in a json object"
             ))
@@ -141,15 +151,25 @@ extension ServerConnection {
 
         } catch {
             print("HTTP Request Failed \(error)")
-            return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is the main server running?", inner_err: String(describing: error)))
+            return .failure(InSigError.create(
+                title: "Failed to parse the HTTP response from \(type)",
+                msg: "Is the main server running?",
+                inner_err: String(describing: error)
+            ))
         }
 
-        return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is something wrong with the decodable object? Is the main server running?"))
+        return .failure(InSigError.create(
+            title: "Failed to parse the HTTP response from \(type)",
+            msg: "Is something wrong with the decodable object? Is the main server running?"
+        ))
     }
 
     private func sendRawPostReq(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, body bodyData: Data? = nil, isJsonData: Bool = false) async -> InSigResultNoSuccessWrapper<Data> {
         guard let url = URL(string: getAddress(for: type)) else {
-            return .failure(InSigError(title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)", msg: ""))
+            return .failure(InSigError.create(
+                title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)",
+                msg: ""
+            ))
         }
 
         print("sending to url: \(url)")
@@ -171,17 +191,24 @@ extension ServerConnection {
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
 
-            if let inSigErr = try? Self.createDecoder().decode(InSigError.self, from: data) {
-                return .failure(inSigErr)
+            if let inSigErr = try? Self.createDecoder().decode(CR_InSigError.self, from: data) {
+                return .failure(inSigErr.mergeToRecord(vc: LoggingPersistenceContext.viewContext, destRecordId: nil))
             }
 
             return .success(data)
         } catch {
             print("HTTP Request Failed \(error)")
-            return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is the main server running?", inner_err: String(describing: error)))
+            return .failure(InSigError.create(
+                title: "Failed to parse the HTTP response from \(type)",
+                msg: "Is the main server running?",
+                inner_err: String(describing: error)
+            ))
         }
 
-        return .failure(InSigError(title: "Failed to parse the HTTP response from \(type)", msg: "Is something wrong with the decodable object? Is the main server running?"))
+        return .failure(InSigError.create(
+            title: "Failed to parse the HTTP response from \(type)",
+            msg: "Is something wrong with the decodable object? Is the main server running?"
+        ))
     }
 
     private func addHeaderToRequest(request: inout URLRequest, headers: [String: String]?) {
@@ -234,7 +261,7 @@ extension ServerConnection {
             try payload.addJsonPart(name: "metadata", json: assetPacket)
             payload.addPngImagePart(name: "asset", data: data)
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to create a multipart packet",
                 msg: "Was there a malformed json object passed?",
                 inner_err: String(describing: error)
@@ -250,7 +277,7 @@ extension ServerConnection {
             let jsonData = try jsonEncoder.encode(assetPacket)
             return await sendRawPostReq(.downloadAsset, body: jsonData, isJsonData: true)
         } catch {
-            let error = InSigError(
+            let error = InSigError.create(
                 title: "Failed to create a multipart packet",
                 msg: "Was there a malformed json object passed?",
                 inner_err: String(describing: error)

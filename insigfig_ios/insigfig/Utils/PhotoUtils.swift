@@ -41,7 +41,7 @@ public enum PhotoUtils {
         do {
             return try Data(contentsOf: assetUrl)
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to load the image data for a PHAsset",
                 msg: "A PHAsset was being loaded, but something went wrong. Possibly because the urls were not constructed properly, or something was undefined",
                 inner_err: String(describing: error)
@@ -74,7 +74,7 @@ public enum PhotoUtils {
             let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
 
             guard FileManager.default.fileExists(atPath: urlToLoad.path) else {
-                _ = InSigError(
+                _ = InSigError.create(
                     title: "Failed to load a AssetRecord because the input URL does not actually exist on the device",
                     msg: "It looks like the image data never actually copied over successfully",
                     inner_err: ""
@@ -83,7 +83,7 @@ public enum PhotoUtils {
             }
 
             guard urlToLoad.isFileURL else {
-                _ = InSigError(
+                _ = InSigError.create(
                     title: "Failed to load a AssetRecord because the input URL was not a file",
                     msg: "For some reason the input URL was a directory, rather than a file",
                     inner_err: ""
@@ -95,7 +95,7 @@ public enum PhotoUtils {
             do {
                 return try Data(contentsOf: urlToLoad)
             } catch {
-                _ = InSigError(
+                _ = InSigError.create(
                     title: "Failed to load a AssetRecord",
                     msg: "An asset was being loaded, but the changes were not saved properly. Possibly because the urls were not constructed properly, or something was undefined",
                     inner_err: String(describing: error)
@@ -141,7 +141,7 @@ public enum PhotoUtils {
 //        case .video:
 //            PhotoUtils.loadVideo(withAsset: asset)
 //        default:
-//            _ = InSigError(
+//            _ = InSigError.create(
 //                title: "Could not load the asset details",
 //                msg: "Most likely it's an unknown type.",
 //                inner_err: "Here's the asset: \(String(describing: asset))"

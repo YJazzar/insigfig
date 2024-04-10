@@ -17,18 +17,18 @@ class CoreDataUtils {
                 return castedRecord
             }
 
-            _ = InSigError(
+            _ = InSigError.create(
+                vc: vc,
                 title: "Could not cast a CoreData object to the correct type",
-                msg: "We tried to load some record in CoreDataUtils.loadRecord for type T, but the cast to T failed",
-                context: vc
+                msg: "We tried to load some record in CoreDataUtils.loadRecord for type T, but the cast to T failed"
             )
 
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
+                vc: vc,
                 title: "Unable to look up an entity from CoreData from an object ID",
                 msg: "We tried to get some record in CoreDataUtils.loadRecord, but for some reason failed",
-                inner_err: String(describing: error),
-                context: vc
+                inner_err: String(describing: error)
             )
         }
 
@@ -41,7 +41,7 @@ class CoreDataUtils {
         do {
             try vc.save()
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save the new sync tokens",
                 msg: "We tried to merge the server sync tokens with client ones, but core data refused to save things",
                 inner_err: String(describing: error.localizedDescription)
@@ -57,11 +57,11 @@ class CoreDataUtils {
             let allObjects = try vc.fetch(fetchRequest)
             return allObjects
         } catch {
-            _ = InSigError(
+            _ = InSigError.create(
+                vc: vc,
                 title: "Unable to fetch an entity from CoreData",
                 msg: "We tried to fetch some records in CoreDataUtils.wrappedFetchRequest, but for some reason failed",
-                inner_err: String(describing: error),
-                context: vc
+                inner_err: String(describing: error)
             )
         }
         return []

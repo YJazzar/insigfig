@@ -73,7 +73,7 @@ public class RecipeRecord: SyncableRecord {
             do {
                 try FileManager.default.createDirectory(atPath: folder.path, withIntermediateDirectories: true, attributes: nil)
             } catch {
-                _ = InSigError(
+                _ = InSigError.create(
                     title: "Failed to create backup folders in RecipeRecords",
                     msg: "While backing up, we tried to make sure the backup folders actually existed and tried to make them, but something went wrong",
                     inner_err: String(describing: error.localizedDescription)

@@ -188,7 +188,7 @@ struct CategorySelector: View {
                         self.logger.info("Deleted category: \(String(describing: self.categoryList[index]))")
                     } else {
                         self.logger.error("Could not soft delete the category \(String(describing: self.categoryList[index].name)).")
-                        _ = InSigError(
+                        _ = InSigError.create(
                             title: "Failed to delete in CategoryRecord",
                             msg: "A category was being deleted, but the syncable record was not safe to soft delete yet. \(String(describing: self.categoryList[index]))"
                         )
@@ -214,7 +214,7 @@ struct CategorySelector: View {
             self.showingAllOptionsInSheet = false
         } catch {
             self.logger.error("Could not save the category being edited.")
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "Failed to save in CategoryRecord",
                 msg: "A new category was being created, but the changes were not saved properly.",
                 inner_err: String(describing: error)

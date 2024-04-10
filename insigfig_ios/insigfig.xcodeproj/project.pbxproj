@@ -43,6 +43,8 @@
 		3B4B7A6C2BC659100011316E /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A6B2BC659100011316E /* PersistenceController.swift */; };
 		3B4B7A6E2BC659570011316E /* LoggingPersistenceContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A6D2BC659570011316E /* LoggingPersistenceContext.swift */; };
 		3B4B7A712BC659A70011316E /* insigfig_logs.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A6F2BC659A60011316E /* insigfig_logs.xcdatamodeld */; };
+		3B4B7A732BC65DCC0011316E /* CR_InSigLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A722BC65DCC0011316E /* CR_InSigLog.swift */; };
+		3B4B7A752BC65F800011316E /* CR_InSigError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A742BC65F800011316E /* CR_InSigError.swift */; };
 		3B4D541529F589C5002FEDE0 /* RecipeBackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541429F589C5002FEDE0 /* RecipeBackupManager.swift */; };
 		3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541B29F58F3D002FEDE0 /* TnySyncView.swift */; };
 		3B4D541E29F5ABEF002FEDE0 /* SyncableRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */; };
@@ -168,6 +170,8 @@
 		3B4B7A6B2BC659100011316E /* PersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceController.swift; sourceTree = "<group>"; };
 		3B4B7A6D2BC659570011316E /* LoggingPersistenceContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingPersistenceContext.swift; sourceTree = "<group>"; };
 		3B4B7A702BC659A60011316E /* insigfig_logs.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = insigfig_logs.xcdatamodel; sourceTree = "<group>"; };
+		3B4B7A722BC65DCC0011316E /* CR_InSigLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_InSigLog.swift; sourceTree = "<group>"; };
+		3B4B7A742BC65F800011316E /* CR_InSigError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_InSigError.swift; sourceTree = "<group>"; };
 		3B4D541429F589C5002FEDE0 /* RecipeBackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeBackupManager.swift; sourceTree = "<group>"; };
 		3B4D541B29F58F3D002FEDE0 /* TnySyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnySyncView.swift; sourceTree = "<group>"; };
 		3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncableRecord.swift; sourceTree = "<group>"; };
@@ -580,6 +584,8 @@
 				3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */,
 				3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */,
 				3B1246AA2B1F988B0071F1F8 /* CR_AssetRecord.swift */,
+				3B4B7A722BC65DCC0011316E /* CR_InSigLog.swift */,
+				3B4B7A742BC65F800011316E /* CR_InSigError.swift */,
 			);
 			path = CodableRecords;
 			sourceTree = "<group>";
@@ -783,6 +789,7 @@
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
 				3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */,
 				3BCC172F2B5DF93F00C3A381 /* FileManagerUtils.swift in Sources */,
+				3B4B7A732BC65DCC0011316E /* CR_InSigLog.swift in Sources */,
 				3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */,
 				3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */,
 				3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */,
@@ -819,6 +826,7 @@
 				3BA52FAF2A0487CC00217473 /* insigfig.xcdatamodeld in Sources */,
 				3BAEFB8D292700D20047CBD2 /* InsigfigApp.swift in Sources */,
 				3B2B859E29B191780088FA96 /* ExpandableTextEditor.swift in Sources */,
+				3B4B7A752BC65F800011316E /* CR_InSigError.swift in Sources */,
 				3B6989112A6C95B900A3678F /* UserSettings.swift in Sources */,
 				3B4B7A672BC640E50011316E /* SyncableRecordSection.swift in Sources */,
 				3B2B85AA29B4EE1B0088FA96 /* CategoryRecord.swift in Sources */,

@@ -220,7 +220,7 @@ class RecipeReflection: ObservableObject {
 
     func insertReflectionInto(object record: RecipeRecord) -> RecipeRecord {
         guard let vc = record.managedObjectContext else {
-            _ = InSigError(
+            _ = InSigError.create(
                 title: "View context for the recipe was not found to be nil while saving running RecipeReflection.insertReflectionInto() ",
                 msg: "A recipe was being edited, but the changes were not saved properly.",
                 inner_err: String(describing: record)

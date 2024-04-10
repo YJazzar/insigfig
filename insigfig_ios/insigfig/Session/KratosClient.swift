@@ -106,7 +106,7 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
-            _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
+            _ = InSigError.create(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
     }
@@ -151,7 +151,10 @@ class KratosClient: ObservableObject {
             }
         } catch {
             print("HTTP Request Failed \(error)")
-            _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
+            _ = InSigError.create(
+                title: "HTTP Request Failed",
+                msg: "Is the Kratos server running?",
+                inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
     }
@@ -204,7 +207,10 @@ class KratosClient: ObservableObject {
             }
         } catch {
             NSLog("HTTP Request Failed \(error)")
-            _ = InSigError(title: "HTTP Request Failed", msg: "Is the Kratos server running?", inner_err: String(describing: error))
+            _ = InSigError.create(
+                title: "HTTP Request Failed",
+                msg: "Is the Kratos server running?",
+                inner_err: String(describing: error))
             await self.notifyOfflineServer()
         }
         return false
