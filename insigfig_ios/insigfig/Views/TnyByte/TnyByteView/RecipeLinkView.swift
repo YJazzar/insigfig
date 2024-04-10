@@ -30,8 +30,7 @@ struct RecipeLinkView: View {
 
 struct RecipeLinkView_Previews: PreviewProvider {
     static var previews: some View {
-        PersistenceController.mockPreviewData()
-        let vc = PersistenceController.getViewContext()
+        let vc = InSigfigPersistenceController.mockPreviewData().viewContext
         let recipe = TnyByteMocks.generateRandomRecipe(context: vc)
 
         do {
@@ -40,7 +39,7 @@ struct RecipeLinkView_Previews: PreviewProvider {
 
         return NavigationView {
             RecipeLinkView(recipe: recipe, onShouldRefresh: {})
-                .addMockEnvObjects(skipMockingData: true)
+                .addMockEnvObjects()
         }
     }
 }

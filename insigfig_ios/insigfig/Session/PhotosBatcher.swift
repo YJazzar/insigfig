@@ -32,7 +32,7 @@ actor PhotosBatcher: ObservableObject {
         guard self.task == nil || self.task?.isCancelled == true else { return }
 
         self.task = Task {
-            let vc = PersistenceController.getNewBackgroundContext()
+            let vc = InSigfigPersistenceController.getNewBackgroundContext()
             var fetchedAssetRecordMap = await self.fetchAssetRecords(vc)
             let fetchedPhotos = self.fetchPhotos()
 

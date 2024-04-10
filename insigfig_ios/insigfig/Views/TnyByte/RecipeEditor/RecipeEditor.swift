@@ -268,8 +268,8 @@ struct RecipeEditor: View {
 
 struct RecipeEditor_Previews: PreviewProvider {
     static var previews: some View {
-        PersistenceController.mockPreviewData()
-        let vc = PersistenceController.getViewContext()
+        
+        let vc = InSigfigPersistenceController.mockPreviewData().viewContext
         let recipe = TnyByteMocks.generateRandomRecipe(context: vc)
         do {
             try vc.save()
@@ -277,11 +277,11 @@ struct RecipeEditor_Previews: PreviewProvider {
 
         return Group {
             RecipeEditor(recipe: recipe)
-                .addMockEnvObjects(skipMockingData: true)
+                .addMockEnvObjects()
                 .previewDisplayName("RecipeEditor: with data")
 
             RecipeEditor(recipe: nil)
-                .addMockEnvObjects(skipMockingData: true)
+                .addMockEnvObjects()
                 .previewDisplayName("RecipeEditor: new recipe")
         }
     }

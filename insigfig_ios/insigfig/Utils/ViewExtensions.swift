@@ -98,14 +98,10 @@ public extension View {
 }
 
 extension View {
-    func addMockEnvObjects(skipMockingData: Bool = false) -> some View {
-        if !skipMockingData {
-            PersistenceController.mockPreviewData()
-        } else {
-            PersistenceController.usePreviewViewContext = true
-        }
-        let context = PersistenceController.getViewContext()
+    func addMockEnvObjects(_ persistence: InSigfigPersistenceController? = nil) -> some View {
+        let instance = persistence ?? InSigfigPersistenceController.getInstance(inMemory: true)
 
+        let context = instance.viewContext
         let session = InSigSession()
 
         return self

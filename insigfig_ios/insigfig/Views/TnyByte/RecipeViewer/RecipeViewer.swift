@@ -106,8 +106,7 @@ extension RecipeViewer {
 
 struct RecipeView_Previews: PreviewProvider {
     static var previews: some View {
-        PersistenceController.mockPreviewData()
-        let vc = PersistenceController.getViewContext()
+        let vc = InSigfigPersistenceController.mockPreviewData().viewContext
         let recipe = TnyByteMocks.generateRandomRecipe(context: vc)
 
         do {
@@ -116,7 +115,7 @@ struct RecipeView_Previews: PreviewProvider {
 
         return NavigationView {
             RecipeViewer(recipe: recipe)
-                .addMockEnvObjects(skipMockingData: true)
+                .addMockEnvObjects()
         }
 //        return RecipeViewer(recipe: recipe, inEditMode: true)
     }

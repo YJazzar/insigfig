@@ -31,7 +31,7 @@ struct InsigfigApp: App {
     var body: some Scene {
         WindowGroup {
             AppRoot()
-                .environment(\.managedObjectContext, PersistenceController.getViewContext())
+                .environment(\.managedObjectContext, InSigfigPersistenceController.getInstance().viewContext)
                 .addInSigAlertsView()
                 .addSessionEnvObjects(using: self.inSigSession)
                 // User online connection change toast

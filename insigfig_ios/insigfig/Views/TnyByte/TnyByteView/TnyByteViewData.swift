@@ -33,7 +33,7 @@ public class TnyByteViewData: NSObject, ObservableObject, NSFetchedResultsContro
 
         self.fetchedResultsController = NSFetchedResultsController(
             fetchRequest: RecipeRecord.fetchRequestWithSortedNames(),
-            managedObjectContext: PersistenceController.getViewContext(),
+            managedObjectContext: InSigfigPersistenceController.getInstance().viewContext,
             sectionNameKeyPath: nil,
             cacheName: nil)
 

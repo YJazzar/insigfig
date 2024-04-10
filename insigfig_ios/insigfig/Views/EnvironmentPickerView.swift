@@ -35,6 +35,6 @@ struct EnvironmentPickerView: View {
 struct EnvironmentPickerView_Previews: PreviewProvider {
     static var previews: some View {
         EnvironmentPickerView()
-            .addMockEnvObjects(skipMockingData: true)
+            .addMockEnvObjects()
     }
 }

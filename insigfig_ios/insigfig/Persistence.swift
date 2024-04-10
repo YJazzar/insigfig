@@ -7,110 +7,43 @@
 
 import CoreData
 
-class PersistenceController: ObservableObject {
-    // Mocking related properties
-    static var usePreviewViewContext: Bool = false
-    private static var preview: PersistenceController = .getNewInMemoryContext()
+class InSigfigPersistenceController: ObservableObject {
+    // Singleton logic
+    private static var instance: InSigfigPersistenceController?
+    public static func getInstance(inMemory: Bool = false) -> InSigfigPersistenceController {
+        guard inMemory == false else { return .init(inMemory: true) }
 
-    // The actual persistence controller instance for the running app as a singleton
-    private static let shared = PersistenceController()
+        if let instance = self.instance {
+            return instance
+        }
+
+        self.instance = .init(inMemory: false)
+        return instance!
+    }
+
+    // Computed properties
+    var viewContext: NSManagedObjectContext {
+        return self.persistenceController.viewContext
+    }
 
     // Stores the container that has a reference to the main thread's view context
-    private let container: NSPersistentContainer
+    private let persistenceController: PersistenceController
 
-    init(inMemory: Bool = false) {
-        container = NSPersistentContainer(name: "insigfig")
-        if inMemory {
-            container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
-        }
-
-        container.loadPersistentStores(completionHandler: { description, error in
-            if let error = error as NSError? {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-
-                /*
-                 Typical reasons for an error here include:
-                 * The parent directory does not exist, cannot be created, or disallows writing.
-                 * The persistent store is not accessible, due to permissions or data protection when the device is locked.
-                 * The device is out of space.
-                 * The store could not be migrated to the current model version.
-                 Check the error message to determine what the actual problem was.
-                 */
-                fatalError("Unresolved error \(error), \(error.userInfo)")
-            }
-            description.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
-            description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
-        })
-        container.viewContext.automaticallyMergesChangesFromParent = true
-        container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
-
-        if !inMemory {
-            // Properly handle regular saves from child contexts
-            NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidSave, object: nil)
-            // Properly handle NSBatchDeleteRequest merges (like the one in `CoreDataUtils.deleteEntity()`)
-            NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidMergeChangesObjectIDs, object: nil)
-        }
-    }
-
-    @objc func backgroundContextDidSave(notification: Notification) {
-        guard let notificationContext = notification.object as? NSManagedObjectContext else { return }
-
-        let context = PersistenceController.getViewContext()
-
-        guard notificationContext !== context else {
-            return
-        }
-
-        context.perform {
-            context.mergeChanges(fromContextDidSave: notification)
-        }
-    }
-
-    private static func getNewInMemoryContext() -> PersistenceController {
-        let result = PersistenceController(inMemory: true)
-        let viewContext = result.container.viewContext
-
-        do {
-            try viewContext.save()
-        } catch {
-            // Replace this implementation with code to handle the error appropriately.
-            // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-            let nsError = error as NSError
-            fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
-        }
-        return result
-    }
-
-    /// This function should be used for anything that needs to get the context explicitly
-    static func getViewContext() -> NSManagedObjectContext {
-        if PersistenceController.usePreviewViewContext {
-            return PersistenceController.preview.container.viewContext
-        }
-        // Thread.callStackSymbols.forEach { print($0) }
-        return PersistenceController.shared.container.viewContext
+    private init(inMemory: Bool) {
+        self.persistenceController = PersistenceController(inMemory: inMemory, containerName: "insigfig")
     }
 
     static func getNewBackgroundContext() -> NSManagedObjectContext {
-        let context: NSManagedObjectContext
-        if PersistenceController.usePreviewViewContext {
-            context = PersistenceController.preview.container.newBackgroundContext()
-        } else {
-            context = PersistenceController.shared.container.newBackgroundContext()
-        }
-
-        context.automaticallyMergesChangesFromParent = true
-        return context
+        return InSigfigPersistenceController.getInstance().persistenceController.getNewBackgroundContext()
     }
 }
 
 // Methods purely for mocking data
-extension PersistenceController {
+extension InSigfigPersistenceController {
     /// Called by SwiftUI view previews to setup a new in memory context and add mock data to it
-    static func mockPreviewData() {
-        PersistenceController.usePreviewViewContext = true
-        PersistenceController.preview = getNewInMemoryContext()
-        let vc = PersistenceController.getViewContext()
+    static func mockPreviewData() -> InSigfigPersistenceController {
+        let instance = InSigfigPersistenceController.getInstance(inMemory: true)
+        let vc = instance.viewContext
 
         let testArr = ["one", "one two", "three", "okay", "something", "here", "boom"]
 
@@ -153,5 +86,71 @@ extension PersistenceController {
             let nsError = error as NSError
             fatalError("Unresolved error \(nsError), \(nsError.userInfo)")
         }
+
+        return instance
+    }
+}
+
+private class PersistenceController: ObservableObject {
+    // Stores the container that has a reference to the main thread's view context
+    private let container: NSPersistentContainer
+
+    public var viewContext: NSManagedObjectContext {
+        return self.container.viewContext
+    }
+
+    init(inMemory: Bool = false, containerName: String) {
+        self.container = NSPersistentContainer(name: "insigfig")
+        if inMemory {
+            self.container.persistentStoreDescriptions.first!.url = URL(fileURLWithPath: "/dev/null")
+        }
+
+        self.container.loadPersistentStores(completionHandler: { description, error in
+            if let error = error as NSError? {
+                // Replace this implementation with code to handle the error appropriately.
+                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
+
+                /*
+                 Typical reasons for an error here include:
+                 * The parent directory does not exist, cannot be created, or disallows writing.
+                 * The persistent store is not accessible, due to permissions or data protection when the device is locked.
+                 * The device is out of space.
+                 * The store could not be migrated to the current model version.
+                 Check the error message to determine what the actual problem was.
+                 */
+                fatalError("Unresolved error \(error), \(error.userInfo)")
+            }
+            description.setOption(true as NSNumber, forKey: NSPersistentStoreRemoteChangeNotificationPostOptionKey)
+            description.setOption(true as NSNumber, forKey: NSPersistentHistoryTrackingKey)
+        })
+        self.container.viewContext.automaticallyMergesChangesFromParent = true
+        self.container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+
+        if !inMemory {
+            // Properly handle regular saves from child contexts
+            NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidSave, object: nil)
+            // Properly handle NSBatchDeleteRequest merges (like the one in `CoreDataUtils.deleteEntity()`)
+            NotificationCenter.default.addObserver(self, selector: #selector(backgroundContextDidSave(notification:)), name: .NSManagedObjectContextDidMergeChangesObjectIDs, object: nil)
+        }
+    }
+
+    @objc func backgroundContextDidSave(notification: Notification) {
+        guard let notificationContext = notification.object as? NSManagedObjectContext else { return }
+
+        let context = self.viewContext
+
+        guard notificationContext !== context else {
+            return
+        }
+
+        context.perform {
+            context.mergeChanges(fromContextDidSave: notification)
+        }
+    }
+
+    func getNewBackgroundContext() -> NSManagedObjectContext {
+        let context: NSManagedObjectContext = self.container.newBackgroundContext()
+        context.automaticallyMergesChangesFromParent = true
+        return context
     }
 }

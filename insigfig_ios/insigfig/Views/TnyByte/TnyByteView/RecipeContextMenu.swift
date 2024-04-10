@@ -49,7 +49,7 @@ struct RecipeContextMenu: View {
 
 struct RecipeContextMenu_Previews: PreviewProvider {
     static var previews: some View {
-        let vc = PersistenceController.getViewContext()
+        let vc = InSigfigPersistenceController.mockPreviewData().viewContext
         let recipe = TnyByteMocks.generateRandomRecipe(context: vc)
 
         do {
@@ -58,7 +58,7 @@ struct RecipeContextMenu_Previews: PreviewProvider {
 
         return NavigationView {
             RecipeContextMenu(recipe: recipe, onShouldRefresh: {})
-                .addMockEnvObjects(skipMockingData: true)
+                .addMockEnvObjects()
         }
     }
 }

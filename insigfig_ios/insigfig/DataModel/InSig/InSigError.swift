@@ -11,7 +11,7 @@ import Foundation
 // TODO: fix all of this so it saves right
 
 class InSigError: NSManagedObject, Decodable {
-    private static var backgroundViewContext = PersistenceController.getNewBackgroundContext()
+//    private static var backgroundViewContext = PersistenceController.getNewBackgroundContext()
 
     enum CodingKeys: String, CodingKey {
         case title
@@ -23,7 +23,7 @@ class InSigError: NSManagedObject, Decodable {
 
     required convenience init(from decoder: Decoder) throws {
         // guard let context =  decoder.userInfo[CodingUserInfoKey.context!] as? NSManagedObjectContext else { fatalError("Couldn't get the decoding context. Idk what this means") }
-        let context = PersistenceController.getViewContext()
+//        let context = PersistenceController.getViewContext()
 
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
@@ -43,11 +43,11 @@ class InSigError: NSManagedObject, Decodable {
         time: Date = Date.now,
         inner_err: String = "",
         call_stack: [String]? = nil,
-        context oldContext: NSManagedObjectContext? = PersistenceController.getViewContext())
+        context oldContext: NSManagedObjectContext? = nil)
     {
         let context: NSManagedObjectContext? = nil
 
-        guard let entity = NSEntityDescription.entity(forEntityName: "InSigError", in: InSigError.backgroundViewContext) else {
+        guard let entity = NSEntityDescription.entity(forEntityName: "InSigError", in: InSigfigPersistenceController.getInstance().viewContext) else {
             fatalError("Couldn't get the entity before decoding the object")
         }
 

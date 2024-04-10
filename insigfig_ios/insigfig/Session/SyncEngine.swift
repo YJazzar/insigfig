@@ -52,8 +52,6 @@ class SyncEngineStatus: ObservableObject {
 
 /// All the public functions that views are expected to call into
 actor SyncEngine: ObservableObject {
-    public var mainObjectContext: NSManagedObjectContext
-
     @MainActor @Published private(set) var engineStatus = SyncEngineStatus()
 
     let server: ServerConnection
@@ -63,7 +61,6 @@ actor SyncEngine: ObservableObject {
     let envManager: EnvironmentManager
 
     init(connection: ServerConnection, userState: UserInfo, userSettings: UserSettings, inSigOverlays: InSigOverlays, envManager: EnvironmentManager) {
-        self.mainObjectContext = PersistenceController.getViewContext()
         self.server = connection
         self.userState = userState
         self.userSettings = userSettings
@@ -88,7 +85,7 @@ actor SyncEngine: ObservableObject {
     }
 
     public func sendChangesToServer(_ type: SyncPlan.SyncDataType) async -> InSigResult<SyncPackets.UploadResponse>? {
-        let backgroundContext = PersistenceController.getNewBackgroundContext()
+        let backgroundContext = InSigfigPersistenceController.getNewBackgroundContext()
 
         await self.engineStatus.setNetworkStatus(.inProgressUpload)
         let response = await self.sendRecordChanges(backgroundContext: backgroundContext, type)
@@ -98,7 +95,7 @@ actor SyncEngine: ObservableObject {
     }
 
     public func requestUpdatesFromServer(_ type: SyncPlan.SyncDataType) async -> InSigResult<SyncPackets.UploadRequest>? {
-        let backgroundContext = PersistenceController.getNewBackgroundContext()
+        let backgroundContext = InSigfigPersistenceController.getNewBackgroundContext()
 
         await self.engineStatus.setNetworkStatus(.inProgressDownload)
         let response = await self.downloadNewServerChanges(vc: backgroundContext, type)
@@ -509,7 +506,7 @@ extension SyncEngine {
     ///   - newServerId: The environment ID that the user is trying to switch to
     private func continueOnlineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
         Task {
-            let context = PersistenceController.getNewBackgroundContext()
+            let context = InSigfigPersistenceController.getNewBackgroundContext()
             await self.inSigOverlays.showShield()
             do {
                 // Sync all changes to the server
@@ -547,7 +544,7 @@ extension SyncEngine {
 
     private func continueOfflineEnvironmentSwitch(_ oldServerId: Int, _ newServerId: Int) {
         Task {
-            let context = PersistenceController.getNewBackgroundContext()
+            let context = InSigfigPersistenceController.getNewBackgroundContext()
             await self.inSigOverlays.showShield()
             try await self.prepareDataForEnvironmentSwitch(backgroundContext: context, isOnline: false)
             try await self.onSwitchEnvironmentCore(using: newServerId)

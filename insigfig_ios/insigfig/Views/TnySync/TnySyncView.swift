@@ -228,7 +228,7 @@ struct TnySyncView: View {
 
 struct TnySyncView_Previews: PreviewProvider {
     static var previews: some View {
-        PersistenceController.mockPreviewData()
+        let instance = InSigfigPersistenceController.mockPreviewData()
         return TnySyncView()
             .addMockEnvObjects()
     }
