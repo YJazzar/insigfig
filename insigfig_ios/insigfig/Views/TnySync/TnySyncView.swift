@@ -81,34 +81,29 @@ struct TnySyncView: View {
                         }
                     }
 
-                    // Create the list of recipes
-                    self.recordListGenerator(
-                        recordList: self.recipeRecords,
-                        rowFormatter: self.recipeRecordRow,
-                        codableFormatter: { CR_RecipeRecord.toCodable(fromRecord: $0) }
+                    SyncableRecordSection<CR_DeviceSyncState>(
+                        title: "Device",
+                        fetchedRecords: self.deviceStateRecords,
+                        nameKeyPath: \.clientDeviceId
                     )
 
-                    Spacer()
-
-                    // Create the list of categories
-                    self.recordListGenerator(
-                        recordList: self.categoryRecords,
-                        rowFormatter: self.categoryRecordRow,
-                        codableFormatter: { CR_CategoryRecord.toCodable(fromRecord: $0) }
-                    )
-                    Spacer()
-
-                    // Create the list of categories
-                    self.recordListGenerator(
-                        recordList: self.assetRecords,
-                        rowFormatter: self.assetRecordRow,
-                        codableFormatter: { CR_AssetRecord.toCodable(fromRecord: $0) }
+                    SyncableRecordSection<CR_RecipeRecord>(
+                        title: "Recipes",
+                        fetchedRecords: self.recipeRecords,
+                        nameKeyPath: \.title
                     )
 
-                    GroupBox {
-                        Text(self.syncResponse)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    SyncableRecordSection<CR_CategoryRecord>(
+                        title: "Categories",
+                        fetchedRecords: self.categoryRecords,
+                        nameKeyPath: \.name
+                    )
+
+                    SyncableRecordSection<CR_AssetRecord>(
+                        title: "Assets",
+                        fetchedRecords: self.assetRecords,
+                        nameKeyPath: \.fileName
+                    )
                 }
                 .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
                 .toolbar {
@@ -149,8 +144,6 @@ struct TnySyncView: View {
                 }
             }
         }
-        .sheet(isPresented: self.$isPreviewOpen, content: { self.recordPreview() })
-        .sheet(isPresented: self.$isSyncResponseShown, content: { self.syncResponseView() })
         .onAppear(perform: self.onAppear)
         .navigationViewStyle(StackNavigationViewStyle())
     }
@@ -208,31 +201,6 @@ struct TnySyncView: View {
     }
 
     @ViewBuilder
-    func syncResponseView() -> some View {
-        ScrollView {
-            ScrollView(.horizontal) {
-                LazyVStack {
-                    GroupBox {
-                        Text(self.syncResponse)
-                            .fixedSize()
-                    }
-                }
-            }
-        }
-    }
-
-    func getPrettyJson<T: Encodable>(_ value: T) -> String {
-        do {
-            let jsonEncoder = ServerConnection.createEncoder()
-            jsonEncoder.outputFormatting = .prettyPrinted
-            let jsonData = try jsonEncoder.encode(value)
-            return String(data: jsonData, encoding: .utf8) ?? "no data"
-        }
-        catch {}
-        return "crashed"
-    }
-
-    @ViewBuilder
     func recipeRecordRow(_ recipe: RecipeRecord) -> some View {
 //        NavigationLink(value: InSigFigNavDests.recipeViewer(recipe: recipe)) {
         RecipeLinkView(recipe: recipe, onShouldRefresh: self.onAppear)
@@ -240,19 +208,7 @@ struct TnySyncView: View {
     }
 
     @ViewBuilder
-    func categoryRecordRow(_ category: CategoryRecord) -> some View {
-        // Imitates a group box, but with less padding
-        HStack(alignment: .center) {
-            Spacer()
-            VStack(alignment: .leading) {
-                Text(category.name ?? "Nil category title")
-            }
-            Spacer()
-        }
-        .padding([.top, .bottom], 5)
-        .background(Color(.systemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-    }
+    func categoryRecordRow(_ category: CategoryRecord) -> some View {}
 
     @ViewBuilder
     func assetRecordRow(_ asset: AssetRecord) -> some View {
@@ -267,46 +223,6 @@ struct TnySyncView: View {
         .padding([.top, .bottom], 5)
         .background(Color(.systemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-    }
-
-    // Given a list of records and a row formatter, this function will create a UI list of the syncable records
-    @ViewBuilder
-    private func recordListGenerator<T: SyncableRecord>(
-        recordList: FetchedResults<T>,
-        rowFormatter: @escaping (T) -> some View,
-        codableFormatter: @escaping (T) -> (some CodableRecordProtocol)?
-    ) -> some View {
-        HStack {
-            Text(recordList.first?.entity.name ?? "-")
-            Spacer()
-        }
-
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())]) {
-            ForEach(recordList, id: \.objectID) { record in
-                Button(action: {
-                    let temp = codableFormatter(record)
-                    self.previewContent = self.getPrettyJson(temp)
-                    print(self.previewContent)
-                    print(temp)
-                    self.isPreviewOpen = true
-                }) {
-                    if let token = record.syncToken, token.isTokenOutOfDate() {
-                        rowFormatter(record)
-                            .foregroundStyle(.red)
-                            .strikethrough(record.isSoftDeleted())
-                    }
-
-                    else if let token = record.syncToken {
-                        rowFormatter(record)
-                            .foregroundStyle(.orange)
-                    }
-                    else {
-                        rowFormatter(record)
-                            .foregroundStyle(.gray)
-                    }
-                }
-            }.id(self.refreshId)
-        }
     }
 }
 
