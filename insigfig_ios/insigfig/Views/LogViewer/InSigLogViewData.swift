@@ -12,22 +12,35 @@ import SwiftUI
 /// This class will be used to convert the Core Data model into a format that's easy to display
 public class InSigLogViewData: NSObject, ObservableObject, NSFetchedResultsControllerDelegate {
     @Published public var logs: [InSigLog]
+    @Published public var errors: [InSigError]
 
     private let viewContext: NSManagedObjectContext
-    private let fetchedResultsController: NSFetchedResultsController<InSigLog>
+    private let logsResultsController: NSFetchedResultsController<InSigLog>
+    private let errorsResultsController: NSFetchedResultsController<InSigError>
 
     override init() {
         self.logs = []
+        self.errors = []
         self.viewContext = LoggingPersistenceContext.viewContext
-        self.fetchedResultsController = NSFetchedResultsController(
+
+        self.logsResultsController = NSFetchedResultsController(
             fetchRequest: InSigLog.fetchSortedLogs(),
             managedObjectContext: self.viewContext,
             sectionNameKeyPath: nil,
             cacheName: nil)
+
+        self.errorsResultsController = NSFetchedResultsController(
+            fetchRequest: InSigError.fetchSortedErrors(),
+            managedObjectContext: self.viewContext,
+            sectionNameKeyPath: nil,
+            cacheName: nil)
+
         super.init()
 
-        self.fetchedResultsController.delegate = self
-        try! self.fetchedResultsController.performFetch()
+        self.logsResultsController.delegate = self
+        self.errorsResultsController.delegate = self
+        try! self.logsResultsController.performFetch()
+        try! self.errorsResultsController.performFetch()
 
         Task { @MainActor in
             self.refresh()
@@ -35,19 +48,39 @@ public class InSigLogViewData: NSObject, ObservableObject, NSFetchedResultsContr
     }
 
     public func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
-        let newRecords = controller.fetchedObjects as? [InSigLog] ?? []
-
-        Task { @MainActor in
-            self.logs = newRecords
+        if controller == self.logsResultsController {
+            let newRecords = controller.fetchedObjects as? [InSigLog] ?? []
+            Task { @MainActor in
+                self.logs = newRecords
+            }
+        } else if controller == self.errorsResultsController {
+            let newRecords = controller.fetchedObjects as? [InSigError] ?? []
+            Task { @MainActor in
+                self.errors = newRecords
+            }
         }
     }
 
     @MainActor public func refresh() {
-        self.logs = self.fetchedResultsController.fetchedObjects ?? []
+        self.logs = self.logsResultsController.fetchedObjects ?? []
+        self.errors = self.errorsResultsController.fetchedObjects ?? []
     }
 
     func deleteAllLogs() {
         CoreDataUtils.deleteEntity(self.viewContext, using: InSigLog.fetchRequest())
         CoreDataUtils.safeSaveChanges(self.viewContext)
+    }
+
+    func deleteAllErrors() {
+        CoreDataUtils.deleteEntity(self.viewContext, using: InSigError.fetchRequest())
+        CoreDataUtils.safeSaveChanges(self.viewContext)
+    }
+
+    func deleteErrors(_ indexSet: IndexSet) {
+        withAnimation {
+            for index in indexSet {
+                self.viewContext.delete(self.errors[index])
+            }
+        }
     }
 }

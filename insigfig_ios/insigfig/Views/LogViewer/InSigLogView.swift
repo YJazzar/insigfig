@@ -26,7 +26,7 @@ struct InSigLogView: View {
                                 self.renderLogLine(logLine: line)
                             }
                         }
-                    }.frame(minWidth: .infinity)
+                    }
                 }.padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
             }
             .toolbar {
@@ -41,7 +41,7 @@ struct InSigLogView: View {
                     Button("log test") {
                         self.logger.error("thing")
                     }
-                    NavigationLink("Error") { InSigErrorView() }
+                    NavigationLink("Error") { InSigErrorView(viewData: self.viewData) }
                 }
                 ToolbarItemGroup(placement: .navigationBarLeading) {
                     Button("Clear") {

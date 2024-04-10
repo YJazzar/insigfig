@@ -8,26 +8,20 @@
 import SwiftUI
 
 struct InSigErrorView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-
-    @FetchRequest(sortDescriptors: [
-        NSSortDescriptor(keyPath: \InSigError.time, ascending: false)
-    ])
-    var savedErrors: FetchedResults<InSigError>
-
+    @ObservedObject public var viewData: InSigLogViewData
     @State private var detailedSheetShown: Bool = false
     @State private var errorSelected: InSigError?
 
     var body: some View {
         List {
-            ForEach(self.savedErrors) { error in
+            ForEach(self.viewData.errors) { error in
                 InSigErrorRowView(error: error)
                     .onTapGesture(count: 1) {
                         self.errorSelected = error
                         self.detailedSheetShown = true
                     }
             }
-            .onDelete(perform: self.deleteRows)
+            .onDelete(perform: self.viewData.deleteErrors)
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
@@ -44,18 +38,7 @@ struct InSigErrorView: View {
 
     func deleteAllButton() -> some View {
         Button {
-            for error in self.savedErrors {
-                self.viewContext.delete(error)
-            }
-            do {
-                try self.viewContext.save()
-            } catch {
-                _ = InSigError.create(
-                    title: "Failed to delet all objects",
-                    msg: "Buggy code in InSigErrorView.swift?",
-                    inner_err: String(describing: error.localizedDescription))
-            }
-
+            self.viewData.deleteAllErrors()
         } label: {
             Image(systemName: "trash")
                 .foregroundColor(Color.red)
@@ -64,17 +47,13 @@ struct InSigErrorView: View {
         }
     }
 
-    func deleteRows(_ indexSet: IndexSet) { for index in indexSet {
-        withAnimation {
-            viewContext.delete(self.savedErrors[index])
-        }
-    }}
 }
 
-struct InSigErrorView_Previews: PreviewProvider {
-    static var previews: some View {
-        InSigErrorView()
-            .addMockEnvObjects()
-        EmptyView()
-    }
-}
+//
+// struct InSigErrorView_Previews: PreviewProvider {
+//    static var previews: some View {
+//        InSigErrorView(viewData: <#T##InSigLogViewData#>)
+//            .addMockEnvObjects()
+//        EmptyView()
+//    }
+// }

@@ -11,6 +11,12 @@ import Foundation
 // TODO: fix all of this so it saves right
 
 public extension InSigError {
+    @nonobjc class func fetchSortedErrors() -> NSFetchRequest<InSigError> {
+        let request = NSFetchRequest<InSigError>(entityName: "InSigError")
+        request.sortDescriptors = [NSSortDescriptor(keyPath: \InSigError.time, ascending: false)]
+        return request
+    }
+
     static func create(
         vc: NSManagedObjectContext? = nil,
         title: String,
@@ -20,7 +26,7 @@ public extension InSigError {
         call_stack: [String]? = nil) -> InSigError
     {
         let context = vc ?? LoggingPersistenceContext.getInstance().viewContext
-
+        
         let newError = InSigError(context: context)
         newError.title = title
         newError.msg = msg
