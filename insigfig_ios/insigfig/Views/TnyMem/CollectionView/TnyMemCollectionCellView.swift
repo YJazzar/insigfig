@@ -8,19 +8,46 @@
 import PhotosUI
 import SwiftUI
 
+private class CellViewData: ObservableObject {
+    @Published public var index: Int?
+    @Published public var imageData: UIImage?
+    var reqId: PHImageRequestID?
+
+    public func resetForNewImage() {
+        self.imageData = nil
+        self.index = nil
+
+        if let requestId = self.reqId {
+            PHImageManager.default().cancelImageRequest(requestId)
+        }
+    }
+
+    public func setImage(index: Int, image: UIImage) {
+        self.index = index
+        self.imageData = image
+    }
+
+    public func setImageRequest(requestId: PHImageRequestID) {
+        self.reqId = requestId
+    }
+}
+
 struct InnerCellView: View {
-    @Binding public var imageData: Data?
-    @ObservedObject public var viewData: TnyMemViewData
+    @ObservedObject fileprivate var imageData: CellViewData
+    @EnvironmentObject public var viewData: TnyMemViewData
 
     var body: some View {
-        if let data = self.imageData,
-           let uiImage = UIImage(data: data)
-        {
-            Image(uiImage: uiImage)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-        } else {
-            ProgressView()
+        ZStack {
+            Text("sd")
+            if let img = self.imageData.imageData {
+                Image(uiImage: img)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
+                    .clipped()
+            } else {
+                ProgressView()
+            }
         }
     }
 }
@@ -28,35 +55,33 @@ struct InnerCellView: View {
 public class TnyMemCollectionCellView: UICollectionViewCell, ObservableObject {
     static let ReuseIdentifier: String = "TnyMemCollectionCellView"
 
-    weak var imageView: UIImageView!
-    private var index: Int?
-    var reqId: PHImageRequestID?
-
-    @Published public var imageData: Data?
+    private var hostedView: UIHostingController<InnerCellView>
+    private var cellViewData: CellViewData
 
     override init(frame: CGRect) {
+        self.cellViewData = CellViewData()
+        self.hostedView = UIHostingController(rootView: InnerCellView(imageData: self.cellViewData))
+
+        hostedView.view.translatesAutoresizingMaskIntoConstraints = false
+
         super.init(frame: frame)
 
-        self.imageData = nil
-
-        let imageView = UIImageView(frame: .zero)
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        self.contentView.addSubview(imageView)
-
         // Position:
+        self.contentView.addSubview(hostedView.view)
         NSLayoutConstraint.activate([
-            imageView.topAnchor.constraint(equalTo: self.contentView.topAnchor),
-            imageView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor),
-            imageView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor)
+            hostedView.view.topAnchor.constraint(equalTo: self.contentView.topAnchor),
+            hostedView.view.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor),
+            hostedView.view.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
+            hostedView.view.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor)
         ])
-
-        self.imageView = imageView
     }
 
     func setImageData(_ index: Int, _ image: UIImage, _ targetSize: CGSize) {
-        self.index = index
-        self.imageView.image = image.scale(targetSize, .aspectFill)
+        self.cellViewData.setImage(index: index, image: image)
+    }
+
+    public func setImageRequest(requestId: PHImageRequestID) {
+        self.cellViewData.setImageRequest(requestId: requestId)
     }
 
     func animate() {
@@ -65,27 +90,19 @@ public class TnyMemCollectionCellView: UICollectionViewCell, ObservableObject {
         })
     }
 
+    @available(*, unavailable)
     required init?(coder aDecoder: NSCoder) {
-        super.init(coder: aDecoder)
         fatalError("Interface Builder is not supported!")
     }
 
+    @available(*, unavailable)
     override public func awakeFromNib() {
-        super.awakeFromNib()
         fatalError("Interface Builder is not supported!")
     }
 
     override public func prepareForReuse() {
         super.prepareForReuse()
-
-        if let reqId {
-            PHImageManager.default().cancelImageRequest(reqId)
-        }
-
-        // Found out that it's less intrusive if we don't clear out the images
-        // Clearing them out causes the cell to turn black, which is a little unpleasant when scrolling quickly
-//        self.imageView.image = nil
-//        self.index = nil
+        self.cellViewData.resetForNewImage()
     }
 }
 

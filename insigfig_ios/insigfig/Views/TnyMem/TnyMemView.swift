@@ -26,8 +26,9 @@ struct TnyMemView: View {
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                         .edgesIgnoringSafeArea([.top])
                 }
-
-            }.toolbar {
+            }
+            .environment(self.viewData)
+            .toolbar {
                 ToolbarItem {
                     Button {
                         Task {

@@ -11,11 +11,10 @@ import Photos
 import SwiftUI
 
 /// This class will be used to convert the Core Data model into a format that's easy to display
-public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, ObservableObject {
+public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, ObservableObject, Observable {
     private let logger = LoggerFactory("TnyMemViewData")
 
     @Published public var assets: [AssetRecord]
-    @Published public var assetData: [Data?]
     @Published public var isAuthorizedToReadPhotos: Bool
     @Published public var photoAuthorizationStatus: PHAuthorizationStatus? {
         didSet {
@@ -25,10 +24,11 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
     private let viewContext: NSManagedObjectContext
     private let assetRecordsResultsController: NSFetchedResultsController<AssetRecord>
+    private var assetCacheMap: [String: PHAsset]
 
     private weak var collectionView: UICollectionView?
-    private(set) var imgCellSize: CGSize!
-    private(set) var imgResToLoad: CGSize!
+    private(set) var imgCellSize: CGSize
+    private(set) var imgResToLoad: CGSize
     private(set) var imgLoadOptions: PHImageRequestOptions!
 
     override init() {
@@ -41,7 +41,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
         self.viewContext = InSigfigPersistenceController.viewContext
         self.assets = []
-        self.assetData = []
+        self.assetCacheMap = [:]
         self.photoAuthorizationStatus = .authorized
         self.isAuthorizedToReadPhotos = true
 
@@ -71,7 +71,6 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
     @MainActor public func refresh() async {
         self.assets = self.assetRecordsResultsController.fetchedObjects ?? []
-        self.assetData = Array(repeating: nil, count: self.assets.count)
         self.collectionView?.reloadData()
     }
 
@@ -99,10 +98,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
         guard let identifier = self.assets[index].originalIdentifier else { return }
         Task {
-            guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil).firstObject
-            else {
-                return
-            }
+            guard let asset = self.getAssetAndCache(identifier: identifier) else { return }
 
             let reqId = PHImageManager
                 .default()
@@ -119,9 +115,22 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
                 }
 
             Task { @MainActor in
-                cell.reqId = reqId
+                cell.setImageRequest(requestId: reqId)
             }
         }
+    }
+
+    private func getAssetAndCache(identifier: String) -> PHAsset? {
+        if let asset = self.assetCacheMap[identifier] {
+            return asset
+        }
+
+        if let asset = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil).firstObject {
+            self.assetCacheMap[identifier] = asset
+            return asset
+        }
+
+        return nil
     }
 
     private static func getImageDataRequestOptions(_ quality: PHImageRequestOptionsDeliveryMode) -> PHImageRequestOptions {
