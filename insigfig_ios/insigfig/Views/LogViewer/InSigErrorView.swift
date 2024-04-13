@@ -10,7 +10,7 @@ import SwiftUI
 struct InSigErrorView: View {
     @ObservedObject public var viewData: InSigLogViewData
     @State private var detailedSheetShown: Bool = false
-    @State private var errorSelected: InSigError?
+    @State private var errorSelected: Persistent_InSigError?
 
     var body: some View {
         List {

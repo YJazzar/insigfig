@@ -102,8 +102,8 @@ extension ServerConnection {
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
 
-            if let inSigErr = try? Self.createDecoder().decode(CR_InSigError.self, from: data) {
-                return .failure(inSigErr.mergeToRecord(vc: LoggingPersistenceContext.viewContext, destRecordId: nil))
+            if let inSigErr = InSigError.tryDecodeError(from: data) {
+                return .failure(inSigErr)
             }
 
             if let inSigSuccess = try? Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data) {
@@ -191,8 +191,8 @@ extension ServerConnection {
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
             print(outputStr)
 
-            if let inSigErr = try? Self.createDecoder().decode(CR_InSigError.self, from: data) {
-                return .failure(inSigErr.mergeToRecord(vc: LoggingPersistenceContext.viewContext, destRecordId: nil))
+            if let inSigErr = InSigError.tryDecodeError(from: data) {
+                return .failure(inSigErr)
             }
 
             return .success(data)
@@ -204,11 +204,6 @@ extension ServerConnection {
                 inner_err: String(describing: error)
             ))
         }
-
-        return .failure(InSigError.create(
-            title: "Failed to parse the HTTP response from \(type)",
-            msg: "Is something wrong with the decodable object? Is the main server running?"
-        ))
     }
 
     private func addHeaderToRequest(request: inout URLRequest, headers: [String: String]?) {

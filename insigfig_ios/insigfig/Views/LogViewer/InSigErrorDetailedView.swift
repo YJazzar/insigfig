@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct InSigErrorDetailedView: View {
-    @Binding var error: InSigError?
+    @Binding var error: Persistent_InSigError?
 
     @State private var isExpanded = false
 
@@ -61,8 +61,15 @@ struct InSigErrorDetailedView: View {
 
 struct InSigErrorDetailedView_Previews: PreviewProvider {
     static var previews: some View {
-        InSigErrorDetailedView(error: .constant(InSigError.create(
-            title: "Preview Title",
-            msg: "Preview Message")))
+        let context = LoggingPersistenceContext.getInstance().viewContext
+        let newError = Persistent_InSigError(context: context)
+        newError.title = "Test title"
+        newError.msg = "Test message"
+        newError.time = .now
+        newError.call_stack = Thread.callStackSymbols
+        newError.inner_err = "inner_err contents here"
+        CoreDataUtils.safeSaveChanges(context)
+
+        return InSigErrorDetailedView(error: .constant(newError))
     }
 }

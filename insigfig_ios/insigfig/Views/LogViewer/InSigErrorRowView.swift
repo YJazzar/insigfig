@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct InSigErrorRowView: View {
-    var error: InSigError
+    var error: Persistent_InSigError
 
     @State private var isExpanded: Bool = false
 
@@ -59,9 +59,15 @@ struct InSigErrorRowView: View {
 
 struct InSigErrorGroupBox_Previews: PreviewProvider {
     static var previews: some View {
-        InSigErrorRowView(error: InSigError.create(
-            title: "Test title",
-            msg: "Test message",
-            inner_err: "Test inner error"))
+        let context = LoggingPersistenceContext.getInstance().viewContext
+        let newError = Persistent_InSigError(context: context)
+        newError.title = "Test title"
+        newError.msg = "Test message"
+        newError.time = .now
+        newError.call_stack = Thread.callStackSymbols
+        newError.inner_err = "inner_err contents here"
+        CoreDataUtils.safeSaveChanges(context)
+
+        return InSigErrorRowView(error: newError)
     }
 }

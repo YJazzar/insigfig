@@ -12,11 +12,11 @@ import SwiftUI
 /// This class will be used to convert the Core Data model into a format that's easy to display
 public class InSigLogViewData: NSObject, ObservableObject, NSFetchedResultsControllerDelegate {
     @Published public var logs: [InSigLog]
-    @Published public var errors: [InSigError]
+    @Published public var errors: [Persistent_InSigError]
 
     private let viewContext: NSManagedObjectContext
     private let logsResultsController: NSFetchedResultsController<InSigLog>
-    private let errorsResultsController: NSFetchedResultsController<InSigError>
+    private let errorsResultsController: NSFetchedResultsController<Persistent_InSigError>
 
     override init() {
         self.logs = []
@@ -30,7 +30,7 @@ public class InSigLogViewData: NSObject, ObservableObject, NSFetchedResultsContr
             cacheName: nil)
 
         self.errorsResultsController = NSFetchedResultsController(
-            fetchRequest: InSigError.fetchSortedErrors(),
+            fetchRequest: Persistent_InSigError.fetchSortedErrors(),
             managedObjectContext: self.viewContext,
             sectionNameKeyPath: nil,
             cacheName: nil)
@@ -54,7 +54,7 @@ public class InSigLogViewData: NSObject, ObservableObject, NSFetchedResultsContr
                 self.logs = newRecords
             }
         } else if controller == self.errorsResultsController {
-            let newRecords = controller.fetchedObjects as? [InSigError] ?? []
+            let newRecords = controller.fetchedObjects as? [Persistent_InSigError] ?? []
             Task { @MainActor in
                 self.errors = newRecords
             }
@@ -72,7 +72,7 @@ public class InSigLogViewData: NSObject, ObservableObject, NSFetchedResultsContr
     }
 
     func deleteAllErrors() {
-        CoreDataUtils.deleteEntity(self.viewContext, using: InSigError.fetchRequest())
+        CoreDataUtils.deleteEntity(self.viewContext, using: Persistent_InSigError.fetchRequest())
         CoreDataUtils.safeSaveChanges(self.viewContext)
     }
 
