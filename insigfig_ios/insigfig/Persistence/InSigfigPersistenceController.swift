@@ -26,6 +26,10 @@ class InSigfigPersistenceController: ObservableObject {
         return self.persistenceController.viewContext
     }
 
+    static var viewContext: NSManagedObjectContext {
+        return InSigfigPersistenceController.getInstance().persistenceController.viewContext
+    }
+
     // Stores the container that has a reference to the main thread's view context
     private let persistenceController: PersistenceController
 

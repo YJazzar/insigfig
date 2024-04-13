@@ -22,11 +22,16 @@ struct HomeView: View {
                     Image(systemName: "fork.knife")
                     Text("TnyByte")
                 }
-            GalleryView()
+            TnyMemView()
                 .tabItem {
                     Image(systemName: "photo.on.rectangle.angled")
-                    Text("TnyDrm")
+                    Text("TnyMem")
                 }
+//            GalleryView()
+//                .tabItem {
+//                    Image(systemName: "photo.on.rectangle.angled")
+//                    Text("TnyDrm")
+//                }
             InSigLogView()
                 .tabItem {
                     Image(systemName: "doc.text")
@@ -43,7 +48,7 @@ struct HomeView: View {
                     Text("Settings")
                 }
         }.task {
-            await self.inSigSession.photosBatcher.startBatching()
+//            await self.inSigSession.photosBatcher.startBatching()
         }
     }
 }

@@ -1,0 +1,168 @@
+//
+//  TnyMemViewData.swift
+//  insigfig
+//
+//  Created by Yousuf Jazzar on 4/13/24.
+//
+
+import CoreData
+import Foundation
+import Photos
+import SwiftUI
+
+/// This class will be used to convert the Core Data model into a format that's easy to display
+public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, ObservableObject {
+    private let logger = LoggerFactory("TnyMemViewData")
+
+    @Published public var assets: [AssetRecord]
+    @Published public var assetData: [Data?]
+    @Published public var isAuthorizedToReadPhotos: Bool
+    @Published public var photoAuthorizationStatus: PHAuthorizationStatus? {
+        didSet {
+            self.isAuthorizedToReadPhotos = self.photoAuthorizationStatus == .authorized || self.photoAuthorizationStatus == .limited
+        }
+    }
+
+    private let viewContext: NSManagedObjectContext
+    private let assetRecordsResultsController: NSFetchedResultsController<AssetRecord>
+
+    private weak var collectionView: UICollectionView?
+    private(set) var imgCellSize: CGSize!
+    private(set) var imgResToLoad: CGSize!
+    private(set) var imgLoadOptions: PHImageRequestOptions!
+
+    override init() {
+        // Figure out the size of all images for the collection view
+        let side = (UIScreen.main.bounds.size.width / 3) - 1.75
+        self.imgCellSize = CGSize(width: side, height: side)
+        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
+        self.imgLoadOptions = TnyMemViewData.getImageDataRequestOptions(.opportunistic)
+        self.collectionView = nil
+
+        self.viewContext = InSigfigPersistenceController.viewContext
+        self.assets = []
+        self.assetData = []
+        self.photoAuthorizationStatus = .authorized
+        self.isAuthorizedToReadPhotos = true
+
+        self.assetRecordsResultsController = NSFetchedResultsController(
+            fetchRequest: AssetRecord.fetchNonClonedAssetsRequest(),
+            managedObjectContext: self.viewContext,
+            sectionNameKeyPath: nil,
+            cacheName: nil
+        )
+
+        super.init()
+
+        self.assetRecordsResultsController.delegate = self
+        try! self.assetRecordsResultsController.performFetch()
+
+        Task {
+            await self.checkPhotoAuthorization()
+            await self.refresh()
+        }
+    }
+
+    public func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+        Task {
+            await self.refresh()
+        }
+    }
+
+    @MainActor public func refresh() async {
+        self.assets = self.assetRecordsResultsController.fetchedObjects ?? []
+        self.assetData = Array(repeating: nil, count: self.assets.count)
+        self.collectionView?.reloadData()
+    }
+
+    public func setCollectionView(reference collectionView: UICollectionView) {
+        self.collectionView = collectionView
+    }
+
+    // Used by the collection view to load the image data
+    public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int) {
+        //        if asset.mediaType == .video {
+        //            let ro = PHVideoRequestOptions()
+        //            ro.isNetworkAccessAllowed = true
+        //            ro.deliveryMode = .mediumQualityFormat
+        //
+        //            // Load the actual image:
+        //            let reqId = PHImageManager
+        //                .default()
+        //                .requestPlayerItem(forVideo: asset, options: ro) { img, _ in
+        //                    guard let img = img else { return }
+        //                    cell.setImageData(index, img, self.imgCellSize)
+        //                }
+        //
+        //            cell.reqId = reqId
+        //        }
+
+        guard let identifier = self.assets[index].originalIdentifier else { return }
+        Task {
+            guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil).firstObject
+            else {
+                return
+            }
+
+            let reqId = PHImageManager
+                .default()
+                .requestImage(
+                    for: asset,
+                    targetSize: self.imgResToLoad,
+                    contentMode: .aspectFill,
+                    options: self.imgLoadOptions
+                ) { img, _ in
+                    guard let img = img else { return }
+                    Task { @MainActor in
+                        cell.setImageData(index, img, self.imgCellSize)
+                    }
+                }
+
+            Task { @MainActor in
+                cell.reqId = reqId
+            }
+        }
+    }
+
+    private static func getImageDataRequestOptions(_ quality: PHImageRequestOptionsDeliveryMode) -> PHImageRequestOptions {
+        let requestOptions = PHImageRequestOptions()
+        requestOptions.isSynchronous = false
+        requestOptions.deliveryMode = .opportunistic
+        return requestOptions
+    }
+}
+
+/** Helper functions that can handle requesting user permissions to access device Photos */
+extension TnyMemViewData {
+    /** Checks if the app already has authorization to access user's photos */
+    func checkPhotoAuthorization() async {
+        let status = PHPhotoLibrary.authorizationStatus()
+        self.logger.info("Checked Photo Library authorization and found: \(status)")
+
+        if status == .notDetermined {
+            await self.requestPhotoAuthorization()
+        } else {
+            await self.setPhotoAuthorizationStatus(status)
+        }
+    }
+
+    /** Shows the popup to request authorization */
+    func requestPhotoAuthorization() async {
+        self.logger.info("Requesting authorization from user to read photos")
+
+        let newStatus = await withCheckedContinuation { completion in
+            PHPhotoLibrary.requestAuthorization(for: .readWrite, handler: { status in
+                completion.resume(returning: status)
+            })
+        }
+
+        // Set the new status. Make sure .notDetermined isn't set from here
+        // (probably not possible for it to come back as .notDetermined if we're requesting permission from the user directly)
+        await self.setPhotoAuthorizationStatus(newStatus == .notDetermined ? .denied : newStatus)
+    }
+
+    /** Sets the new authorization status (assumes the caller is running in a background thread, and dispatches the update to the main thread) */
+    @MainActor func setPhotoAuthorizationStatus(_ newStatus: PHAuthorizationStatus) async {
+        self.photoAuthorizationStatus = newStatus
+    }
+}
