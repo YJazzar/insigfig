@@ -24,7 +24,8 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
     private let viewContext: NSManagedObjectContext
     private let assetRecordsResultsController: NSFetchedResultsController<AssetRecord>
-    private var assetCacheMap: [String: PHAsset]
+    private var cellViewDataCache: [Int: TnyMemCellViewData]
+    private var activeAssetFetchRequests: [PHImageRequestID]
 
     private weak var collectionView: UICollectionView?
     private(set) var imgCellSize: CGSize
@@ -41,7 +42,8 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
         self.viewContext = InSigfigPersistenceController.viewContext
         self.assets = []
-        self.assetCacheMap = [:]
+        self.cellViewDataCache = [:]
+        self.activeAssetFetchRequests = []
         self.photoAuthorizationStatus = .authorized
         self.isAuthorizedToReadPhotos = true
 
@@ -78,6 +80,8 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         self.collectionView = collectionView
     }
 
+    public func getCellViewData() {}
+
     // Used by the collection view to load the image data
     public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int) {
         //        if asset.mediaType == .video {
@@ -98,8 +102,16 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
         guard let identifier = self.assets[index].originalIdentifier else { return }
         Task {
-            guard let asset = self.getAssetAndCache(identifier: identifier) else { return }
+            let cellViewData = self.getCellViewDataFromCache(index: index)
 
+            // If we've already loaded the high quality asset, then we can just reuse it
+            if cellViewData.isHighQualityImageLoaded == true {
+                await cell.setImageData(from: cellViewData, self.imgCellSize)
+                return
+            }
+
+            // Otherwise, fetch the PHAsset and load the image data
+            guard let asset = self.getAssetAndCache(identifier: identifier, index: index) else { return }
             let reqId = PHImageManager
                 .default()
                 .requestImage(
@@ -107,26 +119,57 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
                     targetSize: self.imgResToLoad,
                     contentMode: .aspectFill,
                     options: self.imgLoadOptions
-                ) { img, _ in
+                ) { img, info in
                     guard let img = img else { return }
                     Task { @MainActor in
-                        cell.setImageData(index, img, self.imgCellSize)
+                        let isDegradedImageQuality = info?[PHImageResultIsDegradedKey] as? Bool ?? false
+                        let cellViewData = self.updateCellViewDataCache(index: index, img: img, isDegraded: isDegradedImageQuality)
+                        cell.setImageData(from: cellViewData, self.imgCellSize)
                     }
                 }
 
-            Task { @MainActor in
-                cell.setImageRequest(requestId: reqId)
+            // Track all active requests, and cancel any really old ones
+            self.activeAssetFetchRequests.append(reqId)
+            let totalToCancel = self.activeAssetFetchRequests.count - 40
+            if totalToCancel > 0 {
+                for index in 0 ... totalToCancel {
+                    PHImageManager.default().cancelImageRequest(self.activeAssetFetchRequests[index])
+                }
+                self.activeAssetFetchRequests.removeFirst(totalToCancel)
             }
+
+//            Task { @MainActor in
+//                cell.setImageRequest(requestId: reqId)
+//            }
         }
     }
 
-    private func getAssetAndCache(identifier: String) -> PHAsset? {
-        if let asset = self.assetCacheMap[identifier] {
+    private func getCellViewDataFromCache(index: Int) -> TnyMemCellViewData {
+        if let cellViewData = self.cellViewDataCache[index] {
+            return cellViewData
+        } else {
+            let cellViewData = TnyMemCellViewData()
+            self.cellViewDataCache[index] = cellViewData
+            return cellViewData
+        }
+    }
+
+    private func updateCellViewDataCache(index: Int, img: UIImage, isDegraded: Bool) -> TnyMemCellViewData {
+        var cellViewData = self.getCellViewDataFromCache(index: index)
+        cellViewData.index = index
+        cellViewData.imageData = img
+        cellViewData.isHighQualityImageLoaded = !isDegraded
+        return cellViewData
+    }
+
+    private func getAssetAndCache(identifier: String, index: Int) -> PHAsset? {
+        let cellViewData = self.getCellViewDataFromCache(index: index)
+        if let asset = cellViewData.phAsset {
             return asset
         }
 
         if let asset = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil).firstObject {
-            self.assetCacheMap[identifier] = asset
+            cellViewData.phAsset = asset
             return asset
         }
 

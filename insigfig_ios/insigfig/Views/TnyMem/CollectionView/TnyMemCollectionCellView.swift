@@ -8,38 +8,14 @@
 import PhotosUI
 import SwiftUI
 
-private class CellViewData: ObservableObject {
-    @Published public var index: Int?
-    @Published public var imageData: UIImage?
-    var reqId: PHImageRequestID?
-
-    public func resetForNewImage() {
-        self.imageData = nil
-        self.index = nil
-
-        if let requestId = self.reqId {
-            PHImageManager.default().cancelImageRequest(requestId)
-        }
-    }
-
-    public func setImage(index: Int, image: UIImage) {
-        self.index = index
-        self.imageData = image
-    }
-
-    public func setImageRequest(requestId: PHImageRequestID) {
-        self.reqId = requestId
-    }
-}
-
 struct InnerCellView: View {
-    @ObservedObject fileprivate var imageData: CellViewData
+    @ObservedObject public var cellViewData: TnyMemCellViewData
     @EnvironmentObject public var viewData: TnyMemViewData
 
     var body: some View {
         ZStack {
             Text("sd")
-            if let img = self.imageData.imageData {
+            if let img = self.cellViewData.imageData {
                 Image(uiImage: img)
                     .resizable()
                     .scaledToFill()
@@ -55,13 +31,14 @@ struct InnerCellView: View {
 public class TnyMemCollectionCellView: UICollectionViewCell, ObservableObject {
     static let ReuseIdentifier: String = "TnyMemCollectionCellView"
 
+    @EnvironmentObject public var viewData: TnyMemViewData
+
     private var hostedView: UIHostingController<InnerCellView>
-    private var cellViewData: CellViewData
+    private var cellViewData: TnyMemCellViewData
 
     override init(frame: CGRect) {
-        self.cellViewData = CellViewData()
-        self.hostedView = UIHostingController(rootView: InnerCellView(imageData: self.cellViewData))
-
+        self.cellViewData = TnyMemCellViewData()
+        self.hostedView = UIHostingController(rootView: InnerCellView(cellViewData: self.cellViewData))
         hostedView.view.translatesAutoresizingMaskIntoConstraints = false
 
         super.init(frame: frame)
@@ -76,13 +53,13 @@ public class TnyMemCollectionCellView: UICollectionViewCell, ObservableObject {
         ])
     }
 
-    func setImageData(_ index: Int, _ image: UIImage, _ targetSize: CGSize) {
-        self.cellViewData.setImage(index: index, image: image)
+    func setImageData(from cellData: TnyMemCellViewData, _ targetSize: CGSize) {
+        self.cellViewData.copyData(from: cellData)
     }
 
-    public func setImageRequest(requestId: PHImageRequestID) {
-        self.cellViewData.setImageRequest(requestId: requestId)
-    }
+//    public func setImageRequest(requestId: PHImageRequestID) {
+//        self.cellViewData.setImageRequest(requestId: requestId)
+//    }
 
     func animate() {
         UIView.animate(withDuration: 0.75, animations: {
@@ -102,7 +79,7 @@ public class TnyMemCollectionCellView: UICollectionViewCell, ObservableObject {
 
     override public func prepareForReuse() {
         super.prepareForReuse()
-        self.cellViewData.resetForNewImage()
+//        self.cellViewData.resetForNewImage()
     }
 }
 
