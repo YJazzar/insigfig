@@ -15,11 +15,11 @@ struct InSigErrorView: View {
     var body: some View {
         List {
             ForEach(self.viewData.errors) { error in
-                InSigErrorRowView(error: error)
-                    .onTapGesture(count: 1) {
-                        self.errorSelected = error
-                        self.detailedSheetShown = true
-                    }
+                NavigationLink(destination: {
+                    InSigErrorDetailedView(error: error)
+                }, label: {
+                    InSigErrorRowView(error: error)
+                })
             }
             .onDelete(perform: self.viewData.deleteErrors)
         }
@@ -30,9 +30,6 @@ struct InSigErrorView: View {
 //            ToolbarItem(placement: .navigationBarTrailing) {
 //                EditButton()
 //            }
-        }
-        .sheet(isPresented: self.$detailedSheetShown) {
-            InSigErrorDetailedView(error: self.$errorSelected)
         }
     }
 
@@ -46,7 +43,6 @@ struct InSigErrorView: View {
                 .foregroundColor(Color.red)
         }
     }
-
 }
 
 //

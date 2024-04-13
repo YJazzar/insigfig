@@ -15,7 +15,8 @@ struct InSigErrorRowView: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text(DateUtils.prettyPrintDate(error.time ?? Date.now))
-                .fontDesign(.monospaced)
+                .monospaced()
+                .font(.caption)
 
             self.create_text("Error:\t", error.title ?? "-")
             self.create_text("Msg:\t", error.msg ?? "-")
