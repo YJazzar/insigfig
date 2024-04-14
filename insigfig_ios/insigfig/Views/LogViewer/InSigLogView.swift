@@ -13,7 +13,6 @@ struct InSigLogView: View {
     private var logger = LoggerFactory("LogView")
 
     @StateObject private var viewData = InSigLogViewData()
-    @State private var addPadding: Bool = false
     @State private var showLongDate: Bool = false
 
     var body: some View {
@@ -31,15 +30,16 @@ struct InSigLogView: View {
             }
             .toolbar {
                 ToolbarItemGroup {
-                    Button("Padding") {
-                        self.addPadding.toggle()
-                    }
                     Button("Show date") {
                         self.showLongDate.toggle()
                     }
 
                     Button("log test") {
-                        self.logger.error("thing")
+                        self.logger.info("Test")
+                        self.logger.debug("Test")
+                        self.logger.error("Test")
+                        self.logger.warning("Test")
+                        self.logger.trace("Test")
                     }
                     NavigationLink("Error") { InSigErrorView(viewData: self.viewData) }
                 }
@@ -67,10 +67,9 @@ struct InSigLogView: View {
         var color = Color.gray
 
         var text = "[" + logLine.level.rawValue + "]"
-        if self.addPadding {
-            while text.count < 8 {
-                text = " " + text
-            }
+
+        while text.count < 7 {
+            text = text + " "
         }
 
         if logLine.level == .info {
@@ -81,6 +80,8 @@ struct InSigLogView: View {
             color = Color.yellow
         } else if logLine.level == .debug {
             color = Color.orange
+        } else if logLine.level == .trace {
+            color = Color.gray
         }
 
         return Text(text)

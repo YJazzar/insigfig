@@ -33,7 +33,7 @@ public class AssetRecord: SyncableRecord {
     @nonobjc public class func fetchNonClonedAssetsRequest() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
         request.predicate = NSPredicate(format: "%K == %@", #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: false))
-        request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.fileName), ascending: true)]
+        request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.syncToken.createdAt), ascending: true)]
         return request
     }
 

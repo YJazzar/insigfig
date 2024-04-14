@@ -52,6 +52,8 @@ class SyncEngineStatus: ObservableObject {
 
 /// All the public functions that views are expected to call into
 actor SyncEngine: ObservableObject {
+    private let logger = LoggerFactory("SyncEngineStatus")
+
     @MainActor @Published private(set) var engineStatus = SyncEngineStatus()
 
     let server: ServerConnection
@@ -69,9 +71,11 @@ actor SyncEngine: ObservableObject {
     }
 
     public func quickSync(_ type: SyncPlan.SyncDataType) async -> Bool {
+        self.logger.info("QuickSync initiated")
+
         // First send any pending changes
-        let uploadResult = await self.sendChangesToServer(type)
-        if case .failure = uploadResult {
+        let uploadResultError = await self.sendChangesToServer(type)
+        if uploadResultError != nil {
             return false
         }
 
@@ -81,10 +85,12 @@ actor SyncEngine: ObservableObject {
             return false
         }
 
+        self.logger.info("QuickSync finished successfully")
+
         return true
     }
 
-    public func sendChangesToServer(_ type: SyncPlan.SyncDataType) async -> InSigResult<SyncPackets.UploadResponse>? {
+    public func sendChangesToServer(_ type: SyncPlan.SyncDataType) async -> InSigError? {
         let backgroundContext = InSigfigPersistenceController.getNewBackgroundContext()
 
         await self.engineStatus.setNetworkStatus(.inProgressUpload)
@@ -111,9 +117,9 @@ actor SyncEngine: ObservableObject {
 //        throw EnvironmentManagerError.invalidEnvironmentID // test code to show the failure message when something wrong happens here.
 
         if isOnline {
-            let response = await self.sendRecordChanges(backgroundContext: vc, .all)
+            let responseErr = await self.sendRecordChanges(backgroundContext: vc, .all)
 
-            if case .failure = response {
+            if responseErr != nil {
                 throw EnvironmentManagerError.serverSyncFailed
             }
         }
@@ -158,26 +164,27 @@ private extension SyncEngine {
     /// - Asset records
     /// - Recipe records
     /// - Category records
-    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext, _ type: SyncPlan.SyncDataType) async -> InSigResult<SyncPackets.UploadResponse>? {
+    private func sendRecordChanges(backgroundContext vc: NSManagedObjectContext, _ type: SyncPlan.SyncDataType) async -> InSigError? {
         // Make sure the device is registered with the server before we do anything
         guard await self.registerDevice(vc: vc) else { return .none }
 
         // plan out what needs to be sent
         let syncPlan = await SyncPlan.createPlan(backgroundContext: vc, type)
         await self.engineStatus.updatePendingRecordCount(completed: 0, total: syncPlan.getTotalRecordCount())
+        self.logger.info("SyncPlan created. Sending \(syncPlan.assetSet.count) AssetRecords, \(syncPlan.recipeSet.count) RecipeRecords, and \(syncPlan.categorySet.count) CategoryRecords")
 
         // Send all images and videos individually since those can be large
-        await self.sendChangedAssets(vc, syncPlan)
+        let assetSyncResultError = await self.sendChangedAssets(vc, syncPlan)
+        guard assetSyncResultError == nil else { return assetSyncResultError }
 
         // Send all other data
         let (syncPacket, syncCache) = await SyncPackets.UploadRequest.create(vc, plan: syncPlan)
         guard syncPacket.totalRecordCount() > 0 else { return nil }
         let result = await self.sendSyncUploadRequest(req: syncPacket)
-        await self.handleSyncResponse(vc, response: result, cache: syncCache)
-        return result
+        return await self.handleSyncResponse(vc, response: result, cache: syncCache)
     }
 
-    private func sendChangedAssets(_ vc: NSManagedObjectContext, _ syncPlan: SyncPlan) async {
+    private func sendChangedAssets(_ vc: NSManagedObjectContext, _ syncPlan: SyncPlan) async -> InSigError? {
 //        try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
 //            // Sync all assets one-by-one
 //            for assetRecordObjectId in syncPlan.assetSet {
@@ -194,16 +201,23 @@ private extension SyncEngine {
 //                }
 //            }
 //        }
+        self.logger.info("Sending all assets to server")
+
         // Sync all assets one-by-one
         for assetRecordObjectId in syncPlan.assetSet {
             let error = await self.uploadSingleAssetRecord(vc, assetObjectId: assetRecordObjectId)
             if error != nil {
-                return
+                self.logger.error("Error while sending assets. Early quiting")
+                return error
             }
         }
+
+        self.logger.debug("Finished sending all assets")
+        return nil
     }
 
     private func registerDevice(vc: NSManagedObjectContext) async -> Bool {
+        self.logger.trace("SyncEngine.registerDevice() running")
         let (deviceObjectId, codedDeviceState) = await vc.perform {
             let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
             return (deviceState.objectID, CR_DeviceSyncState.toCodable(fromRecord: deviceState))
@@ -211,16 +225,18 @@ private extension SyncEngine {
 
         // Send to server if we need to
         guard codedDeviceState?.serverDeviceId == nil else { return true }
+        self.logger.info("Registering device now")
         let result: InSigResult<CR_DeviceSyncState> = await self.server.sendPostReq(.registerDevice, json: codedDeviceState)
 
         // Parse response
         if case .success(let syncResponse) = result {
-            return await vc.perform {
+            await vc.perform {
                 // Update the device state based on what the server says
                 _ = syncResponse.payload.mergeToRecord(vc: vc, destRecordId: deviceObjectId)
                 CoreDataUtils.safeSaveChanges(vc)
-                return true
             }
+            self.logger.debug("Finished registering device")
+            return true
         }
 
         if case .failure(let inSigError) = result {
@@ -283,6 +299,7 @@ private extension SyncEngine {
     }
 
     private func sendSyncUploadRequest(req packet: SyncPackets.UploadRequest) async -> InSigResult<SyncPackets.UploadResponse>? {
+        self.logger.debug("Sending other records to server")
         do {
             let jsonEncoder = ServerConnection.createEncoder()
             let jsonData = try jsonEncoder.encode(packet)
@@ -295,15 +312,17 @@ private extension SyncEngine {
                 inner_err: String(describing: error)
             )
         }
-
+        self.logger.debug("Finished sending records to server")
         return nil
     }
 
-    private func handleSyncResponse(_ vc: NSManagedObjectContext, response: InSigResult<SyncPackets.UploadResponse>?, cache: SyncPacketCache) async {
+    private func handleSyncResponse(_ vc: NSManagedObjectContext, response: InSigResult<SyncPackets.UploadResponse>?, cache: SyncPacketCache) async -> InSigError? {
         if let result = response {
             if case .failure(let inSigError) = result {
-                print(inSigError)
-                print((inSigError.call_stack ?? []).joined(separator: "\n"))
+                self.logger.error("Sync upload resulted in an error")
+                return inSigError
+//                print(inSigError)
+//                print((inSigError.call_stack ?? []).joined(separator: "\n"))
             }
 
             if case .success(let syncResponse) = result {
@@ -311,8 +330,10 @@ private extension SyncEngine {
                     self.parseSyncResponse(vc, syncResponse: syncResponse.payload, cache: cache)
                 }
                 await self.engineStatus.onIncrementCompletedRecords(by: syncResponse.payload.syncTokens.count)
+                self.logger.info("Finished syncing records")
             }
         }
+        return nil
     }
 
     /// Once we confirmed that a successful sync action happened, this function will parse the data returned by the server

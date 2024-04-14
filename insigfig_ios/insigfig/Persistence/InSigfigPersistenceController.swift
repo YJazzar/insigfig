@@ -79,7 +79,6 @@ extension InSigfigPersistenceController {
             log.log(level: .debug, "\(i): HiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiiiHiiii", context: vc)
             log.log(level: .error, "\(i): two", context: vc)
             log.log(level: .warning, "\(i): two", context: vc)
-            log.log(level: .unknown, "\(i): two", context: vc)
         }
 
         do {

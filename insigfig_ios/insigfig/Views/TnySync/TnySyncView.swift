@@ -115,17 +115,17 @@ struct TnySyncView: View {
                                 Button("Quick Sync") {
                                     Task {
                                         let response = await self.syncEngine.sendChangesToServer(.all)
-                                        var result = String(describing: response)
-                                        if case let .success(response) = response, response.payload.syncTokens.count > 1 {
-                                            result.append("\n\n deletedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
-                                            result.append("\n createdAt: \(self.prettyDate(describing: response.payload.syncTokens[0].createdAt))")
-                                            result.append("\n lastSyncedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
-                                            result.append("\n lastUpdatedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
-                                        }
+//                                        var result = String(describing: response)
+//                                        if case let .success(response) = response, response.payload.syncTokens.count > 1 {
+//                                            result.append("\n\n deletedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
+//                                            result.append("\n createdAt: \(self.prettyDate(describing: response.payload.syncTokens[0].createdAt))")
+//                                            result.append("\n lastSyncedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
+//                                            result.append("\n lastUpdatedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
+//                                        }
 
                                         Task { @MainActor in
                                             self.refreshId = UUID()
-                                            self.syncResponse = result
+//                                            self.syncResponse = result
                                         }
                                     }
                                 }

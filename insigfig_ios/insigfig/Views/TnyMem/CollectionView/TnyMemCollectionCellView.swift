@@ -24,13 +24,19 @@ struct InnerCellView: View {
                 ProgressView()
             }
 
-            Rectangle()
-                .fill(.blue)
-                .frame(width: 25, height: 25)
-
             if let token = self.cellViewData.codedAsset?.syncToken {
                 SyncTokenStatusIcon(syncToken: token)
+                    .bold()
                     .padding(5)
+                    .background {
+                        // add a linear gradient. The bottom is black (with 40% transparency) and the top is black (with 100% transparency)
+                        LinearGradient(
+                            colors: [SyncTokenStatusIcon.getSyncColor(syncToken: token).opacity(0.3), Color(white: 0, opacity: 0)],
+                            startPoint: .bottomTrailing,
+                            endPoint: .topLeading
+                        )
+                        .foregroundColor(Color(white: 0.1, opacity: 0.4))
+                    }
             }
         }
         .border(.blue)

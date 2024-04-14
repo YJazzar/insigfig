@@ -9,6 +9,8 @@ import CoreData
 import Foundation
 
 struct InSigError: Encodable, Decodable {
+    private static let logger = LoggerFactory("InSigError")
+
     let title: String
     let msg: String
     let time: Date
@@ -66,6 +68,8 @@ struct InSigError: Encodable, Decodable {
         self.inner_err = inner_err
         self.call_stack = call_stack
         self.objectID = objectID
+
+        InSigError.logger.error("New error created: \(title)")
     }
 }
 

@@ -12,14 +12,14 @@ public enum InSigLogLevel: String, Codable {
     case info
     case debug
     case error
-    case warning
-    case unknown
+    case warning = "warn"
+    case trace
 }
 
 extension InSigLog {
     @nonobjc public class func fetchSortedLogs() -> NSFetchRequest<InSigLog> {
         let request = NSFetchRequest<InSigLog>(entityName: "InSigLog")
-        request.sortDescriptors = [NSSortDescriptor(keyPath: \InSigLog.timestamp, ascending: false)]
+        request.sortDescriptors = [NSSortDescriptor(keyPath: \InSigLog.timestamp, ascending: true)]
         return request
     }
 
@@ -29,7 +29,7 @@ extension InSigLog {
             self.willAccessValue(forKey: "raw_level")
             let level = self.primitiveValue(forKey: "raw_level") as! String?
             self.didAccessValue(forKey: "raw_level")
-            return InSigLogLevel(rawValue: level ?? "") ?? .unknown
+            return InSigLogLevel(rawValue: level ?? "") ?? .info
         }
         set {
             let primitiveValue = newValue.rawValue

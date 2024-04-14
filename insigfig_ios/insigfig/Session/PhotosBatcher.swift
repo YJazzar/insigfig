@@ -10,6 +10,8 @@ import Foundation
 import Photos
 
 actor PhotosBatcher: ObservableObject {
+    private let logger = LoggerFactory("PhotosBatcher")
+
     private var task: Task<Void, Never>? = nil
     private let syncEngine: SyncEngine
     private var currentPhotoIndex: Int = 0
@@ -17,29 +19,42 @@ actor PhotosBatcher: ObservableObject {
     private static let MAX_UNSYNCED_ASSETS = 100
 
     var isTaskCancelled: Bool {
+        self.logger.trace("Checking if task is cancelled. Task.isCancelled = \(Task.isCancelled)")
         return Task.isCancelled
     }
 
     var isTaskActive: Bool {
+        self.logger.trace("Checking if we have a task handle. PhotosBatcher.task = \(String(describing: self.task))")
         return self.task != nil
     }
 
     init(syncEngine: SyncEngine) {
         self.syncEngine = syncEngine
+        self.logger.trace("Creating a new instance of PhotosBatcher")
     }
 
     public func startBatching() async {
         guard self.task == nil || self.task?.isCancelled == true else { return }
 
         self.task = Task {
+            self.logger.trace("Starting to batch create/sync new asset records")
+
             let vc = InSigfigPersistenceController.getNewBackgroundContext()
-            var fetchedAssetRecordMap = await self.fetchAssetRecords(vc)
+            let fetchedAssetRecordMap = await self.fetchAssetRecords(vc)
             let fetchedPhotos = self.fetchPhotos()
 
+            self.logger.info("Total AssetRecords found: \(fetchedAssetRecordMap.map.count)")
+            self.logger.info("Total photos found: \(fetchedPhotos.count)")
+
             while !self.isTaskCancelled {
+                self.logger.trace("Attempting to send new AssetRecords to server")
+
                 // Sync once before just in case there's unsynced data
-                let result = await self.syncEngine.sendChangesToServer(.photos)
-                guard case .success = result else { return }
+                let syncError = await self.syncEngine.sendChangesToServer(.photos)
+                guard syncError == nil else {
+                    self.logger.error("Could not continue syncing assets due to an encountered error")
+                    return
+                }
 
                 guard await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos) > 0 else { return }
             }
@@ -60,7 +75,7 @@ actor PhotosBatcher: ObservableObject {
 
         let allAssetsMap = await vc.perform {
             let allAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
-            var recordMap: AssetRecordMap = .init()
+            let recordMap: AssetRecordMap = .init()
 
             for assetRecord in allAssets {
                 guard let assetRecordIdentifier = assetRecord.originalIdentifier else { continue }
@@ -70,6 +85,8 @@ actor PhotosBatcher: ObservableObject {
             return recordMap
         }
 
+        self.logger.trace("Created a map of existing records.")
+
         return allAssetsMap
     }
 
@@ -77,7 +94,7 @@ actor PhotosBatcher: ObservableObject {
         // Get a list of all images
         let fetchOptions = PHFetchOptions()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-        fetchOptions.predicate = NSPredicate(format: "mediaType = %d || mediaType = %d", PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
+//        fetchOptions.predicate = NSPredicate(format: "mediaType = %d || mediaType = %d", PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
         return PHAsset.fetchAssets(with: fetchOptions)
     }
 
@@ -88,6 +105,8 @@ actor PhotosBatcher: ObservableObject {
     ) async -> Int {
         // check if we're done
         guard self.currentPhotoIndex < fetchedPhotos.count else { return 0 }
+
+        self.logger.debug("Checking to generate new AssetRecords")
 
         var index = self.currentPhotoIndex
         var processingRecordsCount = 0
@@ -111,6 +130,8 @@ actor PhotosBatcher: ObservableObject {
             }
             index += 1
         }
+
+        self.logger.debug("Generated \(processingRecordsCount) AssetRecords in this batch")
 
         self.currentPhotoIndex = index
         return processingRecordsCount

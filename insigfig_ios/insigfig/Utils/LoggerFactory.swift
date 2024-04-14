@@ -10,6 +10,7 @@ import Foundation
 
 class LoggerFactory {
     private let source: String
+    private static var startupMessageLogged: Bool = false
 
     init(_ source: String) {
         self.source = source
@@ -35,10 +36,25 @@ class LoggerFactory {
         self.log(level: .warning, msg)
     }
 
+    /* Logs an TRACE message */
+    func trace(_ msg: String) {
+        self.log(level: .trace, msg)
+    }
+
     /* Logs a generic type of message */
     func log(level: InSigLogLevel, _ msg: String, context: NSManagedObjectContext? = nil) {
         let vc = context ?? LoggingPersistenceContext.getNewBackgroundContext()
         vc.perform {
+            if !LoggerFactory.startupMessageLogged {
+                // startup message
+                let newLog = InSigLog(context: vc)
+                newLog.source = "App"
+                newLog.level = .info
+                newLog.timestamp = Date.now
+                newLog.msg = "----------------New App Instance-----------------"
+                LoggerFactory.startupMessageLogged = true
+            }
+
             // Create the entity
             let newLog = InSigLog(context: vc)
             newLog.source = self.source
