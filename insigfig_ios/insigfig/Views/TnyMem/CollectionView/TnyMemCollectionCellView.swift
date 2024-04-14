@@ -13,8 +13,7 @@ struct InnerCellView: View {
     @EnvironmentObject public var viewData: TnyMemViewData
 
     var body: some View {
-        ZStack {
-            Text("sd")
+        ZStack(alignment: .bottomTrailing) {
             if let img = self.cellViewData.imageData {
                 Image(uiImage: img)
                     .resizable()
@@ -24,7 +23,18 @@ struct InnerCellView: View {
             } else {
                 ProgressView()
             }
+
+            Rectangle()
+                .fill(.blue)
+                .frame(width: 25, height: 25)
+
+            if let token = self.cellViewData.codedAsset?.syncToken {
+                SyncTokenStatusIcon(syncToken: token)
+                    .padding(5)
+            }
         }
+        .border(.blue)
+        .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
     }
 }
 

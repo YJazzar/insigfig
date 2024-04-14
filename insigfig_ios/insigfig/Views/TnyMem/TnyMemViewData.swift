@@ -100,9 +100,11 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         //            cell.reqId = reqId
         //        }
 
-        guard let identifier = self.assets[index].originalIdentifier else { return }
+        // We use a codedAsset because it's more thread safe
+        let assetRecord = self.assets[index]
+        guard let identifier = assetRecord.originalIdentifier else { return }
         Task {
-            let cellViewData = self.getCellViewDataFromCache(index: index)
+            let cellViewData = self.getCellViewDataFromCache(index: index, assetRecord: assetRecord)
 
             // If we've already loaded the high quality asset, then we can just reuse it
             if cellViewData.isHighQualityImageLoaded == true {
@@ -111,7 +113,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
             }
 
             // Otherwise, fetch the PHAsset and load the image data
-            guard let asset = self.getAssetAndCache(identifier: identifier, index: index) else { return }
+            guard let asset = self.getAssetAndCache(cellViewData: cellViewData, identifier: identifier) else { return }
             let reqId = PHImageManager
                 .default()
                 .requestImage(
@@ -137,18 +139,16 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
                 }
                 self.activeAssetFetchRequests.removeFirst(totalToCancel)
             }
-
-//            Task { @MainActor in
-//                cell.setImageRequest(requestId: reqId)
-//            }
         }
     }
 
-    private func getCellViewDataFromCache(index: Int) -> TnyMemCellViewData {
+    private func getCellViewDataFromCache(index: Int, assetRecord: AssetRecord? = nil) -> TnyMemCellViewData {
         if let cellViewData = self.cellViewDataCache[index] {
             return cellViewData
         } else {
+            assert(assetRecord != nil, "Must have an assetRecord when creating a new cellViewData")
             let cellViewData = TnyMemCellViewData()
+            cellViewData.codedAsset = assetRecord
             self.cellViewDataCache[index] = cellViewData
             return cellViewData
         }
@@ -162,8 +162,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         return cellViewData
     }
 
-    private func getAssetAndCache(identifier: String, index: Int) -> PHAsset? {
-        let cellViewData = self.getCellViewDataFromCache(index: index)
+    private func getAssetAndCache(cellViewData: TnyMemCellViewData, identifier: String) -> PHAsset? {
         if let asset = cellViewData.phAsset {
             return asset
         }

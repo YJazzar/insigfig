@@ -14,6 +14,7 @@ public class TnyMemCellViewData: ObservableObject {
     @Published public var imageData: UIImage?
     var isHighQualityImageLoaded: Bool?
     var phAsset: PHAsset?
+    var codedAsset: AssetRecord?
 
     public func setImage(index: Int, image: UIImage) {
         self.index = index
@@ -25,6 +26,9 @@ public class TnyMemCellViewData: ObservableObject {
 
         self.index = cellData.index
         self.imageData = cellData.imageData
+        self.isHighQualityImageLoaded = cellData.isHighQualityImageLoaded
+        self.phAsset = cellData.phAsset
+        self.codedAsset = cellData.codedAsset
     }
 
     private func resetForNewImage() {

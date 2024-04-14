@@ -95,7 +95,7 @@ extension TnyMemCollectionViewController: UICollectionViewDataSource {
 extension TnyMemCollectionViewController: UICollectionViewDelegate {
     /** When an image/cell is clicked, this method is executed */
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-//        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: GalleryCell.ReuseIdentifier, for: indexPath) as! GalleryCell
+        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CellView.ReuseIdentifier, for: indexPath) as! CellView
 
 //        self.viewData.selectNewImage(withAsset: self.photoFetchResults.object(at: indexPath.row))
         print("PHAsset data: ")
@@ -110,7 +110,6 @@ extension TnyMemCollectionViewController: UICollectionViewDelegateFlowLayout {
                         layout collectionViewLayout: UICollectionViewLayout,
                         sizeForItemAt indexPath: IndexPath) -> CGSize
     {
-        collectionView.backgroundColor = .clear
         return self.viewData.imgCellSize
     }
 
@@ -124,9 +123,9 @@ extension TnyMemCollectionViewController: UICollectionViewDelegateFlowLayout {
         return self.viewData.imgCellSize
     }
 
-    // Maybe also the size for each cell
+    // Maybe also the size for each cell... or maybe the section header?
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
-        return CGSize(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height / 2)
+        return self.viewData.imgCellSize // CGSize(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height / 2)
     }
 
     // MARK: Spacing and padding callbacks
@@ -135,7 +134,7 @@ extension TnyMemCollectionViewController: UICollectionViewDelegateFlowLayout {
                         layout collectionViewLayout: UICollectionViewLayout,
                         minimumLineSpacingForSectionAt section: Int) -> CGFloat
     {
-        return 3
+        return 1
     }
 
     func collectionView(_ collectionView: UICollectionView,

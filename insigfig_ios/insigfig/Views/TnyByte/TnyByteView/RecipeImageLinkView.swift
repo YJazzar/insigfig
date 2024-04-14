@@ -100,19 +100,7 @@ struct RecipeLinkTitleView: View {
                 SyncTokenStatusIcon(syncToken: syncToken)
             }
             Text(self.recipe.title ?? "")
-        }.foregroundColor(self.getTitleForegroundColor())
-    }
-
-    private func getTitleForegroundColor() -> Color {
-        if self.recipe.isSoftDeleted() {
-            return .red
-        }
-
-        if self.recipe.syncToken?.isTokenOutOfDate() ?? true {
-            return .orange
-        }
-
-        return .green
+        }.foregroundColor(SyncTokenStatusIcon.getSyncColor(syncToken: self.recipe.syncToken))
     }
 }
 
@@ -120,10 +108,26 @@ struct SyncTokenStatusIcon: View {
     @ObservedObject var syncToken: SyncToken
 
     var body: some View {
-        if self.syncToken.isTokenOutOfDate() {
-            SpinningSyncIcon(isRotating: self.syncToken.syncStatus == .isSyncing)
-        } else {
-            Image(systemName: "checkmark")
+        Group {
+            if self.syncToken.isTokenOutOfDate() {
+                SpinningSyncIcon(isRotating: self.syncToken.syncStatus == .isSyncing)
+            } else {
+                Image(systemName: "checkmark")
+            }
+        }.foregroundColor(SyncTokenStatusIcon.getSyncColor(syncToken: self.syncToken))
+    }
+
+    public static func getSyncColor(syncToken: SyncToken?) -> Color {
+        guard let syncToken else { return .orange }
+
+        if syncToken.isSoftDeleted {
+            return .red
         }
+
+        if syncToken.isTokenOutOfDate() {
+            return .orange
+        }
+
+        return .green
     }
 }
