@@ -80,7 +80,32 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         self.collectionView = collectionView
     }
 
-    public func getCellViewData() {}
+    @MainActor public func loadHighestResImageData(for cellData: TnyMemCellViewData) {
+        guard let index = cellData.index else { return }
+        guard let identifier = self.assets[index].originalIdentifier else { return }
+
+        Task {
+            // We use the cached version because that's the more persistent one.
+            // The cellData passed in is really just a temporary class that copies over the object from the cache
+            let cachedCellViewData = self.getCellViewDataFromCache(index: index)
+
+            guard let asset = self.getAssetAndCache(cellViewData: cachedCellViewData, identifier: identifier) else { return }
+            PHImageManager
+                .default()
+                .requestImage(
+                    for: asset,
+                    targetSize: PHImageManagerMaximumSize,
+                    contentMode: .aspectFit,
+                    options: TnyMemViewData.getImageDataRequestOptions(.highQualityFormat)
+                ) { img, _ in
+                    guard let img = img else { return }
+                    Task { @MainActor in
+                        cachedCellViewData.highResImageData = img
+                        cellData.copyData(from: cachedCellViewData)
+                    }
+                }
+        }
+    }
 
     // Used by the collection view to load the image data
     public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int) {
@@ -178,6 +203,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     private static func getImageDataRequestOptions(_ quality: PHImageRequestOptionsDeliveryMode) -> PHImageRequestOptions {
         let requestOptions = PHImageRequestOptions()
         requestOptions.isSynchronous = false
+        requestOptions.isNetworkAccessAllowed = true
         requestOptions.deliveryMode = .opportunistic
         return requestOptions
     }

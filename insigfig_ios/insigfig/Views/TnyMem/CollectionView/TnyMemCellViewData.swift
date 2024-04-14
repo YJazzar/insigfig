@@ -12,6 +12,7 @@ import UIKit
 public class TnyMemCellViewData: ObservableObject {
     @Published public var index: Int?
     @Published public var imageData: UIImage?
+    @Published public var highResImageData: UIImage?
     var isHighQualityImageLoaded: Bool?
     var phAsset: PHAsset?
     var codedAsset: AssetRecord?
@@ -26,6 +27,7 @@ public class TnyMemCellViewData: ObservableObject {
 
         self.index = cellData.index
         self.imageData = cellData.imageData
+        self.highResImageData = cellData.highResImageData
         self.isHighQualityImageLoaded = cellData.isHighQualityImageLoaded
         self.phAsset = cellData.phAsset
         self.codedAsset = cellData.codedAsset

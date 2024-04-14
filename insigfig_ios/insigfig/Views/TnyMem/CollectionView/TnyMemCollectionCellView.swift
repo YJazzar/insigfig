@@ -13,33 +13,39 @@ struct InnerCellView: View {
     @EnvironmentObject public var viewData: TnyMemViewData
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            if let img = self.cellViewData.imageData {
-                Image(uiImage: img)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
-                    .clipped()
-            } else {
-                ProgressView()
-            }
-
-            if let token = self.cellViewData.codedAsset?.syncToken {
-                SyncTokenStatusIcon(syncToken: token)
-                    .bold()
-                    .padding(5)
-                    .background {
-                        // add a linear gradient. The bottom is black (with 40% transparency) and the top is black (with 100% transparency)
-                        LinearGradient(
-                            colors: [SyncTokenStatusIcon.getSyncColor(syncToken: token).opacity(0.3), Color(white: 0, opacity: 0)],
-                            startPoint: .bottomTrailing,
-                            endPoint: .topLeading
-                        )
-                        .foregroundColor(Color(white: 0.1, opacity: 0.4))
+        NavigationLink(
+            destination: {
+                TnyMemDetailedImageView(cellViewData: self.cellViewData, viewData: self.viewData)
+            },
+            label: {
+                ZStack(alignment: .bottomTrailing) {
+                    if let img = self.cellViewData.imageData {
+                        Image(uiImage: img)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
+                            .clipped()
+                    } else {
+                        ProgressView()
                     }
+
+                    if let token = self.cellViewData.codedAsset?.syncToken {
+                        SyncTokenStatusIcon(syncToken: token)
+                            .bold()
+                            .padding(5)
+                            .background {
+                                // add a linear gradient. The bottom is black (with 40% transparency) and the top is black (with 100% transparency)
+                                LinearGradient(
+                                    colors: [SyncTokenStatusIcon.getSyncColor(syncToken: token).opacity(0.3), Color(white: 0, opacity: 0)],
+                                    startPoint: .bottomTrailing,
+                                    endPoint: .topLeading
+                                )
+                                .foregroundColor(Color(white: 0.1, opacity: 0.4))
+                            }
+                    }
+                }
             }
-        }
-        .border(.blue)
+        )
         .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
     }
 }
