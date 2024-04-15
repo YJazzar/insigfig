@@ -49,8 +49,7 @@ struct TnyMemView: View {
                 }
             }
         }
-
-        .navigationViewStyle(StackNavigationViewStyle())
+//        .navigationViewStyle(StackNavigationViewStyle())
     }
 }
 

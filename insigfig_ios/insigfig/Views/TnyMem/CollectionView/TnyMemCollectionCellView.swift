@@ -12,41 +12,77 @@ struct InnerCellView: View {
     @ObservedObject public var cellViewData: TnyMemCellViewData
     @EnvironmentObject public var viewData: TnyMemViewData
 
+    @Namespace private var animationNamespace
+
     var body: some View {
         NavigationLink(
             destination: {
-                TnyMemDetailedImageView(cellViewData: self.cellViewData, viewData: self.viewData)
+                TnyMemDetailedImageView(cellViewData: self.cellViewData, viewData: self.viewData, animationNamespace: self.animationNamespace)
             },
             label: {
-                ZStack(alignment: .bottomTrailing) {
-                    if let img = self.cellViewData.imageData {
-                        Image(uiImage: img)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
-                            .clipped()
-                    } else {
-                        ProgressView()
-                    }
-
-                    if let token = self.cellViewData.codedAsset?.syncToken {
-                        SyncTokenStatusIcon(syncToken: token)
-                            .bold()
-                            .padding(5)
-                            .background {
-                                // add a linear gradient. The bottom is black (with 40% transparency) and the top is black (with 100% transparency)
-                                LinearGradient(
-                                    colors: [SyncTokenStatusIcon.getSyncColor(syncToken: token).opacity(0.3), Color(white: 0, opacity: 0)],
-                                    startPoint: .bottomTrailing,
-                                    endPoint: .topLeading
-                                )
-                                .foregroundColor(Color(white: 0.1, opacity: 0.4))
-                            }
-                    }
+//                ZStack(alignment: .bottomTrailing) {
+                if let img = self.cellViewData.imageData {
+                    Image(uiImage: img)
+                        .resizable()
+                        .matchedGeometryEffect(id: self.cellViewData.index, in: self.animationNamespace)
+                        .scaledToFill()
+                        .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
+                        .clipped()
+                } else {
+                    ProgressView()
                 }
+
+//                    if let token = self.cellViewData.codedAsset?.syncToken {
+//                        Triangle()
+//                            .fill(SyncTokenStatusIcon.getSyncColor(syncToken: token))
+//                            .frame(width: 25, height: 25)
+//                            .opacity(0.9)
+//                    }
+
+//                    if let token = self.cellViewData.assetRecord?.syncToken {
+//                        SyncTokenStatusIcon(syncToken: token)
+//                            .contrast(5)
+//                            .font(.callout)
+//                            .bold()
+//                            .padding(5)
+//                            .background {
+//                                Rectangle()
+//                                    .fill(.black)
+//                                    .opacity(0.7)
+//                                    .cornerRadius(5, corners: .allCorners)
+                ////                                // add a linear gradient. The bottom is black (with 40% transparency) and the top is black (with 100% transparency)
+                ////                                LinearGradient(
+                ////                                    colors: [SyncTokenStatusIcon.getSyncColor(syncToken: token).opacity(0.3), Color(white: 0, opacity: 0)],
+                ////                                    startPoint: .bottomTrailing,
+                ////                                    endPoint: .topLeading
+                ////                                )
+                ////                                .foregroundColor(Color(white: 0.1, opacity: 0.4))
+//                            }
+//                            .padding(5)
+//                    }
+//                }
             }
         )
-        .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
+//        .frame(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height)
+    }
+}
+
+struct Triangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+
+        path.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+
+//
+//        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+//        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+//        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+//        path.addLine(to: CGPoint(x: rect.midX, y: rect.minY))
+
+        return path
     }
 }
 
@@ -56,7 +92,7 @@ public class TnyMemCollectionCellView: UICollectionViewCell, ObservableObject {
     @EnvironmentObject public var viewData: TnyMemViewData
 
     private var hostedView: UIHostingController<InnerCellView>
-    private var cellViewData: TnyMemCellViewData
+    private(set) var cellViewData: TnyMemCellViewData
 
     override init(frame: CGRect) {
         self.cellViewData = TnyMemCellViewData()
@@ -75,12 +111,8 @@ public class TnyMemCollectionCellView: UICollectionViewCell, ObservableObject {
         ])
     }
 
-    func setImageData(from cellData: TnyMemCellViewData, _ targetSize: CGSize) {
-        self.cellViewData.copyData(from: cellData)
-    }
-
-//    public func setImageRequest(requestId: PHImageRequestID) {
-//        self.cellViewData.setImageRequest(requestId: requestId)
+//    func setImageData(from cellData: TnyMemCellViewData, _ targetSize: CGSize) {
+//        self.cellViewData.copyData(from: cellData)
 //    }
 
     func animate() {
@@ -101,7 +133,7 @@ public class TnyMemCollectionCellView: UICollectionViewCell, ObservableObject {
 
     override public func prepareForReuse() {
         super.prepareForReuse()
-//        self.cellViewData.resetForNewImage()
+        self.cellViewData.cancelOldRequest()
     }
 }
 

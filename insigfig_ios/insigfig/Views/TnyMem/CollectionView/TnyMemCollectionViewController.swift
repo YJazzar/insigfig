@@ -24,6 +24,12 @@ struct TnyMemCollectionViewControllerRepresentable: UIViewControllerRepresentabl
     func updateUIViewController(_ collectionViewController: TnyMemCollectionViewController, context: Context) {}
 }
 
+class MyOwnFlowLayout: UICollectionViewFlowLayout {
+//    override func shouldInvalidateLayout(forBoundsChange newBounds: CGRect) -> Bool {
+//        return truex
+//    }
+}
+
 /** We'll be using this class as the _actual_ UI component that hosts the UICollectionView */
 class TnyMemCollectionViewController: UIViewController {
     typealias CellView = TnyMemCollectionCellView
@@ -36,7 +42,10 @@ class TnyMemCollectionViewController: UIViewController {
     override func loadView() {
         super.loadView()
 
-        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+        let flowLayout = MyOwnFlowLayout()
+        flowLayout.estimatedItemSize = .zero
+
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: flowLayout)
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         self.view.addSubview(collectionView)
 
@@ -105,49 +114,66 @@ extension TnyMemCollectionViewController: UICollectionViewDelegate {
 }
 
 extension TnyMemCollectionViewController: UICollectionViewDelegateFlowLayout {
-    // no idea
-    func collectionView(_ collectionView: UICollectionView,
-                        layout collectionViewLayout: UICollectionViewLayout,
-                        sizeForItemAt indexPath: IndexPath) -> CGSize
-    {
+    // MARK: UICollectionViewDelegateFlowLayout
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
         return self.viewData.imgCellSize
     }
 
-    // Not sure lol
-    func collectionView(_ collectionView: UICollectionView, shouldSpringLoadItemAt indexPath: IndexPath, with context: UISpringLoadedInteractionContext) -> Bool {
-        return true
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumLineSpacingForSectionAt section: Int) -> CGFloat {
+        return 0
     }
 
-    // Set the size for each cell (i think lol)
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForFooterInSection section: Int) -> CGSize {
-        return self.viewData.imgCellSize
+    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumInteritemSpacingForSectionAt section: Int) -> CGFloat {
+        return 0
     }
 
-    // Maybe also the size for each cell... or maybe the section header?
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
-        return self.viewData.imgCellSize // CGSize(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height / 2)
-    }
+//    override func shouldInvalidateLayoutForBoundsChange() -> Bool {
+//        return true
+//    }
 
-    // MARK: Spacing and padding callbacks
-
-    func collectionView(_ collectionView: UICollectionView,
-                        layout collectionViewLayout: UICollectionViewLayout,
-                        minimumLineSpacingForSectionAt section: Int) -> CGFloat
-    {
-        return 1
-    }
-
-    func collectionView(_ collectionView: UICollectionView,
-                        layout collectionViewLayout: UICollectionViewLayout,
-                        minimumInteritemSpacingForSectionAt section: Int) -> CGFloat
-    {
-        return 1
-    }
-
-    func collectionView(_ collectionView: UICollectionView,
-                        layout collectionViewLayout: UICollectionViewLayout,
-                        insetForSectionAt section: Int) -> UIEdgeInsets
-    {
-        return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
-    }
+//    // no idea
+//    func collectionView(_ collectionView: UICollectionView,
+//                        layout collectionViewLayout: UICollectionViewLayout,
+//                        sizeForItemAt indexPath: IndexPath) -> CGSize
+//    {
+//        return self.viewData.imgCellSize
+//    }
+//
+//    // Not sure lol
+//    func collectionView(_ collectionView: UICollectionView, shouldSpringLoadItemAt indexPath: IndexPath, with context: UISpringLoadedInteractionContext) -> Bool {
+//        return true
+//    }
+//
+//    // Set the size for each cell (i think lol)
+//    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForFooterInSection section: Int) -> CGSize {
+//        return self.viewData.imgCellSize
+//    }
+//
+//    // Maybe also the size for each cell... or maybe the section header?
+//    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
+//        return self.viewData.imgCellSize // CGSize(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height / 2)
+//    }
+//
+//    // MARK: Spacing and padding callbacks
+//
+//    func collectionView(_ collectionView: UICollectionView,
+//                        layout collectionViewLayout: UICollectionViewLayout,
+//                        minimumLineSpacingForSectionAt section: Int) -> CGFloat
+//    {
+//        return 1
+//    }
+//
+//    func collectionView(_ collectionView: UICollectionView,
+//                        layout collectionViewLayout: UICollectionViewLayout,
+//                        minimumInteritemSpacingForSectionAt section: Int) -> CGFloat
+//    {
+//        return 1
+//    }
+//
+//    func collectionView(_ collectionView: UICollectionView,
+//                        layout collectionViewLayout: UICollectionViewLayout,
+//                        insetForSectionAt section: Int) -> UIEdgeInsets
+//    {
+//        return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+//    }
 }

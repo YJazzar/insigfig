@@ -11,13 +11,18 @@ struct TnyMemDetailedImageView: View {
     @ObservedObject public var cellViewData: TnyMemCellViewData
     @ObservedObject public var viewData: TnyMemViewData
 
+    public var animationNamespace: Namespace.ID
+
     var body: some View {
         VStack {
             Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-            if let highResImage = self.cellViewData.highResImageData {
-                Image(uiImage: highResImage)
-                    .resizable()
-                    .scaledToFit()
+            if let highResImage = self.cellViewData.imageData {
+                ZoomableScrollView {
+                    Image(uiImage: highResImage)
+                        .resizable()
+                        .matchedGeometryEffect(id: self.cellViewData.index, in: self.animationNamespace)
+                        .scaledToFit()
+                }
             } else {
                 ProgressView()
             }

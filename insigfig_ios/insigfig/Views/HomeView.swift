@@ -48,7 +48,7 @@ struct HomeView: View {
                     Text("Settings")
                 }
         }.task {
-            await self.inSigSession.photosBatcher.startBatching()
+//            await self.inSigSession.photosBatcher.startBatching()
         }
     }
 }
