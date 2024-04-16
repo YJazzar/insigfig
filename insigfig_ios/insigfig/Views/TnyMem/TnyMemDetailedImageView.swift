@@ -27,7 +27,7 @@ struct TnyMemDetailedImageView: View {
                 ProgressView()
             }
         }.onAppear {
-            self.viewData.loadHighestResImageData(for: self.cellViewData)
+//            self.viewData.loadHighestResImageData(for: self.cellViewData)
         }
     }
 }

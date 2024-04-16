@@ -24,12 +24,6 @@ struct TnyMemCollectionViewControllerRepresentable: UIViewControllerRepresentabl
     func updateUIViewController(_ collectionViewController: TnyMemCollectionViewController, context: Context) {}
 }
 
-class MyOwnFlowLayout: UICollectionViewFlowLayout {
-//    override func shouldInvalidateLayout(forBoundsChange newBounds: CGRect) -> Bool {
-//        return truex
-//    }
-}
-
 /** We'll be using this class as the _actual_ UI component that hosts the UICollectionView */
 class TnyMemCollectionViewController: UIViewController {
     typealias CellView = TnyMemCollectionCellView
@@ -42,10 +36,7 @@ class TnyMemCollectionViewController: UIViewController {
     override func loadView() {
         super.loadView()
 
-        let flowLayout = MyOwnFlowLayout()
-        flowLayout.estimatedItemSize = .zero
-
-        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: flowLayout)
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         self.view.addSubview(collectionView)
 

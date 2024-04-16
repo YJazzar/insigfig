@@ -21,17 +21,6 @@ public class TnyMemCellViewData: ObservableObject {
         self.imageData = image
     }
 
-//    public func copyData(from cellData: TnyMemCellViewData) {
-//        self.cancelOldRequest()
-//
-//        self.index = cellData.index
-//        self.imageData = cellData.imageData
-//        self.highResImageData = cellData.highResImageData
-//        self.isHighQualityImageLoaded = cellData.isHighQualityImageLoaded
-//        self.phAsset = cellData.phAsset
-//        self.codedAsset = cellData.codedAsset
-//    }
-
     public func cancelOldRequest() {
         if let oldRequest = self.requestID {
             PHImageManager.default().cancelImageRequest(oldRequest)
@@ -39,7 +28,8 @@ public class TnyMemCellViewData: ObservableObject {
     }
 
     public func setNewCellData(index: Int, imageData: UIImage, phAsset: PHAsset, assetRecord: AssetRecord) {
-        self.index = index
+        assert(self.index == index, "Why are we loading in old stale data?")
+
         self.imageData = imageData
         self.phAsset = phAsset
         self.assetRecord = assetRecord
