@@ -10,21 +10,27 @@ import Photos
 import UIKit
 
 public class TnyMemCellViewData: ObservableObject {
-    @Published public var index: Int?
-    @Published public var imageData: UIImage?
-    var phAsset: PHAsset?
-    var assetRecord: AssetRecord?
-    var requestID: PHImageRequestID?
+    public var onCellDataUpdated: (() -> Void)?
+    private(set) var index: Int?
+    private(set) var imageData: UIImage?
+    private(set) var phAsset: PHAsset?
+    private(set) var assetRecord: AssetRecord?
+    private(set) var requestID: PHImageRequestID?
 
-    public func setImage(index: Int, image: UIImage) {
-        self.index = index
-        self.imageData = image
+    public func setOnUpdateHandler(onCellDataUpdated: @escaping () -> Void) {
+        self.onCellDataUpdated = onCellDataUpdated
     }
 
-    public func cancelOldRequest() {
+    public func cancelOldRequestAndSetIndex(newIndex: Int?) {
         if let oldRequest = self.requestID {
             PHImageManager.default().cancelImageRequest(oldRequest)
+            self.requestID = nil
         }
+
+        self.index = newIndex
+
+        // TODO: Find out that it's less intrusive if we don't clear out the images
+        // Clearing them out causes the cell to turn black, which is a little unpleasant when scrolling quickly
     }
 
     public func setNewCellData(index: Int, imageData: UIImage, phAsset: PHAsset, assetRecord: AssetRecord) {
@@ -33,6 +39,7 @@ public class TnyMemCellViewData: ObservableObject {
         self.imageData = imageData
         self.phAsset = phAsset
         self.assetRecord = assetRecord
+        self.onCellDataUpdated?()
     }
 
     public func setReqId(_ newID: PHImageRequestID) {

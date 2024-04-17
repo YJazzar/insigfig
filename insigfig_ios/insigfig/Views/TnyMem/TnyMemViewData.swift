@@ -69,6 +69,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
     @MainActor public func refresh() async {
         self.assets = self.assetRecordsResultsController.fetchedObjects ?? []
+        self.loader.recomputeCaches(using: assets)
         self.collectionView?.reloadData()
     }
 
@@ -78,9 +79,11 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
     // Called by the UICollectionView whenever a cell is about to be rendered on screen and we need to load a quick image
     @MainActor public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int) {
+        // TODO: Does this need to optimized? Not sure how expensive it is to read from CoreData objects like this
         let assetRecord = self.assets[index]
         guard let identifier = assetRecord.originalIdentifier else { return }
 
+        cell.viewData = self
         self.loader.fastLoadImageCellData(for: cell, at: index, with: assetRecord, and: identifier, imgResToLoad: self.imgCellSize)
     }
 }

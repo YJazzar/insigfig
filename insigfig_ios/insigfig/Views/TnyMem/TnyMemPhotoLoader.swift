@@ -16,19 +16,48 @@ import Photos
         self.imgLoadOptions = TnyMemPhotoLoader.getImageDataRequestOptions()
     }
 
+    public func recomputeCaches(using assetRecords: [AssetRecord]) {
+        Task(priority: .medium) {
+            // Split the array into batches to avoid fetching too many assets
+            let chunkSize = 50
+            let assetRecordBatches = stride(from: 0, to: assetRecords.count, by: chunkSize).map {
+                Array(assetRecords[$0 ..< min($0 + chunkSize, assetRecords.count)])
+            }
+
+            for assetBatch in assetRecordBatches {
+                // For each batch, collect the record identifiers to fetch the PHAssets for
+                var identifiersToFetch: [String] = []
+                for singleAsset in assetBatch {
+                    guard let localIdentifier = singleAsset.originalIdentifier else { continue }
+                    identifiersToFetch.append(localIdentifier)
+                }
+
+                // Look up the PHAssets, and then add them to the cache map
+                let fetchedPHAssets = PHAsset.fetchAssets(withLocalIdentifiers: identifiersToFetch, options: nil)
+                await MainActor.run {
+                    for index in 0 ..< fetchedPHAssets.count {
+                        let foundPHAsset = fetchedPHAssets.object(at: index)
+                        self.phAssetMap[foundPHAsset.localIdentifier] = foundPHAsset
+                    }
+                }
+            }
+        }
+    }
+
     public static func getImageDataRequestOptions(_ quality: PHImageRequestOptionsDeliveryMode? = nil) -> PHImageRequestOptions {
         let requestOptions = PHImageRequestOptions()
         requestOptions.isSynchronous = false
         requestOptions.isNetworkAccessAllowed = true
-        requestOptions.deliveryMode = quality ?? .fastFormat
+        requestOptions.deliveryMode = quality ?? .opportunistic
+        requestOptions.resizeMode = .fast
+        requestOptions.allowSecondaryDegradedImage = true
         return requestOptions
     }
 
     // Used by the collection view to load the image data
     public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int, with assetRecord: AssetRecord, and identifier: String, imgResToLoad size: CGSize) {
         guard let asset = self.getAssetFromCache(from: identifier) else { return }
-        cell.cellViewData.cancelOldRequest()
-        cell.cellViewData.index = index
+        cell.cellViewData.cancelOldRequestAndSetIndex(newIndex: index)
 
         let reqId = PHImageManager
             .default()

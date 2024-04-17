@@ -49,8 +49,8 @@ class TnyMemCollectionViewController: UIViewController {
         ])
 
         collectionView.contentInsetAdjustmentBehavior = .never
-        collectionView.backgroundColor = .clear
-        self.view.backgroundColor = .clear
+//        collectionView.backgroundColor = .clear
+//        self.view.backgroundColor = .clear
 
         // Store the reference for later use, init the data source
         self.collectionView = collectionView
