@@ -16,17 +16,25 @@ public class TnyMemCollectionCellView: UICollectionViewCell {
 
     // UI element references
     weak var imageView: UIImageView?
+    weak var syncStatusImageView: UIKitSyncTokenStatusIcon?
 
     override init(frame: CGRect) {
         self.cellViewData = TnyMemCellViewData()
 
+        // Make the main imageView (that actually shows the picture)
         let imageView = UIImageView(frame: .zero)
         imageView.translatesAutoresizingMaskIntoConstraints = false
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
-        super.init(frame: frame) // TODO: If the view doesn't render well, maybe I need to move this to be after adding the subview
 
-        
+        // Make the imageView containing the sync icon
+        let syncStatusImageView = UIKitSyncTokenStatusIcon(frame: .zero)
+        syncStatusImageView.translatesAutoresizingMaskIntoConstraints = false
+        syncStatusImageView.layoutMargins = UIEdgeInsets(top: 5, left: 5, bottom: 5, right: 5)
+
+        // TODO: If the view doesn't render well, maybe I need to move this to be after adding the subview
+        super.init(frame: frame)
+
         // Position image view and make sure it's added to the view hierarchy
         self.contentView.addSubview(imageView)
         NSLayoutConstraint.activate([
@@ -35,8 +43,14 @@ public class TnyMemCollectionCellView: UICollectionViewCell {
             imageView.leadingAnchor.constraint(equalTo: self.contentView.leadingAnchor),
             imageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor)
         ])
+        self.contentView.addSubview(syncStatusImageView)
+        NSLayoutConstraint.activate([
+            syncStatusImageView.bottomAnchor.constraint(equalTo: self.contentView.bottomAnchor, constant: -5),
+            syncStatusImageView.trailingAnchor.constraint(equalTo: self.contentView.trailingAnchor, constant: -5)
+        ])
 
         self.imageView = imageView
+        self.syncStatusImageView = syncStatusImageView
         self.cellViewData.setOnUpdateHandler(onCellDataUpdated: self.onRefreshCellUI)
     }
 
@@ -44,7 +58,8 @@ public class TnyMemCollectionCellView: UICollectionViewCell {
         assert(self.viewData != nil, "Need to have self.viewData set before we can render an image")
 
         guard let viewData = self.viewData else { return }
-        self.imageView?.image = self.cellViewData.imageData // self.cellViewData.imageData?.scale(viewData.imgCellSize, .aspectFill)
+        self.imageView?.image = self.cellViewData.imageData
+        self.syncStatusImageView?.setSyncStatus(using: self.cellViewData.assetRecord?.syncToken)
     }
 
     override public func prepareForReuse() {

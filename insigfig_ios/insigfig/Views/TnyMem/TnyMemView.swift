@@ -24,7 +24,6 @@ struct TnyMemView: View {
                 } else if self.viewData.isAuthorizedToReadPhotos {
                     TnyMemCollectionViewControllerRepresentable(viewData: self.viewData)
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                        .edgesIgnoringSafeArea([.top])
                 }
             }
             .environment(self.viewData)

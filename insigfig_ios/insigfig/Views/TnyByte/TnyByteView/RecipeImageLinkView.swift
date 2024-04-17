@@ -100,34 +100,6 @@ struct RecipeLinkTitleView: View {
                 SyncTokenStatusIcon(syncToken: syncToken)
             }
             Text(self.recipe.title ?? "")
-        }.foregroundColor(SyncTokenStatusIcon.getSyncColor(syncToken: self.recipe.syncToken))
-    }
-}
-
-struct SyncTokenStatusIcon: View {
-    @ObservedObject var syncToken: SyncToken
-
-    var body: some View {
-        Group {
-            if self.syncToken.isTokenOutOfDate() {
-                SpinningSyncIcon(isRotating: self.syncToken.syncStatus == .isSyncing)
-            } else {
-                Image(systemName: "checkmark")
-            }
-        }.foregroundColor(SyncTokenStatusIcon.getSyncColor(syncToken: self.syncToken))
-    }
-
-    public static func getSyncColor(syncToken: SyncToken?) -> Color {
-        guard let syncToken else { return .orange }
-
-        if syncToken.isSoftDeleted {
-            return .red
-        }
-
-        if syncToken.isTokenOutOfDate() {
-            return .orange
-        }
-
-        return .green
+        }.foregroundColor(SyncStatusIconConstants.getSyncColor(syncToken: self.recipe.syncToken))
     }
 }

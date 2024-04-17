@@ -59,7 +59,6 @@ public class PersistenceController: ObservableObject {
 
     @objc func backgroundContextDidSave(notification: Notification) {
         guard let notificationContext = notification.object as? NSManagedObjectContext else { return }
-
         let context = self.viewContext
 
         guard notificationContext !== context else {

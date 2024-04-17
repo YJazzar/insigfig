@@ -65,6 +65,11 @@ class TnyMemCollectionViewController: UIViewController {
         self.collectionView.delegate = self
         self.collectionView.register(CellView.self, forCellWithReuseIdentifier: CellView.ReuseIdentifier)
     }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        self.collectionView.scrollToItem(at: IndexPath(item: self.viewData.assets.count - 1, section: 0), at: .bottom, animated: false)
+    }
 }
 
 /** This will house all the data related functions, including most importantly:
@@ -111,7 +116,7 @@ extension TnyMemCollectionViewController: UICollectionViewDelegateFlowLayout {
     }
 
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumLineSpacingForSectionAt section: Int) -> CGFloat {
-        return 0
+        return 3
     }
 
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, minimumInteritemSpacingForSectionAt section: Int) -> CGFloat {

@@ -34,7 +34,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         // Figure out the size of all images for the collection view
         let side = (UIScreen.main.bounds.size.width / 3) - 1.75
         self.imgCellSize = CGSize(width: side, height: side)
-        self.imgResToLoad = CGSize(width: side * 1.25, height: side * 1.25)
+        self.imgResToLoad = CGSize(width: side * 1.75, height: side * 1.75)
         self.collectionView = nil
 
         self.viewContext = InSigfigPersistenceController.viewContext
@@ -84,7 +84,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         guard let identifier = assetRecord.originalIdentifier else { return }
 
         cell.viewData = self
-        self.loader.fastLoadImageCellData(for: cell, at: index, with: assetRecord, and: identifier, imgResToLoad: self.imgCellSize)
+        self.loader.fastLoadImageCellData(for: cell, at: index, with: assetRecord, and: identifier, imgResToLoad: self.imgResToLoad)
     }
 }
 
