@@ -86,6 +86,15 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         cell.viewData = self
         self.loader.fastLoadImageCellData(for: cell, at: index, with: assetRecord, and: identifier, imgResToLoad: self.imgResToLoad)
     }
+
+    // Called by the UICollectionView whenever a cell is about to be rendered on screen and we need to load a quick image
+    @MainActor public func loadHighestResImageData(at index: Int) async -> UIImage? {
+        // TODO: Does this need to optimized? Not sure how expensive it is to read from CoreData objects like this
+        let assetRecord = self.assets[index]
+        guard let identifier = assetRecord.originalIdentifier else { return nil }
+
+        return await self.loader.loadHighestResImageData(at: index, with: assetRecord, and: identifier)
+    }
 }
 
 /** Helper functions that can handle requesting user permissions to access device Photos */

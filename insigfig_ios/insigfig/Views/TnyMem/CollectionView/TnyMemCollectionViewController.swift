@@ -65,11 +65,6 @@ class TnyMemCollectionViewController: UIViewController {
         self.collectionView.delegate = self
         self.collectionView.register(CellView.self, forCellWithReuseIdentifier: CellView.ReuseIdentifier)
     }
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        self.collectionView.scrollToItem(at: IndexPath(item: self.viewData.assets.count - 1, section: 0), at: .bottom, animated: false)
-    }
 }
 
 /** This will house all the data related functions, including most importantly:
@@ -100,12 +95,15 @@ extension TnyMemCollectionViewController: UICollectionViewDataSource {
 extension TnyMemCollectionViewController: UICollectionViewDelegate {
     /** When an image/cell is clicked, this method is executed */
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CellView.ReuseIdentifier, for: indexPath) as! CellView
+//        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CellView.ReuseIdentifier, for: indexPath) as! CellView
 
 //        self.viewData.selectNewImage(withAsset: self.photoFetchResults.object(at: indexPath.row))
         print("PHAsset data: ")
         print(self.viewData.assets[indexPath.row])
         print("--------\n\n\n")
+
+        let vc = UIHostingController(rootView: TnyMemDetailedImageView(viewData: self.viewData, imageIndex: indexPath.row))
+        self.navigationController?.pushViewController(vc, animated: true)
     }
 }
 

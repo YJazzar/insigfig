@@ -74,17 +74,6 @@ struct SpinningSyncIcon: View {
     }
 }
 
-// class Wrapper: UIViewController {
-//
-//    private weak imageView: UIImageView?
-//
-//    override func loadView() {
-//        super.loadView()
-//
-//    }
-// }
-//
-
 class UIKitSyncTokenStatusIcon: UIView {
     class PaddedImageView: UIImageView {
         public var sidePadding: Int = 0
@@ -96,6 +85,7 @@ class UIKitSyncTokenStatusIcon: UIView {
     }
 
     private weak var imageView: PaddedImageView?
+    static var imageMap: [String: UIImage] = [:]
 
     override init(frame: CGRect) {
         // imageView will contain the actual symbol
@@ -132,62 +122,25 @@ class UIKitSyncTokenStatusIcon: UIView {
     }
 
     required init?(coder: NSCoder) {
-//        fatalError("init(coder:) has not been implemented")
         super.init(coder: coder)
     }
 
     public func setSyncStatus(using token: SyncToken?) {
         self.imageView?.tintColor = UIColor(SyncStatusIconConstants.getSyncColor(syncToken: token))
-        let iconName = SyncStatusIconConstants.getIconName(for: token?.syncStatus ?? .unknown)
-        self.imageView?.image = UIImage(systemName: iconName)
+        self.imageView?.image = Self.getImage(for: token?.syncStatus ?? .unknown)
+    }
+
+    public static func getImage(for status: SyncStatus) -> UIImage? {
+        let iconName = SyncStatusIconConstants.getIconName(for: status)
+        if let image = UIKitSyncTokenStatusIcon.imageMap[iconName] {
+            return image
+        }
+
+        let image = UIImage(systemName: iconName)
+        UIKitSyncTokenStatusIcon.imageMap[iconName] = image
+        return image
     }
 }
-
-// class UIKitSyncTokenStatusIcon: UIImageView {
-//    public func setSyncStatus(using token: SyncToken?) {
-//        let iconName = SyncStatusIconConstants.getIconName(for: token?.syncStatus ?? .unknown)
-//        let iconImage = UIImage(systemName: iconName)?
-////            .withBackground(color: UIColor(white: 1, alpha: 0.7), opaque: false, alpha: 0.7)
-//            .withTintColor(UIColor(SyncStatusIconConstants.getSyncColor(syncToken: token)), renderingMode: .alwaysOriginal)
-//
-////        let cfg = UIImage.SymbolConfiguration(scale: .medium)
-////        let iconImage = UIImage(systemName: "arrow.down", withConfiguration: cfg)
-//        let iv = UIImageView(image: iconImage)
-//        iv.tintColor = .white
-//        let icon = UIView(frame: CGRect(x: 0, y: 0, width: 30, height: 30))
-//        icon.backgroundColor = .systemPink
-//        icon.layer.cornerRadius = 5
-//        icon.addSubview(iv)
-//
-//
-//        addSubview(icon)
-//        iv.translatesAutoresizingMaskIntoConstraints = false
-//        icon.translatesAutoresizingMaskIntoConstraints = false
-//        NSLayoutConstraint.activate([
-//            iv.centerXAnchor.constraint(equalTo: icon.centerXAnchor),
-//            iv.centerYAnchor.constraint(equalTo: icon.centerYAnchor),
-//            icon.widthAnchor.constraint(equalToConstant: 30),
-//            icon.heightAnchor.constraint(equalToConstant: 30),
-//            // Add constraints to position icon as needed
-//        ])
-//
-////        self.image = iconImage?.withBackground(color: UIColor(white: 0, alpha: 0.7), opaque: false, alpha: 0.7)
-////        self.image = iconImage?.withTransluscent(color: .black, alpha: 0.7) //        SyncTokenStatusIcon(syncToken: token)
-//        ////                            .contrast(5)
-//        ////                            .font(.callout)
-//        ////                            .bold()
-//        ////                            .padding(5)
-//        ////                            .background {
-//        ////                                Rectangle()
-//        ////                                    .fill(.black)
-//        ////                                    .opacity(0.7)
-//        ////                                    .cornerRadius(5, corners: .allCorners)
-//    }
-//
-//    override var alignmentRectInsets: UIEdgeInsets {
-//        return UIEdgeInsets(top: -10, left: -10, bottom: -10, right: -10)
-//    }
-// }
 
 struct SpinningSyncIcon_Previews: PreviewProvider {
     static var previews: some View {

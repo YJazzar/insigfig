@@ -8,26 +8,31 @@
 import SwiftUI
 
 struct TnyMemDetailedImageView: View {
-    @ObservedObject public var cellViewData: TnyMemCellViewData
-    @ObservedObject public var viewData: TnyMemViewData
+    public var viewData: TnyMemViewData
+    public var imageIndex: Int
 
-    public var animationNamespace: Namespace.ID
+    @State var imageData: UIImage? = nil
+    @State var didErrorWhileLoading: Bool = false
 
     var body: some View {
         VStack {
             Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-            if let highResImage = self.cellViewData.imageData {
+            if let highResImage = self.imageData {
                 ZoomableScrollView {
                     Image(uiImage: highResImage)
                         .resizable()
-                        .matchedGeometryEffect(id: self.cellViewData.index, in: self.animationNamespace)
                         .scaledToFit()
                 }
-            } else {
+            }
+            else if self.didErrorWhileLoading {
+                Text("Error")
+            }
+            else {
                 ProgressView()
             }
-        }.onAppear {
-//            self.viewData.loadHighestResImageData(for: self.cellViewData)
+        }.task {
+            self.imageData = await self.viewData.loadHighestResImageData(at: self.imageIndex)
+            self.didErrorWhileLoading = self.imageData == nil
         }
     }
 }

@@ -64,7 +64,7 @@ public class TnyMemCollectionCellView: UICollectionViewCell {
 
     override public func prepareForReuse() {
         super.prepareForReuse()
-        self.cellViewData.cancelOldRequestAndSetIndex(newIndex: nil)
+        self.cellViewData.cancelOldRequestAndSetIndex(newIndex: self.cellViewData.index)
     }
 
     // MARK: Useless functions

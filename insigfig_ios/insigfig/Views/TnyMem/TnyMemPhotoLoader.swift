@@ -7,6 +7,7 @@
 
 import Foundation
 import Photos
+import UIKit
 
 @MainActor public class TnyMemPhotoLoader {
     private var phAssetMap: [String: PHAsset] = [:]
@@ -56,13 +57,13 @@ import Photos
 
     // Used by the collection view to load the image data
     public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int, with assetRecord: AssetRecord, and identifier: String, imgResToLoad size: CGSize) {
-        guard let asset = self.getAssetFromCache(from: identifier) else { return }
+        guard let phAsset = self.getAssetFromCache(from: identifier) else { return }
         cell.cellViewData.cancelOldRequestAndSetIndex(newIndex: index)
 
         let reqId = PHImageManager
             .default()
             .requestImage(
-                for: asset,
+                for: phAsset,
                 targetSize: size,
                 contentMode: .aspectFill,
                 options: self.imgLoadOptions
@@ -71,7 +72,7 @@ import Photos
                 guard index == cell.cellViewData.index else {
                     return
                 }
-                cell.cellViewData.setNewCellData(index: index, imageData: img, phAsset: asset, assetRecord: assetRecord)
+                cell.cellViewData.setNewCellData(index: index, imageData: img, phAsset: phAsset, assetRecord: assetRecord)
             }
 
         cell.cellViewData.setReqId(reqId)
@@ -90,30 +91,21 @@ import Photos
         return nil
     }
 
-    public func loadHighestResImageData(for cellData: TnyMemCellViewData) {
-//        guard let index = cellData.index else { return }
-//        guard let identifier = self.assets[index].originalIdentifier else { return }
-//
-//        Task {
-//            // We use the cached version because that's the more persistent one.
-//            // The cellData passed in is really just a temporary class that copies over the object from the cache
-//            let cachedCellViewData = self.getCellViewDataFromCache(index: index)
-//
-//            guard let asset = self.loader.getAssetFromCache(from: identifier) else { return }
-//            PHImageManager
-//                .default()
-//                .requestImage(
-//                    for: asset,
-//                    targetSize: PHImageManagerMaximumSize,
-//                    contentMode: .aspectFit,
-//                    options: TnyMemPhotoLoader.getImageDataRequestOptions(.highQualityFormat)
-//                ) { img, _ in
-//                    guard let img = img else { return }
-//                    Task { @MainActor in
-//                        cachedCellViewData.highResImageData = img
-//                        cellData.copyData(from: cachedCellViewData)
-//                    }
-//                }
-//        }
+    public func loadHighestResImageData(at index: Int, with assetRecord: AssetRecord, and identifier: String) async -> UIImage? {
+        guard let phAsset = self.getAssetFromCache(from: identifier) else { return nil }
+
+        return await withCheckedContinuation { continuation in
+            let _reqId = PHImageManager
+                .default()
+                .requestImage(
+                    for: phAsset,
+                    targetSize: PHImageManagerMaximumSize,
+                    contentMode: .aspectFit,
+                    options: Self.getImageDataRequestOptions(.highQualityFormat)
+                ) { img, _ in
+
+                    continuation.resume(returning: img)
+                }
+        }
     }
 }

@@ -23,6 +23,7 @@ struct TnyMemView: View {
                         .padding(10)
                 } else if self.viewData.isAuthorizedToReadPhotos {
                     TnyMemCollectionViewControllerRepresentable(viewData: self.viewData)
+//                    TnyMemNavigationControllerRepresentable(viewData: self.viewData)
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 }
             }
