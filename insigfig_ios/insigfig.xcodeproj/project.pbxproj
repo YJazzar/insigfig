@@ -526,14 +526,23 @@
 			path = TnyByteView;
 			sourceTree = "<group>";
 		};
+		3BA5C56F2BD4CEE700193E86 /* ViewData */ = {
+			isa = PBXGroup;
+			children = (
+				3BAAD6912BCAFAA800BC6E4C /* TnyMemViewData.swift */,
+				3B89D9072BCF3500009366B0 /* TnyMemPhotoLoader.swift */,
+				3B89D9032BCB3071009366B0 /* TnyMemCellViewData.swift */,
+			);
+			path = ViewData;
+			sourceTree = "<group>";
+		};
 		3BAAD68E2BCAFA8600BC6E4C /* TnyMem */ = {
 			isa = PBXGroup;
 			children = (
+				3BA5C56F2BD4CEE700193E86 /* ViewData */,
 				3BAAD6972BCB056200BC6E4C /* CollectionView */,
 				3BAAD68F2BCAFA9600BC6E4C /* TnyMemView.swift */,
-				3BAAD6912BCAFAA800BC6E4C /* TnyMemViewData.swift */,
 				3B89D9052BCB8826009366B0 /* TnyMemDetailedImageView.swift */,
-				3B89D9072BCF3500009366B0 /* TnyMemPhotoLoader.swift */,
 			);
 			path = TnyMem;
 			sourceTree = "<group>";
@@ -543,7 +552,6 @@
 			children = (
 				3BAAD6932BCB044600BC6E4C /* TnyMemCollectionViewController.swift */,
 				3BAAD6952BCB055E00BC6E4C /* TnyMemCollectionCellView.swift */,
-				3B89D9032BCB3071009366B0 /* TnyMemCellViewData.swift */,
 				3BA5C56B2BD49DF500193E86 /* TnyMemHeader.swift */,
 			);
 			path = CollectionView;

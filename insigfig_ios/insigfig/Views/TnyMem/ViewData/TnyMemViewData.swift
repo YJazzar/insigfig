@@ -15,9 +15,10 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     private let logger = LoggerFactory("TnyMemViewData")
 
     @MainActor private let loader: TnyMemPhotoLoader = .init()
-    @Published public var assets: [AssetRecord]
-    @Published public var isAuthorizedToReadPhotos: Bool?
-    @Published public var photoAuthorizationStatus: PHAuthorizationStatus? {
+    @Published private(set) var userSummaryData: TnyMemViewData.UserSummary?
+    @Published private(set) var assets: [AssetRecord]
+    @Published private(set) var isAuthorizedToReadPhotos: Bool?
+    @Published private(set) var photoAuthorizationStatus: PHAuthorizationStatus? {
         didSet {
             self.isAuthorizedToReadPhotos = self.photoAuthorizationStatus == .authorized || self.photoAuthorizationStatus == .limited
         }
@@ -39,11 +40,13 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
         self.viewContext = InSigfigPersistenceController.viewContext
         self.assets = []
+        self.userSummaryData = nil
 
         super.init()
 
-        Task {
+        Task(priority: .userInitiated) {
             await self.checkPhotoAuthorization()
+
             if self.photoAuthorizationStatus == .authorized {
                 self.assetRecordsResultsController = NSFetchedResultsController(
                     fetchRequest: AssetRecord.fetchNonClonedAssetsRequest(),
@@ -60,7 +63,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     }
 
     public func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
-        Task {
+        Task(priority: .userInitiated) {
             await self.refresh()
         }
     }
@@ -69,6 +72,34 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         self.assets = self.assetRecordsResultsController?.fetchedObjects ?? []
         self.loader.recomputeCaches(using: assets)
         self.collectionView?.reloadData()
+
+        Task(priority: .low) {
+            var notSyncedPhotosCount = 0
+            for assetRecord in self.assets {
+                if assetRecord.syncToken?.isTokenOutOfDate() == true {
+                    notSyncedPhotosCount += 1
+                }
+            }
+
+            await MainActor.run {
+                withAnimation {
+                    self.userSummaryData = .init(
+                        knownPhotosCount: self.assets.count,
+                        syncedPhotosCount: self.assets.count - notSyncedPhotosCount,
+                        notSyncedPhotosCount: notSyncedPhotosCount
+                    )
+
+                    self.invalidateLayout()
+                }
+            }
+        }
+    }
+
+    public func invalidateLayout() {
+//        let context = UICollectionViewLayoutInvalidationContext()
+//        context.invalidateSupplementaryElements(ofKind: UICollectionView.elementKindSectionHeader, at: [IndexPath(row: 0, section: 0)])
+//        self.collectionView?.collectionViewLayout.invalidateLayout(with: context)
+        self.collectionView?.collectionViewLayout.invalidateLayout()
     }
 
     public func setCollectionView(reference collectionView: UICollectionView) {
@@ -128,5 +159,13 @@ extension TnyMemViewData {
     @MainActor func setPhotoAuthorizationStatus(_ newStatus: PHAuthorizationStatus) async {
         self.logger.info("setting new authorization status")
         self.photoAuthorizationStatus = newStatus
+    }
+}
+
+extension TnyMemViewData {
+    struct UserSummary {
+        public let knownPhotosCount: Int
+        public let syncedPhotosCount: Int
+        public let notSyncedPhotosCount: Int
     }
 }
