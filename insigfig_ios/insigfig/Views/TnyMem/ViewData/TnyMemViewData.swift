@@ -28,6 +28,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     private var assetRecordsResultsController: NSFetchedResultsController<AssetRecord>? = nil
 
     private weak var collectionView: UICollectionView?
+    private var alreadyScrolledToBottom: Bool = false
     private(set) var imgCellSize: CGSize
     private(set) var imgResToLoad: CGSize
 
@@ -82,24 +83,25 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
             }
 
             await MainActor.run {
-                withAnimation {
-                    self.userSummaryData = .init(
-                        knownPhotosCount: self.assets.count,
-                        syncedPhotosCount: self.assets.count - notSyncedPhotosCount,
-                        notSyncedPhotosCount: notSyncedPhotosCount
-                    )
+                self.userSummaryData = .init(
+                    knownPhotosCount: self.assets.count,
+                    syncedPhotosCount: self.assets.count - notSyncedPhotosCount,
+                    notSyncedPhotosCount: notSyncedPhotosCount
+                )
 
-                    self.invalidateLayout()
-                }
+                self.scrollToBottom()
             }
         }
     }
 
-    public func invalidateLayout() {
-//        let context = UICollectionViewLayoutInvalidationContext()
-//        context.invalidateSupplementaryElements(ofKind: UICollectionView.elementKindSectionHeader, at: [IndexPath(row: 0, section: 0)])
-//        self.collectionView?.collectionViewLayout.invalidateLayout(with: context)
-        self.collectionView?.collectionViewLayout.invalidateLayout()
+    public func scrollToBottom() {
+        guard self.alreadyScrolledToBottom == false else { return }
+        guard let contentHeight = self.collectionView?.contentSize.height else { return }
+        guard let screenHeight = self.collectionView?.bounds.size.height else { return }
+
+        let topOfFooter = CGPoint(x: 0, y: contentHeight - screenHeight)
+        self.collectionView?.setContentOffset(topOfFooter, animated: false)
+        self.alreadyScrolledToBottom = true
     }
 
     public func setCollectionView(reference collectionView: UICollectionView) {

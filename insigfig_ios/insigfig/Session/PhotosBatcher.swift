@@ -50,11 +50,11 @@ actor PhotosBatcher: ObservableObject {
                 self.logger.trace("Attempting to send new AssetRecords to server")
 
                 // Sync once before just in case there's unsynced data
-                let syncError = await self.syncEngine.sendChangesToServer(.photos)
-                guard syncError == nil else {
-                    self.logger.error("Could not continue syncing assets due to an encountered error")
-                    return
-                }
+//                let syncError = await self.syncEngine.sendChangesToServer(.photos)
+//                guard syncError == nil else {
+//                    self.logger.error("Could not continue syncing assets due to an encountered error")
+//                    return
+//                }
 
                 guard await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos) > 0 else { return }
             }

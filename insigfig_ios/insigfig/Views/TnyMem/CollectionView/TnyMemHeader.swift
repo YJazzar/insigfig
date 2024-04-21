@@ -15,9 +15,7 @@ public class TnyMemHeader: UICollectionReusableView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        self.wrappedView = UIHostingController(rootView: TnyMemHeader_SwiftUI {
-            self.invalidateIntrinsicContentSize()
-        })
+        self.wrappedView = UIHostingController(rootView: TnyMemHeader_SwiftUI())
         self.wrappedView?.sizingOptions = .intrinsicContentSize
         self.addSubview(self.wrappedView!.view)
 
@@ -52,8 +50,6 @@ public class TnyMemHeader: UICollectionReusableView {
 private struct TnyMemHeader_SwiftUI: View {
     @EnvironmentObject private var viewData: TnyMemViewData
 
-    public var test: () -> Void
-
     var body: some View {
         BorderedCard(fullWidth: true) {
             VStack {
@@ -63,9 +59,6 @@ private struct TnyMemHeader_SwiftUI: View {
                     Text("Total photos: \(summaryData.knownPhotosCount)")
                     Text("Synced photos: \(summaryData.syncedPhotosCount)")
                     Text("UnSynced photos: \(summaryData.notSyncedPhotosCount)")
-                        .onAppear {
-                            self.viewData.invalidateLayout()
-                        }
                 } else {
                     HStack {
                         ProgressView()
