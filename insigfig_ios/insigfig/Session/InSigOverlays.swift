@@ -16,7 +16,6 @@ class InSigOverlays: ObservableObject {
     @Published public var isLoadingShieldActive: Bool = false
     @Published public var activeToastType: (any InSigToastProtocol)? {
         didSet {
-            print(String(describing: self.overlayQueue))
             if self.activeToastType == nil {
                 self.popNextFromQueue()
             }
@@ -25,7 +24,6 @@ class InSigOverlays: ObservableObject {
 
     @Published public var activeAlertView: (any InSigAlertViewProtocol)? {
         didSet {
-            print(String(describing: self.overlayQueue))
             if self.activeAlertView == nil {
                 self.popNextFromQueue()
             }
@@ -59,7 +57,6 @@ class InSigOverlays: ObservableObject {
     }
 
     private func popNextFromQueue() {
-        print("YSJ: Checking alert queue")
         guard !self.overlayQueue.isEmpty else { return }
 
         switch self.overlayQueue.first {
@@ -67,13 +64,11 @@ class InSigOverlays: ObservableObject {
             guard self.activeToastType == nil else { return }
             self.activeToastType = toastData
             self.overlayQueue.removeFirst()
-            print("YSJ: Showing a toast overlay")
 
         case .alert(let alertData):
             guard self.activeAlertView == nil else { return }
             self.activeAlertView = alertData
             self.overlayQueue.removeFirst()
-            print("YSJ: Showing an alert overlay")
 
         default:
             break

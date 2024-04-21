@@ -86,6 +86,8 @@
 		3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */; };
 		3BA52FAF2A0487CC00217473 /* insigfig.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 3BA52FAD2A0487CB00217473 /* insigfig.xcdatamodeld */; };
 		3BA52FB12A05DDD300217473 /* RecipeImageLinkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA52FB02A05DDD300217473 /* RecipeImageLinkView.swift */; };
+		3BA5C56C2BD49DF500193E86 /* TnyMemHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA5C56B2BD49DF500193E86 /* TnyMemHeader.swift */; };
+		3BA5C56E2BD4CAE700193E86 /* BorderedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA5C56D2BD4CAE700193E86 /* BorderedCard.swift */; };
 		3BA94C1329D00A45005C9AE9 /* AssetRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */; };
 		3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */; };
 		3BAABBC22B1998D600F218B6 /* MultipartPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */; };
@@ -221,6 +223,8 @@
 		3BA2425429BCF254006C35E9 /* RecipeFunctions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeFunctions.swift; sourceTree = "<group>"; };
 		3BA52FAE2A0487CB00217473 /* insigfig.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = insigfig.xcdatamodel; sourceTree = "<group>"; };
 		3BA52FB02A05DDD300217473 /* RecipeImageLinkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeImageLinkView.swift; sourceTree = "<group>"; };
+		3BA5C56B2BD49DF500193E86 /* TnyMemHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyMemHeader.swift; sourceTree = "<group>"; };
+		3BA5C56D2BD4CAE700193E86 /* BorderedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BorderedCard.swift; sourceTree = "<group>"; };
 		3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetRecord.swift; sourceTree = "<group>"; };
 		3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoUtils.swift; sourceTree = "<group>"; };
 		3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipartPacket.swift; sourceTree = "<group>"; };
@@ -322,6 +326,7 @@
 				3B64E7342A5240FA00EF1AFC /* SpinningView.swift */,
 				3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */,
 				3B89D9092BCF3655009366B0 /* TriangleShape.swift */,
+				3BA5C56D2BD4CAE700193E86 /* BorderedCard.swift */,
 			);
 			path = ViewComponents;
 			sourceTree = "<group>";
@@ -539,6 +544,7 @@
 				3BAAD6932BCB044600BC6E4C /* TnyMemCollectionViewController.swift */,
 				3BAAD6952BCB055E00BC6E4C /* TnyMemCollectionCellView.swift */,
 				3B89D9032BCB3071009366B0 /* TnyMemCellViewData.swift */,
+				3BA5C56B2BD49DF500193E86 /* TnyMemHeader.swift */,
 			);
 			path = CollectionView;
 			sourceTree = "<group>";
@@ -811,6 +817,7 @@
 				3B64E7372A52534100EF1AFC /* SyncEngine.swift in Sources */,
 				3B69890E2A6C942300A3678F /* InSigSession.swift in Sources */,
 				3BE19E262A24012F00646C8C /* CR_DeviceSyncState.swift in Sources */,
+				3BA5C56E2BD4CAE700193E86 /* BorderedCard.swift in Sources */,
 				3B7797602941BBCB00269B16 /* TaskRunner.swift in Sources */,
 				3B2F8DD6296BC0FB00BE7336 /* InSigSuccess.swift in Sources */,
 				3B64E7352A5240FA00EF1AFC /* SpinningView.swift in Sources */,
@@ -854,6 +861,7 @@
 				3BAAD68D2BC66B0500BC6E4C /* InSigLogViewData.swift in Sources */,
 				3B5580622AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift in Sources */,
 				3B4B7A6C2BC659100011316E /* PersistenceController.swift in Sources */,
+				3BA5C56C2BD49DF500193E86 /* TnyMemHeader.swift in Sources */,
 				3B3C2D1C293DBD0C001D2E62 /* UserInfo.swift in Sources */,
 				3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */,
 				3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */,

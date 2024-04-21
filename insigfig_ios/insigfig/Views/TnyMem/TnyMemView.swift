@@ -21,9 +21,8 @@ struct TnyMemView: View {
                 else if self.viewData.photoAuthorizationStatus != .authorized {
                     Text("Check your settings and make sure the app has access to all your photos")
                         .padding(10)
-                } else if self.viewData.isAuthorizedToReadPhotos {
+                } else if self.viewData.isAuthorizedToReadPhotos == true {
                     TnyMemCollectionViewControllerRepresentable(viewData: self.viewData)
-//                    TnyMemNavigationControllerRepresentable(viewData: self.viewData)
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 }
             }

@@ -16,7 +16,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
     @MainActor private let loader: TnyMemPhotoLoader = .init()
     @Published public var assets: [AssetRecord]
-    @Published public var isAuthorizedToReadPhotos: Bool
+    @Published public var isAuthorizedToReadPhotos: Bool?
     @Published public var photoAuthorizationStatus: PHAuthorizationStatus? {
         didSet {
             self.isAuthorizedToReadPhotos = self.photoAuthorizationStatus == .authorized || self.photoAuthorizationStatus == .limited
@@ -24,7 +24,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     }
 
     private let viewContext: NSManagedObjectContext
-    private let assetRecordsResultsController: NSFetchedResultsController<AssetRecord>
+    private var assetRecordsResultsController: NSFetchedResultsController<AssetRecord>? = nil
 
     private weak var collectionView: UICollectionView?
     private(set) var imgCellSize: CGSize
@@ -40,24 +40,22 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         self.viewContext = InSigfigPersistenceController.viewContext
         self.assets = []
 
-        self.photoAuthorizationStatus = .authorized
-        self.isAuthorizedToReadPhotos = true
-
-        self.assetRecordsResultsController = NSFetchedResultsController(
-            fetchRequest: AssetRecord.fetchNonClonedAssetsRequest(),
-            managedObjectContext: self.viewContext,
-            sectionNameKeyPath: nil,
-            cacheName: nil
-        )
-
         super.init()
-
-        self.assetRecordsResultsController.delegate = self
-        try! self.assetRecordsResultsController.performFetch()
 
         Task {
             await self.checkPhotoAuthorization()
-            await self.refresh()
+            if self.photoAuthorizationStatus == .authorized {
+                self.assetRecordsResultsController = NSFetchedResultsController(
+                    fetchRequest: AssetRecord.fetchNonClonedAssetsRequest(),
+                    managedObjectContext: self.viewContext,
+                    sectionNameKeyPath: nil,
+                    cacheName: nil
+                )
+
+                self.assetRecordsResultsController?.delegate = self
+                try! self.assetRecordsResultsController?.performFetch()
+                await self.refresh()
+            }
         }
     }
 
@@ -68,7 +66,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     }
 
     @MainActor public func refresh() async {
-        self.assets = self.assetRecordsResultsController.fetchedObjects ?? []
+        self.assets = self.assetRecordsResultsController?.fetchedObjects ?? []
         self.loader.recomputeCaches(using: assets)
         self.collectionView?.reloadData()
     }
@@ -128,6 +126,7 @@ extension TnyMemViewData {
 
     /** Sets the new authorization status (assumes the caller is running in a background thread, and dispatches the update to the main thread) */
     @MainActor func setPhotoAuthorizationStatus(_ newStatus: PHAuthorizationStatus) async {
+        self.logger.info("setting new authorization status")
         self.photoAuthorizationStatus = newStatus
     }
 }

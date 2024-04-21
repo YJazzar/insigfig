@@ -36,7 +36,7 @@ class TnyMemCollectionViewController: UIViewController {
     override func loadView() {
         super.loadView()
 
-        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: self.createBasicListLayout())
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         self.view.addSubview(collectionView)
 
@@ -57,6 +57,53 @@ class TnyMemCollectionViewController: UIViewController {
         self.viewData.setCollectionView(reference: collectionView)
     }
 
+    func createBasicListLayout() -> UICollectionViewLayout {
+//        let imageWidth: NSCollectionLayoutDimension = .absolute(self.viewData.imgCellSize.width)
+//        let imageHeight: NSCollectionLayoutDimension = .absolute(self.viewData.imgCellSize.height)
+//        let inset: CGFloat = 1.5
+//
+//        // Item
+//        let itemSize = NSCollectionLayoutSize(widthDimension: imageWidth, heightDimension: .fractionalHeight(1))
+//        let item = NSCollectionLayoutItem(layoutSize: itemSize)
+//        item.contentInsets = NSDirectionalEdgeInsets(top: inset, leading: inset, bottom: inset, trailing: inset)
+//
+//        // Group
+//        let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: imageHeight)
+//        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitems: [item])
+//
+//        // Section
+//        let section = NSCollectionLayoutSection(group: group)
+//        section.contentInsets = NSDirectionalEdgeInsets(top: inset, leading: inset, bottom: inset, trailing: inset)
+//
+//        let headerItemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(5))
+//        let headerItem = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: headerItemSize, elementKind: UICollectionView.elementKindSectionHeader, alignment: .top)
+//        section.boundarySupplementaryItems = [headerItem]
+//
+//        return UICollectionViewCompositionalLayout(section: section)
+        let fraction: CGFloat = 1 / 3
+        let inset: CGFloat = 2.5
+
+        // Item
+        let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(fraction), heightDimension: .fractionalHeight(1))
+        let item = NSCollectionLayoutItem(layoutSize: itemSize)
+        item.contentInsets = NSDirectionalEdgeInsets(top: inset, leading: inset, bottom: inset, trailing: inset)
+
+        // Group
+        let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .fractionalWidth(fraction))
+        let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitems: [item])
+
+        // Section
+        let section = NSCollectionLayoutSection(group: group)
+        section.contentInsets = NSDirectionalEdgeInsets(top: inset, leading: inset, bottom: inset, trailing: inset)
+
+        // Supplementary Item
+        let headerItemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(100))
+        let headerItem = NSCollectionLayoutBoundarySupplementaryItem(layoutSize: headerItemSize, elementKind: UICollectionView.elementKindSectionHeader, alignment: .top)
+        section.boundarySupplementaryItems = [headerItem]
+
+        return UICollectionViewCompositionalLayout(section: section)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -64,6 +111,7 @@ class TnyMemCollectionViewController: UIViewController {
         self.collectionView.dataSource = self
         self.collectionView.delegate = self
         self.collectionView.register(CellView.self, forCellWithReuseIdentifier: CellView.ReuseIdentifier)
+        self.collectionView.register(TnyMemHeader.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: TnyMemHeader.ReuseIdentifier)
     }
 }
 
@@ -90,17 +138,25 @@ extension TnyMemCollectionViewController: UICollectionViewDataSource {
 
         return cell
     }
+
+    func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
+        guard kind == UICollectionView.elementKindSectionHeader else { fatalError("Are we now including a footer? ") }
+        let sectionHeader = collectionView.dequeueReusableSupplementaryView(
+            ofKind: kind,
+            withReuseIdentifier: TnyMemHeader.ReuseIdentifier,
+            for: indexPath
+        ) as! TnyMemHeader
+
+        return sectionHeader
+    }
 }
 
 extension TnyMemCollectionViewController: UICollectionViewDelegate {
     /** When an image/cell is clicked, this method is executed */
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
 //        let cell = collectionView.dequeueReusableCell(withReuseIdentifier: CellView.ReuseIdentifier, for: indexPath) as! CellView
-
-//        self.viewData.selectNewImage(withAsset: self.photoFetchResults.object(at: indexPath.row))
-        print("PHAsset data: ")
-        print(self.viewData.assets[indexPath.row])
-        print("--------\n\n\n")
+//        print("PHAsset data: ")
+//        print(self.viewData.assets[indexPath.row])
 
         let vc = UIHostingController(rootView: TnyMemDetailedImageView(viewData: self.viewData, imageIndex: indexPath.row))
         self.navigationController?.pushViewController(vc, animated: true)
@@ -121,53 +177,30 @@ extension TnyMemCollectionViewController: UICollectionViewDelegateFlowLayout {
         return 0
     }
 
-//    override func shouldInvalidateLayoutForBoundsChange() -> Bool {
-//        return true
-//    }
+    func collectionView(
+        _ collectionView: UICollectionView,
+        layout collectionViewLayout: UICollectionViewLayout,
+        referenceSizeForHeaderInSection section: Int
+    ) -> CGSize {
+//        guard self.viewData.assets.count > 0 else {
+//                return .zero
+//        return .init(
+//            width: collectionView.bounds.size.width,
+//            height: 70
+//        )
+//        }
 
-//    // no idea
-//    func collectionView(_ collectionView: UICollectionView,
-//                        layout collectionViewLayout: UICollectionViewLayout,
-//                        sizeForItemAt indexPath: IndexPath) -> CGSize
-//    {
-//        return self.viewData.imgCellSize
-//    }
-//
-//    // Not sure lol
-//    func collectionView(_ collectionView: UICollectionView, shouldSpringLoadItemAt indexPath: IndexPath, with context: UISpringLoadedInteractionContext) -> Bool {
-//        return true
-//    }
-//
-//    // Set the size for each cell (i think lol)
-//    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForFooterInSection section: Int) -> CGSize {
-//        return self.viewData.imgCellSize
-//    }
-//
-//    // Maybe also the size for each cell... or maybe the section header?
-//    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
-//        return self.viewData.imgCellSize // CGSize(width: self.viewData.imgCellSize.width, height: self.viewData.imgCellSize.height / 2)
-//    }
-//
-//    // MARK: Spacing and padding callbacks
-//
-//    func collectionView(_ collectionView: UICollectionView,
-//                        layout collectionViewLayout: UICollectionViewLayout,
-//                        minimumLineSpacingForSectionAt section: Int) -> CGFloat
-//    {
-//        return 1
-//    }
-//
-//    func collectionView(_ collectionView: UICollectionView,
-//                        layout collectionViewLayout: UICollectionViewLayout,
-//                        minimumInteritemSpacingForSectionAt section: Int) -> CGFloat
-//    {
-//        return 1
-//    }
-//
-//    func collectionView(_ collectionView: UICollectionView,
-//                        layout collectionViewLayout: UICollectionViewLayout,
-//                        insetForSectionAt section: Int) -> UIEdgeInsets
-//    {
-//        return UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
-//    }
+        // Get the view for the first header
+        let indexPath = IndexPath(row: 0, section: section)
+        let headerView = self.collectionView(collectionView, viewForSupplementaryElementOfKind: UICollectionView.elementKindSectionHeader, at: indexPath)
+
+        // Use this view to calculate the optimal size based on the collection view's width
+        return headerView.systemLayoutSizeFitting(CGSize(width: collectionView.frame.width, height: UIView.layoutFittingExpandedSize.height),
+                                                  withHorizontalFittingPriority: .required, // Width is fixed
+                                                  verticalFittingPriority: .fittingSizeLevel) // Height can be as large as needed
+//        return .init(
+//            width: collectionView.bounds.size.width,
+//            height: 70
+//        )
+    }
 }
