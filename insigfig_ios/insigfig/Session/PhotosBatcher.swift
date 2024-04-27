@@ -11,7 +11,7 @@ import Photos
 
 actor PhotosBatcher: ObservableObject {
     private let logger = LoggerFactory("PhotosBatcher")
-    private static let MAX_UNSYNCED_ASSETS = 100
+    private static let MAX_UNSYNCED_ASSETS = 10
 
     private var task: Task<Void, Never>? = nil
     private let syncEngine: SyncEngine
@@ -43,14 +43,21 @@ actor PhotosBatcher: ObservableObject {
                 self.logger.trace("Attempting to send new AssetRecords to server")
 
                 // Sync once before just in case there's unsynced data
-//                let syncError = await self.syncEngine.sendChangesToServer(.photos)
-//                guard syncError == nil else {
-//                    self.logger.error("Could not continue syncing assets due to an encountered error")
-//                    return
-//                }
+                let syncError = await self.syncEngine.sendChangesToServer(.photos)
+                guard syncError == nil else {
+                    self.logger.error("Could not continue syncing assets due to an encountered error")
+                    return
+                }
 
-                guard await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos) > 0 else { return }
+                let newRecordsGenerated = await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos)
                 await self.reevaluateTaskStatus()
+
+                if newRecordsGenerated <= 0 {
+                    self.cancelTask()
+                    return
+                }
+
+                try? await Task.sleep(for: .seconds(5))
             }
         }
     }
@@ -75,6 +82,7 @@ actor PhotosBatcher: ObservableObject {
     public func cancelTask() {
         self.task?.cancel()
         self.task = nil
+        Task { @MainActor in await self.reevaluateTaskStatus() }
     }
 
     private func fetchAssetRecords(_ vc: NSManagedObjectContext) async -> AssetRecordMap {

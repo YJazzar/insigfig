@@ -96,7 +96,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
                 if assetRecord.assetType == .image {
                     newInfo.photosCount += 1
                 } else if assetRecord.assetType == .video {
-                    newInfo.photosCount += 1
+                    newInfo.videosCount += 1
                 } else {
                     newInfo.otherAssetTypeCount += 1
                 }

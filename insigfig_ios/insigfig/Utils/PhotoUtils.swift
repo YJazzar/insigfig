@@ -17,9 +17,12 @@ public enum PhotoUtils {
         asset.requestContentEditingInput(with: options) { (contentEditingInput: PHContentEditingInput?, _) in
             var url: URL?
             if contentEditingInput?.mediaType == .image {
-                let _fullImage = CIImage(contentsOf: contentEditingInput!.fullSizeImageURL!)
                 url = contentEditingInput?.fullSizeImageURL
+            } else {
+                url = (contentEditingInput?.audiovisualAsset as? AVURLAsset)?.url
             }
+
+            assert(url != nil, "What type of asset are we trying to get the URL for? It's likely an unhandled type")
             callback(url)
         }
     }

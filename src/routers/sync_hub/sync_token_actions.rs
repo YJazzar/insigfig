@@ -69,7 +69,7 @@ async fn insert_sync_token_from_client(
         params.user_id,
         Uuid::new_v4(),
         params.device_id,
-        client_token.sync_status,
+        "synced", //client_token.sync_status,
         safe_last_synced_at,
         client_token.soft_deleted_at,
         client_token.hard_deleted_at,
@@ -85,7 +85,7 @@ async fn update_sync_token(
     mut token: SyncToken, // The existing SyncToken record that we're updating
 ) -> Result<SyncToken, InSigError> {
     // Attach the new timestamps as reported by the client
-    token.sync_status = client_token.sync_status.to_owned();
+    token.sync_status = String::from("synced"); // client_token.sync_status.to_owned();
     token.soft_deleted_at = client_token.soft_deleted_at;
     token.hard_deleted_at = client_token.hard_deleted_at;
     token.last_updated_at = client_token
