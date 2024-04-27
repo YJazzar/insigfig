@@ -15,7 +15,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     private let logger = LoggerFactory("TnyMemViewData")
 
     @MainActor private let loader: TnyMemPhotoLoader = .init()
-    @Published private(set) var userSummaryData: TnyMemViewData.UserSummary?
+    @Published private(set) var syncSummaryInfo: TnyMemViewData.SyncSummaryInfo?
     @Published private(set) var assets: [AssetRecord]
     @Published private(set) var isAuthorizedToReadPhotos: Bool?
     @Published private(set) var photoAuthorizationStatus: PHAuthorizationStatus? {
@@ -41,7 +41,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
         self.viewContext = InSigfigPersistenceController.viewContext
         self.assets = []
-        self.userSummaryData = nil
+        self.syncSummaryInfo = nil
 
         super.init()
 
@@ -73,28 +73,50 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         self.assets = self.assetRecordsResultsController?.fetchedObjects ?? []
         self.loader.recomputeCaches(using: assets)
         self.collectionView?.reloadData()
+        self.refreshSyncSummaryInfo()
+    }
+
+    /// Refreshes the counts used in ``TnyMemInfoBanner``
+    @MainActor public func refreshSyncSummaryInfo() {
+        self.syncSummaryInfo = nil
+        // Required to start off in the main queue to make sure we first clear out any stale information
+        // then we spin off our own low priority task to recalculate things
 
         Task(priority: .low) {
-            var notSyncedPhotosCount = 0
+            var newInfo = SyncSummaryInfo(
+                photosCount: 0,
+                videosCount: 0,
+                otherAssetTypeCount: 0,
+                syncedPhotosCount: 0,
+                notSyncedPhotosCount: 0
+            )
+
             for assetRecord in self.assets {
+                // Increment the counts broken up by asset type
+                if assetRecord.assetType == .image {
+                    newInfo.photosCount += 1
+                } else if assetRecord.assetType == .video {
+                    newInfo.photosCount += 1
+                } else {
+                    newInfo.otherAssetTypeCount += 1
+                }
+
+                // Increment the counts broken up by sync status
                 if assetRecord.syncToken?.isTokenOutOfDate() == true {
-                    notSyncedPhotosCount += 1
+                    newInfo.notSyncedPhotosCount += 1
+                } else {
+                    newInfo.syncedPhotosCount += 1
                 }
             }
 
             await MainActor.run {
-                self.userSummaryData = .init(
-                    knownPhotosCount: self.assets.count,
-                    syncedPhotosCount: self.assets.count - notSyncedPhotosCount,
-                    notSyncedPhotosCount: notSyncedPhotosCount
-                )
-
-                self.scrollToBottom()
+                self.syncSummaryInfo = newInfo
+                self.scrollToBottomIfNeeded()
             }
         }
     }
 
-    public func scrollToBottom() {
+    public func scrollToBottomIfNeeded() {
         guard self.alreadyScrolledToBottom == false else { return }
         guard let contentHeight = self.collectionView?.contentSize.height else { return }
         guard let screenHeight = self.collectionView?.bounds.size.height else { return }
@@ -165,9 +187,18 @@ extension TnyMemViewData {
 }
 
 extension TnyMemViewData {
-    struct UserSummary {
-        public let knownPhotosCount: Int
-        public let syncedPhotosCount: Int
-        public let notSyncedPhotosCount: Int
+    struct SyncSummaryInfo {
+        // Total counts of things that our app knows about
+        public var photosCount: Int
+        public var videosCount: Int
+        public var otherAssetTypeCount: Int
+
+        // Total counts broken up by sync status
+        public var syncedPhotosCount: Int
+        public var notSyncedPhotosCount: Int
+
+        public var totalAssets: Int {
+            return self.syncedPhotosCount + self.notSyncedPhotosCount
+        }
     }
 }

@@ -92,7 +92,7 @@ class TnyMemCollectionViewController: UIViewController {
         self.collectionView.dataSource = self
         self.collectionView.delegate = self
         self.collectionView.register(CellView.self, forCellWithReuseIdentifier: CellView.ReuseIdentifier)
-        self.collectionView.register(TnyMemHeader.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: TnyMemHeader.ReuseIdentifier)
+        self.collectionView.register(TnyMemInfoBanner.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: TnyMemInfoBanner.ReuseIdentifier)
     }
 }
 
@@ -124,9 +124,9 @@ extension TnyMemCollectionViewController: UICollectionViewDataSource {
         guard kind == UICollectionView.elementKindSectionFooter else { fatalError("Are we now including a footer? ") }
         let sectionHeader = collectionView.dequeueReusableSupplementaryView(
             ofKind: kind,
-            withReuseIdentifier: TnyMemHeader.ReuseIdentifier,
+            withReuseIdentifier: TnyMemInfoBanner.ReuseIdentifier,
             for: indexPath
-        ) as! TnyMemHeader
+        ) as! TnyMemInfoBanner
 
         return sectionHeader
     }
