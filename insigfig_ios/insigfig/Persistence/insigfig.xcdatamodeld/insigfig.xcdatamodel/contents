@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22757" systemVersion="23E224" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
     <entity name="AssetRecord" representedClassName="AssetRecord" syncable="YES">
+        <attribute name="assetCreationDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="assetModificationDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="caption" optional="YES" attributeType="String"/>
         <attribute name="fileName" optional="YES" attributeType="String"/>
         <attribute name="isClonedAsset" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>

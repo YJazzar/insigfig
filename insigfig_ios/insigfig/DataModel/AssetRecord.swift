@@ -33,12 +33,14 @@ public class AssetRecord: SyncableRecord {
     @nonobjc public class func fetchNonClonedAssetsRequest() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
         request.predicate = NSPredicate(format: "%K == %@", #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: false))
-        request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.syncToken.createdAt), ascending: true)]
+        request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.assetCreationDate), ascending: true)]
         return request
     }
 
     @NSManaged public var caption: String?
     @NSManaged public var fileName: String?
+    @NSManaged public var assetCreationDate: Date?
+    @NSManaged public var assetModificationDate: Date?
     @NSManaged public var originalIdentifier: String? // Should be defined if this is a cloned asset
     @NSManaged private(set) var rawType: String?
     @NSManaged private(set) var rawAssetDescriptor: String?
@@ -113,6 +115,8 @@ public extension AssetRecord {
         newAsset.originalIdentifier = phAsset.localIdentifier
         newAsset.srcServerDeviceId = deviceState.serverDeviceId
         newAsset.needsUpdateFromServer = false
+        newAsset.assetCreationDate = phAsset.creationDate
+        newAsset.assetModificationDate = phAsset.modificationDate
         newAsset.assetDescriptor = descriptor
         newAsset.assetType = AssetRecordType.getType(with: phAsset)
 
@@ -155,6 +159,8 @@ public extension AssetRecord {
             newAsset.srcServerDeviceId = deviceState.serverDeviceId
             newAsset.needsUpdateFromServer = false
             newAsset.assetDescriptor = descriptor
+            newAsset.assetCreationDate = phAsset?.creationDate ?? Date.now
+            newAsset.assetModificationDate = phAsset?.modificationDate ?? Date.now
 
             if let phAsset {
                 newAsset.assetType = AssetRecordType.getType(with: phAsset)
