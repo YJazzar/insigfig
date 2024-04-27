@@ -84,8 +84,11 @@ class UIKitSyncTokenStatusIcon: UIView {
         }
     }
 
-    private weak var imageView: PaddedImageView?
     static var imageMap: [String: UIImage] = [:]
+
+    private weak var imageView: PaddedImageView?
+    private var currentColor: Color?
+    private var currentSyncStatus: SyncStatus?
 
     override init(frame: CGRect) {
         // imageView will contain the actual symbol
@@ -126,8 +129,16 @@ class UIKitSyncTokenStatusIcon: UIView {
     }
 
     public func setSyncStatus(using token: SyncToken?) {
-        self.imageView?.tintColor = UIColor(SyncStatusIconConstants.getSyncColor(syncToken: token))
+        let newColor = SyncStatusIconConstants.getSyncColor(syncToken: token)
+        guard self.currentColor != newColor || self.currentSyncStatus != token?.syncStatus
+        else {
+            return
+        }
+
+        self.imageView?.tintColor = UIColor(newColor)
         self.imageView?.image = Self.getImage(for: token?.syncStatus ?? .unknown)
+        self.currentColor = newColor
+        self.currentSyncStatus = token?.syncStatus
     }
 
     public static func getImage(for status: SyncStatus) -> UIImage? {
