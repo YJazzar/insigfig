@@ -2,6 +2,7 @@ use std::path::Path;
 use std::path::PathBuf;
 
 use super::client_types::{AssetDelta, CategoryDelta, ClientSyncToken, SyncTokenRef};
+use crate::file_server::asset_descriptor::AssetDescriptor;
 use crate::file_server::FileServer;
 use crate::routers::sync_hub::client_types;
 use crate::routers::sync_hub::sync_token_actions;
@@ -14,12 +15,12 @@ use crate::utils::multipart_parser::MultipartParsedField;
 pub async fn get_asset_path(
     params: &mut SyncRecordParams<'_>,
     asset_delta: &AssetDelta,
-) -> Result<PathBuf, InSigError>  {
-
-    let (is_existing_path, asset_path) = FileServer::get_path_for_asset(params, asset_delta, false).await?;
+) -> Result<PathBuf, InSigError> {
+    let (is_existing_path, asset_path) =
+        FileServer::get_path_for_asset(params, asset_delta, false).await?;
     if !is_existing_path {
         return Err(InSigError::simple("The API FileServer::get_path_for_asset() created a new asset filepath. This should never happen inside of asset_actions::get_asset_data()",
-        "Check that the underlying API didn't change/any of the assumptions around this function have changed."))
+        "Check that the underlying API didn't change/any of the assumptions around this function have changed."));
     }
 
     // let data: Vec<u8> = FileServer::read_asset(&asset_path);
@@ -40,7 +41,8 @@ pub async fn process_asset_delta(
         ));
     }
 
-    let (is_existing_path, new_path) = FileServer::get_path_for_asset(params, &asset_delta, true).await?;
+    let (is_existing_path, new_path) =
+        FileServer::get_path_for_asset(params, &asset_delta, true).await?;
 
     let mut backup_path: Option<PathBuf> = None;
     if is_existing_path {
@@ -231,7 +233,6 @@ pub async fn get_asset_id(
 pub async fn get_updated_assets(
     params: &mut UpdatedRecordRequestParams<'_>,
 ) -> Result<(), InSigError> {
-    // Coerce the last_synced_at date to be sometime in the past
     let last_synced_at = params.device_state.last_synced_at;
 
     // TODO: this is a design question
@@ -242,6 +243,73 @@ pub async fn get_updated_assets(
 
     // If we do start sending back all assets, then it means all images from all devices
     // will exist on all devices, which may or may not be ideal.
+
+    // Get all asset records where:
+    // - The asset is owned by the user
+    // - The asset was last synced by a device different than the one that belongs to the current request
+    // - OR (if the prev statement was false) if the time was older
+    let assetsToSend = sqlx::query!("
+     SELECT 
+        caption, 
+        client_file_name, 
+        client_identifier,
+        asset_type, 
+        asset_descriptor, 
+        file_size, 
+        server_file_path, 
+        tags, 
+        insigfig.\"DeviceSyncState\".server_device_id as src_server_device_id, \
+        insigfig.\"SyncToken\".*
+     FROM 
+        insigfig.\"AssetRecord\"
+     INNER JOIN 
+        insigfig.\"SyncToken\" ON insigfig.\"AssetRecord\".sync_token_id = insigfig.\"SyncToken\".id 
+     INNER JOIN \
+        insigfig.\"DeviceSyncState\" ON insigfig.\"DeviceSyncState\".id = insigfig.\"AssetRecord\".src_device_id
+     WHERE 
+         insigfig.\"SyncToken\".user_id = $1
+         AND insigfig.\"SyncToken\".last_synced_at >= $2
+         AND insigfig.\"SyncToken\".synced_by_device_id <> $3
+         ",
+         params.user_id,
+         last_synced_at,
+         params.device_state.id
+     ).fetch_all(params.db.as_mut())
+     .await
+     .map_err(
+         InSigError::map_db_err(
+             "Failed to query while attempting to find all category records that should be sent to the client",
+             None
+         )
+     )?;
+
+    // Map the result returned from the database into structs we can return
+    for asset in assetsToSend {
+        let client_token = ClientSyncToken {
+            id: client_types::SyncTokenRef {
+                token_id: Some(asset.token_id),
+                transient_id: None,
+            },
+            sync_status: asset.sync_status.to_owned(),
+            created_at: asset.created_at,
+            soft_deleted_at: asset.soft_deleted_at,
+            hard_deleted_at: asset.hard_deleted_at,
+            last_synced_at: Some(asset.last_synced_at),
+            last_updated_at: Some(asset.last_updated_at),
+        };
+
+        let asset_delta = AssetDelta {
+            caption: asset.caption,
+            file_name: asset.client_file_name,
+            original_identifier: asset.client_identifier,
+            asset_type: asset.asset_type,
+            asset_descriptor: AssetDescriptor::from_client(&asset.asset_descriptor),
+            src_server_device_id: asset.src_server_device_id,
+            sync_token: client_token,
+        };
+
+        params.response_cache.add_asset(asset_delta);
+    }
 
     Ok(())
 }
