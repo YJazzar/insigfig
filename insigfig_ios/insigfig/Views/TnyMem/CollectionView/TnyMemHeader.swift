@@ -39,15 +39,14 @@ public class TnyMemHeader: UICollectionReusableView {
                                                                         withHorizontalFittingPriority: .required, // Width is fixed
                                                                         verticalFittingPriority: .fittingSizeLevel) // Height can be as large as needed
 
-        print(self.wrappedView?.view.frame)
-        print(self.wrappedView?.view.bounds)
         let modifiedAttributes = super.preferredLayoutAttributesFitting(layoutAttributes)
-        modifiedAttributes.frame.size = targetSize // contentView.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel)
+        modifiedAttributes.frame.size = targetSize
         return modifiedAttributes
     }
 }
 
 private struct TnyMemHeader_SwiftUI: View {
+    @EnvironmentObject private var inSigSession: InSigSession
     @EnvironmentObject private var viewData: TnyMemViewData
 
     var body: some View {
@@ -63,6 +62,20 @@ private struct TnyMemHeader_SwiftUI: View {
                     HStack {
                         ProgressView()
                         Text("Generating summary...")
+                    }
+                }
+
+                if self.inSigSession.photosBatcher.isTaskActive {
+                    Button("Cancel sync") {
+                        Task {
+                            await self.inSigSession.photosBatcher.cancelTask()
+                        }
+                    }
+                } else {
+                    Button("Start sync") {
+                        Task {
+                            await self.inSigSession.photosBatcher.startBatching()
+                        }
                     }
                 }
             }

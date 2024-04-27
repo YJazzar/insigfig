@@ -27,26 +27,6 @@ struct TnyMemView: View {
                 }
             }
             .environment(self.viewData)
-            .toolbar {
-                ToolbarItem {
-                    Button {
-                        Task {
-                            await self.inSigSession.photosBatcher.startBatching()
-                        }
-                    } label: {
-                        Label("Sync", systemImage: "arrow.2.circlepath")
-                    }
-                }
-                ToolbarItem {
-                    Button {
-                        Task {
-                            await self.inSigSession.photosBatcher.cancelTask()
-                        }
-                    } label: {
-                        Text("Stop sync")
-                    }
-                }
-            }
         }
         .navigationViewStyle(StackNavigationViewStyle())
     }

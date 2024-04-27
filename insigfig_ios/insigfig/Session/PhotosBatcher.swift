@@ -11,22 +11,13 @@ import Photos
 
 actor PhotosBatcher: ObservableObject {
     private let logger = LoggerFactory("PhotosBatcher")
+    private static let MAX_UNSYNCED_ASSETS = 100
 
     private var task: Task<Void, Never>? = nil
     private let syncEngine: SyncEngine
     private var currentPhotoIndex: Int = 0
 
-    private static let MAX_UNSYNCED_ASSETS = 100
-
-    var isTaskCancelled: Bool {
-        self.logger.trace("Checking if task is cancelled. Task.isCancelled = \(Task.isCancelled)")
-        return Task.isCancelled
-    }
-
-    var isTaskActive: Bool {
-        self.logger.trace("Checking if we have a task handle. PhotosBatcher.task = \(String(describing: self.task))")
-        return self.task != nil
-    }
+    @MainActor @Published private(set) var isTaskActive: Bool = false
 
     init(syncEngine: SyncEngine) {
         self.syncEngine = syncEngine
@@ -34,7 +25,8 @@ actor PhotosBatcher: ObservableObject {
     }
 
     public func startBatching() async {
-        guard self.task == nil || self.task?.isCancelled == true else { return }
+        await self.reevaluateTaskStatus()
+        guard await self.isTaskActive == false else { return }
 
         self.task = Task {
             self.logger.trace("Starting to batch create/sync new asset records")
@@ -46,7 +38,8 @@ actor PhotosBatcher: ObservableObject {
             self.logger.info("Total AssetRecords found: \(fetchedAssetRecordMap.map.count)")
             self.logger.info("Total photos found: \(fetchedPhotos.count)")
 
-            while !self.isTaskCancelled {
+            await self.reevaluateTaskStatus()
+            while await self.isTaskActive {
                 self.logger.trace("Attempting to send new AssetRecords to server")
 
                 // Sync once before just in case there's unsynced data
@@ -57,7 +50,25 @@ actor PhotosBatcher: ObservableObject {
 //                }
 
                 guard await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos) > 0 else { return }
+                await self.reevaluateTaskStatus()
             }
+        }
+    }
+
+    private func reevaluateTaskStatus() async {
+        self.logger.trace("Checking if we have a task handle. PhotosBatcher.task = \(String(describing: self.task))")
+
+        var newIsTaskActive: Bool
+        if let task = self.task, task.isCancelled == false {
+            newIsTaskActive = true
+        } else {
+            newIsTaskActive = false
+        }
+
+        self.logger.trace("Re-Evaluated task status. isTaskActive = \(newIsTaskActive)")
+
+        await MainActor.run { [newIsTaskActive] in
+            self.isTaskActive = newIsTaskActive
         }
     }
 
@@ -94,7 +105,6 @@ actor PhotosBatcher: ObservableObject {
         // Get a list of all images
         let fetchOptions = PHFetchOptions()
         fetchOptions.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-//        fetchOptions.predicate = NSPredicate(format: "mediaType = %d || mediaType = %d", PHAssetMediaType.image.rawValue, PHAssetMediaType.video.rawValue)
         return PHAsset.fetchAssets(with: fetchOptions)
     }
 
@@ -105,36 +115,43 @@ actor PhotosBatcher: ObservableObject {
     ) async -> Int {
         // check if we're done
         guard self.currentPhotoIndex < fetchedPhotos.count else { return 0 }
-
         self.logger.debug("Checking to generate new AssetRecords")
 
+        // Counts to keep track
         var index = self.currentPhotoIndex
-        var processingRecordsCount = 0
+        var newAssetsToTrack: [(fileName: URL?, phAsset: PHAsset)] = []
 
-        while processingRecordsCount < PhotosBatcher.MAX_UNSYNCED_ASSETS, index < fetchedPhotos.count {
+        while newAssetsToTrack.count < PhotosBatcher.MAX_UNSYNCED_ASSETS, index < fetchedPhotos.count {
             let currentPhAsset = fetchedPhotos.object(at: index)
             guard fetchedAssetRecords.map[currentPhAsset.localIdentifier] == nil else { index += 1; continue }
 
+            // Append the asset and filename to the list of assets we need to create records for
             let fileName = await PhotoUtils.getImageURL(asset: currentPhAsset)
+            newAssetsToTrack.append((fileName, currentPhAsset))
 
-            await vc.perform {
-                let newAssetRecord = AssetRecord.createNewNonClonedAsset(
-                    phAsset: currentPhAsset,
-                    descriptor: .photosAsset,
-                    originalFileName: fileName?.lastPathComponent ?? currentPhAsset.localIdentifier,
-                    vc: vc
-                )
-                processingRecordsCount += 1
-                fetchedAssetRecords.map[currentPhAsset.localIdentifier] = newAssetRecord.objectID
-                CoreDataUtils.safeSaveChanges(vc)
-            }
             index += 1
         }
 
-        self.logger.debug("Generated \(processingRecordsCount) AssetRecords in this batch")
+        // Create the new assets in a different loop to avoid spamming CoreData
+        await vc.perform {
+            for newAsset in newAssetsToTrack {
+                let newAssetRecord = AssetRecord.createNewNonClonedAsset(
+                    phAsset: newAsset.phAsset,
+                    descriptor: .photosAsset,
+                    originalFileName: newAsset.fileName?.lastPathComponent ?? newAsset.phAsset.localIdentifier,
+                    vc: vc
+                )
+
+                // Make sure to track in the map that we've created the record for this asset
+                fetchedAssetRecords.map[newAsset.phAsset.localIdentifier] = newAssetRecord.objectID
+            }
+            CoreDataUtils.safeSaveChanges(vc)
+        }
+
+        self.logger.debug("Generated \(newAssetsToTrack.count) AssetRecords in this batch")
 
         self.currentPhotoIndex = index
-        return processingRecordsCount
+        return newAssetsToTrack.count
     }
 
     class AssetRecordMap {
