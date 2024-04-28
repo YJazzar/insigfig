@@ -73,36 +73,37 @@ import UIKit
         cell.cellViewData.cancelOldRequestAndSetIndex(newIndex: index)
 
         // If it's an image we have stored locally
-//        if let identifier = assetRecord.originalIdentifier,
-//           let phAsset = self.getAssetFromCache(from: identifier)
-//        {
-//            guard let phAsset = self.getAssetFromCache(from: identifier) else { return }
-//            let reqId = PHImageManager
-//                .default()
-//                .requestImage(
-//                    for: phAsset,
-//                    targetSize: size,
-//                    contentMode: .aspectFill,
-//                    options: self.imgLoadOptions
-//                ) { img, _ in
-//                    guard let img = img else { return }
-//                    guard index == cell.cellViewData.index else {
-//                        return
-//                    }
-//                    cell.cellViewData.setNewCellData(index: index, imageData: img, phAsset: phAsset, assetRecord: assetRecord)
-//                }
-//
-//            cell.cellViewData.setReqId(reqId)
-//            return
-//        }
+        if let identifier = assetRecord.originalIdentifier,
+           let phAsset = self.getAssetFromCache(from: identifier),
+           assetRecord.isClonedAsset == false
+        {
+            guard let phAsset = self.getAssetFromCache(from: identifier) else { return }
+            let reqId = PHImageManager
+                .default()
+                .requestImage(
+                    for: phAsset,
+                    targetSize: size,
+                    contentMode: .aspectFill,
+                    options: self.imgLoadOptions
+                ) { img, _ in
+                    guard let img = img else { return }
+                    guard index == cell.cellViewData.index else {
+                        return
+                    }
+                    cell.cellViewData.setNewCellData(index: index, imageData: img, phAsset: phAsset, assetRecord: assetRecord)
+                }
+
+            cell.cellViewData.setReqId(reqId)
+            return
+        }
 
         // Otherwise it's a cloned asset
-        assert(assetRecord.isClonedAsset == true)
-        let reqId = PhotoUtils.fastLoadClonedAssetData(type: assetRecord.assetType, fileName: assetRecord.fileName, imgResToLoad: size) { uiImage in
-            guard cell.cellViewData.index == index else { print("Cancelling load"); return }
-            cell.cellViewData.setNewCellData(index: index, imageData: uiImage, phAsset: nil, assetRecord: assetRecord)
-        }
-        cell.cellViewData.setAnyCancellableRequest(reqId)
+       assert(assetRecord.isClonedAsset == true)
+       let reqId = PhotoUtils.fastLoadClonedAssetData(type: assetRecord.assetType, fileName: assetRecord.fileName, imgResToLoad: size) { uiImage in
+           guard cell.cellViewData.index == index else { print("Cancelling load"); return }
+           cell.cellViewData.setNewCellData(index: index, imageData: uiImage, phAsset: nil, assetRecord: assetRecord)
+       }
+       cell.cellViewData.setAnyCancellableRequest(reqId)
     }
 
     public func loadHighestResImageData(at index: Int, with assetRecord: AssetRecord) async -> UIImage? {

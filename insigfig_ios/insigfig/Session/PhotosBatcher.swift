@@ -49,15 +49,15 @@ actor PhotosBatcher: ObservableObject {
                     return
                 }
 
-//                let newRecordsGenerated = await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos)
+                let newRecordsGenerated = await self.generateNextSetOfAssets(vc, fetchedAssetRecordMap, fetchedPhotos)
                 await self.reevaluateTaskStatus()
 
-//                if newRecordsGenerated <= 0 {
-                self.cancelTask()
-                return
-//                }
+                if newRecordsGenerated <= 0 {
+                    self.cancelTask()
+                    return
+                }
 
-//                    try? await Task.sleep(for: .seconds(5))
+                try? await Task.sleep(for: .seconds(5))
             }
         }
     }

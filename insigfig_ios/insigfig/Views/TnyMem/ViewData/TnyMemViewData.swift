@@ -30,13 +30,13 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     private weak var collectionView: UICollectionView?
     private var alreadyScrolledToBottom: Bool = false
     private(set) var imgCellSize: CGSize
-    private(set) var imgResToLoad: CGSize
+//    private(set) var imgResToLoad: CGSize
 
     override init() {
         // Figure out the size of all images for the collection view
-        let side = (UIScreen.main.bounds.size.width / 3) - 1.75
+        let side = Int((UIScreen.main.bounds.size.width / 3) - 1.75)
         self.imgCellSize = CGSize(width: side, height: side)
-        self.imgResToLoad = CGSize(width: Int(side * 1.75), height: Int(side * 1.75))
+//        self.imgResToLoad = CGSize(width: Int(side * 1.75), height: Int(side * 1.75))
         self.collectionView = nil
 
         self.viewContext = InSigfigPersistenceController.viewContext
@@ -132,11 +132,9 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
     // Called by the UICollectionView whenever a cell is about to be rendered on screen and we need to load a quick image
     @MainActor public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int) {
-        // TODO: Does this need to optimized? Not sure how expensive it is to read from CoreData objects like this
         let assetRecord = self.assets[index]
-
         cell.viewData = self
-        self.loader.fastLoadImageCellData(for: cell, at: index, with: assetRecord, imgResToLoad: self.imgResToLoad)
+        self.loader.fastLoadImageCellData(for: cell, at: index, with: assetRecord, imgResToLoad: self.imgCellSize)
     }
 
     // Called by the UICollectionView whenever a cell is about to be rendered on screen and we need to load a quick image

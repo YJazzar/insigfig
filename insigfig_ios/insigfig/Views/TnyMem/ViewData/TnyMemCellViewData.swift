@@ -13,17 +13,19 @@ import UIKit
 
 public class TnyMemCellViewData: ObservableObject {
     public var onCellDataUpdated: (() -> Void)?
+    public var onClearImageData: (() -> Void)?
+
     private(set) var index: Int?
     private(set) var imageData: UIImage?
     private(set) var phAsset: PHAsset?
     private(set) var assetRecord: AssetRecord?
 
     private(set) var requestID: PHImageRequestID?
-//    private(set) var cancellableRequest: AnyCancellable?
     private(set) var cancellableRequest: QLThumbnailGenerator.Request?
 
-    public func setOnUpdateHandler(onCellDataUpdated: @escaping () -> Void) {
+    public func setHandlers(onCellDataUpdated: @escaping () -> Void, onClearImageData: @escaping () -> Void) {
         self.onCellDataUpdated = onCellDataUpdated
+        self.onClearImageData = onClearImageData
     }
 
     public func cancelOldRequestAndSetIndex(newIndex: Int?) {
@@ -42,6 +44,7 @@ public class TnyMemCellViewData: ObservableObject {
         // TODO: Find out that it's less intrusive if we don't clear out the images
         // Clearing them out causes the cell to turn black, which is a little unpleasant when scrolling quickly
         self.imageData = nil
+        self.onClearImageData?()
     }
 
     public func setNewCellData(index: Int, imageData: UIImage?, phAsset: PHAsset?, assetRecord: AssetRecord) {
@@ -60,8 +63,4 @@ public class TnyMemCellViewData: ObservableObject {
     public func setAnyCancellableRequest(_ newRequest: QLThumbnailGenerator.Request?) {
         self.cancellableRequest = newRequest
     }
-
-//    public func setAnyCancellableRequest(_ newRequest: AnyCancellable?) {
-//        self.cancellableRequest = newRequest
-//    }
 }

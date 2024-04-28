@@ -51,14 +51,20 @@ public class TnyMemCollectionCellView: UICollectionViewCell {
 
         self.imageView = imageView
         self.syncStatusImageView = syncStatusImageView
-        self.cellViewData.setOnUpdateHandler(onCellDataUpdated: self.onRefreshCellUI)
+        self.cellViewData.setHandlers(onCellDataUpdated: self.onRefreshCellUI, onClearImageData: self.onCellImageDataShouldBeCleared)
+    }
+
+    private func onCellImageDataShouldBeCleared() {
+//        guard let viewData = self.viewData else { return }
+        self.imageView?.image = nil
+        self.syncStatusImageView?.isHidden = true
     }
 
     private func onRefreshCellUI() {
         assert(self.viewData != nil, "Need to have self.viewData set before we can render an image")
-
-        guard let viewData = self.viewData else { return }
+//        guard let viewData = self.viewData else { return }
         self.imageView?.image = self.cellViewData.imageData
+        self.syncStatusImageView?.isHidden = false
         self.syncStatusImageView?.setSyncStatus(using: self.cellViewData.assetRecord?.syncToken)
     }
 

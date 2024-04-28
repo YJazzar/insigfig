@@ -422,7 +422,7 @@ private extension SyncEngine {
 
             for assetToSave in response.assetDeltas {
                 let assetRecord = assetToSave.mergeToRecord(vc: vc, destRecordId: nil)
-                if assetRecord.srcServerDeviceId != deviceSyncState.serverDeviceId {
+                if !assetRecord.assetDataAlreadyExistsOnDevice(deviceServerId: deviceSyncState.serverDeviceId) {
                     assetRecord.markAssetAsStale()
                 }
             }
@@ -448,6 +448,7 @@ private extension SyncEngine {
             let staleAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: AssetRecord.fetchAllStaleAssetsRequest())
             let downloadRequests: [SyncPackets.AssetDownloadRequest] = staleAssets.compactMap { assetToDownload in
                 guard assetToDownload.syncToken != nil else { return nil }
+                guard assetToDownload.assetDataAlreadyExistsOnDevice(deviceServerId: deviceState.serverDeviceId) == false else { return nil }
 
                 // Create the packet
                 guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToDownload) else { return nil }

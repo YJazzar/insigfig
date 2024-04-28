@@ -212,87 +212,15 @@ public enum PhotoUtils {
 }
 
 public extension PhotoUtils {
-    private static var cancellables = Set<AnyCancellable>()
-
-//    static func fastLoadClonedAssetData(type assetType: AssetRecordType, fileName: String?, imgResToLoad size: CGSize, onCompleted: @escaping (UIImage?) -> Void) -> AnyCancellable? {
-//        if let fileName, assetType == .image {
-//            // Get the URL that we need to load from
-//            let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
-//
-//            // Create the publisher (has it's own line so we can send to it later on
-//            let publisher = PassthroughSubject<Void, Never>()
-//
-//            // Create the pipeline of how to load the better image after a delay
-//            // The return value of the .sink is an AnyCancellable publisher that can be cancelled by the caller
-//            let anyCancellable = publisher
-//                .delay(for: 0.15, scheduler: RunLoop.main)
-//                .sink(receiveValue: { _ in
-//                    let loadedData = PhotoUtils.thumbnail(withContentsOfURL: urlToLoad, maxPixelSize: size.width)
-//                    onCompleted(loadedData)
-//                })
-//
-//            // make sure we store a reference to the publisher so it doesn't go out of memory
-//            anyCancellable.store(in: &PhotoUtils.cancellables)
-//
-//            // Load the low-quality version of the image and send it back to the caller
-//            let loadedData = PhotoUtils.thumbnail(withContentsOfURL: urlToLoad, maxPixelSize: size.width / 2)
-//            onCompleted(loadedData)
-//
-//            // Start the delayed publisher and return the cancel handler
-//            publisher.send()
-//            return anyCancellable
-//        } else if let fileName, assetType == .video {
-//            onCompleted(nil)
-//            // Get the URL that we need to load from
-//            let url = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
-//            let asset = AVAsset(url: url)
-//            let imageGenerator = AVAssetImageGenerator(asset: asset)
-//            imageGenerator.appliesPreferredTrackTransform = true
-//            imageGenerator.maximumSize = size
-//
-//            // Create the publisher (has it's own line so we can send to it later on
-//            let publisher = PassthroughSubject<CGImage, Never>()
-//
-//            // Create the pipeline of how to load the better image after a delay
-//            // The return value of the .sink is an AnyCancellable publisher that can be cancelled by the caller
-//            let anyCancellable = publisher
-//                .receive(on: RunLoop.main)
-//                .sink(receiveValue: { cgImageData in
-//                    onCompleted(UIImage(cgImage: cgImageData))
-//                })
-//
-//            // make sure we store a reference to the publisher so it doesn't go out of memory
-//            anyCancellable.store(in: &PhotoUtils.cancellables)
-//
-//            // Start the publisher and return the cancel handler
-//            imageGenerator.generateCGImageAsynchronously(for: .zero) { cgImageData, _, _ in
-//                if let cgImageData {
-//                    publisher.send(cgImageData)
-//                }
-//            }
-//
-//            return anyCancellable
-//        }
-//
-//        onCompleted(nil)
-//        return nil
-//    }
-
     static func fastLoadClonedAssetData(type assetType: AssetRecordType, fileName: String?, imgResToLoad size: CGSize, onCompleted: @escaping (UIImage?) -> Void) -> QLThumbnailGenerator.Request? {
         onCompleted(nil)
         if let fileName {
             // Get the URL that we need to load from
             let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
-
             return PhotoUtils.generateThumbnailRepresentation(url: urlToLoad, size: size, updateHandler: onCompleted)
         }
 
         return nil
-    }
-
-    static func cancelRequest(_ anyThing: AnyCancellable) {
-        anyThing.cancel()
-        PhotoUtils.cancellables.remove(anyThing)
     }
 
     static func cancelRequest(_ request: QLThumbnailGenerator.Request) {
@@ -317,33 +245,17 @@ public extension PhotoUtils {
             DispatchQueue.main.async {
                 if let error {
                     print(error)
+                    _ = InSigError.create(
+                        title: "Error while creating a thumbnail",
+                        msg: "This happened for the url: \(url.absoluteString)",
+                        inner_err: String(describing: error)
+                    )
                 }
-//                assert(error == nil)
                 if let uiImage = thumbnail?.uiImage {
                     updateHandler(uiImage)
                 }
             }
         }
         return request
-    }
-
-    static func thumbnail(withContentsOfURL URL: URL, maxPixelSize: CGFloat) -> UIImage? {
-        guard let imageSource = CGImageSourceCreateWithURL(URL as CFURL, nil) else {
-            assertionFailure("Cannot create image source")
-            return nil
-        }
-
-        let imageOptions: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageIfAbsent: kCFBooleanTrue!,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
-            kCGImageSourceCreateThumbnailWithTransform: kCFBooleanTrue!,
-        ]
-
-        guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, imageOptions as CFDictionary) else {
-            return nil
-        }
-
-        let result = UIImage(cgImage: thumbnail)
-        return result
     }
 }

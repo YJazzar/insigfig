@@ -269,7 +269,6 @@ pub async fn get_updated_assets(
      WHERE 
          insigfig.\"SyncToken\".user_id = $1
          AND insigfig.\"SyncToken\".last_synced_at >= $2
-         AND insigfig.\"SyncToken\".synced_by_device_id <> $3
 
          -- Sometimes, the device will request to download records that itself is marked as the synced_by_device_id
          -- This clause essentially means: if fetch_all_records_since_last_synced_at, then always send the record, 

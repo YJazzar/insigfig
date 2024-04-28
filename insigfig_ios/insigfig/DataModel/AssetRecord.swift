@@ -185,6 +185,23 @@ public extension AssetRecord {
         return nil
     }
 
+    /// Can be called after downloading an AssetRecord from the server to check if this asset's data
+    /// already exists on the device or not
+    func assetDataAlreadyExistsOnDevice(deviceServerId: UUID?) -> Bool {
+        // Unwrap the identifier
+        if let identifier = self.originalIdentifier,
+           let deviceServerId,
+           // Make sure the source device ID is the current device
+           self.srcServerDeviceId == deviceServerId,
+           // If we get a PHAsset, then we 100% the original owners of this asset
+           let _ = PHAsset.fetchAssets(withLocalIdentifiers: [identifier], options: nil).firstObject
+        {
+            return true
+        }
+
+        return false
+    }
+
     func markAssetAsStale() {
         self.cleanUpClonedAssetData()
         self.needsUpdateFromServer = true
