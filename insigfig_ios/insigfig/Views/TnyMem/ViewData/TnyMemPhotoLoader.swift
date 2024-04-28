@@ -72,6 +72,16 @@ import UIKit
     public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int, with assetRecord: AssetRecord, imgResToLoad size: CGSize) {
         cell.cellViewData.cancelOldRequestAndSetIndex(newIndex: index)
 
+        if assetRecord.isClonedAsset {
+            // Otherwise it's a cloned asset
+            let reqId = PhotoUtils.fastLoadClonedAssetData(type: assetRecord.assetType, fileName: assetRecord.fileName, imgResToLoad: size) { uiImage in
+                guard cell.cellViewData.index == index else { print("Cancelling load"); return }
+                cell.cellViewData.setNewCellData(index: index, imageData: uiImage, phAsset: nil, assetRecord: assetRecord)
+            }
+            cell.cellViewData.setAnyCancellableRequest(reqId)
+            return
+        }
+
         // If it's an image we have stored locally
         if let identifier = assetRecord.originalIdentifier,
            let phAsset = self.getAssetFromCache(from: identifier),
@@ -90,6 +100,7 @@ import UIKit
                     guard index == cell.cellViewData.index else {
                         return
                     }
+                    
                     cell.cellViewData.setNewCellData(index: index, imageData: img, phAsset: phAsset, assetRecord: assetRecord)
                 }
 
@@ -97,13 +108,7 @@ import UIKit
             return
         }
 
-        // Otherwise it's a cloned asset
-       assert(assetRecord.isClonedAsset == true)
-       let reqId = PhotoUtils.fastLoadClonedAssetData(type: assetRecord.assetType, fileName: assetRecord.fileName, imgResToLoad: size) { uiImage in
-           guard cell.cellViewData.index == index else { print("Cancelling load"); return }
-           cell.cellViewData.setNewCellData(index: index, imageData: uiImage, phAsset: nil, assetRecord: assetRecord)
-       }
-       cell.cellViewData.setAnyCancellableRequest(reqId)
+        fatalError("What are we trying to load?? An asset is either cloned, or it's supposed to exist on the device")
     }
 
     public func loadHighestResImageData(at index: Int, with assetRecord: AssetRecord) async -> UIImage? {

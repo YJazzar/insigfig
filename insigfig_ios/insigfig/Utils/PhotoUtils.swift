@@ -214,13 +214,11 @@ public enum PhotoUtils {
 public extension PhotoUtils {
     static func fastLoadClonedAssetData(type assetType: AssetRecordType, fileName: String?, imgResToLoad size: CGSize, onCompleted: @escaping (UIImage?) -> Void) -> QLThumbnailGenerator.Request? {
         onCompleted(nil)
-        if let fileName {
-            // Get the URL that we need to load from
-            let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
-            return PhotoUtils.generateThumbnailRepresentation(url: urlToLoad, size: size, updateHandler: onCompleted)
-        }
+        guard let fileName else { return nil }
 
-        return nil
+        // Get the URL that we need to load from
+        let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
+        return PhotoUtils.generateThumbnailRepresentation(url: urlToLoad, size: size, updateHandler: onCompleted)
     }
 
     static func cancelRequest(_ request: QLThumbnailGenerator.Request) {
