@@ -74,7 +74,8 @@ pub async fn get_device_state(
         if let Some(last_synced_at) = state.last_synced_at {
             return update_device_state(db, fetched_state, Some(last_synced_at)).await;
         } else {
-            return update_device_state(db, fetched_state, Some(Utc.timestamp_nanos(0).into())).await;
+            return update_device_state(db, fetched_state, Some(Utc.timestamp_nanos(0).into()))
+                .await;
         }
 
         // If no update is needed for the last_synced_at column, then we can just return the info we have
@@ -107,7 +108,10 @@ pub async fn update_device_state(
 ) -> Result<DeviceSyncState, InSigError> {
     let last_synced_at = using_last_synced_at.unwrap_or_else(chrono::Utc::now);
 
-    tracing::debug!("Updating device's last_synced_at time to be: {}", last_synced_at);
+    tracing::debug!(
+        "Updating device's last_synced_at time to be: {}",
+        last_synced_at
+    );
 
     let updated_device_state = sqlx::query_as!(
         DeviceSyncState,
@@ -143,6 +147,7 @@ pub async fn get_device_updates(
         user_id,
         device_state: old_device_state,
         response_cache: SyncPacketCache::new(),
+        fetch_all_records_since_last_synced_at: device_state.fetch_all_records_since_last_synced_at,
     };
     recipe_actions::get_updated_recipes(&mut params).await?;
     category_actions::get_updated_categories(&mut params).await?;

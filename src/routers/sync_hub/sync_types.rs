@@ -18,6 +18,7 @@ pub struct UpdatedRecordRequestParams<'a> {
     pub device_state: DeviceSyncState,
     pub db: &'a mut PgConnection,
     pub response_cache: SyncPacketCache,
+    pub fetch_all_records_since_last_synced_at: bool
 }
 
 /// A struct used when the server is creating a SyncPacket. It helps map out records to avoid duplicates

@@ -15,6 +15,14 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
     var serverDeviceId: UUID?
     var lastSyncedAt: Date
 
+    // This should only be set to true if we need the server to send back record updates for things
+    // that happened because of this device. For example:
+    //  1. Device connects to env, sends some recipe and asset records to server
+    //  2. Device switches to different env, deletes all local records
+    //  3. Device connects back to the first record, it should now get a copy of all the previous
+    //      records that the device created in #1
+    var fetchAllRecordsSinceLastSyncedAt: Bool
+
     public func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> DestRecord {
         let deviceState: DeviceSyncState? = CoreDataUtils.loadRecord(vc, using: destRecordId)
         let existingRecord = deviceState ?? DeviceSyncState.getOrCreateDeviceState(vc: vc)
@@ -41,7 +49,8 @@ public struct CR_DeviceSyncState: CodableRecordProtocol {
         return CR_DeviceSyncState(
             clientDeviceId: fromRecord.clientDeviceId!,
             serverDeviceId: fromRecord.serverDeviceId,
-            lastSyncedAt: fromRecord.lastSyncedAt ?? Date.distantPast
+            lastSyncedAt: fromRecord.lastSyncedAt ?? Date.distantPast,
+            fetchAllRecordsSinceLastSyncedAt: fromRecord.fetchAllDataFromServer
         )
     }
 }

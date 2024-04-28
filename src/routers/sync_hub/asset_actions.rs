@@ -270,10 +270,19 @@ pub async fn get_updated_assets(
          insigfig.\"SyncToken\".user_id = $1
          AND insigfig.\"SyncToken\".last_synced_at >= $2
          AND insigfig.\"SyncToken\".synced_by_device_id <> $3
+
+         -- Sometimes, the device will request to download records that itself is marked as the synced_by_device_id
+         -- This clause essentially means: if fetch_all_records_since_last_synced_at, then always send the record, 
+         --  otherwise, only send the record if it was synced by a different device
+         AND (
+             (insigfig.\"SyncToken\".synced_by_device_id <> $3 AND $4 = false)
+             OR ($4 = true)
+         )
          ",
          params.user_id,
          last_synced_at,
-         params.device_state.id
+         params.device_state.id, 
+         params.fetch_all_records_since_last_synced_at
      ).fetch_all(params.db.as_mut())
      .await
      .map_err(

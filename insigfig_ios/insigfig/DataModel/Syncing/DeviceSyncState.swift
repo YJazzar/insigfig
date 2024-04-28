@@ -21,6 +21,7 @@ public extension DeviceSyncState {
         // Otherwise, we should create our own
         let deviceState = DeviceSyncState(context: vc)
         deviceState.clientDeviceId = UUID()
+        deviceState.fetchAllDataFromServer = true
         return deviceState
     }
 }

@@ -270,15 +270,26 @@ pub async fn get_updated_recipes(
             \"RecipeRecord\".thumbnail_ref, \
             \"SyncToken\".*
         FROM insigfig.\"RecipeRecord\"
-        INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id 
+        INNER JOIN 
+            -- Inner join to get the sync token
+            insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id 
         WHERE
+            -- Check we only send to the correct user and anything that happened after the last_synced_at time
             insigfig.\"SyncToken\".user_id = $1
             AND insigfig.\"SyncToken\".last_synced_at >= $2
-            AND insigfig.\"SyncToken\".synced_by_device_id <> $3
+
+            -- Sometimes, the device will request to download records that itself is marked as the synced_by_device_id
+            -- This clause essentially means: if fetch_all_records_since_last_synced_at, then always send the record, 
+            --  otherwise, only send the record if it was synced by a different device
+            AND (
+                (insigfig.\"SyncToken\".synced_by_device_id <> $3 AND $4 = false)
+                OR ($4 = true)
+            )
         ;",
         params.user_id,
         params.device_state.last_synced_at, // TODO: What if this is null?
-        params.device_state.id
+        params.device_state.id, 
+        params.fetch_all_records_since_last_synced_at,
     ).fetch_all(params.db.as_mut())
         .await
         .map_err(InSigError::map_db_err("Failed to query while attempting to find all recipe records that should be sent to the client", None))?;

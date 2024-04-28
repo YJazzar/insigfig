@@ -130,6 +130,7 @@ actor SyncEngine: ObservableObject {
 //            device.clientDeviceId = UUID()
             device.serverDeviceId = nil
             device.lastSyncedAt = nil
+            device.fetchAllDataFromServer = true
             CoreDataUtils.safeSaveChanges(vc)
 
             // Delete all relevant records and data
@@ -412,6 +413,7 @@ private extension SyncEngine {
     private func mergeNewDeltas(_ vc: NSManagedObjectContext, using response: SyncPackets.DownloadResponse) async {
         await vc.perform {
             guard let deviceSyncState = response.deviceSyncState?.mergeToRecord(vc: vc, destRecordId: nil) else { return }
+            deviceSyncState.fetchAllDataFromServer = false // Now that we finished downloading records, we won't need this flag
 
             // Merge each category as necessary:
             for categoryToSave in response.categoryDeltas {

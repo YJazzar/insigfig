@@ -24,6 +24,7 @@
     </entity>
     <entity name="DeviceSyncState" representedClassName="DeviceSyncState" syncable="YES" codeGenerationType="class">
         <attribute name="clientDeviceId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="fetchAllDataFromServer" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="lastSyncedAt" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="serverDeviceId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
     </entity>

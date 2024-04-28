@@ -36,7 +36,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         // Figure out the size of all images for the collection view
         let side = (UIScreen.main.bounds.size.width / 3) - 1.75
         self.imgCellSize = CGSize(width: side, height: side)
-        self.imgResToLoad = CGSize(width: side * 1.75, height: side * 1.75)
+        self.imgResToLoad = CGSize(width: Int(side * 1.75), height: Int(side * 1.75))
         self.collectionView = nil
 
         self.viewContext = InSigfigPersistenceController.viewContext

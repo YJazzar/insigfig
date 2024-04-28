@@ -8,6 +8,7 @@
 import Combine
 import Foundation
 import Photos
+import QuickLook
 import UIKit
 
 public class TnyMemCellViewData: ObservableObject {
@@ -18,7 +19,8 @@ public class TnyMemCellViewData: ObservableObject {
     private(set) var assetRecord: AssetRecord?
 
     private(set) var requestID: PHImageRequestID?
-    private(set) var cancellableRequest: AnyCancellable?
+//    private(set) var cancellableRequest: AnyCancellable?
+    private(set) var cancellableRequest: QLThumbnailGenerator.Request?
 
     public func setOnUpdateHandler(onCellDataUpdated: @escaping () -> Void) {
         self.onCellDataUpdated = onCellDataUpdated
@@ -55,7 +57,11 @@ public class TnyMemCellViewData: ObservableObject {
         self.requestID = newID
     }
 
-    public func setAnyCancellableRequest(_ newRequest: AnyCancellable?) {
+    public func setAnyCancellableRequest(_ newRequest: QLThumbnailGenerator.Request?) {
         self.cancellableRequest = newRequest
     }
+
+//    public func setAnyCancellableRequest(_ newRequest: AnyCancellable?) {
+//        self.cancellableRequest = newRequest
+//    }
 }
