@@ -5,6 +5,7 @@
 //  Created by Yousuf Jazzar on 4/13/24.
 //
 
+import Combine
 import Foundation
 import Photos
 import UIKit
@@ -15,7 +16,9 @@ public class TnyMemCellViewData: ObservableObject {
     private(set) var imageData: UIImage?
     private(set) var phAsset: PHAsset?
     private(set) var assetRecord: AssetRecord?
+
     private(set) var requestID: PHImageRequestID?
+    private(set) var cancellableRequest: AnyCancellable?
 
     public func setOnUpdateHandler(onCellDataUpdated: @escaping () -> Void) {
         self.onCellDataUpdated = onCellDataUpdated
@@ -27,13 +30,19 @@ public class TnyMemCellViewData: ObservableObject {
             self.requestID = nil
         }
 
+        if let oldRequest = self.cancellableRequest {
+            PhotoUtils.cancelRequest(oldRequest)
+            self.cancellableRequest = nil
+        }
+
         self.index = newIndex
 
         // TODO: Find out that it's less intrusive if we don't clear out the images
         // Clearing them out causes the cell to turn black, which is a little unpleasant when scrolling quickly
+        self.imageData = nil
     }
 
-    public func setNewCellData(index: Int, imageData: UIImage, phAsset: PHAsset, assetRecord: AssetRecord) {
+    public func setNewCellData(index: Int, imageData: UIImage?, phAsset: PHAsset?, assetRecord: AssetRecord) {
         assert(self.index == index, "Why are we loading in old stale data?")
 
         self.imageData = imageData
@@ -44,5 +53,9 @@ public class TnyMemCellViewData: ObservableObject {
 
     public func setReqId(_ newID: PHImageRequestID) {
         self.requestID = newID
+    }
+
+    public func setAnyCancellableRequest(_ newRequest: AnyCancellable?) {
+        self.cancellableRequest = newRequest
     }
 }

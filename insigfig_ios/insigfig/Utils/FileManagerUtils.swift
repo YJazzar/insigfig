@@ -9,14 +9,14 @@ import Foundation
 
 class FileManagerUtils {
     // The URL where all AssetRecord data should be saved to
-    static var AssetDirectory: URL {
+    static var AssetDirectory: URL = {
         var url = try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
         url = url.appendingPathComponent("Assets", isDirectory: true)
         if !FileManager.default.fileExists(atPath: url.path(percentEncoded: true)) {
             try! FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         }
         return url
-    }
+    }()
 
     /// Figures out what to call a file such that there isn't a file with that name yet
     /// - Parameters:

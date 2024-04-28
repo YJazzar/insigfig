@@ -127,7 +127,7 @@ actor SyncEngine: ObservableObject {
         await vc.perform {
             // Clear the server ID on the device token
             let device = DeviceSyncState.getOrCreateDeviceState(vc: vc)
-            device.clientDeviceId = UUID()
+//            device.clientDeviceId = UUID()
             device.serverDeviceId = nil
             device.lastSyncedAt = nil
             CoreDataUtils.safeSaveChanges(vc)
@@ -420,7 +420,9 @@ private extension SyncEngine {
 
             for assetToSave in response.assetDeltas {
                 let assetRecord = assetToSave.mergeToRecord(vc: vc, destRecordId: nil)
-                assetRecord.markAssetAsStale()
+                if assetRecord.srcServerDeviceId != deviceSyncState.serverDeviceId {
+                    assetRecord.markAssetAsStale()
+                }
             }
 
             for recipeToSave in response.recipeDeltas {
@@ -456,27 +458,13 @@ private extension SyncEngine {
         guard !downloadRequests.isEmpty else { return nil }
         await self.engineStatus.updatePendingRecordCount(completed: 0, total: downloadRequests.count)
 
-        return try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
-            // Sync all assets one-by-one
-            for request in downloadRequests {
-//                try? await Task.sleep(nanoseconds: 1000)
-                let wasAdded = group.addTaskUnlessCancelled {
-//                    try? await Task.sleep(nanoseconds: 1000)
-                    let error = await self.downloadSingleAsset(vc, req: request)
-                    return error
-                }
-                if !wasAdded { break }
+        // Sync all assets one-by-one
+        for request in downloadRequests {
+            if let error = await self.downloadSingleAsset(vc, req: request) {
+                return error
             }
-
-            for try await error in group {
-                if let error {
-                    group.cancelAll()
-                    return error
-                }
-            }
-
-            return nil
         }
+        return nil
     }
 
     private func downloadSingleAsset(_ vc: NSManagedObjectContext, req: SyncPackets.AssetDownloadRequest) async -> InSigError? {

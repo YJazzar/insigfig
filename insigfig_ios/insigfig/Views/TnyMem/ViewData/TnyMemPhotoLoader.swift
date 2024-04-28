@@ -55,29 +55,6 @@ import UIKit
         return requestOptions
     }
 
-    // Used by the collection view to load the image data
-    public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int, with assetRecord: AssetRecord, and identifier: String, imgResToLoad size: CGSize) {
-        guard let phAsset = self.getAssetFromCache(from: identifier) else { return }
-        cell.cellViewData.cancelOldRequestAndSetIndex(newIndex: index)
-
-        let reqId = PHImageManager
-            .default()
-            .requestImage(
-                for: phAsset,
-                targetSize: size,
-                contentMode: .aspectFill,
-                options: self.imgLoadOptions
-            ) { img, _ in
-                guard let img = img else { return }
-                guard index == cell.cellViewData.index else {
-                    return
-                }
-                cell.cellViewData.setNewCellData(index: index, imageData: img, phAsset: phAsset, assetRecord: assetRecord)
-            }
-
-        cell.cellViewData.setReqId(reqId)
-    }
-
     public func getAssetFromCache(from identifier: String) -> PHAsset? {
         if let asset = self.phAssetMap[identifier] {
             return asset
@@ -91,21 +68,69 @@ import UIKit
         return nil
     }
 
-    public func loadHighestResImageData(at index: Int, with assetRecord: AssetRecord, and identifier: String) async -> UIImage? {
-        guard let phAsset = self.getAssetFromCache(from: identifier) else { return nil }
+    // Used by the collection view to load the image data
+    public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int, with assetRecord: AssetRecord, imgResToLoad size: CGSize) {
+        cell.cellViewData.cancelOldRequestAndSetIndex(newIndex: index)
 
-        return await withCheckedContinuation { continuation in
-            let _reqId = PHImageManager
-                .default()
-                .requestImage(
-                    for: phAsset,
-                    targetSize: PHImageManagerMaximumSize,
-                    contentMode: .aspectFit,
-                    options: Self.getImageDataRequestOptions(.highQualityFormat)
-                ) { img, _ in
+        // If it's an image we have stored locally
+//        if let identifier = assetRecord.originalIdentifier,
+//           let phAsset = self.getAssetFromCache(from: identifier)
+//        {
+//            guard let phAsset = self.getAssetFromCache(from: identifier) else { return }
+//            let reqId = PHImageManager
+//                .default()
+//                .requestImage(
+//                    for: phAsset,
+//                    targetSize: size,
+//                    contentMode: .aspectFill,
+//                    options: self.imgLoadOptions
+//                ) { img, _ in
+//                    guard let img = img else { return }
+//                    guard index == cell.cellViewData.index else {
+//                        return
+//                    }
+//                    cell.cellViewData.setNewCellData(index: index, imageData: img, phAsset: phAsset, assetRecord: assetRecord)
+//                }
+//
+//            cell.cellViewData.setReqId(reqId)
+//            return
+//        }
 
-                    continuation.resume(returning: img)
-                }
+        // Otherwise it's a cloned asset
+        assert(assetRecord.isClonedAsset == true)
+        let reqId = PhotoUtils.fastLoadClonedAssetData(type: assetRecord.assetType, fileName: assetRecord.fileName, imgResToLoad: size) { uiImage in
+            guard cell.cellViewData.index == index else { print("Cancelling load"); return }
+            cell.cellViewData.setNewCellData(index: index, imageData: uiImage, phAsset: nil, assetRecord: assetRecord)
         }
+        cell.cellViewData.setAnyCancellableRequest(reqId)
+    }
+
+    public func loadHighestResImageData(at index: Int, with assetRecord: AssetRecord) async -> UIImage? {
+        // If it's an image we have stored locally
+        if let identifier = assetRecord.originalIdentifier,
+           let phAsset = self.getAssetFromCache(from: identifier)
+        {
+            return await withCheckedContinuation { continuation in
+                let _reqId = PHImageManager
+                    .default()
+                    .requestImage(
+                        for: phAsset,
+                        targetSize: PHImageManagerMaximumSize,
+                        contentMode: .aspectFit,
+                        options: Self.getImageDataRequestOptions(.highQualityFormat)
+                    ) { img, _ in
+
+                        continuation.resume(returning: img)
+                    }
+            }
+        }
+
+        // Otherwise it's a cloned asset
+        assert(assetRecord.isClonedAsset == true)
+        if let data = await PhotoUtils.loadImageData(assetRecord: assetRecord) {
+            return UIImage(data: data)
+        }
+
+        return nil
     }
 }

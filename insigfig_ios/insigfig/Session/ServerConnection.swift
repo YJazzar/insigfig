@@ -177,7 +177,7 @@ extension ServerConnection {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.httpBody = bodyData
-            print("Sending body data: \(String(data: bodyData ?? Data(), encoding: .utf8))")
+//            print("Sending body data: \(String(data: bodyData ?? Data(), encoding: .utf8))")
             if isJsonData {
                 request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type") // the request is JSON
                 request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Accept") // the expected response is also JSON
@@ -188,8 +188,8 @@ extension ServerConnection {
 
             let (data, _) = try await URLSession.shared.data(for: request)
 //            try? await Task.sleep(for: .seconds(2))
-            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
-            print(outputStr)
+//            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
+//            print(outputStr)
 
             if let inSigErr = InSigError.tryDecodeError(from: data) {
                 return .failure(inSigErr)

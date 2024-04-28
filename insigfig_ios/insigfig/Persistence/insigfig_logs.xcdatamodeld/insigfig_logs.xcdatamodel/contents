@@ -7,7 +7,7 @@
         <attribute name="timestamp" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
     </entity>
     <entity name="Persistent_InSigError" representedClassName="Persistent_InSigError" syncable="YES" codeGenerationType="class">
-        <attribute name="call_stack" optional="YES" attributeType="Transformable" valueTransformerName="" customClassName="[String]"/>
+        <attribute name="call_stack" optional="YES" attributeType="Transformable" valueTransformerName="NSSecureUnarchiveFromData" customClassName="[String]"/>
         <attribute name="inner_err" optional="YES" attributeType="String"/>
         <attribute name="msg" optional="YES" attributeType="String"/>
         <attribute name="time" optional="YES" attributeType="Date" usesScalarValueType="NO"/>

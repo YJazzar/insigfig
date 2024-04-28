@@ -45,12 +45,12 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
         super.init()
 
-        Task(priority: .userInitiated) {
+        Task(priority: .userInitiated) { @MainActor in
             await self.checkPhotoAuthorization()
 
             if self.photoAuthorizationStatus == .authorized {
                 self.assetRecordsResultsController = NSFetchedResultsController(
-                    fetchRequest: AssetRecord.fetchNonClonedAssetsRequest(),
+                    fetchRequest: AssetRecord.fetchTnyMemPhotos(),
                     managedObjectContext: self.viewContext,
                     sectionNameKeyPath: nil,
                     cacheName: nil
@@ -71,7 +71,7 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
 
     @MainActor public func refresh() async {
         self.assets = self.assetRecordsResultsController?.fetchedObjects ?? []
-        self.loader.recomputeCaches(using: assets)
+        self.loader.recomputeCaches(using: self.assets)
         self.collectionView?.reloadData()
         self.refreshSyncSummaryInfo()
     }
@@ -134,19 +134,17 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
     @MainActor public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int) {
         // TODO: Does this need to optimized? Not sure how expensive it is to read from CoreData objects like this
         let assetRecord = self.assets[index]
-        guard let identifier = assetRecord.originalIdentifier else { return }
 
         cell.viewData = self
-        self.loader.fastLoadImageCellData(for: cell, at: index, with: assetRecord, and: identifier, imgResToLoad: self.imgResToLoad)
+        self.loader.fastLoadImageCellData(for: cell, at: index, with: assetRecord, imgResToLoad: self.imgResToLoad)
     }
 
     // Called by the UICollectionView whenever a cell is about to be rendered on screen and we need to load a quick image
     @MainActor public func loadHighestResImageData(at index: Int) async -> UIImage? {
         // TODO: Does this need to optimized? Not sure how expensive it is to read from CoreData objects like this
         let assetRecord = self.assets[index]
-        guard let identifier = assetRecord.originalIdentifier else { return nil }
 
-        return await self.loader.loadHighestResImageData(at: index, with: assetRecord, and: identifier)
+        return await self.loader.loadHighestResImageData(at: index, with: assetRecord)
     }
 }
 

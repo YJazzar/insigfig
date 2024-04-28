@@ -16,23 +16,28 @@ public class AssetRecord: SyncableRecord {
         return NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
     }
 
+    /// Fetch request that gets back all AssetRecords that we need to download from the server
     @nonobjc public class func fetchAllStaleAssetsRequest() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
         request.predicate = NSPredicate(format: "%K == %@ && %K == %@",
                                         #keyPath(AssetRecord.needsUpdateFromServer), NSNumber(booleanLiteral: true),
                                         #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: true))
+        request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.assetCreationDate), ascending: true)]
         return request
     }
 
+    /// Fetch request that gets back all the AssetRecords that might have been downloaded by the server (used for cleaning up old data)
     @nonobjc public class func fetchClonedAssetsRequest() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
         request.predicate = NSPredicate(format: "%K == %@", #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: true))
+        request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.assetCreationDate), ascending: true)]
         return request
     }
 
-    @nonobjc public class func fetchNonClonedAssetsRequest() -> NSFetchRequest<AssetRecord> {
+    /// Fetch request that gets back all the photos that should appear in TnyMem
+    @nonobjc public class func fetchTnyMemPhotos() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
-        request.predicate = NSPredicate(format: "%K == %@", #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: false))
+        request.predicate = NSPredicate(format: "%K == %@", #keyPath(AssetRecord.rawAssetDescriptor), NSString(string: AssetRecordDescriptor.photosAsset.rawValue))
         request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.assetCreationDate), ascending: true)]
         return request
     }
@@ -194,8 +199,10 @@ public extension AssetRecord {
 
         // Get the URL that we need to load from
         guard let fileName = self.fileName else { return }
-        let urlToDelete = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
+        self.deleteAssetFile(withUrl: FileManagerUtils.AssetDirectory.appendingPathComponent(fileName))
+    }
 
+    private func deleteAssetFile(withUrl urlToDelete: URL) {
         guard FileManager.default.fileExists(atPath: urlToDelete.path) else {
             AssetRecord.logger.warning("Attempted to delete an asset that doesn't actually exist")
             return
@@ -239,9 +246,19 @@ public extension AssetRecord {
         // Get the URL that we need to load from
         let assetDirectory = FileManagerUtils.AssetDirectory
         let resolvedFileName = FileManagerUtils.getNewUniqueFileName(fileName: serverSuggestedFileName, inDirectory: assetDirectory)
-        let resolvedSavePath = assetDirectory.appendingPathComponent(resolvedFileName)
 
-        if FileManager.default.fileExists(atPath: resolvedSavePath.path) {
+        // Save the full resolution data to a file
+        let resolvedSavePathForFullResolutionImage = assetDirectory.appendingPathComponent(resolvedFileName)
+        self.saveImageData(toFile: resolvedSavePathForFullResolutionImage, assetData: assetData)
+
+        self.fileName = resolvedFileName
+        self.needsUpdateFromServer = false
+        self.markRecordAsSynced()
+        CoreDataUtils.safeSaveChanges(vc)
+    }
+
+    private func saveImageData(toFile savePath: URL, assetData: Data) {
+        if FileManager.default.fileExists(atPath: savePath.path) {
             _ = InSigError.create(
                 title: "Failed to save a AssetRecord because the destination URL already exists on the device",
                 msg: "Maybe the logic to figure out a client file path is broken? This case should have been handled when creating the resolved file name",
@@ -250,12 +267,8 @@ public extension AssetRecord {
             return
         }
 
-        // Save the data to a file, update the asset record
         do {
-            try assetData.write(to: resolvedSavePath)
-            self.fileName = resolvedFileName
-            self.needsUpdateFromServer = false
-            self.markRecordAsSynced()
+            try assetData.write(to: savePath)
         } catch {
             _ = InSigError.create(
                 title: "Failed to delete an old image references by a AssetRecord",
@@ -263,8 +276,6 @@ public extension AssetRecord {
                 inner_err: String(describing: error)
             )
         }
-
-        CoreDataUtils.safeSaveChanges(vc)
     }
 }
 

@@ -5,6 +5,7 @@
 //  Created by Yousuf Jazzar on 3/26/23.
 //
 
+import Combine
 import Foundation
 import Photos
 import UIKit
@@ -62,7 +63,8 @@ public enum PhotoUtils {
         return await PhotoUtils.loadImageData(identifier: originalIdentifier)
     }
 
-    public static func loadImageData(assetRecord record: AssetRecord) async -> Data? {
+    // Note: It's a Main Actor because it access some parts of the AssetRecord
+    @MainActor public static func loadImageData(assetRecord record: AssetRecord) async -> Data? {
         if record.isClonedAsset == true {
             return PhotoUtils.loadClonedAssetData(type: record.assetType, fileName: record.fileName)
         }
@@ -71,7 +73,7 @@ public enum PhotoUtils {
         return await PhotoUtils.loadImageData(identifier: originalIdentifier)
     }
 
-    private static func loadClonedAssetData(type assetType: AssetRecordType, fileName: String?) -> Data? {
+    public static func loadClonedAssetData(type assetType: AssetRecordType, fileName: String?) -> Data? {
         if assetType == .image, let fileName {
             // Get the URL that we need to load from
             let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
@@ -206,4 +208,68 @@ public enum PhotoUtils {
 //
 //
 //
+}
+
+public extension PhotoUtils {
+    private static var cancellables = Set<AnyCancellable>()
+
+    static func fastLoadClonedAssetData(type assetType: AssetRecordType, fileName: String?, imgResToLoad size: CGSize, onCompleted: @escaping (UIImage?) -> Void) -> AnyCancellable? {
+        print(cancellables.count)
+
+        if let fileName, assetType == .image {
+            // Get the URL that we need to load from
+            let urlToLoad = FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
+
+            // Create the publisher (has it's own line so we can send to it later on
+            let publisher = PassthroughSubject<Void, Never>()
+
+            // Create the pipeline of how to load the better image after a delay
+            // The return value of the .sink is an AnyCancellable publisher that can be cancelled by the caller
+            let anyCancellable = publisher
+                .delay(for: 0.15, scheduler: RunLoop.main)
+                .sink(receiveValue: { _ in
+                    let loadedData = PhotoUtils.thumbnail(withContentsOfURL: urlToLoad, maxPixelSize: size.width)
+                    onCompleted(loadedData)
+                })
+
+            // make sure we store a reference to the publisher so it doesn't go out of memory
+            anyCancellable.store(in: &PhotoUtils.cancellables)
+
+            // Load the low-quality version of the image and send it back to the caller
+            let loadedData = PhotoUtils.thumbnail(withContentsOfURL: urlToLoad, maxPixelSize: size.width / 2)
+            onCompleted(loadedData)
+
+            // Start the delayed publisher and return the cancel handler
+            publisher.send()
+            return anyCancellable
+        }
+
+        onCompleted(nil)
+        return nil
+    }
+
+    static func cancelRequest(_ anyThing: AnyCancellable) {
+        anyThing.cancel()
+        PhotoUtils.cancellables.remove(anyThing)
+    }
+
+    static func thumbnail(withContentsOfURL URL: URL, maxPixelSize: CGFloat) -> UIImage? {
+        guard let imageSource = CGImageSourceCreateWithURL(URL as CFURL, nil) else {
+            assertionFailure("Cannot create image source")
+            return nil
+        }
+
+        let imageOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageIfAbsent: kCFBooleanTrue!,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+            kCGImageSourceCreateThumbnailWithTransform: kCFBooleanTrue!
+        ]
+
+        guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(imageSource, 0, imageOptions as CFDictionary) else {
+            return nil
+        }
+
+        let result = UIImage(cgImage: thumbnail)
+        return result
+    }
 }

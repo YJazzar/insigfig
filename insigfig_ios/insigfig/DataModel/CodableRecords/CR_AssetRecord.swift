@@ -72,6 +72,7 @@ public struct CR_AssetRecord: CodableRecordProtocol {
         destRecord.srcServerDeviceId = self.srcServerDeviceId
         destRecord.caption = self.caption
         destRecord.assetType = self.assetType
+        destRecord.assetDescriptor = self.assetDescriptor
         destRecord.fileName = self.fileName
         destRecord.assetCreationDate = self.assetCreationDate
         destRecord.assetModificationDate = self.assetModificationDate
