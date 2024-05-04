@@ -487,6 +487,9 @@ async fn convert_asset_id_to_token_ref(
             insigfig.\"AssetRecord\".caption, \
             insigfig.\"AssetRecord\".client_file_name, \
             insigfig.\"AssetRecord\".client_identifier,\
+            insigfig.\"AssetRecord\".video_duration,\
+            insigfig.\"AssetRecord\".asset_creation_date,\
+            insigfig.\"AssetRecord\".asset_modification_date,\
             insigfig.\"AssetRecord\".asset_type
         FROM insigfig.\"SyncToken\"
         INNER JOIN \
@@ -508,6 +511,9 @@ async fn convert_asset_id_to_token_ref(
         let client_asset_record = AssetDelta {
             caption: asset.caption,
             file_name: asset.client_file_name,
+            video_duration: asset.video_duration,
+            asset_creation_date: asset.asset_creation_date, 
+            asset_modification_date: asset.asset_modification_date,
             original_identifier: asset.client_identifier,
             asset_type: asset.asset_type,
             asset_descriptor: AssetDescriptor::from_client(&asset.asset_descriptor),

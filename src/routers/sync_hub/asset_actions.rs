@@ -131,9 +131,12 @@ async fn insert_new_asset(
             asset_descriptor, 
             src_device_id, 
             file_size, 
-            server_file_path
+            server_file_path,
+            video_duration,
+            asset_creation_date,
+            asset_modification_date
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
         RETURNING id;",
         sync_token.id,
         params.user_id,
@@ -144,7 +147,10 @@ async fn insert_new_asset(
         asset_delta.asset_descriptor.to_client(),
         params.device_id,
         size,
-        server_file_path.to_str() // Might be lossy lol
+        server_file_path.to_str(), // Might be lossy lol
+        asset_delta.video_duration, 
+        asset_delta.asset_creation_date, 
+        asset_delta.asset_modification_date,
     )
     .fetch_one(params.db.as_mut())
     .await
@@ -166,16 +172,22 @@ async fn update_existing_asset(
     server_file_path: &Path,
 ) -> Result<(), InSigError> {
     let _result = sqlx::query!(
-        "UPDATE insigfig.\"AssetRecord\" SET 
-        caption = $1, 
-        client_file_name = $2, 
-        client_identifier = $3, 
-        asset_type = $4, 
-        asset_descriptor = $5, 
-        src_device_id = $6, 
-        file_size = $7, 
-        server_file_path = $8
-        WHERE sync_token_id = $9;",
+        "UPDATE 
+            insigfig.\"AssetRecord\" 
+        SET 
+            caption = $1, 
+            client_file_name = $2, 
+            client_identifier = $3, 
+            asset_type = $4, 
+            asset_descriptor = $5, 
+            src_device_id = $6, 
+            file_size = $7, 
+            server_file_path = $8,
+            video_duration = $9,
+            asset_creation_date = $10,
+            asset_modification_date = $11
+        WHERE 
+            sync_token_id = $12;",
         asset_delta.caption,
         asset_delta.file_name,
         asset_delta.original_identifier,
@@ -184,6 +196,9 @@ async fn update_existing_asset(
         params.device_id,
         size,
         server_file_path.to_str(), // Might be lossy lol
+        asset_delta.video_duration, 
+        asset_delta.asset_creation_date, 
+        asset_delta.asset_modification_date,
         sync_token.id
     )
     .execute(params.db.as_mut())
@@ -207,10 +222,15 @@ pub async fn get_asset_id(
 
     // Now that we have a server token_id, we can look up the CategoryRecord that it belongs to
     let result = sqlx::query!(
-        "SELECT insigfig.\"AssetRecord\".id
-        FROM insigfig.\"AssetRecord\"
-        INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"AssetRecord\".sync_token_id = insigfig.\"SyncToken\".id
-        WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2;",
+        "SELECT 
+            insigfig.\"AssetRecord\".id
+        FROM 
+            insigfig.\"AssetRecord\"
+        INNER JOIN 
+            insigfig.\"SyncToken\" ON insigfig.\"AssetRecord\".sync_token_id = insigfig.\"SyncToken\".id
+        WHERE 
+            insigfig.\"SyncToken\".token_id = $1 
+            AND insigfig.\"SyncToken\".user_id = $2;",
         server_token_id,
         params.user_id,
     )
@@ -249,34 +269,37 @@ pub async fn get_updated_assets(
     // - The asset was last synced by a device different than the one that belongs to the current request
     // - OR (if the prev statement was false) if the time was older
     let assetsToSend = sqlx::query!("
-     SELECT 
-        caption, 
-        client_file_name, 
-        client_identifier,
-        asset_type, 
-        asset_descriptor, 
-        file_size, 
-        server_file_path, 
-        tags, 
-        insigfig.\"DeviceSyncState\".server_device_id as src_server_device_id, \
-        insigfig.\"SyncToken\".*
-     FROM 
-        insigfig.\"AssetRecord\"
-     INNER JOIN 
-        insigfig.\"SyncToken\" ON insigfig.\"AssetRecord\".sync_token_id = insigfig.\"SyncToken\".id 
-     INNER JOIN \
-        insigfig.\"DeviceSyncState\" ON insigfig.\"DeviceSyncState\".id = insigfig.\"AssetRecord\".src_device_id
-     WHERE 
-         insigfig.\"SyncToken\".user_id = $1
-         AND insigfig.\"SyncToken\".last_synced_at >= $2
+        SELECT 
+            caption, 
+            client_file_name, 
+            client_identifier,
+            video_duration,
+            asset_creation_date,
+            asset_modification_date,
+            asset_type, 
+            asset_descriptor, 
+            file_size, 
+            server_file_path, 
+            tags, 
+            insigfig.\"DeviceSyncState\".server_device_id as src_server_device_id, \
+            insigfig.\"SyncToken\".*
+        FROM 
+            insigfig.\"AssetRecord\"
+        INNER JOIN 
+            insigfig.\"SyncToken\" ON insigfig.\"AssetRecord\".sync_token_id = insigfig.\"SyncToken\".id 
+        INNER JOIN \
+            insigfig.\"DeviceSyncState\" ON insigfig.\"DeviceSyncState\".id = insigfig.\"AssetRecord\".src_device_id
+        WHERE 
+            insigfig.\"SyncToken\".user_id = $1
+            AND insigfig.\"SyncToken\".last_synced_at >= $2
 
-         -- Sometimes, the device will request to download records that itself is marked as the synced_by_device_id
-         -- This clause essentially means: if fetch_all_records_since_last_synced_at, then always send the record, 
-         --  otherwise, only send the record if it was synced by a different device
-         AND (
-             (insigfig.\"SyncToken\".synced_by_device_id <> $3 AND $4 = false)
-             OR ($4 = true)
-         )
+            -- Sometimes, the device will request to download records that itself is marked as the synced_by_device_id
+            -- This clause essentially means: if fetch_all_records_since_last_synced_at, then always send the record, 
+            --  otherwise, only send the record if it was synced by a different device
+            AND (
+                (insigfig.\"SyncToken\".synced_by_device_id <> $3 AND $4 = false)
+                OR ($4 = true)
+            )
          ",
          params.user_id,
          last_synced_at,
@@ -309,6 +332,9 @@ pub async fn get_updated_assets(
         let asset_delta = AssetDelta {
             caption: asset.caption,
             file_name: asset.client_file_name,
+            video_duration: asset.video_duration,
+            asset_creation_date: asset.asset_creation_date,
+            asset_modification_date: asset.asset_modification_date,
             original_identifier: asset.client_identifier,
             asset_type: asset.asset_type,
             asset_descriptor: AssetDescriptor::from_client(&asset.asset_descriptor),

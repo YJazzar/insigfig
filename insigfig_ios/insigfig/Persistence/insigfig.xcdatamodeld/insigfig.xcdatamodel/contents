@@ -11,6 +11,7 @@
         <attribute name="rawAssetDescriptor" optional="YES" attributeType="String"/>
         <attribute name="rawType" attributeType="String" defaultValueString="unknown" customClassName="TnyByteAssetType"/>
         <attribute name="srcServerDeviceId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="videoDuration" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
         <relationship name="assetForRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="assets" inverseEntity="RecipeRecord"/>
         <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="thumbnail" inverseEntity="RecipeRecord"/>
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentAsset" inverseEntity="SyncToken"/>

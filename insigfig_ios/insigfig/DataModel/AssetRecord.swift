@@ -44,6 +44,7 @@ public class AssetRecord: SyncableRecord {
 
     @NSManaged public var caption: String?
     @NSManaged public var fileName: String?
+    @NSManaged public var videoDuration: NSNumber?
     @NSManaged public var assetCreationDate: Date?
     @NSManaged public var assetModificationDate: Date?
     @NSManaged public var originalIdentifier: String? // Should be defined if this is a cloned asset
@@ -120,6 +121,7 @@ public extension AssetRecord {
         newAsset.originalIdentifier = phAsset.localIdentifier
         newAsset.srcServerDeviceId = deviceState.serverDeviceId
         newAsset.needsUpdateFromServer = false
+        newAsset.videoDuration = phAsset.duration as NSNumber
         newAsset.assetCreationDate = phAsset.creationDate
         newAsset.assetModificationDate = phAsset.modificationDate
         newAsset.assetDescriptor = descriptor
@@ -164,6 +166,7 @@ public extension AssetRecord {
             newAsset.srcServerDeviceId = deviceState.serverDeviceId
             newAsset.needsUpdateFromServer = false
             newAsset.assetDescriptor = descriptor
+            newAsset.videoDuration = phAsset?.duration as? NSNumber
             newAsset.assetCreationDate = phAsset?.creationDate ?? Date.now
             newAsset.assetModificationDate = phAsset?.modificationDate ?? Date.now
 

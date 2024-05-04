@@ -42,7 +42,7 @@ aws-sdk-s3 = "0.21.0"
 # aws-smithy-http = "0.51.0"
 
 # For database 
-sqlx = { version = "0.7", features = [ "runtime-tokio", "tls-native-tls", "postgres", "uuid", "macros", "chrono"] }
+sqlx = { version = "0.7", features = [ "runtime-tokio", "tls-native-tls", "postgres", "uuid", "macros", "chrono", "bigdecimal"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }

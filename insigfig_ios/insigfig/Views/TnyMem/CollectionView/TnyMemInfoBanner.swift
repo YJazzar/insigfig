@@ -63,7 +63,8 @@ private struct TnyMemInfoBanner_SwiftUI: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(10)
+        .padding([.horizontal, .bottom], 10)
+        .padding([.top], 20)
     }
 
     @ViewBuilder
@@ -73,23 +74,6 @@ private struct TnyMemInfoBanner_SwiftUI: View {
 
         // A progress view of how much still needs to be synced
         self.AssetSyncProgressView(syncSummaryInfo)
-
-        Group {
-            if self.inSigSession.photosBatcher.isTaskActive {
-                Button("Cancel sync") {
-                    Task {
-                        await self.inSigSession.photosBatcher.cancelTask()
-                    }
-                }
-            } else {
-                Button("Start sync") {
-                    Task {
-                        await self.inSigSession.photosBatcher.startBatching()
-                    }
-                }
-            }
-        }
-        .buttonStyle(BorderedButtonStyle())
     }
 
     private func AssetTypeSummaryLine(_ syncSummaryInfo: TnyMemViewData.SyncSummaryInfo) -> some View {

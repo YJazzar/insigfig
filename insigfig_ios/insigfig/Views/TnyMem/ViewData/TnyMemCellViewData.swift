@@ -74,27 +74,8 @@ public class TnyMemCellViewData: ObservableObject {
         self.imageData = imageData
         self.phAsset = phAsset
         self.assetRecord = assetRecord
-        self.videoDuration = self.formatted(interval: phAsset?.duration)
+        self.videoDuration = self.formatted(interval: assetRecord.videoDuration as? TimeInterval)
         self.onCellDataUpdated?()
-
-//        self.videoDurationPublisher?.cancel()
-//        self.videoDurationPublisher = nil
-//        if assetRecord.assetType == .video {
-//            self.videoDurationPublisher = self.performAsyncActionAsFutureWithParameter()
-//                .sink(receiveValue: { newValue in
-//                    self.videoDuration = newValue
-//                    self.onVideoLengthUpdated?()
-//                })
-//        }
-    }
-
-    func performAsyncActionAsFutureWithParameter() -> Future<Int, Never> {
-        return Future { promise in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                let rn = Int.random(in: 1 ... 10)
-                promise(Result.success(rn))
-            }
-        }
     }
 
     public func setReqId(_ newID: PHImageRequestID) {

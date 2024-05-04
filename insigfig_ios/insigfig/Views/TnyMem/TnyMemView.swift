@@ -26,9 +26,49 @@ struct TnyMemView: View {
                         .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 }
             }
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        StartOrCancelPhotosBatcherTaskButton(photosBatcher: self.inSigSession.photosBatcher)
+                    } label: {
+                        Label("", systemImage: "ellipsis.circle.fill")
+                    }
+                }
+
+                ToolbarItem {
+                    Button {
+                        Task {
+                            await self.inSigSession.syncEngine.quickSync(.photos)
+                        }
+                    } label: {
+                        Label("Sync", systemImage: "arrow.2.circlepath")
+                    }
+                }
+            }
+
             .environment(self.viewData)
         }
         .navigationViewStyle(StackNavigationViewStyle())
+    }
+}
+
+struct StartOrCancelPhotosBatcherTaskButton: View {
+    @ObservedObject public var photosBatcher: PhotosBatcher
+
+    var body: some View {
+        if self.photosBatcher.isTaskActive {
+            Button("Cancel sync") {
+                Task {
+                    await self.photosBatcher.cancelTask()
+                }
+            }
+        } else {
+            Button("Start sync") {
+                Task {
+                    await self.photosBatcher.startBatching()
+                }
+            }
+        }
     }
 }
 

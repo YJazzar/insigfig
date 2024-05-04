@@ -45,15 +45,29 @@ struct TnyByteView: View {
                 })
                 .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
                 .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) {
-                        Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
-                            self.viewData.showHidden.toggle()
-                            self.refreshView()
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu {
+                            // Toggles showing deleted recipes
+                            Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
+                                self.viewData.showHidden.toggle()
+                                self.refreshView()
 
-                            self.viewID = UUID()
+                                self.viewID = UUID()
+                            }
+
+                            // Creates a new recipe
+                            NavigationLink {
+                                RecipeEditor(recipe: nil)
+                            } label: {
+                                Image(systemName: "plus")
+                                Text("New recipe")
+                            }
+                        } label: {
+                            Label("", systemImage: "ellipsis.circle.fill")
                         }
                     }
-                    ToolbarItem(placement: .navigationBarLeading) {
+
+                    ToolbarItem(placement: .topBarLeading) {
                         Menu(
                             content: {
                                 Button("Gen random recipe") {
@@ -89,14 +103,6 @@ struct TnyByteView: View {
                         )
                     }
 
-                    ToolbarItem {
-                        NavigationLink {
-                            RecipeEditor(recipe: nil)
-                        } label: {
-                            Image(systemName: "plus")
-                            Text("New")
-                        }
-                    }
                     ToolbarItem {
                         Button {
                             Task {

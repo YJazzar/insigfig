@@ -13,6 +13,7 @@ public struct CR_AssetRecord: CodableRecordProtocol {
 
     var caption: String?
     var fileName: String
+    var videoDuration: Double?
     var assetCreationDate: Date?
     var assetModificationDate: Date?
     var originalIdentifier: String? // Should be defined if this is a cloned asset
@@ -55,7 +56,8 @@ public struct CR_AssetRecord: CodableRecordProtocol {
 
         return CR_AssetRecord(
             caption: fromRecord.caption,
-            fileName: fileName, // fromRecord.fileName ?? "nil",
+            fileName: fileName,
+            videoDuration: fromRecord.videoDuration as? Double,
             assetCreationDate: fromRecord.assetCreationDate,
             assetModificationDate: fromRecord.assetModificationDate,
             originalIdentifier: fromRecord.originalIdentifier,
@@ -74,6 +76,7 @@ public struct CR_AssetRecord: CodableRecordProtocol {
         destRecord.assetType = self.assetType
         destRecord.assetDescriptor = self.assetDescriptor
         destRecord.fileName = self.fileName
+        destRecord.videoDuration = self.videoDuration as? NSNumber
         destRecord.assetCreationDate = self.assetCreationDate
         destRecord.assetModificationDate = self.assetModificationDate
         destRecord.originalIdentifier = self.originalIdentifier
