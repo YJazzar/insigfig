@@ -36,8 +36,13 @@ class TnyMemCollectionViewController: UIViewController {
     override func loadView() {
         super.loadView()
 
+        // Setup the refreshing logic
+        let refreshControl = UIRefreshControl()
+        refreshControl.addTarget(self, action: #selector(onUserPerformedRefresh), for: .valueChanged)
+
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: self.createBasicListLayout())
         collectionView.translatesAutoresizingMaskIntoConstraints = false
+        collectionView.refreshControl = refreshControl
         self.view.addSubview(collectionView)
 
         // Make it full screen
@@ -93,6 +98,15 @@ class TnyMemCollectionViewController: UIViewController {
         self.collectionView.delegate = self
         self.collectionView.register(CellView.self, forCellWithReuseIdentifier: CellView.ReuseIdentifier)
         self.collectionView.register(TnyMemInfoBanner.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionFooter, withReuseIdentifier: TnyMemInfoBanner.ReuseIdentifier)
+    }
+
+    @objc
+    func onUserPerformedRefresh() {
+        print("refreshed!")
+        Task {
+            await self.viewData.refresh()
+            self.collectionView.refreshControl?.endRefreshing()
+        }
     }
 }
 
