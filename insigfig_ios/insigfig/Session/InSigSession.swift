@@ -32,7 +32,7 @@ class InSigSession: ObservableObject {
         let envManager = EnvironmentManager()
         let userSettings = UserSettings()
         let loggingManager = LoggingManager.getInstance()
-        let kratosClient = KratosClient(envManager: envManager)
+        let kratosClient = KratosClient(envManager: envManager, logger: loggingManager)
         let connection = ServerConnection(envManager, kratosClient, loggingManager)
         let userState = UserInfo(kratosClient: kratosClient, userSettings: userSettings, envManager: envManager)
         let syncEngine = SyncEngine(connection: connection, userState: userState, userSettings: userSettings, inSigOverlays: inSigOverlays, envManager: envManager)

@@ -9,7 +9,8 @@ import CoreData
 import Foundation
 
 public struct InSigError: Encodable, Decodable, Identifiable {
-    private static let logger = LoggerFactory("InSigError")
+    private static var logger = LoggerFactory("InSigError")
+    private static var loggerManager = LoggingManager.getInstance()
 
     public var id = UUID()
     public let title: String
@@ -18,8 +19,8 @@ public struct InSigError: Encodable, Decodable, Identifiable {
     public let inner_err: String?
     public let call_stack: [String]?
 
-    @CodableIgnored
-    var objectID: NSManagedObjectID?
+//    @CodableIgnored
+//    var objectID: NSManagedObjectID?
 
     static func create(
         vc: NSManagedObjectContext? = nil,
@@ -29,26 +30,29 @@ public struct InSigError: Encodable, Decodable, Identifiable {
         inner_err: String? = nil,
         call_stack: [String]? = nil) -> InSigError
     {
-        let context = vc ?? LoggingPersistenceContext.getInstance().viewContext
+//        let context = vc ?? LoggingPersistenceContext.getInstance().viewContext
+//
+//        let objectID = context.performAndWait {
+//            let newError = Persistent_InSigError(context: context)
+//            newError.title = title
+//            newError.msg = msg
+//            newError.time = time
+//            newError.call_stack = call_stack ?? Thread.callStackSymbols
+//            newError.inner_err = inner_err
+//            CoreDataUtils.safeSaveChanges(context)
+//            return newError.objectID
+//        }
 
-        let objectID = context.performAndWait {
-            let newError = Persistent_InSigError(context: context)
-            newError.title = title
-            newError.msg = msg
-            newError.time = time
-            newError.call_stack = call_stack ?? Thread.callStackSymbols
-            newError.inner_err = inner_err
-            CoreDataUtils.safeSaveChanges(context)
-            return newError.objectID
-        }
-
-        return InSigError(
+        let recordedError = InSigError(
             title: title,
             msg: msg,
             time: time,
             inner_err: inner_err,
-            call_stack: call_stack,
-            objectID: objectID)
+            call_stack: call_stack)
+//            objectID: objectID)
+
+        InSigError.loggerManager.logError(recordedError)
+        return recordedError
     }
 
     static func tryDecodeError(from data: Data) -> InSigError? {
@@ -68,7 +72,7 @@ public struct InSigError: Encodable, Decodable, Identifiable {
         self.time = time ?? Date.now
         self.inner_err = inner_err
         self.call_stack = call_stack
-        self.objectID = objectID
+//        self.objectID = objectID
 
         InSigError.logger.error("New error created: \(title)")
     }

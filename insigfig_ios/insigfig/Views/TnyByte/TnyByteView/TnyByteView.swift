@@ -45,29 +45,7 @@ struct TnyByteView: View {
                 })
                 .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Menu {
-                            // Toggles showing deleted recipes
-                            Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
-                                self.viewData.showHidden.toggle()
-                                self.refreshView()
-
-                                self.viewID = UUID()
-                            }
-
-                            // Creates a new recipe
-                            NavigationLink {
-                                RecipeEditor(recipe: nil)
-                            } label: {
-                                Image(systemName: "plus")
-                                Text("New recipe")
-                            }
-                        } label: {
-                            Label("", systemImage: "ellipsis.circle.fill")
-                        }
-                    }
-
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Menu(
                             content: {
                                 Button("Gen random recipe") {
@@ -102,8 +80,29 @@ struct TnyByteView: View {
                             }
                         )
                     }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Menu {
+                            // Toggles showing deleted recipes
+                            Button(self.viewData.showHidden ? "Hide del" : "Show Del") {
+                                self.viewData.showHidden.toggle()
+                                self.refreshView()
 
-                    ToolbarItem {
+                                self.viewID = UUID()
+                            }
+
+                            // Creates a new recipe
+                            NavigationLink {
+                                RecipeEditor(recipe: nil)
+                            } label: {
+                                Image(systemName: "plus")
+                                Text("New recipe")
+                            }
+                        } label: {
+                            Label("", systemImage: "ellipsis.circle.fill")
+                        }
+                    }
+
+                    ToolbarItem(placement: .topBarLeading) {
                         Button {
                             Task {
                                 let _ = await self.inSigSession.syncEngine.quickSync(.recipe)

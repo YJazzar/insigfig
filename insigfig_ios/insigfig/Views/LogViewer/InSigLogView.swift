@@ -32,7 +32,7 @@ struct InSigLogView: View {
                 }
 
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             Button("Show date") {
                                 self.showLongDate.toggle()
@@ -44,14 +44,30 @@ struct InSigLogView: View {
                                 self.logger.error("Test")
                                 self.logger.warning("Test")
                                 self.logger.trace("Test")
+
+                                let _ = InSigError.create(
+                                    title: "Test title",
+                                    msg: "Test message",
+                                    inner_err: "inner_err contents here",
+                                    call_stack: Thread.callStackSymbols)
                             }
 
-                            NavigationLink("Errors") { InSigErrorView() }
+                            NavigationLink(destination: {
+                                InSigErrorView()
+                            }, label: {
+                                Label("Errors", systemImage: "xmark.circle.fill")
+                            })
 
-                            NavigationLink("Network packets") { InSigNetworkPacketsView() }
+                            NavigationLink(destination: {
+                                InSigNetworkPacketsView()
+                            }, label: {
+                                Label("Network activity", systemImage: "arrow.down.left.arrow.up.right")
+
+                            })
 
                         } label: {
                             Label("", systemImage: "ellipsis.circle.fill")
+                                .symbolRenderingMode(.hierarchical)
                         }
                     }
                 }

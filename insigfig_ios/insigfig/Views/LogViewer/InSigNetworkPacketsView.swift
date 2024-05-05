@@ -43,6 +43,7 @@ struct PacketRowView: View {
                 Text("\(self.packet.packetType.rawValue)")
                     .font(.subheadline)
                     .bold()
+                    .foregroundStyle(.teal)
                 Text("\(self.packet.route)")
                     .font(.footnote)
             }
@@ -81,7 +82,8 @@ struct PacketDetailedView: View {
         ScrollView {
             PacketRowView(packet: self.packet)
             Divider()
-
+            self.HeadersInfo()
+            Divider()
             self.BodyInfo()
 
             Divider()
@@ -92,20 +94,32 @@ struct PacketDetailedView: View {
 
     @ViewBuilder
     private func HeadersInfo() -> some View {
+        HStack {
+            Text("Request Headers")
+                .bold()
+                .foregroundStyle(.teal)
+
+            Spacer()
+        }
         Grid {
             GridRow {
-                Text("Key")
-                Text("Value")
-            }.bold()
-
-            ForEach(self.packet.headers) { packet in
-
-                GridRow {
-                    Text(packet.headerKey)
-                    Text(packet.headerValue)
+                HStack {
+                    Text("Key")
+                    Spacer()
+                }
+                HStack {
+                    Text("Value")
+                    Spacer()
                 }
 
-                Divider()
+            }.gridColumnAlignment(.leading)
+                .foregroundStyle(.secondary)
+
+            ForEach(self.packet.headers) { headerRow in
+                GridRow {
+                    Text(headerRow.headerKey)
+                    Text(headerRow.headerValue)
+                }
             }
             .monospaced()
             .font(.footnote)
@@ -118,7 +132,7 @@ struct PacketDetailedView: View {
             VStack(alignment: .leading) {
                 Text("Body")
                     .bold()
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.teal)
                 if let body = self.packet.body {
                     Text("Data size: \(ByteCountFormatter().string(fromByteCount: Int64(body.count))) (\(body.count) bytes)")
                         .foregroundStyle(.secondary)
@@ -151,7 +165,7 @@ struct PacketDetailedView: View {
             VStack(alignment: .leading) {
                 Text("Response")
                     .bold()
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.teal)
                 if let response = self.packet.response {
                     Text("Data size: \(ByteCountFormatter().string(fromByteCount: Int64(response.responseData.count))) (\(response.responseData.count) bytes)")
                         .foregroundStyle(.secondary)

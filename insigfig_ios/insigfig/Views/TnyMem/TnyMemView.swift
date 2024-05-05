@@ -27,7 +27,7 @@ struct TnyMemView: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         StartOrCancelPhotosBatcherTaskButton(photosBatcher: self.inSigSession.photosBatcher)
                     } label: {
@@ -35,7 +35,7 @@ struct TnyMemView: View {
                     }
                 }
 
-                ToolbarItem {
+                ToolbarItem(placement: .topBarLeading) {
                     Button {
                         Task {
                             await self.inSigSession.syncEngine.quickSync(.photos)
