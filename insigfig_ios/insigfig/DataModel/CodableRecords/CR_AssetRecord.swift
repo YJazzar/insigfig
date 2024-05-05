@@ -22,8 +22,9 @@ public struct CR_AssetRecord: CodableRecordProtocol {
     var srcServerDeviceId: UUID
     var syncToken: CR_SyncToken
 
+    // It's never actually sent to the server
     @CodableIgnored
-    var isClonedAsset: Bool?
+    var clientProps: CR_AssetRecordClientProps?
 
     public func mergeToRecord(vc: NSManagedObjectContext, destRecordId: NSManagedObjectID?) -> AssetRecord {
         let destRecord: AssetRecord? = CoreDataUtils.loadRecord(vc, using: destRecordId)
@@ -38,16 +39,18 @@ public struct CR_AssetRecord: CodableRecordProtocol {
         }
 
         // Otherwise, we need to create a new recipe record
-        let token = self.syncToken.mergeToRecord(vc: vc, destRecordId: nil)
         let newAssetRecord = AssetRecord(context: vc)
+        newAssetRecord.clientProps = AssetRecordClientProps(context: vc)
         self.doMerge(vc, destRecord: newAssetRecord)
+
+        let token = self.syncToken.mergeToRecord(vc: vc, destRecordId: nil)
         newAssetRecord.setSyncToken(newToken: token)
         return newAssetRecord
     }
 
     public static func toCodable(fromRecord: AssetRecord?) -> CR_AssetRecord? {
         guard let fromRecord else { return nil }
-        guard let fileName = fromRecord.fileName else { return nil }
+        guard let fileName = fromRecord.serverFileName ?? fromRecord.clientProps?.fileName else { return nil }
         guard let syncToken = fromRecord.syncToken else { return nil }
         guard let srcServerDeviceId = fromRecord.srcServerDeviceId else { return nil }
         guard let syncToken = CR_SyncToken.toCodable(fromRecord: syncToken) else { return nil }
@@ -65,7 +68,12 @@ public struct CR_AssetRecord: CodableRecordProtocol {
             assetDescriptor: fromRecord.assetDescriptor,
             srcServerDeviceId: srcServerDeviceId,
             syncToken: syncToken,
-            isClonedAsset: fromRecord.isClonedAsset)
+            clientProps: .init(
+                fileName: fromRecord.clientProps?.fileName,
+                isClonedAsset: fromRecord.clientProps?.isClonedAsset,
+                needsUpdateFromServer: fromRecord.clientProps?.needsUpdateFromServer
+            )
+        )
     }
 
     private func doMerge(_ vc: NSManagedObjectContext, destRecord: AssetRecord) {
@@ -75,10 +83,18 @@ public struct CR_AssetRecord: CodableRecordProtocol {
         destRecord.caption = self.caption
         destRecord.assetType = self.assetType
         destRecord.assetDescriptor = self.assetDescriptor
-        destRecord.fileName = self.fileName
+        destRecord.serverFileName = self.fileName
         destRecord.videoDuration = self.videoDuration as? NSNumber
         destRecord.assetCreationDate = self.assetCreationDate
         destRecord.assetModificationDate = self.assetModificationDate
         destRecord.originalIdentifier = self.originalIdentifier
+    }
+}
+
+extension CR_AssetRecord {
+    struct CR_AssetRecordClientProps: Codable {
+        public let fileName: String?
+        public let isClonedAsset: Bool?
+        public let needsUpdateFromServer: Bool?
     }
 }

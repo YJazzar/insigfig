@@ -72,9 +72,9 @@ import UIKit
     public func fastLoadImageCellData(for cell: TnyMemCollectionCellView, at index: Int, with assetRecord: AssetRecord, imgResToLoad size: CGSize) {
         cell.cellViewData.cancelOldRequestAndSetIndex(newIndex: index)
 
-        if assetRecord.isClonedAsset {
+        if assetRecord.clientProps?.isClonedAsset == true {
             // Otherwise it's a cloned asset
-            let reqId = PhotoUtils.fastLoadClonedAssetData(type: assetRecord.assetType, fileName: assetRecord.fileName, imgResToLoad: size) { uiImage in
+            let reqId = PhotoUtils.fastLoadClonedAssetData(type: assetRecord.assetType, fileName: assetRecord.clientProps?.fileName, imgResToLoad: size) { uiImage in
                 guard cell.cellViewData.index == index else { print("Cancelling load"); return }
                 cell.cellViewData.setNewCellData(index: index, imageData: uiImage, phAsset: nil, assetRecord: assetRecord)
             }
@@ -85,7 +85,7 @@ import UIKit
         // If it's an image we have stored locally
         if let identifier = assetRecord.originalIdentifier,
            let phAsset = self.getAssetFromCache(from: identifier),
-           assetRecord.isClonedAsset == false
+           assetRecord.clientProps?.isClonedAsset == false
         {
             guard let phAsset = self.getAssetFromCache(from: identifier) else { return }
             let reqId = PHImageManager
@@ -112,6 +112,15 @@ import UIKit
     }
 
     public func loadHighestResImageData(at index: Int, with assetRecord: AssetRecord) async -> UIImage? {
+        assert(assetRecord.clientProps != nil)
+
+        // Otherwise it's a cloned asset
+        if assetRecord.clientProps?.isClonedAsset == true,
+           let data = await PhotoUtils.loadImageData(assetRecord: assetRecord)
+        {
+            return UIImage(data: data)
+        }
+
         // If it's an image we have stored locally
         if let identifier = assetRecord.originalIdentifier,
            let phAsset = self.getAssetFromCache(from: identifier)
@@ -132,12 +141,7 @@ import UIKit
         }
 
         // Otherwise it's a cloned asset
-        assert(assetRecord.isClonedAsset == true)
-        if let data = await PhotoUtils.loadImageData(assetRecord: assetRecord) {
-            return UIImage(data: data)
-        }
-
-        return nil
+        fatalError("What are we trying to load?? An asset is either cloned, or it's supposed to exist on the device")
     }
 
     public func getVideoPlayer(for assetRecord: AssetRecord) async -> URL? {
@@ -161,9 +165,9 @@ import UIKit
         }
 
         // Otherwise it's a cloned asset
-        assert(assetRecord.isClonedAsset == true)
-
-        if let fileName = assetRecord.fileName {
+        assert(assetRecord.clientProps != nil)
+        assert(assetRecord.clientProps?.isClonedAsset == true)
+        if let fileName = assetRecord.clientProps?.fileName {
             return FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
         }
 

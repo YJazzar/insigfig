@@ -82,14 +82,22 @@ struct TnyMemDetailedImageView: View {
 
     @MainActor public func CodedAssetInfoSheet() -> some View {
         let assetRecord = self.viewData.getAsset(at: self.imageIndex)
-        let jsonData = CR_AssetRecord.toCodable(fromRecord: assetRecord)?
-            .getPrettyJson() ?? "Could not convert the record into a Codable Record"
-        print(jsonData)
+        let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetRecord)
+        let jsonString = codedRecord?.getPrettyJson() ?? "Could not convert the record into a Codable Record"
+        let clientPropsJsonString = codedRecord?.clientProps?.getPrettyJson() ?? "No client props found"
+
         return ScrollView {
             ScrollView(.horizontal) {
-                LazyVStack {
+                LazyVStack(alignment: .leading) {
                     GroupBox {
-                        Text(jsonData)
+                        Text("AssetRecord = \(jsonString)")
+                            .fixedSize()
+                            .monospaced()
+                            .font(.caption)
+                    }
+
+                    GroupBox {
+                        Text("AssetRecordClientProps = \(clientPropsJsonString)")
                             .fixedSize()
                             .monospaced()
                             .font(.caption)

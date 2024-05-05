@@ -20,8 +20,8 @@ public class AssetRecord: SyncableRecord {
     @nonobjc public class func fetchAllStaleAssetsRequest() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
         request.predicate = NSPredicate(format: "%K == %@ && %K == %@",
-                                        #keyPath(AssetRecord.needsUpdateFromServer), NSNumber(booleanLiteral: true),
-                                        #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: true))
+                                        #keyPath(AssetRecord.clientProps.needsUpdateFromServer), NSNumber(booleanLiteral: true),
+                                        #keyPath(AssetRecord.clientProps.isClonedAsset), NSNumber(booleanLiteral: true))
         request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.assetCreationDate), ascending: true)]
         return request
     }
@@ -29,7 +29,7 @@ public class AssetRecord: SyncableRecord {
     /// Fetch request that gets back all the AssetRecords that might have been downloaded by the server (used for cleaning up old data)
     @nonobjc public class func fetchClonedAssetsRequest() -> NSFetchRequest<AssetRecord> {
         let request = NSFetchRequest<AssetRecord>(entityName: "AssetRecord")
-        request.predicate = NSPredicate(format: "%K == %@", #keyPath(AssetRecord.isClonedAsset), NSNumber(booleanLiteral: true))
+        request.predicate = NSPredicate(format: "%K == %@", #keyPath(AssetRecord.clientProps.isClonedAsset), NSNumber(booleanLiteral: true))
         request.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.assetCreationDate), ascending: true)]
         return request
     }
@@ -43,17 +43,21 @@ public class AssetRecord: SyncableRecord {
     }
 
     @NSManaged public var caption: String?
-    @NSManaged public var fileName: String?
+    @NSManaged public var serverFileName: String?
     @NSManaged public var videoDuration: NSNumber?
     @NSManaged public var assetCreationDate: Date?
     @NSManaged public var assetModificationDate: Date?
     @NSManaged public var originalIdentifier: String? // Should be defined if this is a cloned asset
     @NSManaged private(set) var rawType: String?
     @NSManaged private(set) var rawAssetDescriptor: String?
-    @NSManaged public var isClonedAsset: Bool
     @NSManaged public var srcServerDeviceId: UUID?
-    @NSManaged public var needsUpdateFromServer: Bool
     @NSManaged override public var syncToken: SyncToken?
+
+    @NSManaged public var clientProps: AssetRecordClientProps?
+
+//    @NSManaged public var fileName: String?
+//    @NSManaged public var isClonedAsset: Bool
+//    @NSManaged public var needsUpdateFromServer: Bool
 
     override public func didSave() {}
 
@@ -115,17 +119,20 @@ public extension AssetRecord {
     ) -> AssetRecord {
         let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
 
+        let clientProps = AssetRecordClientProps(context: vc)
+        clientProps.fileName = originalFileName
+        clientProps.needsUpdateFromServer = false
+        clientProps.isClonedAsset = false
+
         let newAsset = AssetRecord(context: vc)
-        newAsset.fileName = originalFileName
-        newAsset.isClonedAsset = false
         newAsset.originalIdentifier = phAsset.localIdentifier
         newAsset.srcServerDeviceId = deviceState.serverDeviceId
-        newAsset.needsUpdateFromServer = false
         newAsset.videoDuration = phAsset.duration as NSNumber
         newAsset.assetCreationDate = phAsset.creationDate
         newAsset.assetModificationDate = phAsset.modificationDate
         newAsset.assetDescriptor = descriptor
         newAsset.assetType = AssetRecordType.getType(with: phAsset)
+        newAsset.clientProps = clientProps
 
         return newAsset
     }
@@ -159,16 +166,19 @@ public extension AssetRecord {
         do {
             try FileManager.default.copyItem(at: inputFileUrl, to: resolvedFileUrl)
 
+            let clientProps = AssetRecordClientProps(context: vc)
+            clientProps.fileName = resolvedFileName
+            clientProps.isClonedAsset = true
+            clientProps.needsUpdateFromServer = false
+
             let newAsset = AssetRecord(context: vc)
-            newAsset.fileName = resolvedFileName
-            newAsset.isClonedAsset = true
             newAsset.originalIdentifier = phAsset?.localIdentifier
             newAsset.srcServerDeviceId = deviceState.serverDeviceId
-            newAsset.needsUpdateFromServer = false
             newAsset.assetDescriptor = descriptor
             newAsset.videoDuration = phAsset?.duration as? NSNumber
             newAsset.assetCreationDate = phAsset?.creationDate ?? Date.now
             newAsset.assetModificationDate = phAsset?.modificationDate ?? Date.now
+            newAsset.clientProps = clientProps
 
             if let phAsset {
                 newAsset.assetType = AssetRecordType.getType(with: phAsset)
@@ -207,18 +217,18 @@ public extension AssetRecord {
 
     func markAssetAsStale() {
         self.cleanUpClonedAssetData()
-        self.needsUpdateFromServer = true
-        self.isClonedAsset = true
+        self.clientProps?.needsUpdateFromServer = true
+        self.clientProps?.isClonedAsset = true
     }
 
     /// Clears out the old asset data. Should NOT be called outside of soft-deleting or outside of server syncing
     func cleanUpClonedAssetData() {
         // Make sure the asset hasn't been synced with the server yet
-        guard self.isClonedAsset == true else { return }
-        guard self.needsUpdateFromServer == false else { return }
+        guard self.clientProps?.isClonedAsset == true else { return }
+        guard self.clientProps?.needsUpdateFromServer == false else { return }
 
         // Get the URL that we need to load from
-        guard let fileName = self.fileName else { return }
+        guard let fileName = self.clientProps?.fileName else { return }
         self.deleteAssetFile(withUrl: FileManagerUtils.AssetDirectory.appendingPathComponent(fileName))
     }
 
@@ -259,9 +269,10 @@ public extension AssetRecord {
     }
 
     func onDownloadedDataFromServer(_ vc: NSManagedObjectContext, assetData: Data) {
-        guard self.isClonedAsset == true else { return }
-        guard self.needsUpdateFromServer == true else { return }
-        guard let serverSuggestedFileName = self.fileName else { return }
+        assert(self.clientProps != nil)
+        guard self.clientProps?.isClonedAsset == true else { return }
+        guard self.clientProps?.needsUpdateFromServer == true else { return }
+        guard let serverSuggestedFileName = self.serverFileName else { return }
 
         // Get the URL that we need to load from
         let assetDirectory = FileManagerUtils.AssetDirectory
@@ -271,9 +282,8 @@ public extension AssetRecord {
         let resolvedSavePathForFullResolutionImage = assetDirectory.appendingPathComponent(resolvedFileName)
         self.saveImageData(toFile: resolvedSavePathForFullResolutionImage, assetData: assetData)
 
-        self.fileName = resolvedFileName
-        self.needsUpdateFromServer = false
-        self.markRecordAsSynced()
+        self.clientProps?.fileName = resolvedFileName
+        self.clientProps?.needsUpdateFromServer = false
         CoreDataUtils.safeSaveChanges(vc)
     }
 

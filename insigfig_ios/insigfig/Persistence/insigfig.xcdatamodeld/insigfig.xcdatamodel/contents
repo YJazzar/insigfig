@@ -4,17 +4,22 @@
         <attribute name="assetCreationDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="assetModificationDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="caption" optional="YES" attributeType="String"/>
-        <attribute name="fileName" optional="YES" attributeType="String"/>
-        <attribute name="isClonedAsset" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
-        <attribute name="needsUpdateFromServer" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
         <attribute name="originalIdentifier" optional="YES" attributeType="String"/>
         <attribute name="rawAssetDescriptor" optional="YES" attributeType="String"/>
         <attribute name="rawType" attributeType="String" defaultValueString="unknown" customClassName="TnyByteAssetType"/>
+        <attribute name="serverFileName" optional="YES" attributeType="String"/>
         <attribute name="srcServerDeviceId" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
         <attribute name="videoDuration" optional="YES" attributeType="Double" defaultValueString="0.0" usesScalarValueType="YES"/>
         <relationship name="assetForRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="assets" inverseEntity="RecipeRecord"/>
+        <relationship name="clientProps" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="AssetRecordClientProps" inverseName="parentAssetRecord" inverseEntity="AssetRecordClientProps"/>
         <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="thumbnail" inverseEntity="RecipeRecord"/>
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentAsset" inverseEntity="SyncToken"/>
+    </entity>
+    <entity name="AssetRecordClientProps" representedClassName="AssetRecordClientProps" syncable="YES" codeGenerationType="class">
+        <attribute name="fileName" optional="YES" attributeType="String"/>
+        <attribute name="isClonedAsset" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <attribute name="needsUpdateFromServer" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>
+        <relationship name="parentAssetRecord" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="AssetRecord" inverseName="clientProps" inverseEntity="AssetRecord"/>
     </entity>
     <entity name="CategoryRecord" representedClassName="CategoryRecord" syncable="YES">
         <attribute name="descriptor" attributeType="String" customClassName="CategoryType"/>

@@ -55,14 +55,14 @@ class RecipeReflection: ObservableObject {
         private var srcPHAsset: PHAsset?
 
         init(coreDataAsset: AssetRecord?) {
-            self.fileName = coreDataAsset?.fileName
+            self.fileName = coreDataAsset?.clientProps?.fileName
             self.filePath = nil
             self.originalAsset = coreDataAsset
             self.stableId = UUID().uuidString
             self.caption = coreDataAsset?.caption ?? ""
 
             Task {
-                if let asset = coreDataAsset, asset.fileName != nil {
+                if let asset = coreDataAsset, asset.clientProps?.fileName != nil {
                     self.isEmpty = false
                     if let data = await PhotoUtils.loadImageData(assetRecord: asset) {
                         self.imageData = UIImage(data: data)
@@ -115,7 +115,7 @@ class RecipeReflection: ObservableObject {
             // Check if the fileName didn't change and there is no filePath defined
             // (we check for filePath being defined, bc if it's defined, then it means the user wants to change the image)
             if let orgAsset = self.originalAsset,
-               let fileName = orgAsset.fileName,
+               let fileName = orgAsset.clientProps?.fileName,
                fileName == self.fileName,
                self.filePath == nil,
                !self.shouldDeleteOldAsset
@@ -144,7 +144,7 @@ class RecipeReflection: ObservableObject {
             self.isEmpty = true
 
             // Make sure there actually is something to mark as deleted
-            guard let originalAsset = self.originalAsset, let _ = originalAsset.fileName
+            guard let originalAsset = self.originalAsset, let _ = originalAsset.clientProps?.fileName
             else {
                 // Otherwise just clearing out the fields does the job (ex workflow: user adds new image, but removes it before saving it
                 self.fileName = nil

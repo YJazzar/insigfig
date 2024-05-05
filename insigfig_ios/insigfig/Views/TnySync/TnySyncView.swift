@@ -101,7 +101,7 @@ struct TnySyncView: View {
                 SyncableRecordSection<CR_AssetRecord>(
                     title: "Assets",
                     fetchedRecords: self.assetRecords,
-                    nameKeyPath: \.fileName
+                    nameKeyPath: \.clientProps?.fileName
                 )
             }
             .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
@@ -213,7 +213,7 @@ struct TnySyncView: View {
         HStack(alignment: .center) {
             Spacer()
             VStack(alignment: .leading) {
-                Text(asset.fileName ?? asset.originalIdentifier ?? "Nil filename and originalIdentifier")
+                Text(asset.clientProps?.fileName ?? asset.originalIdentifier ?? "Nil filename and originalIdentifier")
             }
             Spacer()
         }

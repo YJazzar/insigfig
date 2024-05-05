@@ -12,6 +12,8 @@ import QuickLook
 import UIKit
 
 public enum PhotoUtils {
+    private static var logger = LoggerFactory("PhotoUtils")
+
     public static func getImageURL(asset: PHAsset, callback: @escaping (URL?) -> Void) {
         // Load metadata
         let options = PHContentEditingInputRequestOptions()
@@ -56,7 +58,8 @@ public enum PhotoUtils {
     }
 
     public static func loadImageData(codedAsset codedRecord: CR_AssetRecord) async -> Data? {
-        if codedRecord.isClonedAsset == true {
+        assert(codedRecord.clientProps != nil, "This shouldn't happen unless the coded record was created by decoding the object (rather than creating it manually in the toCodable() implementation)")
+        if codedRecord.clientProps?.isClonedAsset == true {
             return PhotoUtils.loadClonedAssetData(type: codedRecord.assetType, fileName: codedRecord.fileName)
         }
 
@@ -66,8 +69,8 @@ public enum PhotoUtils {
 
     // Note: It's a Main Actor because it access some parts of the AssetRecord
     @MainActor public static func loadImageData(assetRecord record: AssetRecord) async -> Data? {
-        if record.isClonedAsset == true {
-            return PhotoUtils.loadClonedAssetData(type: record.assetType, fileName: record.fileName)
+        if record.clientProps?.isClonedAsset == true {
+            return PhotoUtils.loadClonedAssetData(type: record.assetType, fileName: record.clientProps?.fileName)
         }
 
         guard let originalIdentifier = record.originalIdentifier else { return nil }
@@ -113,102 +116,9 @@ public enum PhotoUtils {
             return UIImage(named: "play.circle")?.pngData() ?? nil
         }
 
-//        AssetRecord.logger.error("Could not load a AssetRecord's data")
+        self.logger.error("Could not load a cloned AssetRecord's data")
         return nil
     }
-
-//    private static func loadVideoMetadata(_ contentEditingInput: PHContentEditingInput?) {
-//        // Load metadata
-//        Task {
-//            do {
-//                var videoMetadata: [String: Any] = [:]
-//                var index = 0
-//                for format in try await contentEditingInput!.audiovisualAsset!.load(.availableMetadataFormats) {
-//                    videoMetadata[String(describing: index)] = String(describing: try await contentEditingInput!.audiovisualAsset!.loadMetadata(for: format))
-//                    index = index + 1
-//                }
-//
-//                Task { @MainActor [videoMetadata] in
-//                    self.metadata = videoMetadata
-//                }
-//            }
-//            catch {
-//                print("Error occurred while retrieving video metadata and URL: \(error)")
-//            }
-//        }
-//    }
-
-//    public static func load(withAsset asset: PHAsset) {
-//        // Fetch metadata and URL
-//
-//        switch asset.mediaType {
-//        case .image:
-//            PhotoUtils.loadImage(withAsset: asset)
-//        case .video:
-//            PhotoUtils.loadVideo(withAsset: asset)
-//        default:
-//            _ = InSigError.create(
-//                title: "Could not load the asset details",
-//                msg: "Most likely it's an unknown type.",
-//                inner_err: "Here's the asset: \(String(describing: asset))"
-//            )
-//        }
-//    }
-//
-//    /** Once we have a new asset, loads whatever metadata we can find, and tries to locate the resource URL and the actual image */
-//    private static func loadImage(withAsset asset: PHAsset) {
-//        let imageRequestOptions = PHImageRequestOptions()
-//        imageRequestOptions.isSynchronous = false
-//        imageRequestOptions.isNetworkAccessAllowed = true
-//        imageRequestOptions.deliveryMode = .opportunistic
-//
-//        // Load the actual image. Note, this will run asynchronously
-//        PHImageManager
-//            .default()
-//            .requestImage(
-//                for: asset,
-//                targetSize: PHImageManagerMaximumSize,
-//                contentMode: .aspectFill,
-//                options: imageRequestOptions,
-//                resultHandler: { (img: UIImage?, _: [AnyHashable: Any]?) in
-//                    self.image = img
-//                    self.showExpandedImage = true
-//                    PhotoUtils.loadMetadata()
-//                }
-//            )
-//    }
-//
-//    /** If the current PHAsset is a video, load the URL associated with the video + metadata  */
-//    private static func loadVideo(withAsset asset: PHAsset) {
-//        let videoRequestOptions = PHVideoRequestOptions()
-//        videoRequestOptions.version = .original
-//        videoRequestOptions.isNetworkAccessAllowed = true
-//        videoRequestOptions.deliveryMode = .highQualityFormat
-//
-//        // Load the video
-//        PHImageManager
-//            .default()
-//            .requestAVAsset(
-//                forVideo: asset,
-//                options: videoRequestOptions,
-//                resultHandler: { (asset: AVAsset?, _: AVAudioMix?, _: [AnyHashable: Any]?) in
-//                    Task { @MainActor in
-//                        if let urlAsset = asset as? AVURLAsset {
-//                            let localVideoUrl: URL = urlAsset.url as URL
-//                            self.imageURL = localVideoUrl
-//                            PhotoUtils.loadMetadata()
-//                            self.showExpandedImage = true
-//                        }
-//                        else {
-//                            self.imageURL = nil
-//                        }
-//                    }
-//                }
-//            )
-//    }
-//
-//
-//
 }
 
 public extension PhotoUtils {
