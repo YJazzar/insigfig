@@ -19,9 +19,8 @@ struct RecipeAssetEditView: View {
     @State private var selectedImageStableId: String = ""
 
     var body: some View {
-        Section("Images") {
+        Section {
             VStack {
-                Text("total num: \(self.recipeReflection.assets.count)")
                 ScrollView(.horizontal) {
                     HStack(spacing: 5) {
                         ForEach(self.recipeReflection.assets, id: \.stableId) { asset in
@@ -32,12 +31,14 @@ struct RecipeAssetEditView: View {
                         }
                     }.id(self.recipeReflection.assets.count)
                 }
-
-                // Add the button responsible for changing the image
+            }
+        } header: {
+            HStack {
+                Text("IMAGES (\(self.recipeReflection.assets.count) total)")
                 Button("Add") {
                     self.isPhotoPickerPresented = true
-                }.buttonStyle(.bordered)
-            }
+                }.font(.footnote)
+            }.textCase(nil)
         }
         .sheet(isPresented: self.$imageCarouselPresented) {
             CarouselView(visibleAssetStableId: self.$selectedImageStableId)
@@ -50,7 +51,7 @@ struct RecipeAssetEditView: View {
             // Based on the PhotosPickerItem object, fetch the PHAsset for it
             var fetchedAssets: [PHAsset] = []
 
-            pickedAssets.forEach { newAsset in
+            for newAsset in pickedAssets {
                 if let localID = newAsset.itemIdentifier {
                     let result = PHAsset.fetchAssets(withLocalIdentifiers: [localID], options: nil)
 
@@ -59,7 +60,7 @@ struct RecipeAssetEditView: View {
                         Task {
                             _ = await self.inSigOverlays.showAlert(using: InSigAlerts.CouldNotLoadImageAlert())
                         }
-                        return
+                        continue
                     }
                     fetchedAssets.append(actualAsset)
                 }

@@ -50,8 +50,10 @@ struct RecipeHeaderField: View {
                         Text(categoryErrors).foregroundColor(.red)
                     }
                 }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                .listRowInsets(EdgeInsets())
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+            .listRowInsets(EdgeInsets())
+            .textCase(nil)
         }
     }
 

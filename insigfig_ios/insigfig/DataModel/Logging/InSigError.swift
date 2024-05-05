@@ -48,7 +48,7 @@ public struct InSigError: Encodable, Decodable, Identifiable {
             msg: msg,
             time: time,
             inner_err: inner_err,
-            call_stack: call_stack)
+            call_stack: call_stack ?? Thread.callStackSymbols)
 //            objectID: objectID)
 
         InSigError.loggerManager.logError(recordedError)

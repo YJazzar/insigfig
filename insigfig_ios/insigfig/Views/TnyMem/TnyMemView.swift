@@ -32,6 +32,8 @@ struct TnyMemView: View {
                         StartOrCancelPhotosBatcherTaskButton(photosBatcher: self.inSigSession.photosBatcher)
                     } label: {
                         Label("", systemImage: "ellipsis.circle.fill")
+                            .foregroundStyle(.tint)
+                            .symbolRenderingMode(.hierarchical)
                     }
                 }
 

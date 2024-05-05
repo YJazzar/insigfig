@@ -52,6 +52,7 @@ struct InSigLogView: View {
 
                 } label: {
                     Label("", systemImage: "ellipsis.circle.fill")
+                        .foregroundStyle(.tint)
                         .symbolRenderingMode(.hierarchical)
                 }
             }

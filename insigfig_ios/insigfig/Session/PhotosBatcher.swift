@@ -88,9 +88,13 @@ actor PhotosBatcher: ObservableObject {
     private func fetchAssetRecords(_ vc: NSManagedObjectContext) async -> AssetRecordMap {
         let fetchRequest = AssetRecord.fetchRequest()
         fetchRequest.predicate = NSPredicate(
-            format: "rawAssetDescriptor == %@",
-            AssetRecordDescriptor.photosAsset.rawValue
+            format: "%K == %@ AND %K == %@",
+            #keyPath(AssetRecord.rawAssetDescriptor),
+            NSString(string: AssetRecordDescriptor.photosAsset.rawValue),
+            #keyPath(AssetRecord.clientProps.isClonedAsset),
+            NSNumber(booleanLiteral: false)
         )
+        fetchRequest.sortDescriptors = [NSSortDescriptor(key: #keyPath(AssetRecord.assetCreationDate), ascending: true)]
 
         let allAssetsMap = await vc.perform {
             let allAssets = CoreDataUtils.wrappedFetchRequest(vc, fetchRequest: fetchRequest)
