@@ -17,35 +17,45 @@ struct InSigLogView: View {
 
     var body: some View {
         NavigationView {
-            ScrollView(.vertical) {
-                ScrollView(.horizontal) {
-                    GroupBox {
-                        VStack(alignment: .leading) {
-                            ForEach(self.viewData.logs, id: \.self) { line in
-                                self.renderLogLine(logLine: line)
+            NavigationStack {
+                ScrollView(.vertical) {
+                    ScrollView(.horizontal) {
+                        GroupBox {
+                            VStack(alignment: .leading) {
+                                ForEach(self.viewData.logs, id: \.self) { line in
+                                    self.renderLogLine(logLine: line)
+                                }
                             }
                         }
-                    }
-                }.padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-            }
-            .toolbar {
-                ToolbarItemGroup {
-                    Button("Show date") {
-                        self.showLongDate.toggle()
-                    }
-
-                    Button("log test") {
-                        self.logger.info("Test")
-                        self.logger.debug("Test")
-                        self.logger.error("Test")
-                        self.logger.warning("Test")
-                        self.logger.trace("Test")
-                    }
-                    NavigationLink("Error") { InSigErrorView(viewData: self.viewData) }
+                    }.padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
                 }
-                ToolbarItemGroup(placement: .navigationBarLeading) {
-                    Button("Clear") {
-                        self.viewData.deleteAllLogs()
+
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu {
+                            Button("Show date") {
+                                self.showLongDate.toggle()
+                            }
+
+                            Button("log test") {
+                                self.logger.info("Test")
+                                self.logger.debug("Test")
+                                self.logger.error("Test")
+                                self.logger.warning("Test")
+                                self.logger.trace("Test")
+                            }
+
+                            Button("Clear logs") {
+                                self.viewData.deleteAllLogs()
+                            }
+
+                            NavigationLink("Errors") { InSigErrorView(viewData: self.viewData) }
+
+                            NavigationLink("Network packets") { InSigNetworkPacketsView() }
+
+                        } label: {
+                            Label("", systemImage: "ellipsis.circle.fill")
+                        }
                     }
                 }
             }

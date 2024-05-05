@@ -31,6 +31,8 @@
 		3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DD9296BC15300BE7336 /* InSigLog.swift */; };
 		3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */; };
 		3B2F8DDE296BCB7D00BE7336 /* LoggerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */; };
+		3B2FA1CD2BE716FD009959B5 /* LoggedNetworkPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1CC2BE716FD009959B5 /* LoggedNetworkPacket.swift */; };
+		3B2FA1CF2BE719F2009959B5 /* InSigNetworkPacketsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1CE2BE719F2009959B5 /* InSigNetworkPacketsView.swift */; };
 		3B3B91A62AAFC10E00D47FF1 /* InSigOverlaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */; };
 		3B3B91A82AAFCF6C00D47FF1 /* ServerConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */; };
 		3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D17293D8550001D2E62 /* SettingsView.swift */; };
@@ -168,6 +170,8 @@
 		3B2F8DD9296BC15300BE7336 /* InSigLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigLog.swift; sourceTree = "<group>"; };
 		3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigLogView.swift; sourceTree = "<group>"; };
 		3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggerFactory.swift; sourceTree = "<group>"; };
+		3B2FA1CC2BE716FD009959B5 /* LoggedNetworkPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggedNetworkPacket.swift; sourceTree = "<group>"; };
+		3B2FA1CE2BE719F2009959B5 /* InSigNetworkPacketsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigNetworkPacketsView.swift; sourceTree = "<group>"; };
 		3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigOverlaysView.swift; sourceTree = "<group>"; };
 		3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerConnection.swift; sourceTree = "<group>"; };
 		3B3C2D17293D8550001D2E62 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -339,6 +343,7 @@
 				3B2F8DD0296B3B4700BE7336 /* InSigErrorDetailedView.swift */,
 				3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */,
 				3BAAD68C2BC66B0500BC6E4C /* InSigLogViewData.swift */,
+				3B2FA1CE2BE719F2009959B5 /* InSigNetworkPacketsView.swift */,
 			);
 			path = LogViewer;
 			sourceTree = "<group>";
@@ -348,7 +353,7 @@
 			children = (
 				3BE19E222A2400E700646C8C /* CodableRecords */,
 				3B4D541329F589AE002FEDE0 /* Backup */,
-				3B4D541229F58937002FEDE0 /* InSig */,
+				3B4D541229F58937002FEDE0 /* Logging */,
 				3B4D541129F58924002FEDE0 /* Syncing */,
 				3B26B45B2973560D0000EBC7 /* TnyByte */,
 				3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */,
@@ -416,15 +421,14 @@
 			path = Syncing;
 			sourceTree = "<group>";
 		};
-		3B4D541229F58937002FEDE0 /* InSig */ = {
+		3B4D541229F58937002FEDE0 /* Logging */ = {
 			isa = PBXGroup;
 			children = (
 				3B2F8DD3296BC0E300BE7336 /* InSigError.swift */,
 				3B2F8DD9296BC15300BE7336 /* InSigLog.swift */,
-				3B2F8DD5296BC0FB00BE7336 /* InSigSuccess.swift */,
-				3B2F8DD7296BC11000BE7336 /* InSigResult.swift */,
+				3B2FA1CC2BE716FD009959B5 /* LoggedNetworkPacket.swift */,
 			);
-			path = InSig;
+			path = Logging;
 			sourceTree = "<group>";
 		};
 		3B4D541329F589AE002FEDE0 /* Backup */ = {
@@ -477,6 +481,8 @@
 				3B5D46A829299CB30012B3C8 /* KratosTypes.swift */,
 				3B77976929441BFD00269B16 /* PhotoActions.swift */,
 				3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */,
+				3B2F8DD5296BC0FB00BE7336 /* InSigSuccess.swift */,
+				3B2F8DD7296BC11000BE7336 /* InSigResult.swift */,
 			);
 			path = Network;
 			sourceTree = "<group>";
@@ -843,6 +849,7 @@
 				3B5580602AFC9C81008D2857 /* RecipeIngredientSection.swift in Sources */,
 				3B5D46A929299CB30012B3C8 /* KratosTypes.swift in Sources */,
 				3B26B45F29735DFB0000EBC7 /* RecipeViewer.swift in Sources */,
+				3B2FA1CD2BE716FD009959B5 /* LoggedNetworkPacket.swift in Sources */,
 				3BFAF1BC2A9BF0210090088B /* CategorySelector_Old.swift in Sources */,
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
 				3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */,
@@ -858,6 +865,7 @@
 				3B4D542029F5AC21002FEDE0 /* SyncError.swift in Sources */,
 				3B89D9082BCF3500009366B0 /* TnyMemPhotoLoader.swift in Sources */,
 				3BAAD6902BCAFA9600BC6E4C /* TnyMemView.swift in Sources */,
+				3B2FA1CF2BE719F2009959B5 /* InSigNetworkPacketsView.swift in Sources */,
 				3B4B7A692BC6483D0011316E /* PrettyJson.swift in Sources */,
 				3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */,
 				3B89D9062BCB8826009366B0 /* TnyMemDetailedImageView.swift in Sources */,

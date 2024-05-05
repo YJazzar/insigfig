@@ -10,7 +10,7 @@ import SwiftUI
 /// All the navigation destinations supported by InSigFig
 public enum InSigFigNavDests: Hashable {
     case recipeViewer(recipe: RecipeRecord)
-    case recipeEditor(recipe: RecipeRecord)
+    case recipeEditor(recipe: RecipeRecord?)
 }
 
 enum InSigFigNavigator {

@@ -63,8 +63,8 @@ private struct TnyMemInfoBanner_SwiftUI: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding([.horizontal, .bottom], 10)
-        .padding([.top], 20)
+        .padding([.horizontal], 10)
+        .padding([.vertical], 30)
     }
 
     @ViewBuilder

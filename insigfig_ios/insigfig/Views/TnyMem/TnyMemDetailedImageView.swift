@@ -32,22 +32,7 @@ struct TnyMemDetailedImageView: View {
             }
         }
         .sheet(isPresented: self.$isCodableInfoShowing) {
-            let jsonData = CR_AssetRecord.toCodable(fromRecord: self.viewData.assets[self.imageIndex])?.getPrettyJson() ?? "Could not convert the record into a Codable Record"
-
-            Group {
-                ScrollView {
-                    ScrollView(.horizontal) {
-                        LazyVStack {
-                            GroupBox {
-                                Text(jsonData)
-                                    .fixedSize()
-                                    .monospaced()
-                                    .font(.caption)
-                            }
-                        }
-                    }
-                }
-            }
+            CodedAssetInfoSheet()
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -58,6 +43,25 @@ struct TnyMemDetailedImageView: View {
         }.task {
             self.imageData = await self.viewData.loadHighestResImageData(at: self.imageIndex)
             self.didErrorWhileLoading = self.imageData == nil
+        }
+    }
+
+    @MainActor public func CodedAssetInfoSheet() -> some View {
+        let assetRecord = self.viewData.getAsset(at: self.imageIndex)
+        let jsonData = CR_AssetRecord.toCodable(fromRecord: assetRecord)?
+            .getPrettyJson() ?? "Could not convert the record into a Codable Record"
+        print(jsonData)
+        return ScrollView {
+            ScrollView(.horizontal) {
+                LazyVStack {
+                    GroupBox {
+                        Text(jsonData)
+                            .fixedSize()
+                            .monospaced()
+                            .font(.caption)
+                    }
+                }
+            }
         }
     }
 }
