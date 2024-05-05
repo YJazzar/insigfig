@@ -113,16 +113,17 @@ extension ServerConnection {
                 self.logger.logNetworkPacket(packetLog)
             }
 
-            let (data, _) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request)
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
+            let responseHeaders = (response as? HTTPURLResponse)?.allHeaderFields
 
             if let inSigErr = InSigError.tryDecodeError(from: data) {
-                packetLog.response = .init(didFail: true, responseData: data)
+                packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
                 return .failure(inSigErr)
             }
 
             if let inSigSuccess = try? Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data) {
-                packetLog.response = .init(didFail: false, responseData: data)
+                packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
                 return .success(inSigSuccess)
             }
 
@@ -215,17 +216,18 @@ extension ServerConnection {
                 self.logger.logNetworkPacket(packetLog)
             }
 
-            let (data, _) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let responseHeaders = (response as? HTTPURLResponse)?.allHeaderFields
 //            try? await Task.sleep(for: .seconds(2))
 //            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
 //            print(outputStr)
 
             if let inSigErr = InSigError.tryDecodeError(from: data) {
-                packetLog.response = .init(didFail: true, responseData: data)
+                packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
                 return .failure(inSigErr)
             }
 
-            packetLog.response = .init(didFail: false, responseData: data)
+            packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
             return .success(data)
         } catch {
             print("HTTP Request Failed \(error)")

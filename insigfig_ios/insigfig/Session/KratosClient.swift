@@ -97,17 +97,18 @@ class KratosClient: ObservableObject {
                 self.logger.logNetworkPacket(packetLog)
             }
 
-            let (data, _) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let responseHeaders = (response as? HTTPURLResponse)?.allHeaderFields
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
 
             if let flowResponse = try? createDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow response")
-                packetLog.response = .init(didFail: false, responseData: data)
+                packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
                 await self.extractFlowErrors(response: flowResponse)
             } else if let session = try? createDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
 
-                packetLog.response = .init(didFail: false, responseData: data)
+                packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
                 await MainActor.run {
                     self.session_token = session.session_token
                     self.identity = session.session.identity
@@ -116,11 +117,11 @@ class KratosClient: ObservableObject {
 
             } else if let sessionErr = try? createDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
-                packetLog.response = .init(didFail: true, responseData: data)
+                packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
                 NSLog("Invalid Response")
-                packetLog.response = .init(didFail: true, responseData: Data())
+                packetLog.response = .init(didFail: true, responseData: Data(), headers: responseHeaders)
             }
         } catch {
             print("HTTP Request Failed \(error)")
@@ -160,16 +161,17 @@ class KratosClient: ObservableObject {
                 self.logger.logNetworkPacket(packetLog)
             }
 
-            let (data, _) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let responseHeaders = (response as? HTTPURLResponse)?.allHeaderFields
             let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
-            print(outputStr)
+
             if let flowResponse = try? createDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow response")
-                packetLog.response = .init(didFail: false, responseData: data)
+                packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
                 await self.extractFlowErrors(response: flowResponse)
             } else if let session = try? createDecoder().decode(FlowSuccessComplete.self, from: data) {
                 NSLog("Session received")
-                packetLog.response = .init(didFail: false, responseData: data)
+                packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
                 await MainActor.run {
                     self.session_token = session.session_token
                     self.identity = session.session.identity
@@ -177,10 +179,10 @@ class KratosClient: ObservableObject {
                 }
             } else if let sessionErr = try? createDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
-                packetLog.response = .init(didFail: true, responseData: data)
+                packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
-                packetLog.response = .init(didFail: true, responseData: Data())
+                packetLog.response = .init(didFail: true, responseData: Data(), headers: responseHeaders)
                 NSLog("Invalid Response")
             }
         } catch {
@@ -234,24 +236,26 @@ class KratosClient: ObservableObject {
         }
 
         do {
-            let (data, _) = try await URLSession.shared.data(for: request)
+            let (data, response) = try await URLSession.shared.data(for: request)
+            let responseHeaders = (response as? HTTPURLResponse)?.allHeaderFields
+
             if let flowResponse = try? createDecoder().decode(FlowResponse.self, from: data) {
                 NSLog("Flow Response received")
-                packetLog.response = .init(didFail: false, responseData: data)
+                packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
                 self.activeFlow = flowResponse
                 self.activeFlowType = flowType
                 return true
             } else if let sessionErr = try? createDecoder().decode(KratosSessionError.self, from: data) {
                 NSLog("Kratos Error received")
-                packetLog.response = .init(didFail: true, responseData: data)
+                packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
                 await self.extractKratosSessionError(response: sessionErr)
             } else {
                 NSLog("Invalid Response")
                 let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "could not parse body") as String
-                packetLog.response = .init(didFail: true, responseData: data)
+                packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
             }
         } catch {
-            packetLog.response = .init(didFail: true, responseData: Data())
+            packetLog.response = .init(didFail: true, responseData: Data(), headers: nil)
             NSLog("HTTP Request Failed \(error)")
             _ = InSigError.create(
                 title: "HTTP Request Failed",

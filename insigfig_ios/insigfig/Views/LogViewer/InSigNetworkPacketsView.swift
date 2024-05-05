@@ -40,12 +40,15 @@ struct PacketRowView: View {
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
+                let didFail = self.packet.response?.didFail == true || self.packet.response == nil
+
                 Text("\(self.packet.packetType.rawValue)")
                     .font(.subheadline)
                     .bold()
                     .foregroundStyle(.teal)
                 Text("\(self.packet.route)")
                     .font(.footnote)
+                    .foregroundStyle(didFail ? .red : .primary)
             }
             .monospaced()
             self.create_text("Sent at: ", DateUtils.prettyPrintDate(self.packet.sentAt))
@@ -82,47 +85,52 @@ struct PacketDetailedView: View {
         ScrollView {
             PacketRowView(packet: self.packet)
             Divider()
-            self.HeadersInfo()
+            self.HeadersInfo(title: "Request Headers", self.packet.headers)
             Divider()
             self.BodyInfo()
-
             Divider()
-
+            self.HeadersInfo(title: "Response Headers", self.packet.response?.headers)
+            Divider()
             self.ResponseInfo()
         }.padding(EdgeInsets(top: 15, leading: 15, bottom: 0, trailing: 15))
     }
 
     @ViewBuilder
-    private func HeadersInfo() -> some View {
+    private func HeadersInfo(title: String, _ headers: [LoggedNetworkPacket.HeaderKeyValue]?) -> some View {
         HStack {
-            Text("Request Headers")
+            Text(title)
                 .bold()
                 .foregroundStyle(.teal)
 
             Spacer()
         }
-        Grid {
-            GridRow {
-                HStack {
-                    Text("Key")
-                    Spacer()
-                }
-                HStack {
-                    Text("Value")
-                    Spacer()
-                }
-
-            }.gridColumnAlignment(.leading)
-                .foregroundStyle(.secondary)
-
-            ForEach(self.packet.headers) { headerRow in
+        if let headers {
+            Grid {
                 GridRow {
-                    Text(headerRow.headerKey)
-                    Text(headerRow.headerValue)
+                    HStack {
+                        Text("Key")
+                        Spacer()
+                    }
+                    HStack {
+                        Text("Value")
+                        Spacer()
+                    }
+
+                }.gridColumnAlignment(.leading)
+                    .foregroundStyle(.secondary)
+
+                ForEach(headers) { headerRow in
+                    GridRow {
+                        Text(headerRow.headerKey)
+                        Text(headerRow.headerValue)
+                    }
+                    .padding(.bottom, 10)
                 }
+                .monospaced()
+                .font(.footnote)
             }
-            .monospaced()
-            .font(.footnote)
+        } else {
+            Text("No headers found")
         }
     }
 

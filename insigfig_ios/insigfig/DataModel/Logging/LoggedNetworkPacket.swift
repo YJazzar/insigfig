@@ -36,7 +36,7 @@ struct LoggedNetworkPacket {
         self.body = body
         self.isBodyJson = isBodyJson
         self.response = response
-        self.headers = headers.enumerated().compactMap { _, headerRow in
+        self.headers = headers.compactMap { headerRow in
             HeaderKeyValue(headerKey: headerRow.key, headerValue: headerRow.value)
         }
     }
@@ -63,5 +63,14 @@ struct LoggedNetworkPacket {
         public let receivedAt = Date.now
         public let didFail: Bool
         public let responseData: Data
+        public let headers: [HeaderKeyValue]
+
+        init(didFail: Bool, responseData: Data, headers: [AnyHashable: Any]?) {
+            self.didFail = didFail
+            self.responseData = responseData
+            self.headers = (headers ?? [:]).compactMap { key, value in
+                HeaderKeyValue(headerKey: String(describing: key), headerValue: String(describing: value))
+            }
+        }
     }
 }
