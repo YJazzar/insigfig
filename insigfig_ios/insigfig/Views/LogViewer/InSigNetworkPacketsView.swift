@@ -92,15 +92,15 @@ struct PacketDetailedView: View {
             self.HeadersInfo(title: "Response Headers", self.packet.response?.headers)
             Divider()
             self.ResponseInfo()
+            Divider()
+            self.CallStackInfo()
         }.padding(EdgeInsets(top: 15, leading: 15, bottom: 0, trailing: 15))
     }
 
     @ViewBuilder
     private func HeadersInfo(title: String, _ headers: [LoggedNetworkPacket.HeaderKeyValue]?) -> some View {
         HStack {
-            Text(title)
-                .bold()
-                .foregroundStyle(.teal)
+            self.createTitle(title)
 
             Spacer()
         }
@@ -138,9 +138,7 @@ struct PacketDetailedView: View {
     private func BodyInfo() -> some View {
         HStack {
             VStack(alignment: .leading) {
-                Text("Body")
-                    .bold()
-                    .foregroundStyle(.teal)
+                self.createTitle("Body")
                 if let body = self.packet.body {
                     Text("Data size: \(ByteCountFormatter().string(fromByteCount: Int64(body.count))) (\(body.count) bytes)")
                         .foregroundStyle(.secondary)
@@ -171,9 +169,7 @@ struct PacketDetailedView: View {
     private func ResponseInfo() -> some View {
         HStack {
             VStack(alignment: .leading) {
-                Text("Response")
-                    .bold()
-                    .foregroundStyle(.teal)
+                self.createTitle("Response")
                 if let response = self.packet.response {
                     Text("Data size: \(ByteCountFormatter().string(fromByteCount: Int64(response.responseData.count))) (\(response.responseData.count) bytes)")
                         .foregroundStyle(.secondary)
@@ -203,6 +199,24 @@ struct PacketDetailedView: View {
         .font(.footnote)
     }
 
+    @ViewBuilder
+    private func CallStackInfo() -> some View {
+        HStack {
+            self.createTitle("CallStack")
+            Spacer()
+        }
+
+        ScrollView([.horizontal]) {
+            VStack(alignment: .leading) {
+                ForEach(self.packet.sentBy, id: \.self) { callStackLine in
+                    Text(callStackLine)
+                }
+            }
+        }
+        .monospaced()
+        .font(.footnote)
+    }
+
     // Helper type
     struct LoggedNetworkPacketResponseData {
         public let receivedAt = Date.now
@@ -210,20 +224,9 @@ struct PacketDetailedView: View {
         public let responseData: Data
     }
 
-    func create_text(_ label: String, _ value: String, useMonospace: Bool = false) -> some View {
-        VStack(alignment: .leading) {
-            Text(label)
-                .foregroundColor(Color.red)
-
-            if useMonospace {
-                Text(value)
-                    .monospaced()
-                    .font(.subheadline)
-            } else {
-                Text(value)
-                    .font(.subheadline)
-            }
-            Divider()
-        }.frame(maxWidth: .infinity, alignment: .leading)
+    func createTitle(_ label: String) -> some View {
+        Text(label)
+            .bold()
+            .foregroundStyle(.teal)
     }
 }

@@ -12,8 +12,9 @@ struct LoggedNetworkPacket {
     public let uniqueId = UUID()
 
     // Stuff about how this packet was sent
-    public let sentAt: Date = .now
+    public let sentAt: Date
     public let sentFrom: SentFrom
+    public let sentBy: [String]
     public let headers: [HeaderKeyValue]
     public let packetType: PacketType
     public let route: String
@@ -30,7 +31,9 @@ struct LoggedNetworkPacket {
          body: Data?, isBodyJson: Bool?,
          response: LoggedNetworkPacketResponseData? = nil)
     {
+        self.sentAt = .now
         self.sentFrom = sentFrom
+        self.sentBy = Thread.callStackSymbols
         self.packetType = packetType
         self.route = route
         self.body = body
