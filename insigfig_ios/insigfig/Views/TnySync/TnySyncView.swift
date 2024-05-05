@@ -104,6 +104,7 @@ struct TnySyncView: View {
                     nameKeyPath: \.clientProps?.fileName
                 )
             }
+            .navigationTitle("Sync Center")
             .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {

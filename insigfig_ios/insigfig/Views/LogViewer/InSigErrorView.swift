@@ -31,6 +31,7 @@ struct InSigErrorView: View {
         .onAppear {
             self.errors = self.inSigSession.logger.loggedErrorMessages
         }
+        .navigationTitle("Error log")
     }
 
     public func refresh() {

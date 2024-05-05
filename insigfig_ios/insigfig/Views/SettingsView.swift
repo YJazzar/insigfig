@@ -35,7 +35,7 @@ struct SettingsView: View {
                         NavigationLink(destination: {
                             InSigLogView()
                         }, label: {
-                            Label("Logs", systemImage: "doc.text")
+                            Label("Log viewer", systemImage: "doc.text")
                         })
                         
                         NavigationLink(destination: {
@@ -56,7 +56,7 @@ struct SettingsView: View {
                         NavigationLink(destination: {
                             TnySyncView()
                         }, label: {
-                            Label("TnySync", systemImage: "arrow.triangle.2.circlepath")
+                            Label("Sync Center", systemImage: "arrow.triangle.2.circlepath")
                         })
                     }
                     

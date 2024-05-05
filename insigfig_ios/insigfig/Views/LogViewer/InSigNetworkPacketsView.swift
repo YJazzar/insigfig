@@ -27,6 +27,7 @@ struct InSigNetworkPacketsView: View {
         .refreshable {
             self.refresh()
         }
+        .navigationTitle("Network logs")
     }
 
     private func refresh() {

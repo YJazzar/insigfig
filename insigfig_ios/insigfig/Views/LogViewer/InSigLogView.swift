@@ -57,6 +57,7 @@ struct InSigLogView: View {
                 }
             }
         }
+        .navigationTitle("Log Viewer")
         .onAppear {
             self.refresh()
         }
