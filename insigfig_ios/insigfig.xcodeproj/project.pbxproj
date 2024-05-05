@@ -34,6 +34,7 @@
 		3B2FA1CD2BE716FD009959B5 /* LoggedNetworkPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1CC2BE716FD009959B5 /* LoggedNetworkPacket.swift */; };
 		3B2FA1CF2BE719F2009959B5 /* InSigNetworkPacketsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1CE2BE719F2009959B5 /* InSigNetworkPacketsView.swift */; };
 		3B2FA1D12BE75EF8009959B5 /* LoggingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1D02BE75EF8009959B5 /* LoggingManager.swift */; };
+		3B2FA1D32BE7E004009959B5 /* ZoomableScrollView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1D22BE7E004009959B5 /* ZoomableScrollView.swift */; };
 		3B3B91A62AAFC10E00D47FF1 /* InSigOverlaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */; };
 		3B3B91A82AAFCF6C00D47FF1 /* ServerConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */; };
 		3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D17293D8550001D2E62 /* SettingsView.swift */; };
@@ -167,6 +168,7 @@
 		3B2FA1CC2BE716FD009959B5 /* LoggedNetworkPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggedNetworkPacket.swift; sourceTree = "<group>"; };
 		3B2FA1CE2BE719F2009959B5 /* InSigNetworkPacketsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigNetworkPacketsView.swift; sourceTree = "<group>"; };
 		3B2FA1D02BE75EF8009959B5 /* LoggingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingManager.swift; sourceTree = "<group>"; };
+		3B2FA1D22BE7E004009959B5 /* ZoomableScrollView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomableScrollView.swift; sourceTree = "<group>"; };
 		3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigOverlaysView.swift; sourceTree = "<group>"; };
 		3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerConnection.swift; sourceTree = "<group>"; };
 		3B3C2D17293D8550001D2E62 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -319,6 +321,7 @@
 				3BFAF1BB2A9BF0210090088B /* CategorySelector_Old.swift */,
 				3B89D9092BCF3655009366B0 /* TriangleShape.swift */,
 				3BA5C56D2BD4CAE700193E86 /* BorderedCard.swift */,
+				3B2FA1D22BE7E004009959B5 /* ZoomableScrollView.swift */,
 			);
 			path = ViewComponents;
 			sourceTree = "<group>";
@@ -353,8 +356,8 @@
 		3B3C2D12293D3ABC001D2E62 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				3BAAD68E2BCAFA8600BC6E4C /* TnyMem */,
 				3B2B859C29B191600088FA96 /* ViewComponents */,
+				3BAAD68E2BCAFA8600BC6E4C /* TnyMem */,
 				3B4D541829F58F0C002FEDE0 /* TnySync */,
 				3B26B4582973558C0000EBC7 /* TnyByte */,
 				3B2F8DCF296B3B0600BE7336 /* LogViewer */,
@@ -837,6 +840,7 @@
 				3BAAD6902BCAFA9600BC6E4C /* TnyMemView.swift in Sources */,
 				3B2FA1CF2BE719F2009959B5 /* InSigNetworkPacketsView.swift in Sources */,
 				3B4B7A692BC6483D0011316E /* PrettyJson.swift in Sources */,
+				3B2FA1D32BE7E004009959B5 /* ZoomableScrollView.swift in Sources */,
 				3BEBBD9829271EDD008BC2CB /* LoginView.swift in Sources */,
 				3B89D9062BCB8826009366B0 /* TnyMemDetailedImageView.swift in Sources */,
 				3BBE503529DBA09F009088D6 /* RecipeRecord.swift in Sources */,

@@ -27,28 +27,14 @@ struct HomeView: View {
                     Image(systemName: "photo.on.rectangle.angled")
                     Text("TnyMem")
                 }
-//            GalleryView()
-//                .tabItem {
-//                    Image(systemName: "photo.on.rectangle.angled")
-//                    Text("TnyDrm")
-//                }
-            InSigLogView()
-                .tabItem {
-                    Image(systemName: "doc.text")
-                    Text("Logs")
-                }
-            TnySyncView()
-                .tabItem {
-                    Image(systemName: "arrow.triangle.2.circlepath")
-                    Text("TnySync")
-                }
+          
             SettingsView()
                 .tabItem {
                     Image(systemName: "gear")
                     Text("Settings")
                 }
         }.task {
-            await self.inSigSession.syncEngine.requestUpdatesFromServer(.all)
+            _ = await self.inSigSession.syncEngine.requestUpdatesFromServer(.all)
 //            await self.inSigSession.photosBatcher.startBatching()
         }
     }

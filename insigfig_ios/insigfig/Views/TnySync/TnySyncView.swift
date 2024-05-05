@@ -61,60 +61,59 @@ struct TnySyncView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack {
-                    self.showConnectionState()
+        ScrollView {
+            VStack {
+                self.showConnectionState()
 
-                    Text("[Recipe count: \(self.recipeRecords.count)]")
-                    Text("[Category count: \(self.categoryRecords.count)]")
-                    Text("[Assets count: \(self.assetRecords.count)]")
+                Text("[Recipe count: \(self.recipeRecords.count)]")
+                Text("[Category count: \(self.categoryRecords.count)]")
+                Text("[Assets count: \(self.assetRecords.count)]")
 
-                    Button("test get updates") {
-                        Task {
-                            let response = await self.syncEngine.requestUpdatesFromServer(.all)
-                            let result = String(describing: response)
-                            await MainActor.run {
-                                self.refreshId = UUID()
-                                self.syncResponse = result
-                            }
+                Button("test get updates") {
+                    Task {
+                        let response = await self.syncEngine.requestUpdatesFromServer(.all)
+                        let result = String(describing: response)
+                        await MainActor.run {
+                            self.refreshId = UUID()
+                            self.syncResponse = result
                         }
                     }
-
-                    SyncableRecordSection<CR_DeviceSyncState>(
-                        title: "Device",
-                        fetchedRecords: self.deviceStateRecords,
-                        nameKeyPath: \.clientDeviceId
-                    )
-
-                    SyncableRecordSection<CR_RecipeRecord>(
-                        title: "Recipes",
-                        fetchedRecords: self.recipeRecords,
-                        nameKeyPath: \.title
-                    )
-
-                    SyncableRecordSection<CR_CategoryRecord>(
-                        title: "Categories",
-                        fetchedRecords: self.categoryRecords,
-                        nameKeyPath: \.name
-                    )
-
-                    SyncableRecordSection<CR_AssetRecord>(
-                        title: "Assets",
-                        fetchedRecords: self.assetRecords,
-                        nameKeyPath: \.fileName
-                    )
                 }
-                .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) {
-                        Menu(
-                            content: {
-                                self.quickSyncPreviewButton()
-                                Button("refresh", action: self.onAppear)
-                                Button("Quick Sync") {
-                                    Task {
-                                        let response = await self.syncEngine.sendChangesToServer(.all)
+
+                SyncableRecordSection<CR_DeviceSyncState>(
+                    title: "Device",
+                    fetchedRecords: self.deviceStateRecords,
+                    nameKeyPath: \.clientDeviceId
+                )
+
+                SyncableRecordSection<CR_RecipeRecord>(
+                    title: "Recipes",
+                    fetchedRecords: self.recipeRecords,
+                    nameKeyPath: \.title
+                )
+
+                SyncableRecordSection<CR_CategoryRecord>(
+                    title: "Categories",
+                    fetchedRecords: self.categoryRecords,
+                    nameKeyPath: \.name
+                )
+
+                SyncableRecordSection<CR_AssetRecord>(
+                    title: "Assets",
+                    fetchedRecords: self.assetRecords,
+                    nameKeyPath: \.fileName
+                )
+            }
+            .navigationDestination(for: InSigFigNavDests.self, destination: InSigFigNavigator.viewToNavigate)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Menu(
+                        content: {
+                            self.quickSyncPreviewButton()
+                            Button("refresh", action: self.onAppear)
+                            Button("Quick Sync") {
+                                Task {
+                                    let response = await self.syncEngine.sendChangesToServer(.all)
 //                                        var result = String(describing: response)
 //                                        if case let .success(response) = response, response.payload.syncTokens.count > 1 {
 //                                            result.append("\n\n deletedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
@@ -123,29 +122,27 @@ struct TnySyncView: View {
 //                                            result.append("\n lastUpdatedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
 //                                        }
 
-                                        Task { @MainActor in
-                                            self.refreshId = UUID()
+                                    Task { @MainActor in
+                                        self.refreshId = UUID()
 //                                            self.syncResponse = result
-                                        }
                                     }
                                 }
+                            }
 //                                    Button("print preview") {
 //                                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
 //
 //                                        let finalString = [self.getPrettyJson(content.recipeDeltas.compactMap { $0.syncToken }), "\n\n\n", String(reflecting: map)]
 //                                        print(finalString.joined())
 //                                    }
-                            },
-                            label: {
-                                Label("Sync", systemImage: "arrow.up.circle")
-                            }
-                        )
-                    }
+                        },
+                        label: {
+                            Label("Sync", systemImage: "arrow.up.circle")
+                        }
+                    )
                 }
             }
         }
         .onAppear(perform: self.onAppear)
-        .navigationViewStyle(StackNavigationViewStyle())
     }
 
     @ViewBuilder

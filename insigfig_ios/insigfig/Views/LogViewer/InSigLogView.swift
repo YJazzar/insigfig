@@ -17,63 +17,45 @@ struct InSigLogView: View {
     @State public var logs: [InSigLog] = []
 
     var body: some View {
-        NavigationView {
-            NavigationStack {
-                ScrollView(.vertical) {
-                    ScrollView(.horizontal) {
-                        GroupBox {
-                            VStack(alignment: .leading) {
-                                ForEach(self.logs, id: \.self) { line in
-                                    self.renderLogLine(logLine: line)
-                                }
-                            }
-                        }
-                    }.padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                }
-
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            Button("Show date") {
-                                self.showLongDate.toggle()
-                            }
-
-                            Button("log test") {
-                                self.logger.info("Test")
-                                self.logger.debug("Test")
-                                self.logger.error("Test")
-                                self.logger.warning("Test")
-                                self.logger.trace("Test")
-
-                                let _ = InSigError.create(
-                                    title: "Test title",
-                                    msg: "Test message",
-                                    inner_err: "inner_err contents here",
-                                    call_stack: Thread.callStackSymbols)
-                            }
-
-                            NavigationLink(destination: {
-                                InSigErrorView()
-                            }, label: {
-                                Label("Errors", systemImage: "xmark.circle.fill")
-                            })
-
-                            NavigationLink(destination: {
-                                InSigNetworkPacketsView()
-                            }, label: {
-                                Label("Network activity", systemImage: "arrow.down.left.arrow.up.right")
-
-                            })
-
-                        } label: {
-                            Label("", systemImage: "ellipsis.circle.fill")
-                                .symbolRenderingMode(.hierarchical)
+        ScrollView(.vertical) {
+            ScrollView(.horizontal) {
+                GroupBox {
+                    VStack(alignment: .leading) {
+                        ForEach(self.logs, id: \.self) { line in
+                            self.renderLogLine(logLine: line)
                         }
                     }
                 }
+            }.padding(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+        }
+
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Show date") {
+                        self.showLongDate.toggle()
+                    }
+
+                    Button("log test") {
+                        self.logger.info("Test")
+                        self.logger.debug("Test")
+                        self.logger.error("Test")
+                        self.logger.warning("Test")
+                        self.logger.trace("Test")
+
+                        let _ = InSigError.create(
+                            title: "Test title",
+                            msg: "Test message",
+                            inner_err: "inner_err contents here",
+                            call_stack: Thread.callStackSymbols)
+                    }
+
+                } label: {
+                    Label("", systemImage: "ellipsis.circle.fill")
+                        .symbolRenderingMode(.hierarchical)
+                }
             }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
         .onAppear {
             self.refresh()
         }
