@@ -8,16 +8,16 @@
 import SwiftUI
 
 struct InSigErrorDetailedView: View {
-    var error: Persistent_InSigError?
+    var error: InSigError?
 
     @State private var isExpanded = false
 
     var body: some View {
         if let error = self.error {
             ScrollView {
-                self.create_text("Error:\t", error.title ?? "-")
-                self.create_text("Msg:\t", error.msg ?? "-")
-                self.create_text("Time\t", DateUtils.prettyPrintDate(error.time ?? Date.now))
+                self.create_text("Error:\t", error.title)
+                self.create_text("Msg:\t", error.msg)
+                self.create_text("Time\t", DateUtils.prettyPrintDate(error.time))
                 self.create_error_stack()
             }.padding(EdgeInsets(top: 15, leading: 15, bottom: 0, trailing: 15))
         } else {
@@ -69,28 +69,22 @@ struct InSigErrorDetailedView: View {
 
 struct InSigErrorDetailedView_Previews: PreviewProvider {
     static var previews: some View {
-        let context = LoggingPersistenceContext.getInstance().viewContext
-        let newError = Persistent_InSigError(context: context)
-        newError.title = "Test title"
-        newError.msg = "Test message"
-        newError.time = .now
-        newError.call_stack = Thread.callStackSymbols
-        newError.inner_err = "inner_err contents here"
-        CoreDataUtils.safeSaveChanges(context)
+        let newError = InSigError.create(
+            title: "Test title",
+            msg: "Test message",
+            inner_err: "inner_err contents here",
+            call_stack: Thread.callStackSymbols)
 
         return InSigErrorDetailedView(error: newError)
     }
 }
 
 #Preview {
-    let context = LoggingPersistenceContext.getInstance().viewContext
-    let newError = Persistent_InSigError(context: context)
-    newError.title = "Test title"
-    newError.msg = "Test message"
-    newError.time = .now
-    newError.call_stack = Thread.callStackSymbols
-    newError.inner_err = "inner_err contents here"
-    CoreDataUtils.safeSaveChanges(context)
+    let newError = InSigError.create(
+        title: "Test title",
+        msg: "Test message",
+        inner_err: "inner_err contents here",
+        call_stack: Thread.callStackSymbols)
 
     return InSigErrorDetailedView(error: newError)
 }

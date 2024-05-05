@@ -8,12 +8,13 @@
 import SwiftUI
 
 struct InSigLogView: View {
-    @Environment(\.managedObjectContext) private var viewContext
-
     private var logger = LoggerFactory("LogView")
 
-    @StateObject private var viewData = InSigLogViewData()
+    @Environment(\.managedObjectContext) private var viewContext
+    @EnvironmentObject private var inSigSession: InSigSession
+
     @State private var showLongDate: Bool = false
+    @State public var logs: [InSigLog] = []
 
     var body: some View {
         NavigationView {
@@ -22,7 +23,7 @@ struct InSigLogView: View {
                     ScrollView(.horizontal) {
                         GroupBox {
                             VStack(alignment: .leading) {
-                                ForEach(self.viewData.logs, id: \.self) { line in
+                                ForEach(self.logs, id: \.self) { line in
                                     self.renderLogLine(logLine: line)
                                 }
                             }
@@ -45,11 +46,7 @@ struct InSigLogView: View {
                                 self.logger.trace("Test")
                             }
 
-                            Button("Clear logs") {
-                                self.viewData.deleteAllLogs()
-                            }
-
-                            NavigationLink("Errors") { InSigErrorView(viewData: self.viewData) }
+                            NavigationLink("Errors") { InSigErrorView() }
 
                             NavigationLink("Network packets") { InSigNetworkPacketsView() }
 
@@ -59,7 +56,11 @@ struct InSigLogView: View {
                     }
                 }
             }
-        }.navigationViewStyle(StackNavigationViewStyle())
+        }
+        .navigationViewStyle(StackNavigationViewStyle())
+        .onAppear {
+            self.logs = self.inSigSession.logger.logMessages
+        }
     }
 
     func renderLogLine(logLine: InSigLog) -> some View {
@@ -100,17 +101,11 @@ struct InSigLogView: View {
     }
 
     func logTimeText(_ logLine: InSigLog) -> some View {
-        if let time = logLine.timestamp {
-            let timeText = self.showLongDate ?
-                DateUtils.prettyPrintDate(time) :
-                DateUtils.compactPrintDate(time)
+        let timeText = self.showLongDate ?
+            DateUtils.prettyPrintDate(logLine.timestamp) :
+            DateUtils.compactPrintDate(logLine.timestamp)
 
-            return Text("[\(timeText)]")
-                .foregroundColor(.gray)
-                .frame(alignment: .trailing)
-        }
-
-        return Text("[-]")
+        return Text("[\(timeText)]")
             .foregroundColor(.gray)
             .frame(alignment: .trailing)
     }

@@ -33,6 +33,7 @@
 		3B2F8DDE296BCB7D00BE7336 /* LoggerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */; };
 		3B2FA1CD2BE716FD009959B5 /* LoggedNetworkPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1CC2BE716FD009959B5 /* LoggedNetworkPacket.swift */; };
 		3B2FA1CF2BE719F2009959B5 /* InSigNetworkPacketsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1CE2BE719F2009959B5 /* InSigNetworkPacketsView.swift */; };
+		3B2FA1D12BE75EF8009959B5 /* LoggingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B2FA1D02BE75EF8009959B5 /* LoggingManager.swift */; };
 		3B3B91A62AAFC10E00D47FF1 /* InSigOverlaysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */; };
 		3B3B91A82AAFCF6C00D47FF1 /* ServerConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */; };
 		3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B3C2D17293D8550001D2E62 /* SettingsView.swift */; };
@@ -45,7 +46,6 @@
 		3B4B7A6C2BC659100011316E /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A6B2BC659100011316E /* PersistenceController.swift */; };
 		3B4B7A6E2BC659570011316E /* LoggingPersistenceContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A6D2BC659570011316E /* LoggingPersistenceContext.swift */; };
 		3B4B7A712BC659A70011316E /* insigfig_logs.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A6F2BC659A60011316E /* insigfig_logs.xcdatamodeld */; };
-		3B4B7A732BC65DCC0011316E /* CR_InSigLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4B7A722BC65DCC0011316E /* CR_InSigLog.swift */; };
 		3B4D541529F589C5002FEDE0 /* RecipeBackupManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541429F589C5002FEDE0 /* RecipeBackupManager.swift */; };
 		3B4D541C29F58F3D002FEDE0 /* TnySyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541B29F58F3D002FEDE0 /* TnySyncView.swift */; };
 		3B4D541E29F5ABEF002FEDE0 /* SyncableRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */; };
@@ -93,7 +93,6 @@
 		3BA94C1329D00A45005C9AE9 /* AssetRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */; };
 		3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */; };
 		3BAABBC22B1998D600F218B6 /* MultipartPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */; };
-		3BAAD68D2BC66B0500BC6E4C /* InSigLogViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAAD68C2BC66B0500BC6E4C /* InSigLogViewData.swift */; };
 		3BAAD6902BCAFA9600BC6E4C /* TnyMemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAAD68F2BCAFA9600BC6E4C /* TnyMemView.swift */; };
 		3BAAD6922BCAFAA800BC6E4C /* TnyMemViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAAD6912BCAFAA800BC6E4C /* TnyMemViewData.swift */; };
 		3BAAD6942BCB044600BC6E4C /* TnyMemCollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAAD6932BCB044600BC6E4C /* TnyMemCollectionViewController.swift */; };
@@ -172,6 +171,7 @@
 		3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggerFactory.swift; sourceTree = "<group>"; };
 		3B2FA1CC2BE716FD009959B5 /* LoggedNetworkPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggedNetworkPacket.swift; sourceTree = "<group>"; };
 		3B2FA1CE2BE719F2009959B5 /* InSigNetworkPacketsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigNetworkPacketsView.swift; sourceTree = "<group>"; };
+		3B2FA1D02BE75EF8009959B5 /* LoggingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingManager.swift; sourceTree = "<group>"; };
 		3B3B91A52AAFC10E00D47FF1 /* InSigOverlaysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigOverlaysView.swift; sourceTree = "<group>"; };
 		3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerConnection.swift; sourceTree = "<group>"; };
 		3B3C2D17293D8550001D2E62 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -184,7 +184,6 @@
 		3B4B7A6B2BC659100011316E /* PersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceController.swift; sourceTree = "<group>"; };
 		3B4B7A6D2BC659570011316E /* LoggingPersistenceContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingPersistenceContext.swift; sourceTree = "<group>"; };
 		3B4B7A702BC659A60011316E /* insigfig_logs.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = insigfig_logs.xcdatamodel; sourceTree = "<group>"; };
-		3B4B7A722BC65DCC0011316E /* CR_InSigLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CR_InSigLog.swift; sourceTree = "<group>"; };
 		3B4D541429F589C5002FEDE0 /* RecipeBackupManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeBackupManager.swift; sourceTree = "<group>"; };
 		3B4D541B29F58F3D002FEDE0 /* TnySyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnySyncView.swift; sourceTree = "<group>"; };
 		3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncableRecord.swift; sourceTree = "<group>"; };
@@ -232,7 +231,6 @@
 		3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetRecord.swift; sourceTree = "<group>"; };
 		3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoUtils.swift; sourceTree = "<group>"; };
 		3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipartPacket.swift; sourceTree = "<group>"; };
-		3BAAD68C2BC66B0500BC6E4C /* InSigLogViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigLogViewData.swift; sourceTree = "<group>"; };
 		3BAAD68F2BCAFA9600BC6E4C /* TnyMemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyMemView.swift; sourceTree = "<group>"; };
 		3BAAD6912BCAFAA800BC6E4C /* TnyMemViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyMemViewData.swift; sourceTree = "<group>"; };
 		3BAAD6932BCB044600BC6E4C /* TnyMemCollectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyMemCollectionViewController.swift; sourceTree = "<group>"; };
@@ -342,7 +340,6 @@
 				3B2BDA61296244A900148A5E /* InSigErrorRowView.swift */,
 				3B2F8DD0296B3B4700BE7336 /* InSigErrorDetailedView.swift */,
 				3B2F8DDB296BC88C00BE7336 /* InSigLogView.swift */,
-				3BAAD68C2BC66B0500BC6E4C /* InSigLogViewData.swift */,
 				3B2FA1CE2BE719F2009959B5 /* InSigNetworkPacketsView.swift */,
 			);
 			path = LogViewer;
@@ -424,6 +421,7 @@
 		3B4D541229F58937002FEDE0 /* Logging */ = {
 			isa = PBXGroup;
 			children = (
+				3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */,
 				3B2F8DD3296BC0E300BE7336 /* InSigError.swift */,
 				3B2F8DD9296BC15300BE7336 /* InSigLog.swift */,
 				3B2FA1CC2BE716FD009959B5 /* LoggedNetworkPacket.swift */,
@@ -494,7 +492,6 @@
 				3B5D46B329304C1C0012B3C8 /* DateUtils.swift */,
 				3B77975F2941BBCB00269B16 /* TaskRunner.swift */,
 				3B7797672944006300269B16 /* ViewExtensions.swift */,
-				3B2F8DDD296BCB7D00BE7336 /* LoggerFactory.swift */,
 				3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */,
 				3B69B6052B0155BC008661FA /* HeroMoveTransition.swift */,
 				3BCC172E2B5DF93F00C3A381 /* FileManagerUtils.swift */,
@@ -516,6 +513,7 @@
 				3B3B91A72AAFCF6C00D47FF1 /* ServerConnection.swift */,
 				3B0AFE5C29576C27005F18AB /* EnvironmentManager.swift */,
 				3B2AEC662BB787200066F6AA /* PhotosBatcher.swift */,
+				3B2FA1D02BE75EF8009959B5 /* LoggingManager.swift */,
 			);
 			path = Session;
 			sourceTree = "<group>";
@@ -645,7 +643,6 @@
 				3BE19E2B2A2509DC00646C8C /* CR_RecipeRecord.swift */,
 				3BE19E2D2A250AB300646C8C /* CR_CategoryRecord.swift */,
 				3B1246AA2B1F988B0071F1F8 /* CR_AssetRecord.swift */,
-				3B4B7A722BC65DCC0011316E /* CR_InSigLog.swift */,
 			);
 			path = CodableRecords;
 			sourceTree = "<group>";
@@ -831,6 +828,7 @@
 				3B64E7372A52534100EF1AFC /* SyncEngine.swift in Sources */,
 				3B69890E2A6C942300A3678F /* InSigSession.swift in Sources */,
 				3BE19E262A24012F00646C8C /* CR_DeviceSyncState.swift in Sources */,
+				3B2FA1D12BE75EF8009959B5 /* LoggingManager.swift in Sources */,
 				3BA5C56E2BD4CAE700193E86 /* BorderedCard.swift in Sources */,
 				3B7797602941BBCB00269B16 /* TaskRunner.swift in Sources */,
 				3B2F8DD6296BC0FB00BE7336 /* InSigSuccess.swift in Sources */,
@@ -854,7 +852,6 @@
 				3B7797662943112800269B16 /* ZoomableScrollView.swift in Sources */,
 				3B2B85A629B4E0820088FA96 /* CategorySelector.swift in Sources */,
 				3BCC172F2B5DF93F00C3A381 /* FileManagerUtils.swift in Sources */,
-				3B4B7A732BC65DCC0011316E /* CR_InSigLog.swift in Sources */,
 				3B94505B29994E510019A9AA /* RecipeEditor.swift in Sources */,
 				3B2F8DDA296BC15300BE7336 /* InSigLog.swift in Sources */,
 				3B3C2D2429412B92001D2E62 /* GalleryView.swift in Sources */,
@@ -874,7 +871,6 @@
 				3B3B91A82AAFCF6C00D47FF1 /* ServerConnection.swift in Sources */,
 				3BE19E1F2A19503C00646C8C /* SyncTokenRef.swift in Sources */,
 				3BAAD6942BCB044600BC6E4C /* TnyMemCollectionViewController.swift in Sources */,
-				3BAAD68D2BC66B0500BC6E4C /* InSigLogViewData.swift in Sources */,
 				3B5580622AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift in Sources */,
 				3B4B7A6C2BC659100011316E /* PersistenceController.swift in Sources */,
 				3BA5C56C2BD49DF500193E86 /* TnyMemInfoBanner.swift in Sources */,

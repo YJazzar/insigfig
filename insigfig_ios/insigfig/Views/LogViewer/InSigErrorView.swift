@@ -8,48 +8,28 @@
 import SwiftUI
 
 struct InSigErrorView: View {
-    @ObservedObject public var viewData: InSigLogViewData
+    @EnvironmentObject public var inSigSession: InSigSession
     @State private var detailedSheetShown: Bool = false
-    @State private var errorSelected: Persistent_InSigError?
+    @State private var errorSelected: InSigError? = nil
+    @State private var errors: [InSigError] = []
 
     var body: some View {
         List {
-            ForEach(self.viewData.errors) { error in
+            ForEach(self.errors) { error in
                 NavigationLink(destination: {
                     InSigErrorDetailedView(error: error)
                 }, label: {
                     InSigErrorRowView(error: error)
                 })
             }
-            .onDelete(perform: self.viewData.deleteErrors)
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                self.deleteAllButton()
-            }
 //            ToolbarItem(placement: .navigationBarTrailing) {
 //                EditButton()
 //            }
         }
-    }
-
-    func deleteAllButton() -> some View {
-        Button {
-            self.viewData.deleteAllErrors()
-        } label: {
-            Image(systemName: "trash")
-                .foregroundColor(Color.red)
-            Text("Clear all")
-                .foregroundColor(Color.red)
+        .onAppear {
+            self.errors = self.inSigSession.logger.loggedErrorMessages
         }
     }
 }
-
-//
-// struct InSigErrorView_Previews: PreviewProvider {
-//    static var previews: some View {
-//        InSigErrorView(viewData: <#T##InSigLogViewData#>)
-//            .addMockEnvObjects()
-//        EmptyView()
-//    }
-// }

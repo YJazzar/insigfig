@@ -29,12 +29,12 @@ class ServerConnection: ObservableObject {
     // Dependencies
     private var envManager: EnvironmentManager
     private var kratosClient: KratosClient
-    private(set) var loggedPackets: [LoggedNetworkPacket]
+    private var logger: LoggingManager
 
-    init(_ env: EnvironmentManager, _ kratos: KratosClient) {
+    init(_ env: EnvironmentManager, _ kratos: KratosClient, _ logger: LoggingManager) {
         self.envManager = env
         self.kratosClient = kratos
-        self.loggedPackets = []
+        self.logger = logger
     }
 
     func getAddress<EndpointEnum: RawRepresentable>(for type: EndpointEnum) -> String where EndpointEnum.RawValue == String {
@@ -101,16 +101,16 @@ extension ServerConnection {
             kratosClient.addAuthHeaders(&request)
 
             var packetLog = LoggedNetworkPacket(
+                sentFrom: .serverConnection,
                 headers: request.allHTTPHeaderFields ?? [:],
                 packetType: .GET,
-                getRoute: type,
-                postRoute: nil,
+                route: type.rawValue,
                 body: nil,
                 isBodyJson: nil,
                 response: nil
             )
             defer {
-                self.loggedPackets.append(packetLog)
+                self.logger.logNetworkPacket(packetLog)
             }
 
             let (data, _) = try await URLSession.shared.data(for: request)
@@ -203,16 +203,16 @@ extension ServerConnection {
             kratosClient.addAuthHeaders(&request)
 
             var packetLog = LoggedNetworkPacket(
+                sentFrom: .serverConnection,
                 headers: request.allHTTPHeaderFields ?? [:],
                 packetType: .POST,
-                getRoute: nil,
-                postRoute: type,
+                route: type.rawValue,
                 body: bodyData,
                 isBodyJson: isJsonData,
                 response: nil
             )
             defer {
-                self.loggedPackets.append(packetLog)
+                self.logger.logNetworkPacket(packetLog)
             }
 
             let (data, _) = try await URLSession.shared.data(for: request)

@@ -13,45 +13,43 @@ struct LoggedNetworkPacket {
 
     // Stuff about how this packet was sent
     public let sentAt: Date = .now
+    public let sentFrom: SentFrom
     public let headers: [HeaderKeyValue]
     public let packetType: PacketType
-    public let getRoute: ServerEndpoints_GET?
-    public let postRoute: ServerEndpoints_POST?
+    public let route: String
     public let body: Data?
     public let isBodyJson: Bool?
 
     // Stuff about the response
     public var response: LoggedNetworkPacketResponseData?
 
-    init(headers: [String: String],
+    init(sentFrom: SentFrom,
+         headers: [String: String],
          packetType: PacketType,
-         getRoute: ServerEndpoints_GET?,
-         postRoute: ServerEndpoints_POST?,
+         route: String,
          body: Data?, isBodyJson: Bool?,
          response: LoggedNetworkPacketResponseData? = nil)
     {
-        self.headers = headers.enumerated().compactMap { _, headerRow in
-            HeaderKeyValue(headerKey: headerRow.key, headerValue: headerRow.value)
-        }
+        self.sentFrom = sentFrom
         self.packetType = packetType
-        self.getRoute = getRoute
-        self.postRoute = postRoute
+        self.route = route
         self.body = body
         self.isBodyJson = isBodyJson
         self.response = response
+        self.headers = headers.enumerated().compactMap { _, headerRow in
+            HeaderKeyValue(headerKey: headerRow.key, headerValue: headerRow.value)
+        }
     }
 
-    // Helper type
+    // MARK: Helper types
     enum PacketType: String {
         case GET
         case POST
     }
 
-    // Helper type
-    struct LoggedNetworkPacketResponseData {
-        public let receivedAt = Date.now
-        public let didFail: Bool
-        public let responseData: Data
+    enum SentFrom: String {
+        case serverConnection
+        case kratosClient
     }
 
     struct HeaderKeyValue: Identifiable {
@@ -59,5 +57,11 @@ struct LoggedNetworkPacket {
         public let id = UUID()
         public let headerKey: String
         public let headerValue: String
+    }
+
+    struct LoggedNetworkPacketResponseData {
+        public let receivedAt = Date.now
+        public let didFail: Bool
+        public let responseData: Data
     }
 }

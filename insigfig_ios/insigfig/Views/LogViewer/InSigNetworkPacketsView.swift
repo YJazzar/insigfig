@@ -12,7 +12,7 @@ struct InSigNetworkPacketsView: View {
 
     var body: some View {
         List {
-            ForEach(self.inSigSession.serverConnection.loggedPackets, id: \.uniqueId) { packet in
+            ForEach(self.inSigSession.logger.loggedNetworkPackets, id: \.uniqueId) { packet in
                 NavigationLink(destination: {
                     PacketDetailedView(packet: packet)
                 }, label: {
@@ -31,7 +31,7 @@ struct PacketRowView: View {
             HStack {
                 Text("\(self.packet.packetType.rawValue)")
                     .font(.subheadline)
-                Text("\(self.packet.getRoute?.rawValue ?? self.packet.postRoute?.rawValue ?? "no route found")")
+                Text("\(self.packet.route)")
                     .font(.footnote)
             }
             .monospaced()
@@ -102,8 +102,12 @@ struct PacketDetailedView: View {
 
     @ViewBuilder
     private func BodyInfo() -> some View {
-        Text("Body:")
-            .bold()
+        HStack {
+            Text("Body:")
+                .bold()
+                .foregroundStyle(.primary)
+            Spacer()
+        }
         Group {
             if let body = self.packet.body {
                 if self.packet.isBodyJson == true {
@@ -124,8 +128,12 @@ struct PacketDetailedView: View {
 
     @ViewBuilder
     private func ResponseInfo() -> some View {
-        Text("Response: ")
-            .bold()
+        HStack {
+            Text("Response:")
+                .bold()
+                .foregroundStyle(.primary)
+            Spacer()
+        }
         Group {
             if let response = self.packet.response {
                 if response.didFail {

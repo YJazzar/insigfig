@@ -8,14 +8,15 @@
 import CoreData
 import Foundation
 
-struct InSigError: Encodable, Decodable {
+public struct InSigError: Encodable, Decodable, Identifiable {
     private static let logger = LoggerFactory("InSigError")
 
-    let title: String
-    let msg: String
-    let time: Date
-    let inner_err: String?
-    let call_stack: [String]?
+    public var id = UUID()
+    public let title: String
+    public let msg: String
+    public let time: Date
+    public let inner_err: String?
+    public let call_stack: [String]?
 
     @CodableIgnored
     var objectID: NSManagedObjectID?
