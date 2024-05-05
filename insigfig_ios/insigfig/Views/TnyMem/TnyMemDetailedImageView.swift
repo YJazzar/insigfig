@@ -5,19 +5,27 @@
 //  Created by Yousuf Jazzar on 4/13/24.
 //
 
+import AVKit
 import SwiftUI
 
 struct TnyMemDetailedImageView: View {
     public var viewData: TnyMemViewData
     public var imageIndex: Int
 
+    @State public var assetRecord: AssetRecord? = nil
     @State var imageData: UIImage? = nil
+    @State var videoPlayer: AVPlayer? = nil
     @State var didErrorWhileLoading: Bool = false
     @State var isCodableInfoShowing: Bool = false
 
     var body: some View {
         VStack {
-            if let highResImage = self.imageData {
+            if let videoPlayer = self.videoPlayer {
+                ZoomableScrollView {
+                    VideoPlayer(player: videoPlayer)
+                }
+            }
+            else if let highResImage = self.imageData {
                 ZoomableScrollView {
                     Image(uiImage: highResImage)
                         .resizable()
@@ -40,9 +48,35 @@ struct TnyMemDetailedImageView: View {
                     self.isCodableInfoShowing = true
                 }
             }
-        }.task {
-            self.imageData = await self.viewData.loadHighestResImageData(at: self.imageIndex)
-            self.didErrorWhileLoading = self.imageData == nil
+        }
+        .onAppear {
+            self.setPlaybackMode()
+        }
+        .task {
+            // First get the Asset record that we need to load
+            self.assetRecord = self.viewData.getAsset(at: self.imageIndex)
+            guard let assetRecord = self.assetRecord else {
+                self.didErrorWhileLoading = true
+                return
+            }
+
+            // Next, if it's an image, simply load the full resolution image and display it
+            if assetRecord.assetType == .image {
+                self.imageData = await self.viewData.loadHighestResImageData(at: self.imageIndex)
+                self.didErrorWhileLoading = self.imageData == nil
+            }
+
+            // If it's a video, get the URL and create the player for it
+            else {
+                guard let videoUrl = await self.viewData.getVideoUrl(for: assetRecord)
+                else {
+                    self.didErrorWhileLoading = true
+                    return
+                }
+
+                self.videoPlayer = AVPlayer(url: videoUrl)
+                self.videoPlayer?.play()
+            }
         }
     }
 
@@ -62,6 +96,15 @@ struct TnyMemDetailedImageView: View {
                     }
                 }
             }
+        }
+    }
+
+    private func setPlaybackMode() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: [])
+        }
+        catch {
+            print("Setting category to AVAudioSessionCategoryPlayback failed in TnyMemDetailedImageView.setPlaybackMode()")
         }
     }
 }

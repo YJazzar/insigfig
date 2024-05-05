@@ -145,7 +145,10 @@ public class TnyMemViewData: NSObject, NSFetchedResultsControllerDelegate, Obser
         return await self.loader.loadHighestResImageData(at: index, with: assetRecord)
     }
 
-    // Called by the UICollectionView whenever a cell is about to be rendered on screen and we need to load a quick image
+    @MainActor public func getVideoUrl(for asset: AssetRecord) async -> URL? {
+        return await self.loader.getVideoPlayer(for: asset)
+    }
+
     @MainActor public func getAsset(at index: Int) -> AssetRecord? {
         // TODO: Does this need to optimized? Not sure how expensive it is to read from CoreData objects like this
         guard index < self.assets.count else { return nil }

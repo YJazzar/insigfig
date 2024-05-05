@@ -100,7 +100,7 @@ import UIKit
                     guard index == cell.cellViewData.index else {
                         return
                     }
-                    
+
                     cell.cellViewData.setNewCellData(index: index, imageData: img, phAsset: phAsset, assetRecord: assetRecord)
                 }
 
@@ -135,6 +135,36 @@ import UIKit
         assert(assetRecord.isClonedAsset == true)
         if let data = await PhotoUtils.loadImageData(assetRecord: assetRecord) {
             return UIImage(data: data)
+        }
+
+        return nil
+    }
+
+    public func getVideoPlayer(for assetRecord: AssetRecord) async -> URL? {
+        // If it's an image we have stored locally
+        if let identifier = assetRecord.originalIdentifier,
+           let phAsset = self.getAssetFromCache(from: identifier)
+        {
+            return await withCheckedContinuation { continuation in
+                PHCachingImageManager().requestAVAsset(
+                    forVideo: phAsset,
+                    options: nil,
+                    resultHandler: { (avAsset: AVAsset?, _: AVAudioMix?, _: [AnyHashable: Any]?) in
+                        let avAsset = avAsset as? AVURLAsset
+                        let url: URL? = avAsset?.url
+//                        let player = AVPlayer(URL: avAsset.URL)
+
+                        continuation.resume(returning: url)
+                    }
+                )
+            }
+        }
+
+        // Otherwise it's a cloned asset
+        assert(assetRecord.isClonedAsset == true)
+
+        if let fileName = assetRecord.fileName {
+            return FileManagerUtils.AssetDirectory.appendingPathComponent(fileName)
         }
 
         return nil
