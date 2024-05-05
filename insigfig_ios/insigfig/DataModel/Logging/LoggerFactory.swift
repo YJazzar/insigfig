@@ -10,7 +10,7 @@ import Foundation
 
 class LoggerFactory {
     private let source: String
-    private static var startupMessageLogged: Bool = false
+    private static var loggerManager = LoggingManager.getInstance()
 
     init(_ source: String) {
         self.source = source
@@ -43,28 +43,7 @@ class LoggerFactory {
 
     /* Logs a generic type of message */
     func log(level: InSigLogLevel, _ msg: String, context: NSManagedObjectContext? = nil) {
-//        let vc = context ?? LoggingPersistenceContext.getNewBackgroundContext()
-//        vc.perform {
-//            if !LoggerFactory.startupMessageLogged {
-//                // startup message
-//                let newLog = InSigLog(context: vc)
-//                newLog.source = "App"
-//                newLog.level = .info
-//                newLog.timestamp = Date.now
-//                newLog.msg = "----------------New App Instance-----------------"
-//                LoggerFactory.startupMessageLogged = true
-//            }
-//
-//            // Create the entity
-//            let newLog = InSigLog(context: vc)
-//            newLog.source = self.source
-//            newLog.level = level
-//            newLog.timestamp = Date.now
-//            newLog.msg = msg
-//            CoreDataUtils.safeSaveChanges(vc)
-//
-//            print("[\(DateUtils.compactPrintDate(newLog.timestamp!))] [\(newLog.level.rawValue)] [\(newLog.source ?? "")]:: \(newLog.msg ?? "")")
-//        }
         print("[\(DateUtils.compactPrintDate(Date.now))] [\(level.rawValue)] [\(self.source)]:: \(msg)")
+        LoggerFactory.loggerManager.log(InSigLog(level: level, source: self.source, msg: msg))
     }
 }

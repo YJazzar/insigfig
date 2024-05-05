@@ -116,7 +116,5 @@ struct SettingsView_Previews: PreviewProvider {
     static var previews: some View {
         return SettingsView()
             .environmentObject(InSigSession())
-//            .environment(\.inSigSession, .init())
-//            .environmentObject(UserSettings(skipLoad: true))
     }
 }

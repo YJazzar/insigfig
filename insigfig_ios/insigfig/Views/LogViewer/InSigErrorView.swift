@@ -32,4 +32,8 @@ struct InSigErrorView: View {
             self.errors = self.inSigSession.logger.loggedErrorMessages
         }
     }
+
+    public func refresh() {
+        self.errors = self.inSigSession.logger.loggedErrorMessages
+    }
 }

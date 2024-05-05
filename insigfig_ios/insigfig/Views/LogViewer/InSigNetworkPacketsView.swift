@@ -9,10 +9,11 @@ import SwiftUI
 
 struct InSigNetworkPacketsView: View {
     @EnvironmentObject public var inSigSession: InSigSession
+    @State private var loggedPackets: [LoggedNetworkPacket] = []
 
     var body: some View {
         List {
-            ForEach(self.inSigSession.logger.loggedNetworkPackets, id: \.uniqueId) { packet in
+            ForEach(self.loggedPackets, id: \.uniqueId) { packet in
                 NavigationLink(destination: {
                     PacketDetailedView(packet: packet)
                 }, label: {
@@ -20,6 +21,16 @@ struct InSigNetworkPacketsView: View {
                 })
             }
         }
+        .onAppear {
+            self.refresh()
+        }
+        .refreshable {
+            self.refresh()
+        }
+    }
+
+    private func refresh() {
+        self.loggedPackets = self.inSigSession.logger.loggedNetworkPackets
     }
 }
 
@@ -31,6 +42,7 @@ struct PacketRowView: View {
             HStack {
                 Text("\(self.packet.packetType.rawValue)")
                     .font(.subheadline)
+                    .bold()
                 Text("\(self.packet.route)")
                     .font(.footnote)
             }
@@ -103,11 +115,20 @@ struct PacketDetailedView: View {
     @ViewBuilder
     private func BodyInfo() -> some View {
         HStack {
-            Text("Body:")
-                .bold()
-                .foregroundStyle(.primary)
+            VStack(alignment: .leading) {
+                Text("Body")
+                    .bold()
+                    .foregroundStyle(.primary)
+                if let body = self.packet.body {
+                    Text("Data size: \(ByteCountFormatter().string(fromByteCount: Int64(body.count))) (\(body.count) bytes)")
+                        .foregroundStyle(.secondary)
+                        .monospaced()
+                        .font(.footnote)
+                }
+            }
             Spacer()
         }
+
         Group {
             if let body = self.packet.body {
                 if self.packet.isBodyJson == true {
@@ -115,8 +136,6 @@ struct PacketDetailedView: View {
                         Text(String(body.prettyPrintedJSONString))
                     }
                 }
-                Text("body raw data size: \(ByteCountFormatter().string(fromByteCount: Int64(body.count))) (\(body.count) bytes)")
-                    .foregroundStyle(.secondary)
 
             } else {
                 Text("Nothing sent in body")
@@ -129,9 +148,18 @@ struct PacketDetailedView: View {
     @ViewBuilder
     private func ResponseInfo() -> some View {
         HStack {
-            Text("Response:")
-                .bold()
-                .foregroundStyle(.primary)
+            VStack(alignment: .leading) {
+                Text("Response")
+                    .bold()
+                    .foregroundStyle(.primary)
+                if let response = self.packet.response {
+                    Text("Data size: \(ByteCountFormatter().string(fromByteCount: Int64(response.responseData.count))) (\(response.responseData.count) bytes)")
+                        .foregroundStyle(.secondary)
+                        .monospaced()
+                        .font(.footnote)
+                }
+            }
+
             Spacer()
         }
         Group {

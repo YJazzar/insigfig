@@ -20,5 +20,5 @@ public struct InSigLog: Hashable {
     public let level: InSigLogLevel
     public let source: String
     public let msg: String
-    public let timestamp: Date
+    public let timestamp: Date = .now
 }

@@ -59,15 +59,22 @@ struct InSigLogView: View {
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .onAppear {
-            self.logs = self.inSigSession.logger.logMessages
+            self.refresh()
         }
+        .refreshable {
+            self.refresh()
+        }
+    }
+
+    public func refresh() {
+        self.logs = self.inSigSession.logger.logMessages
     }
 
     func renderLogLine(logLine: InSigLog) -> some View {
         HStack {
             self.logTimeText(logLine)
             self.logLevelText(logLine)
-            Text(logLine.msg ?? "-")
+            Text(logLine.msg)
                 .frame(alignment: .leading)
         }
         .monospaced()

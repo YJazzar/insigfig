@@ -31,7 +31,7 @@ class InSigSession: ObservableObject {
         let inSigOverlays = InSigOverlays()
         let envManager = EnvironmentManager()
         let userSettings = UserSettings()
-        let loggingManager = LoggingManager()
+        let loggingManager = LoggingManager.getInstance()
         let kratosClient = KratosClient(envManager: envManager)
         let connection = ServerConnection(envManager, kratosClient, loggingManager)
         let userState = UserInfo(kratosClient: kratosClient, userSettings: userSettings, envManager: envManager)
