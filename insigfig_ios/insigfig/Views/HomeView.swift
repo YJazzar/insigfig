@@ -8,7 +8,6 @@
 import Combine
 import CoreData
 import Foundation
-import PopupView
 import SwiftUI
 
 struct HomeView: View {
@@ -27,7 +26,7 @@ struct HomeView: View {
                     Image(systemName: "photo.on.rectangle.angled")
                     Text("TnyMem")
                 }
-          
+
             SettingsView()
                 .tabItem {
                     Image(systemName: "gear")

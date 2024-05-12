@@ -50,7 +50,6 @@
 		3B4D541E29F5ABEF002FEDE0 /* SyncableRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541D29F5ABEF002FEDE0 /* SyncableRecord.swift */; };
 		3B4D542029F5AC21002FEDE0 /* SyncError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4D541F29F5AC21002FEDE0 /* SyncError.swift */; };
 		3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B4F2A652933F8D600B5211E /* KeychainManager.swift */; };
-		3B4F2A6B2934348000B5211E /* PopupView in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = 3B4F2A6A2934348000B5211E /* PopupView */; };
 		3B55805C2AFC9BD8008D2857 /* RecipeHeaderField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B55805B2AFC9BD8008D2857 /* RecipeHeaderField.swift */; };
 		3B5580602AFC9C81008D2857 /* RecipeIngredientSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B55805F2AFC9C81008D2857 /* RecipeIngredientSection.swift */; };
 		3B5580622AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B5580612AFC9CA4008D2857 /* RecipeSectionReorderSheet.swift */; };
@@ -268,7 +267,6 @@
 			files = (
 				3B04984429E39BC3002BE88F /* MarkdownKit in Frameworks */,
 				3B69B6042B015511008661FA /* Transmission in Frameworks */,
-				3B4F2A6B2934348000B5211E /* PopupView in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -653,7 +651,6 @@
 			);
 			name = insigfig;
 			packageProductDependencies = (
-				3B4F2A6A2934348000B5211E /* PopupView */,
 				3B04984329E39BC3002BE88F /* MarkdownKit */,
 				3B69B6032B015511008661FA /* Transmission */,
 			);
@@ -730,7 +727,6 @@
 			);
 			mainGroup = 3BAEFB80292700D20047CBD2;
 			packageReferences = (
-				3B4F2A692934348000B5211E /* XCRemoteSwiftPackageReference "PopupView" */,
 				3B04984229E39BC3002BE88F /* XCRemoteSwiftPackageReference "swift-markdownkit" */,
 				3B69B6022B015511008661FA /* XCRemoteSwiftPackageReference "Transmission" */,
 			);
@@ -971,6 +967,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -1026,6 +1023,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.5;
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -1049,6 +1047,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = insigfig/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "To authenticate user";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1060,13 +1059,14 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = tnymnt.insigfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1087,6 +1087,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = insigfig/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "To authenticate user";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -1098,13 +1099,14 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MACOSX_DEPLOYMENT_TARGET = 14.4;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = tnymnt.insigfig;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_MACCATALYST = YES;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1237,14 +1239,6 @@
 				minimumVersion = 1.0.0;
 			};
 		};
-		3B4F2A692934348000B5211E /* XCRemoteSwiftPackageReference "PopupView" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/exyte/PopupView.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
-			};
-		};
 		3B69B6022B015511008661FA /* XCRemoteSwiftPackageReference "Transmission" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/nathantannar4/Transmission";
@@ -1260,11 +1254,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3B04984229E39BC3002BE88F /* XCRemoteSwiftPackageReference "swift-markdownkit" */;
 			productName = MarkdownKit;
-		};
-		3B4F2A6A2934348000B5211E /* PopupView */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 3B4F2A692934348000B5211E /* XCRemoteSwiftPackageReference "PopupView" */;
-			productName = PopupView;
 		};
 		3B69B6032B015511008661FA /* Transmission */ = {
 			isa = XCSwiftPackageProductDependency;

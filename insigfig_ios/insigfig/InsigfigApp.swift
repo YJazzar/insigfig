@@ -5,7 +5,6 @@
 //  Created by Yousuf Jazzar on 11/17/22.
 //
 
-import PopupView
 import SwiftUI
 
 struct AppRoot: View {

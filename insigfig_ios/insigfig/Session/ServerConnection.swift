@@ -7,7 +7,6 @@
 
 import Foundation
 import Photos
-import PopupView
 import SwiftUI
 
 // All the endpoints for the actix server

@@ -7,7 +7,6 @@
 
 import Combine
 import Foundation
-import PopupView
 import SwiftUI
 
 class InSigOverlays: ObservableObject {

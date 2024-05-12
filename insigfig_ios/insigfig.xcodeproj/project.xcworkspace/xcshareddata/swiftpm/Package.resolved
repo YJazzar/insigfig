@@ -1,5 +1,5 @@
 {
-  "originHash" : "cbd5c25765c4b08f38ebe046ece731735958b14f629008d4cae4f49e49a35f94",
+  "originHash" : "8e930fa6a07e2fe51297ac55461c66cc40452208dda430b3253962ebceda2725",
   "pins" : [
     {
       "identity" : "engine",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "e9867eb6df013abc65c3437d295e594077469a13",
         "version" : "1.5.1"
-      }
-    },
-    {
-      "identity" : "popupview",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/exyte/PopupView.git",
-      "state" : {
-        "revision" : "f71f08f1675d8edacdd341282da539ebbf8c1339",
-        "version" : "2.9.0"
       }
     },
     {
@@ -35,15 +26,6 @@
       "state" : {
         "revision" : "64889f0c732f210a935a0ad7cda38f77f876262d",
         "version" : "509.1.1"
-      }
-    },
-    {
-      "identity" : "swiftui-introspect",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/siteline/swiftui-introspect",
-      "state" : {
-        "revision" : "0cd2a5a5895306bc21d54a2254302d24a9a571e4",
-        "version" : "1.1.3"
       }
     },
     {

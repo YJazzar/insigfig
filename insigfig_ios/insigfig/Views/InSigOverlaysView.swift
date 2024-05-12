@@ -8,6 +8,62 @@
 import Foundation
 import SwiftUI
 
+struct CustomPillView<Content: View>: View {
+    private var content: Content
+
+    @EnvironmentObject var alerts: InSigOverlays
+    @State private var isPopupPresenting: Bool = false
+    @State var activeToastType: (any InSigToastProtocol)?
+
+    private let autoHideIn = 2.0
+    private let insertionAnimationDuration = 0.1
+    private let removalAnimationDuration = 0.2
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        self.content
+            .overlay(alignment: .bottom, content: {
+                if let toast = self.alerts.activeToastType {
+                    self.renderedToastView(toast.toastView)
+                }
+            })
+            .onReceive(self.alerts.$activeToastType) { active in
+                guard active != nil else { return }
+                assert(self.isPopupPresenting == false)
+
+                // Delay to make sure the existing toast has time to close
+                TaskHelper.background(delay: self.removalAnimationDuration, completion: {
+                    withAnimation(.snappy(duration: self.insertionAnimationDuration)) {
+                        self.isPopupPresenting = true
+                    }
+                })
+
+                // Delay to make sure the existing toast has time to close
+                TaskHelper.background(delay: self.autoHideIn, completion: {
+                    withAnimation(.snappy(duration: self.removalAnimationDuration)) {
+                        self.isPopupPresenting = false
+                        self.alerts.activeToastType = nil
+                    }
+                })
+            }
+    }
+
+    @ViewBuilder
+    private func renderedToastView(_ toastView: any View) -> some View {
+        if self.isPopupPresenting {
+            AnyView(toastView)
+                .padding([.bottom], 70)
+                .transition(.asymmetric(
+                    insertion: .push(from: .bottom),
+                    removal: .opacity)
+                )
+        }
+    }
+}
+
 struct InSigOverlaysView: ViewModifier {
     @EnvironmentObject var userState: UserInfo
     @EnvironmentObject var alerts: InSigOverlays
@@ -17,7 +73,7 @@ struct InSigOverlaysView: ViewModifier {
     @State var isPopupPresented: Bool = false
 
     func body(content: Content) -> some View {
-        ZStack {
+        CustomPillView {
             content
                 .alert(self.alerts.activeAlertView?.title ?? "No title found",
                        isPresented: self.$isAlertPresented,
@@ -27,17 +83,6 @@ struct InSigOverlaysView: ViewModifier {
                        }, message: { alertDefinition in
                            AnyView(alertDefinition.message)
                        })
-        }
-        .popup(isPresented: self.$isPopupPresented) {
-            if let toast = self.alerts.activeToastType {
-                AnyView(toast.toastView)
-            } else {
-                EmptyView()
-            }
-        } customize: {
-            $0.type(.floater(verticalPadding: 70))
-                .position(.bottom)
-                .autohideIn(1.5)
         }
         .viewLoadingShield(isLoading: self.$alerts.isLoadingShieldActive)
         .onReceive(self.alerts.$activeAlertView) { active in
@@ -55,25 +100,10 @@ struct InSigOverlaysView: ViewModifier {
                 }
             }
         }
-        .onReceive(self.alerts.$activeToastType) { active in
-            guard active != nil else { return }
-            // Delay to make sure the existing toast has time to close
-            TaskHelper.background(delay: 0.5, completion: {
-                withAnimation {
-                    self.isPopupPresented = true
-                }
-            })
-        }
-        .onChange(of: self.isPopupPresented) { old, new in
-            // Detect when the toast notification auto hides
-            if old == true, new == false {
-                withAnimation {
-                    self.alerts.activeToastType = nil
-                }
-            }
-        }
     }
 }
+
+extension View {}
 
 extension View {
     func addInSigAlertsView() -> some View {
