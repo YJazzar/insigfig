@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22757" systemVersion="23E224" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="22758" systemVersion="23E224" minimumToolsVersion="Automatic" sourceLanguage="Swift" userDefinedModelVersionIdentifier="">
     <entity name="AssetRecord" representedClassName="AssetRecord" syncable="YES">
         <attribute name="assetCreationDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
         <attribute name="assetModificationDate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
@@ -25,6 +25,8 @@
         <attribute name="descriptor" attributeType="String" customClassName="CategoryType"/>
         <attribute name="name" attributeType="String"/>
         <relationship name="referencedByIngredients" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="Ingredient" inverseName="category" inverseEntity="Ingredient"/>
+        <relationship name="referencedByMoneyTransaction" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MoneyTransactionRecord" inverseName="category" inverseEntity="MoneyTransactionRecord"/>
+        <relationship name="referencedByMoneyTrxStore" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MoneyTransactionRecord" inverseName="seller" inverseEntity="MoneyTransactionRecord"/>
         <relationship name="referencedByRecipes" optional="YES" toMany="YES" deletionRule="Nullify" ordered="YES" destinationEntity="RecipeRecord" inverseName="category" inverseEntity="RecipeRecord"/>
         <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Cascade" destinationEntity="SyncToken" inverseName="parentCategory" inverseEntity="SyncToken"/>
     </entity>
@@ -38,6 +40,15 @@
         <attribute name="amount" attributeType="String" defaultValueString=""/>
         <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="referencedByIngredients" inverseEntity="CategoryRecord"/>
         <relationship name="recipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="ingredients" inverseEntity="RecipeRecord"/>
+    </entity>
+    <entity name="MoneyTransactionRecord" representedClassName="MoneyTransactionRecord" syncable="YES">
+        <attribute name="amountChange" optional="YES" attributeType="Decimal" defaultValueString="0.0"/>
+        <attribute name="date" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="notes" optional="YES" attributeType="String"/>
+        <attribute name="title" optional="YES" attributeType="String"/>
+        <relationship name="category" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="referencedByMoneyTransaction" inverseEntity="CategoryRecord"/>
+        <relationship name="seller" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="referencedByMoneyTrxStore" inverseEntity="CategoryRecord"/>
+        <relationship name="syncToken" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="SyncToken" inverseName="parentMoneyTransactino" inverseEntity="SyncToken"/>
     </entity>
     <entity name="RecipeRecord" representedClassName="RecipeRecord" syncable="YES">
         <attribute name="title" optional="YES" attributeType="String"/>
@@ -68,6 +79,7 @@
         <attribute name="transientId" optional="YES" attributeType="String"/>
         <relationship name="parentAsset" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="AssetRecord" inverseName="syncToken" inverseEntity="AssetRecord"/>
         <relationship name="parentCategory" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="CategoryRecord" inverseName="syncToken" inverseEntity="CategoryRecord"/>
+        <relationship name="parentMoneyTransactino" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="MoneyTransactionRecord" inverseName="syncToken" inverseEntity="MoneyTransactionRecord"/>
         <relationship name="parentRecipe" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="RecipeRecord" inverseName="syncToken" inverseEntity="RecipeRecord"/>
     </entity>
 </model>

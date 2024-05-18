@@ -16,6 +16,11 @@ struct HomeView: View {
     var body: some View {
         SyncStatusBanner(engineStatus: self.inSigSession.syncEngine.engineStatus)
         TabView {
+            TnyWalletView()
+                .tabItem {
+                    Image(systemName: "creditcard")
+                    Text("Budget")
+                }
             TnyByteView()
                 .tabItem {
                     Image(systemName: "fork.knife")
@@ -32,8 +37,9 @@ struct HomeView: View {
                     Image(systemName: "gear")
                     Text("Settings")
                 }
+
         }.task {
-            _ = await self.inSigSession.syncEngine.requestUpdatesFromServer(.all)
+//            _ = await self.inSigSession.syncEngine.requestUpdatesFromServer(.all)
 //            await self.inSigSession.photosBatcher.startBatching()
         }
     }

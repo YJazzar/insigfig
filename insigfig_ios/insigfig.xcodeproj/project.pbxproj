@@ -102,6 +102,11 @@
 		3BBE503129DA6549009088D6 /* RecipeReflection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503029DA6549009088D6 /* RecipeReflection.swift */; };
 		3BBE503329DB8944009088D6 /* SyncToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503229DB8944009088D6 /* SyncToken.swift */; };
 		3BBE503529DBA09F009088D6 /* RecipeRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BBE503429DBA09F009088D6 /* RecipeRecord.swift */; };
+		3BCAA3442BF143600037EF84 /* MoneyTransactionRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCAA3432BF143600037EF84 /* MoneyTransactionRecord.swift */; };
+		3BCAA3472BF1444E0037EF84 /* TnyWalletView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCAA3462BF1444E0037EF84 /* TnyWalletView.swift */; };
+		3BCAA3492BF149E10037EF84 /* TransactionEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCAA3482BF149E10037EF84 /* TransactionEditorView.swift */; };
+		3BCAA34C2BF15EEB0037EF84 /* MoneyTransactionReflection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCAA34B2BF15EEB0037EF84 /* MoneyTransactionReflection.swift */; };
+		3BCAA34E2BF16B2D0037EF84 /* StyledLabeledContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCAA34D2BF16B2D0037EF84 /* StyledLabeledContent.swift */; };
 		3BCC172F2B5DF93F00C3A381 /* FileManagerUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCC172E2B5DF93F00C3A381 /* FileManagerUtils.swift */; };
 		3BCDCC342BA7787000D89319 /* RecipeSyncPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BCDCC332BA7787000D89319 /* RecipeSyncPlanner.swift */; };
 		3BE19E152A07CF5E00646C8C /* TnyByteViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BE19E142A07CF5E00646C8C /* TnyByteViewData.swift */; };
@@ -239,6 +244,11 @@
 		3BBE503029DA6549009088D6 /* RecipeReflection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeReflection.swift; sourceTree = "<group>"; };
 		3BBE503229DB8944009088D6 /* SyncToken.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncToken.swift; sourceTree = "<group>"; };
 		3BBE503429DBA09F009088D6 /* RecipeRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeRecord.swift; sourceTree = "<group>"; };
+		3BCAA3432BF143600037EF84 /* MoneyTransactionRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyTransactionRecord.swift; sourceTree = "<group>"; };
+		3BCAA3462BF1444E0037EF84 /* TnyWalletView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyWalletView.swift; sourceTree = "<group>"; };
+		3BCAA3482BF149E10037EF84 /* TransactionEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionEditorView.swift; sourceTree = "<group>"; };
+		3BCAA34B2BF15EEB0037EF84 /* MoneyTransactionReflection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyTransactionReflection.swift; sourceTree = "<group>"; };
+		3BCAA34D2BF16B2D0037EF84 /* StyledLabeledContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyledLabeledContent.swift; sourceTree = "<group>"; };
 		3BCC172E2B5DF93F00C3A381 /* FileManagerUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileManagerUtils.swift; sourceTree = "<group>"; };
 		3BCDCC332BA7787000D89319 /* RecipeSyncPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeSyncPlanner.swift; sourceTree = "<group>"; };
 		3BE19E142A07CF5E00646C8C /* TnyByteViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyByteViewData.swift; sourceTree = "<group>"; };
@@ -320,6 +330,7 @@
 				3B89D9092BCF3655009366B0 /* TriangleShape.swift */,
 				3BA5C56D2BD4CAE700193E86 /* BorderedCard.swift */,
 				3B2FA1D22BE7E004009959B5 /* ZoomableScrollView.swift */,
+				3BCAA34D2BF16B2D0037EF84 /* StyledLabeledContent.swift */,
 			);
 			path = ViewComponents;
 			sourceTree = "<group>";
@@ -344,9 +355,11 @@
 				3B4D541229F58937002FEDE0 /* Logging */,
 				3B4D541129F58924002FEDE0 /* Syncing */,
 				3B26B45B2973560D0000EBC7 /* TnyByte */,
+				3BCAA34A2BF15ECC0037EF84 /* Tnywallet */,
 				3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */,
 				3B2B85A929B4EE1B0088FA96 /* CategoryRecord.swift */,
 				3BE19E292A246AF600646C8C /* CoreDataUtils.swift */,
+				3BCAA3432BF143600037EF84 /* MoneyTransactionRecord.swift */,
 			);
 			path = DataModel;
 			sourceTree = "<group>";
@@ -359,6 +372,7 @@
 				3B4D541829F58F0C002FEDE0 /* TnySync */,
 				3B26B4582973558C0000EBC7 /* TnyByte */,
 				3B2F8DCF296B3B0600BE7336 /* LogViewer */,
+				3BCAA3452BF144210037EF84 /* TnyWallet */,
 				3B5D46AC2930267F0012B3C8 /* HomeView.swift */,
 				3BEBBD9729271EDD008BC2CB /* LoginView.swift */,
 				3B3C2D17293D8550001D2E62 /* SettingsView.swift */,
@@ -602,6 +616,23 @@
 			path = insigfigUITests;
 			sourceTree = "<group>";
 		};
+		3BCAA3452BF144210037EF84 /* TnyWallet */ = {
+			isa = PBXGroup;
+			children = (
+				3BCAA3462BF1444E0037EF84 /* TnyWalletView.swift */,
+				3BCAA3482BF149E10037EF84 /* TransactionEditorView.swift */,
+			);
+			path = TnyWallet;
+			sourceTree = "<group>";
+		};
+		3BCAA34A2BF15ECC0037EF84 /* Tnywallet */ = {
+			isa = PBXGroup;
+			children = (
+				3BCAA34B2BF15EEB0037EF84 /* MoneyTransactionReflection.swift */,
+			);
+			path = Tnywallet;
+			sourceTree = "<group>";
+		};
 		3BCDCC352BA7787A00D89319 /* SyncPlanner */ = {
 			isa = PBXGroup;
 			children = (
@@ -796,6 +827,7 @@
 				3B086F482A3BF1F80094EBE1 /* EnvironmentPickerView.swift in Sources */,
 				3B086F452A2D46EB0094EBE1 /* InSigFigNavigator.swift in Sources */,
 				3B2BDA62296244A900148A5E /* InSigErrorRowView.swift in Sources */,
+				3BCAA34C2BF15EEB0037EF84 /* MoneyTransactionReflection.swift in Sources */,
 				3BE19E152A07CF5E00646C8C /* TnyByteViewData.swift in Sources */,
 				3B4B7A6E2BC659570011316E /* LoggingPersistenceContext.swift in Sources */,
 				3B2F8DDE296BCB7D00BE7336 /* LoggerFactory.swift in Sources */,
@@ -804,6 +836,7 @@
 				3B69890E2A6C942300A3678F /* InSigSession.swift in Sources */,
 				3BE19E262A24012F00646C8C /* CR_DeviceSyncState.swift in Sources */,
 				3B2FA1D12BE75EF8009959B5 /* LoggingManager.swift in Sources */,
+				3BCAA3442BF143600037EF84 /* MoneyTransactionRecord.swift in Sources */,
 				3BA5C56E2BD4CAE700193E86 /* BorderedCard.swift in Sources */,
 				3B7797602941BBCB00269B16 /* TaskRunner.swift in Sources */,
 				3B2F8DD6296BC0FB00BE7336 /* InSigSuccess.swift in Sources */,
@@ -848,6 +881,7 @@
 				3B4B7A6C2BC659100011316E /* PersistenceController.swift in Sources */,
 				3BA5C56C2BD49DF500193E86 /* TnyMemInfoBanner.swift in Sources */,
 				3B3C2D1C293DBD0C001D2E62 /* UserInfo.swift in Sources */,
+				3BCAA34E2BF16B2D0037EF84 /* StyledLabeledContent.swift in Sources */,
 				3B3C2D18293D8550001D2E62 /* SettingsView.swift in Sources */,
 				3B4F2A662933F8D600B5211E /* KeychainManager.swift in Sources */,
 				3BA2425529BCF254006C35E9 /* RecipeFunctions.swift in Sources */,
@@ -855,6 +889,7 @@
 				3B086F4A2A3F81DB0094EBE1 /* LoadingView.swift in Sources */,
 				3BF150382BB9EBCA00A04981 /* SyncPlan.swift in Sources */,
 				3B5580662AFC9D01008D2857 /* RecipeSectionEditView.swift in Sources */,
+				3BCAA3492BF149E10037EF84 /* TransactionEditorView.swift in Sources */,
 				3B2F8DD8296BC11000BE7336 /* InSigResult.swift in Sources */,
 				3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */,
 				3BBE503329DB8944009088D6 /* SyncToken.swift in Sources */,
@@ -869,6 +904,7 @@
 				3B2B859E29B191780088FA96 /* ExpandableTextEditor.swift in Sources */,
 				3B6989112A6C95B900A3678F /* UserSettings.swift in Sources */,
 				3B4B7A672BC640E50011316E /* SyncableRecordSection.swift in Sources */,
+				3BCAA3472BF1444E0037EF84 /* TnyWalletView.swift in Sources */,
 				3B2B85AA29B4EE1B0088FA96 /* CategoryRecord.swift in Sources */,
 				3B2F8DDC296BC88C00BE7336 /* InSigLogView.swift in Sources */,
 				3B5D46AB2929A4950012B3C8 /* KratosClient.swift in Sources */,

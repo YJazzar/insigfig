@@ -46,8 +46,12 @@ public class CategoryRecord: SyncableRecord {
 
 /// Used as the descriptor in CategoryRecord to indicate the category list of interest
 public enum CategoryDescriptors: String {
-    // MARK: TnyByte category descriptors
+    // MARK: TnyByte descriptors
     /// Recipe categories
     case TB_RecipeCategory
     case TB_RecipeIngredient
+
+    // MARK: TnyWallet descriptors
+    case TW_MoneyTransaction
+    case TW_StoreList
 }

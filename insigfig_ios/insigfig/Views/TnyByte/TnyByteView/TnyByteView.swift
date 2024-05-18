@@ -98,7 +98,7 @@ struct TnyByteView: View {
                                 Text("New recipe")
                             }
                         } label: {
-                            Label("", systemImage: "ellipsis.circle.fill")
+                            Label("", systemImage: "ellipsis.circle")
                                 .foregroundStyle(.tint)
                                 .symbolRenderingMode(.hierarchical)
                         }
