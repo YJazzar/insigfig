@@ -5,7 +5,7 @@ use tokio::task::JoinHandle;
 use env_logger::Env;
 use insigfig::core::{
     application::Application,
-    config::{read_configuration, ApplicationConfig},
+    config::{initialize_configuration, ApplicationConfig},
 };
 use rand::{distributions::Alphanumeric, Rng};
 use sqlx::{postgres::PgPoolOptions, Pool, Postgres};
@@ -67,7 +67,7 @@ impl TestApp {
     }
 
     pub fn initialize_test_config() -> ApplicationConfig {
-        let mut config = read_configuration(UNIT_TEST_CONFIG_FILE_NAME.to_owned()).clone();
+        let mut config = initialize_configuration(UNIT_TEST_CONFIG_FILE_NAME.to_owned()).clone();
 
         let random_db_name: String = rand::thread_rng()
             .sample_iter(&Alphanumeric)

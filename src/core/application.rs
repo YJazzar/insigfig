@@ -54,7 +54,7 @@ impl Application {
         config: ApplicationConfig,
     ) -> Result<Server, anyhow::Error> {
         // Create the connection to any databases needed
-        let minio_client = Data::new(BlobServer::setup(config.blob_server.clone()).await);
+        // let minio_client = Data::new(BlobServer::setup(config.blob_server.clone()).await);
         let postgres_client = Data::new(Application::get_database_connection(&config).await.expect(
             "Something went wrong when trying to connect to the database. Check your configuration (from sqlx)",
         ));
@@ -65,7 +65,7 @@ impl Application {
             let app_factory = App::new();
 
             // Set up DB pool to be used with web::Data<Pool> extractor
-            let app_factory = app_factory.app_data(minio_client.clone());
+            // let app_factory = app_factory.app_data(minio_client.clone());
             // let app_factory = app_factory.app_data(old_postgres_client.clone());
             let app_factory = app_factory.app_data(postgres_client.clone());
             let app_factory = app_factory.app_data(application_config.clone());
