@@ -13,7 +13,7 @@ server_options:
 # Postgres db
 database:
   host: "127.0.0.1"
-  port: 49153 #5432
+  port: 5432
   username: "prod_insigfig"
   password: "prod_insigfig"
   database_name: "insigfig"

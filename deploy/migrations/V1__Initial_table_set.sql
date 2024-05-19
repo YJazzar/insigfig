@@ -1,4 +1,4 @@
-DROP SCHEMA insigfig CASCADE;
+-- DROP SCHEMA insigfig CASCADE;
 -- The commend NEW_QUERY_START is used by our unit tests because it needs to separate out each NEW_QUERY_START
 -- For some reason I can't figure out how to make sqlx run this file as an unprepared query
 --NEW_QUERY_START
