@@ -41,6 +41,15 @@ struct TnySyncView: View {
     private var categoryRecords: FetchedResults<CategoryRecord>
 
     @FetchRequest(
+        entity: MoneyTransactionRecord.entity(),
+        sortDescriptors: [
+            NSSortDescriptor(keyPath: \MoneyTransactionRecord.syncToken?.softDeletedAt, ascending: true),
+            NSSortDescriptor(keyPath: \MoneyTransactionRecord.syncToken?.createdAt, ascending: true),
+        ]
+    )
+    private var moneyTransactionRecords: FetchedResults<MoneyTransactionRecord>
+
+    @FetchRequest(
         entity: AssetRecord.entity(),
         sortDescriptors: [
             NSSortDescriptor(keyPath: \AssetRecord.syncToken?.softDeletedAt, ascending: true),
@@ -98,6 +107,12 @@ struct TnySyncView: View {
                     nameKeyPath: \.name
                 )
 
+                SyncableRecordSection<CR_MoneyTransactionRecord>(
+                    title: "Transactions",
+                    fetchedRecords: self.moneyTransactionRecords,
+                    nameKeyPath: \.seller?.name
+                )
+
                 SyncableRecordSection<CR_AssetRecord>(
                     title: "Assets",
                     fetchedRecords: self.assetRecords,
@@ -114,30 +129,18 @@ struct TnySyncView: View {
                             Button("refresh", action: self.onAppear)
                             Button("Quick Sync") {
                                 Task {
-                                    let response = await self.syncEngine.sendChangesToServer(.all)
-//                                        var result = String(describing: response)
-//                                        if case let .success(response) = response, response.payload.syncTokens.count > 1 {
-//                                            result.append("\n\n deletedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].softDeletedAt))")
-//                                            result.append("\n createdAt: \(self.prettyDate(describing: response.payload.syncTokens[0].createdAt))")
-//                                            result.append("\n lastSyncedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastSyncedAt))")
-//                                            result.append("\n lastUpdatedAt: \(self.prettyDate(describing: response.payload.syncTokens[0].lastUpdatedAt))")
-//                                        }
+                                    let _response = await self.syncEngine.sendChangesToServer(.all)
 
                                     Task { @MainActor in
                                         self.refreshId = UUID()
-//                                            self.syncResponse = result
                                     }
                                 }
                             }
-//                                    Button("print preview") {
-//                                        let (content, map) = SyncActions.createSyncPacket(vc: self.viewContext)
-//
-//                                        let finalString = [self.getPrettyJson(content.recipeDeltas.compactMap { $0.syncToken }), "\n\n\n", String(reflecting: map)]
-//                                        print(finalString.joined())
-//                                    }
                         },
                         label: {
-                            Label("Sync", systemImage: "arrow.up.circle")
+                            Label("", systemImage: "ellipsis.circle")
+                                .foregroundStyle(.tint)
+                                .symbolRenderingMode(.hierarchical)
                         }
                     )
                 }

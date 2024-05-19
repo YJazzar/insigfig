@@ -12,18 +12,22 @@ public class SyncPlan {
     private(set) var recipeSet: Set<NSManagedObjectID> = []
     private(set) var categorySet: Set<NSManagedObjectID> = []
     private(set) var assetSet: Set<NSManagedObjectID> = []
+    private(set) var moneyTrxSet: Set<NSManagedObjectID> = []
 
     public static func createPlan(backgroundContext vc: NSManagedObjectContext, _ type: SyncDataType) async -> SyncPlan {
         return await vc.perform {
-            var syncPlan = SyncPlan()
+            let syncPlan = SyncPlan()
             switch type {
             case .photos:
                 PhotosSyncPlanner.addAffectedRecords(vc: vc, syncPlan: syncPlan)
             case .recipe:
                 RecipeSyncPlanner.addAffectedRecords(vc: vc, syncPlan: syncPlan)
+            case .moneyTransactions:
+                MoneyTrxSyncPlanner.addAffectedRecords(vc: vc, syncPlan: syncPlan)
             case .all:
                 RecipeSyncPlanner.addAffectedRecords(vc: vc, syncPlan: syncPlan)
                 PhotosSyncPlanner.addAffectedRecords(vc: vc, syncPlan: syncPlan)
+                MoneyTrxSyncPlanner.addAffectedRecords(vc: vc, syncPlan: syncPlan)
             }
 
             return syncPlan
@@ -42,8 +46,12 @@ public class SyncPlan {
         self.assetSet.insert(record.objectID)
     }
 
+    public func addMoneyTrx(_ record: MoneyTransactionRecord) {
+        self.moneyTrxSet.insert(record.objectID)
+    }
+
     public func getTotalRecordCount() -> Int {
-        return self.assetSet.count + self.categorySet.count + self.recipeSet.count
+        return self.assetSet.count + self.categorySet.count + self.recipeSet.count + self.moneyTrxSet.count
     }
 }
 
@@ -51,6 +59,7 @@ public extension SyncPlan {
     enum SyncDataType: String, Encodable, Decodable {
         case photos
         case recipe
+        case moneyTransactions
         case all
     }
 }

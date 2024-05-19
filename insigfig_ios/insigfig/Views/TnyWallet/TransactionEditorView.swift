@@ -29,9 +29,9 @@ struct TransactionEditorView: View {
         Form {
             Section("Info") {
                 self.titleField()
-                self.amountInputField()
                 self.storeInputField()
                 self.categoryInputField()
+                self.amountInputField()
                 self.dateInputField()
             }
 

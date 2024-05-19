@@ -5,25 +5,40 @@
 //  Created by Yousuf Jazzar on 5/12/24.
 //
 
+import Charts
 import CoreData
 import SwiftUI
+
 struct TnyWalletView: View {
     @EnvironmentObject var inSigSession: InSigSession
     @Environment(\.managedObjectContext) private var viewContext
-
-    @FetchRequest(sortDescriptors: [SortDescriptor(\.date, order: .forward)])
-    private var allTransactions: FetchedResults<MoneyTransactionRecord>
+    @State private var viewData = TnyWalletViewData()
 
     var body: some View {
         NavigationStack {
             VStack {
+                self.overviewChart()
+
                 List {
-                    ForEach(self.allTransactions, id: \.self) { transaction in
+                    ForEach(self.viewData.transactionRecords, id: \.self) { transaction in
                         self.TransactionRowView(transaction)
-                    }
+                    }.onDelete(perform: self.viewData.onDeleteTransaction)
                 }
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        Task {
+                            let _ = await self.inSigSession.syncEngine.quickSync(.moneyTransactions)
+                            Task { @MainActor in
+                                self.viewData.refresh()
+                            }
+                        }
+                    } label: {
+                        Label("Sync", systemImage: "arrow.2.circlepath")
+                    }
+                }
+
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button("Generate random one") {
@@ -53,6 +68,27 @@ struct TnyWalletView: View {
     }
 
     @ViewBuilder
+    private func overviewChart() -> some View {
+        Chart {
+            ForEach(self.viewData.trendData, id: \.date) { data in
+                LineMark(x: .value("Date", data.date), y: .value("Money", data.amountChange))
+                    .interpolationMethod(.cardinal(tension: 0.6))
+                    .symbol(.circle)
+            }
+        }
+        .padding()
+        // Add chart modifiers to customize the axis, legends and grids
+//        .chartXScale(domain: 25 ... 225)
+//        .chartLegend(.hidden)
+//        .chartXAxis(.hidden)
+//        .chartYAxis {
+//            AxisMarks { _ in
+//                AxisValueLabel()
+//            }
+//        }
+    }
+
+    @ViewBuilder
     private func TransactionRowView(_ transaction: MoneyTransactionRecord) -> some View {
         // Creates a new recipe
         NavigationLink {
@@ -60,10 +96,14 @@ struct TnyWalletView: View {
             NavigationLazyView(TransactionEditorView(viewContext: self.viewContext, transaction: transaction))
         } label: {
             HStack(alignment: .label) {
-                if let title = transaction.title, title != "" {
+                if let title = transaction.title, !title.isEmpty {
                     Text(title)
-                } else if let category = transaction.category {
-                    Text("\(category.name ?? "-")")
+                } else if let sellerName = transaction.seller?.name, !sellerName.isEmpty {
+                    Text(sellerName)
+                } else if let categoryName = transaction.category?.name, !categoryName.isEmpty {
+                    Text(categoryName)
+                } else {
+                    Text("-")
                 }
 
                 Spacer()

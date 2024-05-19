@@ -415,11 +415,12 @@ private extension SyncEngine {
             guard let deviceSyncState = response.deviceSyncState?.mergeToRecord(vc: vc, destRecordId: nil) else { return }
             deviceSyncState.fetchAllDataFromServer = false // Now that we finished downloading records, we won't need this flag
 
-            // Merge each category as necessary:
+            // Merge categories
             for categoryToSave in response.categoryDeltas {
                 _ = categoryToSave.mergeToRecord(vc: vc, destRecordId: nil)
             }
 
+            // Merge assets
             for assetToSave in response.assetDeltas {
                 let assetRecord = assetToSave.mergeToRecord(vc: vc, destRecordId: nil)
                 if !assetRecord.assetDataAlreadyExistsOnDevice(deviceServerId: deviceSyncState.serverDeviceId) {
@@ -427,8 +428,14 @@ private extension SyncEngine {
                 }
             }
 
+            // Merge recipes
             for recipeToSave in response.recipeDeltas {
                 _ = recipeToSave.mergeToRecord(vc: vc, destRecordId: nil)
+            }
+
+            // merge money transactions
+            for moneyTrxToSave in response.moneyTrxDeltas {
+                _ = moneyTrxToSave.mergeToRecord(vc: vc, destRecordId: nil)
             }
 
             CoreDataUtils.safeSaveChanges(vc)

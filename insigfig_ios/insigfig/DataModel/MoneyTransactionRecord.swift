@@ -14,6 +14,15 @@ public class MoneyTransactionRecord: SyncableRecord {
         return NSFetchRequest<MoneyTransactionRecord>(entityName: "MoneyTransactionRecord")
     }
 
+    @nonobjc class func sortedTransactions() -> NSFetchRequest<MoneyTransactionRecord> {
+        let request = NSFetchRequest<MoneyTransactionRecord>(entityName: "MoneyTransactionRecord")
+        request.sortDescriptors = [NSSortDescriptor(key: #keyPath(MoneyTransactionRecord.date), ascending: true)]
+        request.predicate = NSPredicate(format: "%K == NIL && %K == NIL",
+                                        #keyPath(MoneyTransactionRecord.syncToken.softDeletedAt),
+                                        #keyPath(MoneyTransactionRecord.syncToken.hardDeletedAt))
+        return request
+    }
+
     @NSManaged var date: Date?
     @NSManaged var amountChange: NSDecimalNumber?
     @NSManaged public var seller: CategoryRecord?
