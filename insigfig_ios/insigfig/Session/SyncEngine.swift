@@ -153,6 +153,7 @@ actor SyncEngine: ObservableObject {
         CoreDataUtils.deleteEntity(vc, using: CategoryRecord.fetchRequest())
         CoreDataUtils.deleteEntity(vc, using: SyncToken.fetchRequest())
         CoreDataUtils.deleteEntity(vc, using: AssetRecord.fetchRequest())
+        CoreDataUtils.deleteEntity(vc, using: MoneyTransactionRecord.fetchRequest())
     }
 }
 

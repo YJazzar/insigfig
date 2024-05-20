@@ -20,7 +20,7 @@ public extension SyncPackets {
         var assetDeltas: [CR_AssetRecord] = []
 
         public func totalRecordCount() -> Int {
-            return self.recipeDeltas.count + self.categoryDeltas.count + self.assetDeltas.count
+            return self.recipeDeltas.count + self.categoryDeltas.count + self.assetDeltas.count + self.moneyTrxDeltas.count
         }
     }
 
