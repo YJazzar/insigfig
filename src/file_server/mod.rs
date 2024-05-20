@@ -1,9 +1,9 @@
+use std::io::{BufReader, Read};
 use std::{
     fs::{self, File},
     io::{BufWriter, Write},
     path::{Path, PathBuf},
 };
-use std::io::{BufReader, Read};
 
 use crate::{
     routers::sync_hub::{client_types::AssetDelta, sync_types::SyncRecordParams},
@@ -200,7 +200,7 @@ impl FileServer {
         _ = std::fs::create_dir_all(parent_dir);
 
         tracing::debug!("Created folder at: {parent_dir:#?}");
-        
+
         Ok(())
     }
 
@@ -212,7 +212,7 @@ impl FileServer {
     pub async fn get_path_for_asset<'a>(
         params: &mut SyncRecordParams<'_>,
         asset_delta: &AssetDelta,
-        create_new: bool
+        create_new: bool,
     ) -> Result<(bool, PathBuf), InSigError> {
         // If the asset already has a server token, then we likely have an older version of the asset
         // So we'll try to return the path for the existing asset

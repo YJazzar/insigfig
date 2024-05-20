@@ -2,14 +2,15 @@ mod asset_actions;
 mod category_actions;
 pub mod client_types;
 mod device_state_actions;
+mod money_trx_actions;
 mod recipe_actions;
 pub mod response_types;
 mod sync_actions;
 mod sync_token_actions;
 pub mod sync_types;
 
-use std::collections::HashMap;
 use actix_files::NamedFile;
+use std::collections::HashMap;
 
 use crate::authentication::authenticator;
 use crate::core::config::ApplicationConfig;
@@ -21,8 +22,12 @@ use crate::utils::insigsuccess::InSigSuccess;
 use crate::utils::multipart_parser::MultipartParser;
 use crate::utils::InSigResponseType;
 
-use actix_web::{post, web::{self, Data}, HttpRequest, HttpResponse};
 use actix_web::web::JsonBody::Body;
+use actix_web::{
+    post,
+    web::{self, Data},
+    HttpRequest, HttpResponse,
+};
 use sqlx::PgPool;
 
 pub fn sync_hub_router(configurator: &mut web::ServiceConfig) {
@@ -106,7 +111,12 @@ async fn request_device_updates<'a>(
 
     let mut trx = db_utils::start_new_transaction(&db).await?;
 
-    let result = device_state_actions::get_device_updates(user_id, &mut trx, &download_request.device_sync_state).await;
+    let result = device_state_actions::get_device_updates(
+        user_id,
+        &mut trx,
+        &download_request.device_sync_state,
+    )
+    .await;
     match result {
         Ok(_) => db_utils::commit_transaction(trx).await?,
         Err(_) => db_utils::rollback_transaction(trx).await?,
@@ -196,8 +206,6 @@ pub async fn upload_asset(
     }))
 }
 
-
-
 #[post("sync_hub/download/asset_packet")]
 pub async fn download_asset(
     req: HttpRequest,
@@ -213,8 +221,12 @@ pub async fn download_asset(
     tracing::debug!("received a request to download an asset");
 
     let mut trx = db_utils::start_new_transaction(&db).await?;
-    let device_state =
-        device_state_actions::get_device_state(&mut trx, &user_id, &requested_asset.device_sync_state).await?;
+    let device_state = device_state_actions::get_device_state(
+        &mut trx,
+        &user_id,
+        &requested_asset.device_sync_state,
+    )
+    .await?;
 
     // Array of all the updated sync tokens to insert
     let mut params = SyncRecordParams {
@@ -224,10 +236,7 @@ pub async fn download_asset(
         transient_id_map: HashMap::new(),
     };
 
-    let result = asset_actions::get_asset_path(
-        &mut params,
-        &requested_asset.asset,
-    ).await;
+    let result = asset_actions::get_asset_path(&mut params, &requested_asset.asset).await;
 
     match result {
         Ok(_) => db_utils::commit_transaction(trx).await?,

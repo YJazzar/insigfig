@@ -3,7 +3,7 @@ pub enum AssetDescriptor {
     #[default]
     Unknown,
     RecipeAsset,
-    PhotosAsset
+    PhotosAsset,
 }
 impl AssetDescriptor {
     /// Returns the folder name for this asset descriptor

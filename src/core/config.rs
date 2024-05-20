@@ -18,7 +18,6 @@ pub struct ServerOptions {
     pub user_data_dir: String,
 }
 
-
 #[derive(Debug, serde::Deserialize, Clone)]
 pub struct ServerConfig {
     pub application_port: u16,
@@ -91,8 +90,10 @@ pub fn initialize_configuration(config_file_name: String) -> ApplicationConfig {
     config
 }
 
-pub fn get_configuration() -> &'static ApplicationConfig { 
-    CONFIG_INSTANCE.get().expect("We should only try to get the configuration after initializing it during startup")
+pub fn get_configuration() -> &'static ApplicationConfig {
+    CONFIG_INSTANCE
+        .get()
+        .expect("We should only try to get the configuration after initializing it during startup")
 }
 
 // // Retrieves the configuration file that was read in when the server was first starting up.

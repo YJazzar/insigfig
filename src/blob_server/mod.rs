@@ -2,7 +2,7 @@ use actix_web::{
     http,
     web::{self},
 };
-use aws_sdk_s3::{Client, Config, config::Credentials, config::endpoint::Endpoint, config::Region};
+use aws_sdk_s3::{config::endpoint::Endpoint, config::Credentials, config::Region, Client, Config};
 // use futures_util::StreamExt;
 
 use crate::{core::config::BlobServerSettings, utils::insigerror::InSigError};

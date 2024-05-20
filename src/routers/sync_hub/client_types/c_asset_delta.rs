@@ -12,7 +12,7 @@ pub struct AssetDelta {
     pub file_name: String,
     pub video_duration: Option<f64>,
     pub asset_creation_date: Option<DateTime<Utc>>,
-    pub asset_modification_date:Option<DateTime<Utc>>,
+    pub asset_modification_date: Option<DateTime<Utc>>,
     pub original_identifier: String,
     pub asset_type: String,
     pub asset_descriptor: AssetDescriptor,

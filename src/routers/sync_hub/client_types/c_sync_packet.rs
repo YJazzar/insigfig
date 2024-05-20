@@ -1,6 +1,6 @@
 use super::{
-    c_device_sync_state::ClientDeviceSyncState,
-    AssetDelta, {CategoryDelta, RecipeDelta},
+    c_device_sync_state::ClientDeviceSyncState, AssetDelta, CategoryDelta, MoneyTransactionDelta,
+    RecipeDelta,
 };
 use serde::{Deserialize, Serialize};
 
@@ -11,4 +11,5 @@ pub struct SyncPacket {
     pub recipe_deltas: Vec<RecipeDelta>,
     pub category_deltas: Vec<CategoryDelta>,
     pub asset_deltas: Vec<AssetDelta>,
+    pub money_trx_deltas: Vec<MoneyTransactionDelta>,
 }

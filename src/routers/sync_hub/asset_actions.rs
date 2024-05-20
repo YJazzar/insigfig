@@ -148,8 +148,8 @@ async fn insert_new_asset(
         params.device_id,
         size,
         server_file_path.to_str(), // Might be lossy lol
-        asset_delta.video_duration, 
-        asset_delta.asset_creation_date, 
+        asset_delta.video_duration,
+        asset_delta.asset_creation_date,
         asset_delta.asset_modification_date,
     )
     .fetch_one(params.db.as_mut())
@@ -196,8 +196,8 @@ async fn update_existing_asset(
         params.device_id,
         size,
         server_file_path.to_str(), // Might be lossy lol
-        asset_delta.video_duration, 
-        asset_delta.asset_creation_date, 
+        asset_delta.video_duration,
+        asset_delta.asset_creation_date,
         asset_delta.asset_modification_date,
         sync_token.id
     )
