@@ -6,6 +6,7 @@
 # environment = "sample" # It is recommended to configure environment as a commandline argument. This allows using different environments depending on the caller.
 locations = ["filesystem:D:/InsigfigData/insigfig/deploy/migrations"]
 validateMigrationNaming = true
+baselineOnMigrate = true
 # locations = ["filesystem:./../migrations"]
 
 
