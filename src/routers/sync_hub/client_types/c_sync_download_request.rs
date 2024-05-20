@@ -10,7 +10,6 @@ pub struct ClientSyncDownloadRequest {
     pub data_type: SyncDownloadRequestType,
 }
 
-
 #[derive(Default, Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum SyncDownloadRequestType {
@@ -18,5 +17,6 @@ pub enum SyncDownloadRequestType {
     Unknown,
     All,
     Recipe,
-    Photos
+    Photos,
+    MoneyTransactions
 }

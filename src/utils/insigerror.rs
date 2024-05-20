@@ -81,13 +81,14 @@ impl InSigError {
     }
 
     // Helper function that creates a closure to pass to any .or_else function
-    pub fn or_else<AnyString: AsRef<str>>(
-        title: AnyString,
+    pub fn or_else<AnyString1: AsRef<str>, AnyString2: AsRef<str>>(
+        title: AnyString1,
+        msg: AnyString2,
     ) -> impl FnOnce(WrappedError) -> Result<(), InSigError> {
         move |err| {
             Err(InSigError::new(
                 title.as_ref().to_string(),
-                None,
+                Some(msg.as_ref().to_string()),
                 Some(err),
                 None,
             ))

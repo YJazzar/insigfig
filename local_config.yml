@@ -1,7 +1,3 @@
-
-use_fancy_json_logging: false # not implemented yet?? look for bunyun trace formatter or something
-dev_mode: true
-
 react_server: 
   host: "http://127.0.0.1"
   application_port: 5173
@@ -10,6 +6,13 @@ rust_server:
   host: "0.0.0.0"
   # host: "127.0.0.1"
   application_port: 5678
+
+
+server_options:
+  use_fancy_json_logging: false # not implemented yet?? look for bunyun trace formatter or something
+  dev_mode: true
+  user_data_dir: "../user_data"
+
 
 # Postgres db
 database:

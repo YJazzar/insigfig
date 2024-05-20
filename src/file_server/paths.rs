@@ -3,9 +3,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::utils::insigerror::InSigError;
-
 use super::asset_descriptor::AssetDescriptor;
+use crate::core::config;
+use crate::utils::insigerror::InSigError;
 
 pub enum PathType {
     Photos,
@@ -21,7 +21,13 @@ impl PathType {
 pub struct PathConstructor;
 impl PathConstructor {
     pub fn get_user_folder_path(user_id: &String, path_type: &PathType) -> String {
-        format!("./users/{}{}", user_id, path_type.get_value())
+        let config = config::get_configuration();
+        format!(
+            "{}/{}{}",
+            config.server_options.user_data_dir,
+            user_id,
+            path_type.get_value()
+        )
     }
 
     pub fn create_new_asset_path(

@@ -1,0 +1,40 @@
+
+
+
+rust_server: 
+  host: "0.0.0.0"
+  application_port: 5678
+
+server_options:
+  use_fancy_json_logging: false # not implemented yet?? look for bunyun trace formatter or something
+  dev_mode: true
+  user_data_dir: "../user_data"
+
+# Postgres db
+database:
+  host: "127.0.0.1"
+  port: 5432
+  username: "prod_insigfig"
+  password: "prod_insigfig"
+  database_name: "insigfig"
+  max_connections: 5
+  min_connections: 1
+  acquire_timeout: 5
+  max_conn_lifetime: 7200 # 7200secs = 2 hours
+
+kratos: 
+  admin_address: 'http://127.0.0.1:4434'
+  public_address: 'http://127.0.0.1:4433'
+
+
+
+# Currently not in use but need to remove references made to this in code: 
+blob_server:
+  address: '127.0.0.1:9000' # http is assumed
+  access_key: '4I4NBYLONpxyeJr5'
+  secret_key: 'ACm0vgdkocMil5hapJK7OxWt78zsEoYd'
+
+# This is also unused. I think I meant to use it to figure out cors stuff
+react_server: 
+  host: "http://127.0.0.1"
+  application_port: 5173

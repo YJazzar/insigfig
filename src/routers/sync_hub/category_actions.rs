@@ -152,7 +152,6 @@ pub async fn get_updated_categories(
         WHERE 
             insigfig.\"SyncToken\".user_id = $1
             AND insigfig.\"SyncToken\".last_synced_at >= $2
-            AND insigfig.\"SyncToken\".synced_by_device_id <> $3
 
             -- Sometimes, the device will request to download records that itself is marked as the synced_by_device_id
             -- This clause essentially means: if fetch_all_records_since_last_synced_at, then always send the record, 
@@ -200,4 +199,55 @@ pub async fn get_updated_categories(
     }
 
     Ok(())
+}
+
+/// Given a category record ID, this function will fetch it's sync token and return a client_types::SyncTokenRef
+pub async fn convert_category_id_to_token_ref(
+    params: &mut UpdatedRecordRequestParams<'_>,
+    category_id: Option<i32>,
+) -> Result<Option<client_types::SyncTokenRef>, InSigError> {
+    let category = sqlx::query!(
+        "SELECT insigfig.\"SyncToken\".*, insigfig.\"CategoryRecord\".name, insigfig.\"CategoryRecord\".descriptor 
+        FROM insigfig.\"SyncToken\"
+        INNER JOIN insigfig.\"CategoryRecord\" ON insigfig.\"SyncToken\".id = insigfig.\"CategoryRecord\".sync_token_id
+        WHERE insigfig.\"CategoryRecord\".id = $1;",
+        category_id
+    ).fetch_optional(params.db.as_mut())
+        .await
+        .map_err(InSigError::map_db_err(
+            "Could not get the sync token associated with a category",
+            None,
+        ))?;
+
+    if let Some(category) = category {
+        let saved_token_id = category.token_id;
+        // Add the category record to the list of things to send to the client
+        let client_category_record = CategoryDelta {
+            name: category.name,
+            descriptor: category.descriptor,
+            sync_token: ClientSyncToken::from_model(
+                &SyncToken {
+                    id: category.id,
+                    user_id: category.user_id,
+                    token_id: category.token_id,
+                    synced_by_device_id: category.synced_by_device_id,
+                    sync_status: category.sync_status,
+                    last_synced_at: category.last_synced_at,
+                    last_updated_at: category.last_updated_at,
+                    created_at: category.created_at,
+                    soft_deleted_at: category.soft_deleted_at,
+                    hard_deleted_at: category.hard_deleted_at,
+                },
+                None,
+            ),
+        };
+
+        params.response_cache.add_category(client_category_record);
+
+        return Ok(Some(client_types::SyncTokenRef {
+            token_id: Some(saved_token_id),
+            transient_id: None,
+        }));
+    }
+    Ok(None)
 }

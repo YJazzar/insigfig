@@ -9,7 +9,7 @@ use crate::{
     utils::insigerror::InSigError,
 };
 
-use super::{client_types, response_types, sync_types::SyncRecordParams};
+use super::{client_types, money_trx_actions, response_types, sync_types::SyncRecordParams};
 
 /// Sync all records, and return a success response
 pub async fn sync_records<'a>(
@@ -36,8 +36,8 @@ pub async fn sync_records<'a>(
         perf: None,
     };
 
+    // add/update category records based on the category deltas
     for category_delta in sync_packet.category_deltas.iter() {
-        // add/update category records based on the category deltas
         let new_sync_token =
             category_actions::process_category_delta(&mut params, category_delta).await?;
 
@@ -53,8 +53,8 @@ pub async fn sync_records<'a>(
             ));
     }
 
+    // add/update recipe records based on the recipe deltas
     for recipe_delta in sync_packet.recipe_deltas.iter() {
-        // add/update recipe records based on the recipe deltas
         let new_sync_token =
             recipe_actions::process_recipe_delta(&mut params, recipe_delta).await?;
 
@@ -67,6 +67,23 @@ pub async fn sync_records<'a>(
             .push(client_types::ClientSyncToken::from_model(
                 &new_sync_token,
                 recipe_delta.sync_token.id.transient_id.to_owned(),
+            ));
+    }
+
+    // add/update category records based on the category deltas
+    for trx_delta in sync_packet.money_trx_deltas.iter() {
+        let new_sync_token =
+            money_trx_actions::process_money_trx_delta(&mut params, trx_delta).await?;
+
+        // Add any transient IDs to the params struct
+        track_transient_id(&mut params, &trx_delta.sync_token, &new_sync_token);
+
+        // Add the new/updated SyncToken to the response
+        reply
+            .sync_tokens
+            .push(client_types::ClientSyncToken::from_model(
+                &new_sync_token,
+                trx_delta.sync_token.id.transient_id.to_owned(),
             ));
     }
 

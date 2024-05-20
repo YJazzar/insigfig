@@ -1,0 +1,3 @@
+-- V1 of the migration is not used because I have baselineOnMigrate set to true in flyway's config.
+-- I need that parameter set because (i think) kratos creates tables in the public schema, which makes flyway freak out
+-- When setting the parameter, the first version number (V1) ends up getting used as the baseline for the db. 

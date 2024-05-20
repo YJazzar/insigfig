@@ -18,7 +18,7 @@ pub struct UpdatedRecordRequestParams<'a> {
     pub device_state: DeviceSyncState,
     pub db: &'a mut PgConnection,
     pub response_cache: SyncPacketCache,
-    pub fetch_all_records_since_last_synced_at: bool
+    pub fetch_all_records_since_last_synced_at: bool,
 }
 
 /// A struct used when the server is creating a SyncPacket. It helps map out records to avoid duplicates
@@ -28,6 +28,7 @@ pub struct SyncPacketCache {
     category_deltas: Vec<client_types::CategoryDelta>,
     recipe_deltas: Vec<client_types::RecipeDelta>,
     asset_deltas: Vec<client_types::AssetDelta>,
+    money_trx_deltas: Vec<client_types::MoneyTransactionDelta>,
 }
 impl SyncPacketCache {
     pub fn new() -> SyncPacketCache {
@@ -36,6 +37,7 @@ impl SyncPacketCache {
             category_deltas: Vec::new(),
             recipe_deltas: Vec::new(),
             asset_deltas: Vec::new(),
+            money_trx_deltas: Vec::new(),
         }
     }
 
@@ -56,12 +58,17 @@ impl SyncPacketCache {
         self.asset_deltas.push(asset);
     }
 
+    pub fn add_money_trx(&mut self, money_trx: client_types::MoneyTransactionDelta) {
+        self.money_trx_deltas.push(money_trx);
+    }
+
     pub fn convert_to_packet(self, device_state: DeviceSyncState) -> client_types::SyncPacket {
         client_types::SyncPacket {
             device_sync_state: device_state.into(),
             recipe_deltas: self.recipe_deltas,
             category_deltas: self.category_deltas,
             asset_deltas: self.asset_deltas,
+            money_trx_deltas: self.money_trx_deltas,
         }
     }
 }
