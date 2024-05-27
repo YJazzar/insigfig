@@ -192,36 +192,6 @@
             endingLineNumber = "106"
             landmarkName = "onDeleteTransaction(at:)"
             landmarkType = "7">
-            <Locations>
-               <Location
-                  uuid = "97FEE0D1-FC05-4689-99BF-5F299A1A9574 - 376078efc398ae61"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "insigfig.TnyWalletViewData.onDeleteTransaction(at: Foundation.IndexSet) -&gt; ()"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyWallet/TnyWalletViewData.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "108"
-                  endingLineNumber = "108">
-               </Location>
-               <Location
-                  uuid = "97FEE0D1-FC05-4689-99BF-5F299A1A9574 - 376078efc398ae27"
-                  shouldBeEnabled = "Yes"
-                  ignoreCount = "0"
-                  continueAfterRunningActions = "No"
-                  symbolName = "insigfig.TnyWalletViewData.onDeleteTransaction(at: Foundation.IndexSet) -&gt; ()"
-                  moduleName = "insigfig"
-                  usesParentBreakpointCondition = "Yes"
-                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Views/TnyWallet/TnyWalletViewData.swift"
-                  startingColumnNumber = "9223372036854775807"
-                  endingColumnNumber = "9223372036854775807"
-                  startingLineNumber = "106"
-                  endingLineNumber = "106">
-               </Location>
-            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy
