@@ -1,0 +1,18 @@
+# More information on the parameters can be found here: https://documentation.red-gate.com/flyway/flyway-cli-and-api/configuration/parameters
+
+
+
+[flyway]
+# environment = "sample" # It is recommended to configure environment as a commandline argument. This allows using different environments depending on the caller.
+locations = ["filesystem:./../migrations"]
+validateMigrationNaming = true
+baselineOnMigrate = true
+
+[environments.dev]
+url = "jdbc:postgresql://127.0.0.1/insigfig"
+user = "prod_insigfig"
+password = "prod_insigfig"
+
+
+# Usage: 
+#  D:\InsigfigData\insigfig\deploy\prod> ..\..\..\flyway-10.13.0\flyway -configFiles="./flyway_prod_config.toml" -environment=test migrate
