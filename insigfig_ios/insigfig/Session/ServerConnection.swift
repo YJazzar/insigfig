@@ -102,7 +102,6 @@ extension ServerConnection {
             isBodyJson: nil,
             response: nil
         )
-        self.logger.logNetworkPacket(packetLog)
 
         let result = await withCheckedContinuation { continuation in
             AF.request(self.getAddress(for: type), headers: headers).response { response in
@@ -111,10 +110,8 @@ extension ServerConnection {
             }
         }
 
-        return .failure(InSigError.create(
-            title: "Failed to parse the HTTP response from \(type)",
-            msg: ""
-        ))
+        self.logger.logNetworkPacket(packetLog)
+        return result
     }
 
     func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers passedHeaders: HTTPHeaders? = nil, body: Codable) async -> InSigResult<Payload> {
@@ -140,7 +137,6 @@ extension ServerConnection {
             isBodyJson: true,
             response: nil
         )
-        self.logger.logNetworkPacket(packetLog)
 
         let result: InSigResult<Payload> = await withCheckedContinuation { continuation in
             AF.upload(bodyData, to: self.getAddress(for: type), headers: headers)
@@ -150,6 +146,7 @@ extension ServerConnection {
                 }
         }
 
+        self.logger.logNetworkPacket(packetLog)
         return result
     }
 
@@ -171,6 +168,8 @@ extension ServerConnection {
         print("parsing response 2")
         // Happy path
         if let inSigSuccess = try? Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data) {
+            debugPrint(inSigSuccess)
+            debugPrint(data)
             packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders.dictionary)
             return .success(inSigSuccess)
         }
@@ -206,7 +205,6 @@ extension ServerConnection {
             isBodyJson: nil,
             response: nil
         )
-        self.logger.logNetworkPacket(packetLog)
 
         let result: InSigResult<Payload> = await withCheckedContinuation { continuation in
             AF.upload(
@@ -224,18 +222,24 @@ extension ServerConnection {
             }
         }
 
+        self.logger.logNetworkPacket(packetLog)
         return result
     }
 
-    func downloadAssetData(assetPacket: SyncPackets.AssetDownloadRequest) async -> InSigResultNoSuccessWrapper<Data> {
+    func downloadAssetData(assetPacket: SyncPackets.AssetDownloadRequest, streamDataInto destURL: URL) async -> InSigError? {
         guard let jsonData = try? ServerConnection.createEncoder().encode(assetPacket) else {
-            return .failure(InSigError.create(
+            return InSigError.create(
                 title: "Cannot send an empty body in a POST request",
                 msg: "Tried to send a post request, but coding the struct did not result in a valid json object"
-            ))
+            )
+        }
+
+        if let errorWhileDeleting = FileManagerUtils.deleteOldAssetData(at: destURL) {
+            return errorWhileDeleting
         }
 
         var headers: HTTPHeaders = [:]
+        headers["Content-Type"] = "application/json; charset=utf-8" // the request is JSON
         self.kratosClient.addAuthHeaders(&headers)
 
         var packetLog = LoggedNetworkPacket(
@@ -247,17 +251,50 @@ extension ServerConnection {
             isBodyJson: true,
             response: nil
         )
-        self.logger.logNetworkPacket(packetLog)
 
-        let result: InSigResultNoSuccessWrapper<Data> = await withCheckedContinuation { continuation in
-            AF.upload(jsonData, to: self.getAddress(for: ServerEndpoints_POST.downloadAsset), headers: headers)
-                .responseData { response in
-                    let result: InSigResultNoSuccessWrapper<Data> = self.parseDownloadAssetResponse(response: response, packetLog: &packetLog)
-                    continuation.resume(returning: result)
-                }
+        guard var fileStreamer = FileStreamer.createStreamer(filePath: destURL) else {
+            return InSigError.create(
+                title: "Could not create a FileStreamer hat we can use to stream data into",
+                msg: "This might happen if the filePath we were given during .init() was not valid"
+            )
         }
 
-        return result
+        let result: (DataStreamRequest.Completion?, InSigError?) = await withCheckedContinuation { continuation in
+            AF.streamRequest(
+                self.getAddress(for: ServerEndpoints_POST.downloadAsset),
+                method: .post,
+                headers: headers,
+                automaticallyCancelOnStreamError: true,
+                requestModifier: { urlRequest in
+                    urlRequest.httpBody = jsonData
+                }
+            ).responseStream { stream in
+                // When we get new input from the stream
+                if case .stream(.success(let data)) = stream.event {
+                    if let inSigError = fileStreamer.write(data: data) {
+                        stream.cancel()
+                        continuation.resume(returning: (nil, inSigError))
+                    }
+                }
+
+                // If an error happens
+                else if case .stream(.failure) = stream.event {
+                    let inSigError = InSigError.create(
+                        title: "Something went wrong while downloading an asset",
+                        msg: "This happened while streaming the download file."
+                    )
+                    continuation.resume(returning: (nil, inSigError))
+                }
+
+                // When the download is completed
+                else if case .complete(let completedData) = stream.event {
+                    continuation.resume(returning: (completedData, nil))
+                }
+            }
+        }
+
+        self.logger.logNetworkPacket(packetLog)
+        return nil
     }
 
     private func parseDownloadAssetResponse(response: AFDataResponse<Data>, packetLog: inout LoggedNetworkPacket) -> InSigResultNoSuccessWrapper<Data> {
@@ -281,5 +318,39 @@ extension ServerConnection {
             headers: responseHeaders
         )
         return .success(data)
+    }
+}
+
+extension ServerConnection {
+    struct FileStreamer {
+        private let fileHandle: FileHandle
+
+        private init(fileHandle: FileHandle) {
+            self.fileHandle = fileHandle
+        }
+
+        public static func createStreamer(filePath: URL) -> FileStreamer? {
+            FileManagerUtils.createFileIfNotExists(at: filePath)
+            guard let fileHandle = try? FileHandle(forWritingTo: filePath) else {
+                return nil
+            }
+
+            return .init(fileHandle: fileHandle)
+        }
+
+        mutating func write(data: Data) -> InSigError? {
+            self.fileHandle.seekToEndOfFile()
+            do {
+                try self.fileHandle.write(contentsOf: data)
+                return nil
+            }
+            catch {
+                return InSigError.create(
+                    title: "Something wrong went while streaming data into a file handle",
+                    msg: "See inner_err for more details",
+                    inner_err: String(describing: error)
+                )
+            }
+        }
     }
 }

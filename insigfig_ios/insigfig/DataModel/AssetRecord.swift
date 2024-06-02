@@ -268,21 +268,36 @@ public extension AssetRecord {
         }
     }
 
-    func onDownloadedDataFromServer(_ vc: NSManagedObjectContext, assetData: Data) {
+    /// Sets the correct client props to start tracking the asset's file
+    /// - Parameter vc: NSManagedObjectContext
+    func onPrepareForDownloadFromServer(_ vc: NSManagedObjectContext) -> URL? {
+        assert(self.clientProps != nil)
+        guard self.clientProps?.isClonedAsset == true else { return nil }
+        guard self.clientProps?.needsUpdateFromServer == true else { return nil }
+        guard let serverSuggestedFileName = self.serverFileName else { return nil }
+
+        // Allocate a file URL that we can start saving the asset data to
+        let assetDirectory = FileManagerUtils.AssetDirectory
+        let resolvedFileName = FileManagerUtils.getNewUniqueFileName(fileName: serverSuggestedFileName, inDirectory: assetDirectory)
+        let resolvedSavePathForFullResolutionImage = assetDirectory.appendingPathComponent(resolvedFileName)
+
+        // Store the file name in CoreData
+        self.clientProps?.fileName = resolvedFileName
+        CoreDataUtils.safeSaveChanges(vc)
+
+        // Return the full file URL back to caller to use for streaming data into the file
+        return resolvedSavePathForFullResolutionImage
+    }
+
+    func onFinishedDownloadingDataFromServer(_ vc: NSManagedObjectContext) {
         assert(self.clientProps != nil)
         guard self.clientProps?.isClonedAsset == true else { return }
         guard self.clientProps?.needsUpdateFromServer == true else { return }
-        guard let serverSuggestedFileName = self.serverFileName else { return }
 
-        // Get the URL that we need to load from
-        let assetDirectory = FileManagerUtils.AssetDirectory
-        let resolvedFileName = FileManagerUtils.getNewUniqueFileName(fileName: serverSuggestedFileName, inDirectory: assetDirectory)
+        // Quick sanity check
+        assert(self.clientProps?.fileName != nil, "How did we finish downloading to a file if we don't know the fileURL yet?")
 
-        // Save the full resolution data to a file
-        let resolvedSavePathForFullResolutionImage = assetDirectory.appendingPathComponent(resolvedFileName)
-        self.saveImageData(toFile: resolvedSavePathForFullResolutionImage, assetData: assetData)
-
-        self.clientProps?.fileName = resolvedFileName
+        // Update the record to reflect that we have an up-to-date version of the image
         self.clientProps?.needsUpdateFromServer = false
         CoreDataUtils.safeSaveChanges(vc)
     }

@@ -35,8 +35,13 @@ public extension SyncPackets {
         var deviceSyncState: CR_DeviceSyncState?
         var asset: CR_AssetRecord
 
+        // Used when downloading an asset to fetch the CoreData asset when needed
         @CodableIgnored
         var assetRecordObjectId: NSManagedObjectID?
+
+        // Used when downloading an asset to store the file path we need to stream all the data into
+        @CodableIgnored
+        var assetDestinationFileURL: URL?
     }
 
     /// Used when sending an receiving synced assets

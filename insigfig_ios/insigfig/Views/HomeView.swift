@@ -16,6 +16,11 @@ struct HomeView: View {
     var body: some View {
         SyncStatusBanner(engineStatus: self.inSigSession.syncEngine.engineStatus)
         TabView {
+            TnyMemView()
+                .tabItem {
+                    Image(systemName: "photo.on.rectangle.angled")
+                    Text("TnyMem")
+                }
             TnyWalletView()
                 .tabItem {
                     Image(systemName: "creditcard")
@@ -25,11 +30,6 @@ struct HomeView: View {
                 .tabItem {
                     Image(systemName: "fork.knife")
                     Text("TnyByte")
-                }
-            TnyMemView()
-                .tabItem {
-                    Image(systemName: "photo.on.rectangle.angled")
-                    Text("TnyMem")
                 }
 
             SettingsView()

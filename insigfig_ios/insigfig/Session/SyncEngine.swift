@@ -188,22 +188,6 @@ private extension SyncEngine {
     }
 
     private func sendChangedAssets(_ vc: NSManagedObjectContext, _ syncPlan: SyncPlan) async -> InSigError? {
-//        try? await withThrowingTaskGroup(of: (InSigError?).self) { group in
-//            // Sync all assets one-by-one
-//            for assetRecordObjectId in syncPlan.assetSet {
-//                let wasAdded = group.addTaskUnlessCancelled {
-//                    let error = await self.uploadSingleAssetRecord(vc, assetObjectId: assetRecordObjectId)
-//                    return error
-//                }
-//                if !wasAdded { break }
-//            }
-//
-//            for try await error in group {
-//                if error != nil {
-//                    group.cancelAll()
-//                }
-//            }
-//        }
         self.logger.info("Sending all assets to server")
 
         // Sync all assets one-by-one
@@ -307,18 +291,9 @@ private extension SyncEngine {
 
     private func sendSyncUploadRequest(req packet: SyncPackets.UploadRequest) async -> InSigResult<SyncPackets.UploadResponse>? {
         self.logger.debug("Sending other records to server")
-        do {
-            let result: InSigResult<SyncPackets.UploadResponse> = await server.sendPostReq(.sendSyncPacket, body: packet)
-            return result
-        } catch {
-            _ = InSigError.create(
-                title: "Could not send a sync packet.",
-                msg: "Maybe we failed to encode the sync packet into JSON?",
-                inner_err: String(describing: error)
-            )
-        }
+        let result: InSigResult<SyncPackets.UploadResponse> = await server.sendPostReq(.sendSyncPacket, body: packet)
         self.logger.debug("Finished sending records to server")
-        return nil
+        return result
     }
 
     private func handleSyncResponse(_ vc: NSManagedObjectContext, response: InSigResult<SyncPackets.UploadResponse>?, cache: SyncPacketCache) async -> InSigError? {
@@ -326,8 +301,6 @@ private extension SyncEngine {
             if case .failure(let inSigError) = result {
                 self.logger.error("Sync upload resulted in an error")
                 return inSigError
-//                print(inSigError)
-//                print((inSigError.call_stack ?? []).joined(separator: "\n"))
             }
 
             if case .success(let syncResponse) = result {
@@ -399,18 +372,8 @@ private extension SyncEngine {
     }
 
     private func sendDownloadRequest(using request: SyncPackets.DownloadRequest) async -> InSigResult<SyncPackets.UploadRequest>? {
-        do {
-            let result: InSigResult<SyncPackets.UploadRequest> = await server.sendPostReq(.getDeviceUpdates, body: request)
-            return result
-        } catch {
-            _ = InSigError.create(
-                title: "Could not send a download sync request.",
-                msg: "Maybe we failed to encode the sync packet into JSON?",
-                inner_err: String(describing: error)
-            )
-        }
-
-        return nil
+        let result: InSigResult<SyncPackets.UploadRequest> = await server.sendPostReq(.getDeviceUpdates, body: request)
+        return result
     }
 
     private func mergeNewDeltas(_ vc: NSManagedObjectContext, using response: SyncPackets.DownloadResponse) async {
@@ -459,10 +422,16 @@ private extension SyncEngine {
             let downloadRequests: [SyncPackets.AssetDownloadRequest] = staleAssets.compactMap { assetToDownload in
                 guard assetToDownload.syncToken != nil else { return nil }
                 guard assetToDownload.assetDataAlreadyExistsOnDevice(deviceServerId: deviceState.serverDeviceId) == false else { return nil }
+                guard let destURL = assetToDownload.onPrepareForDownloadFromServer(vc) else { return nil }
 
                 // Create the packet
                 guard let codedRecord = CR_AssetRecord.toCodable(fromRecord: assetToDownload) else { return nil }
-                let assetSyncPacket = SyncPackets.AssetDownloadRequest(deviceSyncState: cr_deviceState, asset: codedRecord, assetRecordObjectId: assetToDownload.objectID)
+                let assetSyncPacket = SyncPackets.AssetDownloadRequest(
+                    deviceSyncState: cr_deviceState,
+                    asset: codedRecord,
+                    assetRecordObjectId: assetToDownload.objectID,
+                    assetDestinationFileURL: destURL
+                )
                 return assetSyncPacket
             }
             return downloadRequests
@@ -487,25 +456,30 @@ private extension SyncEngine {
                 msg: "Did you forget to set the property when creating the request?"
             )
         }
-        // Send to server
-        let result: InSigResultNoSuccessWrapper<Data> = await self.server.downloadAssetData(assetPacket: req)
 
-        // Parse response
-        if case .failure(let inSigError) = result {
-            print(inSigError)
+        guard let destinationFileUrl = req.assetDestinationFileURL else {
+            return InSigError.create(
+                title: "We tried to download an asset, but no file was allocated to the asset yet ",
+                msg: "Did you forget to call AssetRecord.onPrepareForDownloadFromServer() before downloading the data?"
+            )
+        }
+
+        // Send to server and check for errors
+        if let error = await self.server.downloadAssetData(assetPacket: req, streamDataInto: destinationFileUrl) {
+            print(error)
             print()
-            print((inSigError.call_stack ?? []).joined(separator: "\n"))
-            return inSigError
+            print((error.call_stack ?? []).joined(separator: "\n"))
+            return error
         }
 
-        if case .success(let assetData) = result {
-            await vc.perform {
-                let assetRecord: AssetRecord? = CoreDataUtils.loadRecord(vc, using: assetObjectId)
-                assert(assetRecord != nil, "How did we just try to download an asset if there's no record of it in CoreData?")
-                assetRecord!.onDownloadedDataFromServer(vc, assetData: assetData)
-            }
-            await self.engineStatus.onIncrementCompletedRecords()
+        await vc.perform {
+            let assetRecord: AssetRecord? = CoreDataUtils.loadRecord(vc, using: assetObjectId)
+            assert(assetRecord != nil, "How did we just try to download an asset if there's no record of it in CoreData?")
+            assetRecord!.onFinishedDownloadingDataFromServer(vc)
         }
+
+        await self.engineStatus.onIncrementCompletedRecords()
+
         return nil
     }
 }

@@ -56,6 +56,28 @@ class FileManagerUtils {
 
         return resolvedFileName
     }
+
+    public static func deleteOldAssetData(at urlToDelete: URL) -> InSigError? {
+        do {
+            if FileManager.default.fileExists(atPath: urlToDelete.path(percentEncoded: false)) {
+                try FileManager.default.removeItem(at: urlToDelete)
+            }
+            return nil
+        } catch {
+            return InSigError.create(
+                title: "Could not delete a stale asset's data",
+                msg: "Why can we not delete it?",
+                inner_err: String(describing: error)
+            )
+        }
+    }
+
+    public static func createFileIfNotExists(at fileUrl: URL) {
+        if !FileManager.default.fileExists(atPath: fileUrl.path(percentEncoded: false)) {
+            FileManager.default.createFile(atPath: fileUrl.path(percentEncoded: false), contents: nil)
+        }
+    }
+
 //
 //    public static func deleteAllClonedAssetData() {
 //        do {
