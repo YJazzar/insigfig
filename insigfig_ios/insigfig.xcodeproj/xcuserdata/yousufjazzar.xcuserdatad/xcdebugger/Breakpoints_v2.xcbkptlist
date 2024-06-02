@@ -21,22 +21,6 @@
       <BreakpointProxy
          BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
          <BreakpointContent
-            uuid = "2EE54ADE-6246-4873-8DF5-A3192F47E24A"
-            shouldBeEnabled = "No"
-            ignoreCount = "0"
-            continueAfterRunningActions = "No"
-            filePath = "insigfig/Session/ServerConnection.swift"
-            startingColumnNumber = "9223372036854775807"
-            endingColumnNumber = "9223372036854775807"
-            startingLineNumber = "108"
-            endingLineNumber = "108"
-            landmarkName = "sendGetReq(_:)"
-            landmarkType = "7">
-         </BreakpointContent>
-      </BreakpointProxy>
-      <BreakpointProxy
-         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
-         <BreakpointContent
             uuid = "17BB1D66-E572-405C-A5B6-A03D4DDA7887"
             shouldBeEnabled = "No"
             ignoreCount = "0"
@@ -271,6 +255,528 @@
             startingLineNumber = "184"
             endingLineNumber = "184"
             landmarkName = "sendRecordChanges(backgroundContext:_:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "7DAE7D60-0F9E-4C13-8CFE-E056DB290EC7"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Utils/PhotoUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "61"
+            endingLineNumber = "61"
+            landmarkName = "loadImageData(codedAsset:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "A3E7E42F-AA4A-4B3A-9B25-33DF9F2E8CAE"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Utils/PhotoUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "44"
+            endingLineNumber = "44"
+            landmarkName = "loadImageData(identifier:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "04DA9BB7-E03C-41E4-8629-2F634D167F45"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Utils/PhotoUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "37"
+            endingLineNumber = "37"
+            landmarkName = "getImageURL(asset:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "073D3863-7A63-473E-BE79-3C289D9310C7"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Utils/PhotoUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "45"
+            endingLineNumber = "45"
+            landmarkName = "loadImageData(identifier:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "3389BA95-FD94-4D87-A45C-870D0039B0FB"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Utils/PhotoUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "49"
+            endingLineNumber = "49"
+            landmarkName = "loadImageData(identifier:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "8EF38BC6-2191-4676-A31F-3B76A74E5C74"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Utils/PhotoUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "51"
+            endingLineNumber = "51"
+            landmarkName = "loadImageData(identifier:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "4DC0A61C-B891-436F-9D88-BDB53E0697DF"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Utils/PhotoUtils.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "57"
+            endingLineNumber = "57"
+            landmarkName = "loadImageData(identifier:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "4DC0A61C-B891-436F-9D88-BDB53E0697DF - b4cb243bc13fbe6d"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for static insigfig.PhotoUtils.loadImageData(identifier: Swift.String) async -&gt; Swift.Optional&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Utils/PhotoUtils.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "58"
+                  endingLineNumber = "58">
+               </Location>
+               <Location
+                  uuid = "4DC0A61C-B891-436F-9D88-BDB53E0697DF - 826f695c8f657a6f"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(3) suspend resume partial function for static insigfig.PhotoUtils.loadImageData(identifier: Swift.String) async -&gt; Swift.Optional&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Utils/PhotoUtils.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "58"
+                  endingLineNumber = "58">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "64256C77-7DCC-46F5-AE51-3933983129EB"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "198"
+            endingLineNumber = "198"
+            landmarkName = "sendAssetRecord(assetPacket:dataFilePath:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "64256C77-7DCC-46F5-AE51-3933983129EB - c6581f8a982718a5"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for generic specialization &lt;insigfig.SyncPackets.UploadResponse&gt; of insigfig.ServerConnection.sendAssetRecord&lt;A where A: Swift.Decodable&gt;(assetPacket: insigfig.SyncPackets.AssetUploadRequest, dataFilePath: Foundation.URL) async -&gt; insigfig.InSigResult&lt;A&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "197"
+                  endingLineNumber = "197">
+               </Location>
+               <Location
+                  uuid = "64256C77-7DCC-46F5-AE51-3933983129EB - c6581f8a982718c8"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for generic specialization &lt;insigfig.SyncPackets.UploadResponse&gt; of insigfig.ServerConnection.sendAssetRecord&lt;A where A: Swift.Decodable&gt;(assetPacket: insigfig.SyncPackets.AssetUploadRequest, dataFilePath: Foundation.URL) async -&gt; insigfig.InSigResult&lt;A&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "200"
+                  endingLineNumber = "200">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "57515C9D-7BE5-48DF-8232-B2430FDAB121"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "224"
+            endingLineNumber = "224"
+            landmarkName = "sendAssetRecord(assetPacket:dataFilePath:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "57515C9D-7BE5-48DF-8232-B2430FDAB121 - 91beae215ac60969"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.ServerConnection.downloadAssetData(assetPacket: insigfig.SyncPackets.AssetUploadRequest) async -&gt; insigfig.InSigResultNoSuccessWrapper&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "225"
+                  endingLineNumber = "225">
+               </Location>
+               <Location
+                  uuid = "57515C9D-7BE5-48DF-8232-B2430FDAB121 - 1fb8511905b142fa"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for insigfig.ServerConnection.downloadAssetData(assetPacket: insigfig.SyncPackets.AssetUploadRequest) async -&gt; insigfig.InSigResultNoSuccessWrapper&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "225"
+                  endingLineNumber = "225">
+               </Location>
+               <Location
+                  uuid = "57515C9D-7BE5-48DF-8232-B2430FDAB121 - f72bdc869a3bb365"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(2) await resume partial function for insigfig.ServerConnection.downloadAssetData(assetPacket: insigfig.SyncPackets.AssetUploadRequest) async -&gt; insigfig.InSigResultNoSuccessWrapper&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "225"
+                  endingLineNumber = "225">
+               </Location>
+               <Location
+                  uuid = "57515C9D-7BE5-48DF-8232-B2430FDAB121 - 1062034f9723f5ff"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "generic specialization &lt;insigfig.SyncPackets.UploadResponse&gt; of closure #2 (Alamofire.DataResponse&lt;Foundation.Data, Alamofire.AFError&gt;) -&gt; () in closure #1 (Swift.CheckedContinuation&lt;insigfig.InSigResult&lt;&#x3c4;_0_0&gt;, Swift.Never&gt;) -&gt; () in insigfig.ServerConnection.sendAssetRecord&lt;&#x3c4;_0_0 where &#x3c4;_0_0: Swift.Decodable&gt;(assetPacket: insigfig.SyncPackets.AssetUploadRequest, dataFilePath: Foundation.URL) async -&gt; insigfig.InSigResult&lt;&#x3c4;_0_0&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "224"
+                  endingLineNumber = "224">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "B959B129-EEA1-4A7D-8636-7CA7B74A7351"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "159"
+            endingLineNumber = "159"
+            landmarkName = "parseResponse(responseHeaders:responseBody:packetLog:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "9915A73E-C9FF-4E86-A1C7-8B52A19DCF39"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "160"
+            endingLineNumber = "160"
+            landmarkName = "parseResponse(responseHeaders:responseBody:packetLog:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "9915A73E-C9FF-4E86-A1C7-8B52A19DCF39 - c001bde197a3a156"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "generic specialization &lt;Swift.String&gt; of insigfig.ServerConnection.parseResponse&lt;&#x3c4;_0_0 where &#x3c4;_0_0: Swift.Decodable&gt;(responseHeaders: Alamofire.HTTPHeaders, responseBody: Swift.Optional&lt;Foundation.Data&gt;, packetLog: inout insigfig.LoggedNetworkPacket) -&gt; insigfig.InSigResult&lt;&#x3c4;_0_0&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "163"
+                  endingLineNumber = "163">
+               </Location>
+               <Location
+                  uuid = "9915A73E-C9FF-4E86-A1C7-8B52A19DCF39 - c001bde197a3a1b1"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "generic specialization &lt;Swift.String&gt; of insigfig.ServerConnection.parseResponse&lt;&#x3c4;_0_0 where &#x3c4;_0_0: Swift.Decodable&gt;(responseHeaders: Alamofire.HTTPHeaders, responseBody: Swift.Optional&lt;Foundation.Data&gt;, packetLog: inout insigfig.LoggedNetworkPacket) -&gt; insigfig.InSigResult&lt;&#x3c4;_0_0&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "160"
+                  endingLineNumber = "160">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "03D6013A-6D8B-44B5-8DFA-2A88B9250A6D"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "166"
+            endingLineNumber = "166"
+            landmarkName = "parseResponse(responseHeaders:responseBody:packetLog:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "03D6013A-6D8B-44B5-8DFA-2A88B9250A6D - c001bde197a3a114"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "generic specialization &lt;Swift.String&gt; of insigfig.ServerConnection.parseResponse&lt;&#x3c4;_0_0 where &#x3c4;_0_0: Swift.Decodable&gt;(responseHeaders: Alamofire.HTTPHeaders, responseBody: Swift.Optional&lt;Foundation.Data&gt;, packetLog: inout insigfig.LoggedNetworkPacket) -&gt; insigfig.InSigResult&lt;&#x3c4;_0_0&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "165"
+                  endingLineNumber = "165">
+               </Location>
+               <Location
+                  uuid = "03D6013A-6D8B-44B5-8DFA-2A88B9250A6D - c001bde197a3a098"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "generic specialization &lt;Swift.String&gt; of insigfig.ServerConnection.parseResponse&lt;&#x3c4;_0_0 where &#x3c4;_0_0: Swift.Decodable&gt;(responseHeaders: Alamofire.HTTPHeaders, responseBody: Swift.Optional&lt;Foundation.Data&gt;, packetLog: inout insigfig.LoggedNetworkPacket) -&gt; insigfig.InSigResult&lt;&#x3c4;_0_0&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "169"
+                  endingLineNumber = "169">
+               </Location>
+               <Location
+                  uuid = "03D6013A-6D8B-44B5-8DFA-2A88B9250A6D - c001bde197a3a0fb"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "generic specialization &lt;Swift.String&gt; of insigfig.ServerConnection.parseResponse&lt;&#x3c4;_0_0 where &#x3c4;_0_0: Swift.Decodable&gt;(responseHeaders: Alamofire.HTTPHeaders, responseBody: Swift.Optional&lt;Foundation.Data&gt;, packetLog: inout insigfig.LoggedNetworkPacket) -&gt; insigfig.InSigResult&lt;&#x3c4;_0_0&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "166"
+                  endingLineNumber = "166">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "2768FA54-9DCA-4B17-BB40-2A8D259FE4EA"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "229"
+            endingLineNumber = "229"
+            landmarkName = "sendAssetRecord(assetPacket:dataFilePath:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "2768FA54-9DCA-4B17-BB40-2A8D259FE4EA - 1fb8511905b143f2"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for insigfig.ServerConnection.downloadAssetData(assetPacket: insigfig.SyncPackets.AssetUploadRequest) async -&gt; insigfig.InSigResultNoSuccessWrapper&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "233"
+                  endingLineNumber = "233">
+               </Location>
+               <Location
+                  uuid = "2768FA54-9DCA-4B17-BB40-2A8D259FE4EA - 91beae215ac60882"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "insigfig.ServerConnection.downloadAssetData(assetPacket: insigfig.SyncPackets.AssetUploadRequest) async -&gt; insigfig.InSigResultNoSuccessWrapper&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "230"
+                  endingLineNumber = "230">
+               </Location>
+               <Location
+                  uuid = "2768FA54-9DCA-4B17-BB40-2A8D259FE4EA - 1fb8511905b14311"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for insigfig.ServerConnection.downloadAssetData(assetPacket: insigfig.SyncPackets.AssetUploadRequest) async -&gt; insigfig.InSigResultNoSuccessWrapper&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "230"
+                  endingLineNumber = "230">
+               </Location>
+               <Location
+                  uuid = "2768FA54-9DCA-4B17-BB40-2A8D259FE4EA - f72bdc869a3bb28e"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(2) await resume partial function for insigfig.ServerConnection.downloadAssetData(assetPacket: insigfig.SyncPackets.AssetUploadRequest) async -&gt; insigfig.InSigResultNoSuccessWrapper&lt;Foundation.Data&gt;"
+                  moduleName = "insigfig"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/yousufjazzar/Desktop/insigfig/insigfig_ios/insigfig/Session/ServerConnection.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "230"
+                  endingLineNumber = "230">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "9ACC0B37-7A04-4894-90C3-2C6B73DD15B8"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "178"
+            endingLineNumber = "178"
+            landmarkName = "parseResponse(responseHeaders:responseBody:packetLog:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "DC183E80-5E92-4AC4-B470-CDE728A594B3"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "163"
+            endingLineNumber = "163"
+            landmarkName = "parseResponse(responseHeaders:responseBody:packetLog:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "EC7D4B11-22C7-4A52-A9E6-22D54DEAEA0A"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "157"
+            endingLineNumber = "157"
+            landmarkName = "parseResponse(responseHeaders:responseBody:packetLog:)"
+            landmarkType = "7">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "7289E0B3-6C01-4994-8494-22A82CD05EED"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "insigfig/Session/ServerConnection.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "171"
+            endingLineNumber = "171"
+            landmarkName = "parseResponse(responseHeaders:responseBody:packetLog:)"
             landmarkType = "7">
          </BreakpointContent>
       </BreakpointProxy>

@@ -14,6 +14,7 @@
 		3B0AFE5D29576C27005F18AB /* EnvironmentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5C29576C27005F18AB /* EnvironmentManager.swift */; };
 		3B0AFE5F295941E5005F18AB /* InSigErrorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0AFE5E295941E5005F18AB /* InSigErrorView.swift */; };
 		3B1246AB2B1F988B0071F1F8 /* CR_AssetRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B1246AA2B1F988B0071F1F8 /* CR_AssetRecord.swift */; };
+		3B14DB522C09830A0005AE4F /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 3B14DB512C09830A0005AE4F /* Alamofire */; };
 		3B26B45A297355B50000EBC7 /* TnyByteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B459297355B50000EBC7 /* TnyByteView.swift */; };
 		3B26B45D2973561C0000EBC7 /* TnyByteMocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45C2973561C0000EBC7 /* TnyByteMocks.swift */; };
 		3B26B45F29735DFB0000EBC7 /* RecipeViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B26B45E29735DFB0000EBC7 /* RecipeViewer.swift */; };
@@ -87,7 +88,6 @@
 		3BA5C56E2BD4CAE700193E86 /* BorderedCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA5C56D2BD4CAE700193E86 /* BorderedCard.swift */; };
 		3BA94C1329D00A45005C9AE9 /* AssetRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */; };
 		3BA94C1529D0A2EC005C9AE9 /* PhotoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */; };
-		3BAABBC22B1998D600F218B6 /* MultipartPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */; };
 		3BAAD6902BCAFA9600BC6E4C /* TnyMemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAAD68F2BCAFA9600BC6E4C /* TnyMemView.swift */; };
 		3BAAD6922BCAFAA800BC6E4C /* TnyMemViewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAAD6912BCAFAA800BC6E4C /* TnyMemViewData.swift */; };
 		3BAAD6942BCB044600BC6E4C /* TnyMemCollectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BAAD6932BCB044600BC6E4C /* TnyMemCollectionViewController.swift */; };
@@ -147,6 +147,19 @@
 			remoteInfo = insigfig;
 		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3B14DB4E2C097FE70005AE4F /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		3B086F442A2D46EB0094EBE1 /* InSigFigNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InSigFigNavigator.swift; sourceTree = "<group>"; };
@@ -229,7 +242,6 @@
 		3BA5C56D2BD4CAE700193E86 /* BorderedCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BorderedCard.swift; sourceTree = "<group>"; };
 		3BA94C1229D00A45005C9AE9 /* AssetRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetRecord.swift; sourceTree = "<group>"; };
 		3BA94C1429D0A2EC005C9AE9 /* PhotoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoUtils.swift; sourceTree = "<group>"; };
-		3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipartPacket.swift; sourceTree = "<group>"; };
 		3BAAD68F2BCAFA9600BC6E4C /* TnyMemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyMemView.swift; sourceTree = "<group>"; };
 		3BAAD6912BCAFAA800BC6E4C /* TnyMemViewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyMemViewData.swift; sourceTree = "<group>"; };
 		3BAAD6932BCB044600BC6E4C /* TnyMemCollectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TnyMemCollectionViewController.swift; sourceTree = "<group>"; };
@@ -281,6 +293,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3B14DB522C09830A0005AE4F /* Alamofire in Frameworks */,
 				3B04984429E39BC3002BE88F /* MarkdownKit in Frameworks */,
 				3B69B6042B015511008661FA /* Transmission in Frameworks */,
 			);
@@ -303,6 +316,13 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3B14DB502C09830A0005AE4F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		3B26B4582973558C0000EBC7 /* TnyByte */ = {
 			isa = PBXGroup;
 			children = (
@@ -476,7 +496,6 @@
 			children = (
 				3B5D46A829299CB30012B3C8 /* KratosTypes.swift */,
 				3B77976929441BFD00269B16 /* PhotoActions.swift */,
-				3BAABBC12B1998D600F218B6 /* MultipartPacket.swift */,
 				3B2F8DD5296BC0FB00BE7336 /* InSigSuccess.swift */,
 				3B2F8DD7296BC11000BE7336 /* InSigResult.swift */,
 			);
@@ -566,6 +585,7 @@
 				3BAEFBA1292700D30047CBD2 /* insigfigTests */,
 				3BAEFBAB292700D30047CBD2 /* insigfigUITests */,
 				3BAEFB8A292700D20047CBD2 /* Products */,
+				3B14DB502C09830A0005AE4F /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -684,6 +704,7 @@
 				3BAEFB85292700D20047CBD2 /* Sources */,
 				3BAEFB86292700D20047CBD2 /* Frameworks */,
 				3BAEFB87292700D20047CBD2 /* Resources */,
+				3B14DB4E2C097FE70005AE4F /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
@@ -693,6 +714,7 @@
 			packageProductDependencies = (
 				3B04984329E39BC3002BE88F /* MarkdownKit */,
 				3B69B6032B015511008661FA /* Transmission */,
+				3B14DB512C09830A0005AE4F /* Alamofire */,
 			);
 			productName = insigfig;
 			productReference = 3BAEFB89292700D20047CBD2 /* insigfig.app */;
@@ -769,6 +791,7 @@
 			packageReferences = (
 				3B04984229E39BC3002BE88F /* XCRemoteSwiftPackageReference "swift-markdownkit" */,
 				3B69B6022B015511008661FA /* XCRemoteSwiftPackageReference "Transmission" */,
+				3B14DB4F2C0980AC0005AE4F /* XCRemoteSwiftPackageReference "Alamofire" */,
 			);
 			productRefGroup = 3BAEFB8A292700D20047CBD2 /* Products */;
 			projectDirPath = "";
@@ -812,7 +835,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3BAABBC22B1998D600F218B6 /* MultipartPacket.swift in Sources */,
 				3BE19E2A2A246AF600646C8C /* CoreDataUtils.swift in Sources */,
 				3B89D9042BCB3071009366B0 /* TnyMemCellViewData.swift in Sources */,
 				3B0AFE5D29576C27005F18AB /* EnvironmentManager.swift in Sources */,
@@ -1295,6 +1317,14 @@
 				minimumVersion = 1.0.0;
 			};
 		};
+		3B14DB4F2C0980AC0005AE4F /* XCRemoteSwiftPackageReference "Alamofire" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.9.1;
+			};
+		};
 		3B69B6022B015511008661FA /* XCRemoteSwiftPackageReference "Transmission" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/nathantannar4/Transmission";
@@ -1310,6 +1340,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3B04984229E39BC3002BE88F /* XCRemoteSwiftPackageReference "swift-markdownkit" */;
 			productName = MarkdownKit;
+		};
+		3B14DB512C09830A0005AE4F /* Alamofire */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3B14DB4F2C0980AC0005AE4F /* XCRemoteSwiftPackageReference "Alamofire" */;
+			productName = Alamofire;
 		};
 		3B69B6032B015511008661FA /* Transmission */ = {
 			isa = XCSwiftPackageProductDependency;

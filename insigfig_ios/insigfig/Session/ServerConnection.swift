@@ -5,6 +5,7 @@
 //  Created by Yousuf Jazzar on 9/11/23.
 //
 
+import Alamofire
 import Foundation
 import Photos
 import SwiftUI
@@ -12,10 +13,10 @@ import SwiftUI
 // All the endpoints for the actix server
 enum ServerEndpoints_GET: String {
     case whoamitest = "/user/whoami_test"
+    case afterRegistrationHook = "/user/after_registration"
 }
 
 enum ServerEndpoints_POST: String {
-    case afterRegistrationHook = "/user/after_registration"
     case uploadAsset = "/sync_hub/upload/asset_packet"
     case downloadAsset = "/sync_hub/download/asset_packet"
     case registerDevice = "/sync_hub/register_device"
@@ -37,7 +38,7 @@ class ServerConnection: ObservableObject {
     }
 
     func getAddress<EndpointEnum: RawRepresentable>(for type: EndpointEnum) -> String where EndpointEnum.RawValue == String {
-        return envManager.activeEnvironment.serverUrl + type.rawValue
+        return self.envManager.activeEnvironment.serverUrl + type.rawValue
     }
 }
 
@@ -87,52 +88,27 @@ extension ServerConnection {
     }
 
     func sendGetReq<Payload: Decodable>(_ type: ServerEndpoints_GET) async -> InSigResult<Payload> {
-        guard let url = URL(string: getAddress(for: type)) else {
-            return .failure(InSigError.create(
-                title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)",
-                msg: "Check if URL config is right"
-            ))
-        }
+        let url = self.getAddress(for: type)
 
-        do {
-            var request = URLRequest(url: url)
-            request.httpMethod = "GET"
-            kratosClient.addAuthHeaders(&request)
+        var headers: HTTPHeaders = [:]
+        self.kratosClient.addAuthHeaders(&headers)
 
-            var packetLog = LoggedNetworkPacket(
-                sentFrom: .serverConnection,
-                headers: request.allHTTPHeaderFields ?? [:],
-                packetType: .GET,
-                route: type.rawValue,
-                body: nil,
-                isBodyJson: nil,
-                response: nil
-            )
-            defer {
-                self.logger.logNetworkPacket(packetLog)
+        var packetLog = LoggedNetworkPacket(
+            sentFrom: .serverConnection,
+            headers: headers.dictionary,
+            packetType: .GET,
+            route: type.rawValue,
+            body: nil,
+            isBodyJson: nil,
+            response: nil
+        )
+        self.logger.logNetworkPacket(packetLog)
+
+        let result = await withCheckedContinuation { continuation in
+            AF.request(self.getAddress(for: type), headers: headers).response { response in
+                let result: InSigResult<Payload> = self.parseResponse(responseHeaders: response.response?.headers ?? [:], responseBody: response.data, packetLog: &packetLog)
+                continuation.resume(returning: result)
             }
-
-            let (data, response) = try await URLSession.shared.data(for: request)
-            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
-            let responseHeaders = (response as? HTTPURLResponse)?.allHeaderFields
-
-            if let inSigErr = InSigError.tryDecodeError(from: data) {
-                packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
-                return .failure(inSigErr)
-            }
-
-            if let inSigSuccess = try? Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data) {
-                packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
-                return .success(inSigSuccess)
-            }
-
-        } catch {
-            print("HTTP Request Failed \(error)")
-            return .failure(InSigError.create(
-                title: "Failed to parse the HTTP response from \(type)",
-                msg: "",
-                inner_err: String(describing: error)
-            ))
         }
 
         return .failure(InSigError.create(
@@ -141,175 +117,169 @@ extension ServerConnection {
         ))
     }
 
-    func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, json: Codable) async -> InSigResult<Payload> {
-        let jsonEncoder = ServerConnection.createEncoder()
-        guard let jsonData = try? jsonEncoder.encode(json) else {
+    func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers passedHeaders: HTTPHeaders? = nil, body: Codable) async -> InSigResult<Payload> {
+        guard let bodyData = try? ServerConnection.createEncoder().encode(body) else {
             return .failure(InSigError.create(
                 title: "Cannot send an empty body in a POST request",
-                msg: "Tried to send a post request, but coding the struct did not result in a json object"
+                msg: "Tried to send a post request, but coding the struct did not result in a valid json object"
             ))
         }
-        return await self.sendPostReq(type, headers: headers, body: jsonData, isJsonData: true)
+
+        // Set up the headers
+        var headers = passedHeaders ?? [:]
+        headers["Content-Type"] = "application/json; charset=utf-8" // the request is JSON
+        headers["Accept"] = "application/json; charset=utf-8" // the expected response is also JSON
+        self.kratosClient.addAuthHeaders(&headers)
+
+        var packetLog = LoggedNetworkPacket(
+            sentFrom: .serverConnection,
+            headers: headers.dictionary,
+            packetType: .POST,
+            route: type.rawValue,
+            body: bodyData,
+            isBodyJson: true,
+            response: nil
+        )
+        self.logger.logNetworkPacket(packetLog)
+
+        let result: InSigResult<Payload> = await withCheckedContinuation { continuation in
+            AF.upload(bodyData, to: self.getAddress(for: type), headers: headers)
+                .responseData { response in
+                    let result: InSigResult<Payload> = self.parseResponse(responseHeaders: response.response?.headers ?? [:], responseBody: response.data, packetLog: &packetLog)
+                    continuation.resume(returning: result)
+                }
+        }
+
+        return result
     }
 
-    func sendPostReq<Payload: Decodable>(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, body bodyData: Data? = nil, isJsonData: Bool = false) async -> InSigResult<Payload> {
-        do {
-            let response = await sendRawPostReq(type, headers: headers, body: bodyData, isJsonData: isJsonData)
-
-            if case .failure(let inSigErr) = response {
-                return .failure(inSigErr)
-            }
-
-            if case .success(let data) = response {
-                let inSigSuccess = try Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data)
-                return .success(inSigSuccess)
-            }
-
-        } catch {
-            print("HTTP Request Failed \(error)")
-            return .failure(InSigError.create(
-                title: "Failed to parse the HTTP response from \(type)",
-                msg: "Is the main server running?",
-                inner_err: String(describing: error)
-            ))
+    private func parseResponse<Payload: Decodable>(responseHeaders: HTTPHeaders, responseBody: Data?, packetLog: inout LoggedNetworkPacket) -> InSigResult<Payload> {
+        print("parsing response")
+        // Make sure we have data
+        guard let data = responseBody else {
+            return .failure(InSigError.create(title: "Server responded with no data", msg: "No data in response while sending asset to server"))
         }
 
+        print("parsing response 1")
+
+        // See if we got an error first
+        if let inSigErr = InSigError.tryDecodeError(from: data) {
+            packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders.dictionary)
+            return .failure(inSigErr)
+        }
+
+        print("parsing response 2")
+        // Happy path
+        if let inSigSuccess = try? Self.createDecoder().decode(InSigSuccess<Payload>.self, from: data) {
+            packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders.dictionary)
+            return .success(inSigSuccess)
+        }
+
+        print("parsing response 3")
+        packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders.dictionary)
         return .failure(InSigError.create(
-            title: "Failed to parse the HTTP response from \(type)",
-            msg: "Is something wrong with the decodable object? Is the main server running?"
+            title: "Coult not parse server response",
+            msg: "See inner_err for the data returned by the server",
+            inner_err: String(data: data, encoding: .utf8)
         ))
-    }
-
-    private func sendRawPostReq(_ type: ServerEndpoints_POST, headers: [String: String]? = nil, body bodyData: Data? = nil, isJsonData: Bool = false) async -> InSigResultNoSuccessWrapper<Data> {
-        guard let url = URL(string: getAddress(for: type)) else {
-            return .failure(InSigError.create(
-                title: "Error while creating the URL object for the server request: \(type) that operates on: \(type.rawValue)",
-                msg: ""
-            ))
-        }
-
-        print("sending to url: \(url)")
-        do {
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.httpBody = bodyData
-
-            if isJsonData {
-                request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type") // the request is JSON
-                request.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Accept") // the expected response is also JSON
-            }
-
-            addHeaderToRequest(request: &request, headers: headers)
-            kratosClient.addAuthHeaders(&request)
-
-            var packetLog = LoggedNetworkPacket(
-                sentFrom: .serverConnection,
-                headers: request.allHTTPHeaderFields ?? [:],
-                packetType: .POST,
-                route: type.rawValue,
-                body: bodyData,
-                isBodyJson: isJsonData,
-                response: nil
-            )
-            defer {
-                self.logger.logNetworkPacket(packetLog)
-            }
-
-            let (data, response) = try await URLSession.shared.data(for: request)
-            let responseHeaders = (response as? HTTPURLResponse)?.allHeaderFields
-//            try? await Task.sleep(for: .seconds(2))
-//            let outputStr = (String(data: data, encoding: String.Encoding.utf8) ?? "Error: could not parse body into string") as String
-//            print(outputStr)
-
-            if let inSigErr = InSigError.tryDecodeError(from: data) {
-                packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
-                return .failure(inSigErr)
-            }
-
-            packetLog.response = .init(didFail: false, responseData: data, headers: responseHeaders)
-            return .success(data)
-        } catch {
-            print("HTTP Request Failed \(error)")
-            return .failure(InSigError.create(
-                title: "Failed to parse the HTTP response from \(type)",
-                msg: "Is the main server running?",
-                inner_err: String(describing: error)
-            ))
-        }
-    }
-
-    private func addHeaderToRequest(request: inout URLRequest, headers: [String: String]?) {
-        guard let headers else { return }
-
-        for key in headers.keys {
-            let value = headers[key] ?? ""
-            request.addValue(value, forHTTPHeaderField: key)
-        }
     }
 }
 
 extension ServerConnection {
-//    func sendImage(asset: PHAsset, metaData: [String: Any], imageUrl: URL?) async {
-    ////        // image.pngData()
-    ////        image.loadData(withTypeIdentifier: UTType.image.identifier, forItemProviderCompletionHandler: {
-    ////            data, err in
-    ////            Task {
-    ////                print("Data: ", data)
-    ////                let result = await Server.sendPostReq(.uploadImage, body: data)
-    ////                print("Checking any errs: ", err)
-    ////            }
-    ////        })
-//
-    ////        let imageData = image.pngData()
-//
-//        var headers: [String: String] = [:]
-//        if let date = asset.creationDate?.ISO8601Format() {
-//            headers["creation_date"] = date
-//        }
-//        if let date = asset.modificationDate?.ISO8601Format() {
-//            headers["modification_date"] = date
-//        }
-//
-    ////        let temp = try? JSONSerialization.data(withJSONObject: metaData)
-//        headers["metadata"] = "{}" // String(decoding: temp!, as: Unicode.UTF8.self)
-//        headers["device_path"] = String(describing: imageUrl!)
-//        headers["image_name"] = imageUrl!.lastPathComponent
-//
-//        let newData = try? Data(contentsOf: imageUrl!)
-//        let result: InSigResult<String> = await sendPostReq(.uploadImage, headers: headers, body: newData)
-//        print("Response from image upload: ")
-//        print(result)
-//    }
-
-    func sendAssetRecord<Payload: Decodable>(assetPacket: SyncPackets.AssetDownloadRequest, data: Data) async -> InSigResult<Payload> {
-        let payload = MultipartPacket()
-
-        do {
-            try payload.addJsonPart(name: "metadata", json: assetPacket)
-            payload.addPngImagePart(name: "asset", data: data)
-        } catch {
-            _ = InSigError.create(
-                title: "Failed to create a multipart packet",
-                msg: "Was there a malformed json object passed?",
-                inner_err: String(describing: error)
-            )
+    func sendAssetRecord<Payload: Decodable>(assetPacket: SyncPackets.AssetDownloadRequest, dataFilePath: URL) async -> InSigResult<Payload> {
+        // Make sure we can encode the body
+        guard let encodedMetaData = try? ServerConnection.createEncoder().encode(assetPacket) else {
+            return .failure(InSigError.create(title: "Failed to encode the asset's metadata", msg: "Something went terribly wrong while trying to encode a struct"))
         }
 
-        return await sendPostReq(.uploadAsset, headers: payload.headers, body: payload.getPacketData())
+        // Get the auth headers
+        var headers: HTTPHeaders = [:]
+        self.kratosClient.addAuthHeaders(&headers)
+
+        // Log that we're about to send a packet
+        var packetLog = LoggedNetworkPacket(
+            sentFrom: .serverConnection,
+            headers: headers.dictionary,
+            packetType: .POST,
+            route: ServerEndpoints_POST.uploadAsset.rawValue,
+            body: encodedMetaData,
+            isBodyJson: nil,
+            response: nil
+        )
+        self.logger.logNetworkPacket(packetLog)
+
+        let result: InSigResult<Payload> = await withCheckedContinuation { continuation in
+            AF.upload(
+                multipartFormData: { multipartFormData in
+                    multipartFormData.append(encodedMetaData, withName: "metadata")
+                    multipartFormData.append(dataFilePath, withName: "asset")
+                },
+                to: self.getAddress(for: ServerEndpoints_POST.uploadAsset),
+                headers: headers
+            )
+            .responseData { response in
+                debugPrint(response)
+                let result: InSigResult<Payload> = self.parseResponse(responseHeaders: response.response?.headers ?? [:], responseBody: response.data, packetLog: &packetLog)
+                continuation.resume(returning: result)
+            }
+        }
+
+        return result
     }
 
     func downloadAssetData(assetPacket: SyncPackets.AssetDownloadRequest) async -> InSigResultNoSuccessWrapper<Data> {
-        do {
-            let jsonEncoder = ServerConnection.createEncoder()
-            let jsonData = try jsonEncoder.encode(assetPacket)
-            return await sendRawPostReq(.downloadAsset, body: jsonData, isJsonData: true)
-        } catch {
-            let error = InSigError.create(
-                title: "Failed to create a multipart packet",
-                msg: "Was there a malformed json object passed?",
-                inner_err: String(describing: error)
-            )
-            return .failure(error)
+        guard let jsonData = try? ServerConnection.createEncoder().encode(assetPacket) else {
+            return .failure(InSigError.create(
+                title: "Cannot send an empty body in a POST request",
+                msg: "Tried to send a post request, but coding the struct did not result in a valid json object"
+            ))
         }
+
+        var headers: HTTPHeaders = [:]
+        self.kratosClient.addAuthHeaders(&headers)
+
+        var packetLog = LoggedNetworkPacket(
+            sentFrom: .serverConnection,
+            headers: headers.dictionary,
+            packetType: .POST,
+            route: ServerEndpoints_POST.downloadAsset.rawValue,
+            body: jsonData,
+            isBodyJson: true,
+            response: nil
+        )
+        self.logger.logNetworkPacket(packetLog)
+
+        let result: InSigResultNoSuccessWrapper<Data> = await withCheckedContinuation { continuation in
+            AF.upload(jsonData, to: self.getAddress(for: ServerEndpoints_POST.downloadAsset), headers: headers)
+                .responseData { response in
+                    let result: InSigResultNoSuccessWrapper<Data> = self.parseDownloadAssetResponse(response: response, packetLog: &packetLog)
+                    continuation.resume(returning: result)
+                }
+        }
+
+        return result
+    }
+
+    private func parseDownloadAssetResponse(response: AFDataResponse<Data>, packetLog: inout LoggedNetworkPacket) -> InSigResultNoSuccessWrapper<Data> {
+        let responseHeaders = response.response?.allHeaderFields ?? [:]
+
+        // Make sure we have data
+        guard let data = response.data else {
+            return .failure(InSigError.create(title: "Server responded with no data", msg: "No data in response while sending asset to server"))
+        }
+
+        // See if we got an error first
+        if let inSigErr = InSigError.tryDecodeError(from: data) {
+            packetLog.response = .init(didFail: true, responseData: data, headers: responseHeaders)
+            return .failure(inSigErr)
+        }
+
+        // Happy path
+        packetLog.response = .init(
+            didFail: false,
+            responseData: String("Raw data size: \(ByteCountFormatter().string(fromByteCount: Int64(data.count))) (\(data.count) bytes)").data(using: .utf8) ?? Data(),
+            headers: responseHeaders
+        )
+        return .success(data)
     }
 }

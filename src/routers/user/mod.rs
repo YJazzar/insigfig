@@ -36,7 +36,7 @@ async fn whoami_test(
     Ok(HttpResponse::Ok().body(parsed_body.to_string()))
 }
 
-#[post("/user/after_registration")]
+#[get("/user/after_registration")]
 async fn after_registration(
     req: HttpRequest,
     _blob: Data<BlobServer>,

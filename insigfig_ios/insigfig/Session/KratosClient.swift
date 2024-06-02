@@ -5,6 +5,7 @@
 //  Created by Yousuf Jazzar on 11/19/22.
 //
 
+import Alamofire
 import Foundation
 
 enum WorkflowType: String {
@@ -196,9 +197,9 @@ class KratosClient: ObservableObject {
     }
 
     /** Given an Http request objects, adds the necessary headers to authenticate with the server */
-    func addAuthHeaders(_ request: inout URLRequest) {
-        NSLog("Session: " + (self.session_token ?? ""))
-        request.addValue(self.session_token ?? "", forHTTPHeaderField: "X-Session-Token")
+    func addAuthHeaders(_ headers: inout HTTPHeaders) {
+        debugPrint("Session: " + (self.session_token ?? ""))
+        headers["X-Session-Token"] = self.session_token ?? ""
     }
 
     /**

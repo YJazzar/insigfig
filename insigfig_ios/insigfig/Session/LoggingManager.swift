@@ -40,6 +40,10 @@ class LoggingManager: ObservableObject {
     }
 
     public func logNetworkPacket(_ newPacketLog: LoggedNetworkPacket) {
+        if self.loggedNetworkPackets.count > 100 {
+            self.loggedNetworkPackets.remove(at: 0)
+        }
+
         self.loggedNetworkPackets.append(newPacketLog)
     }
 

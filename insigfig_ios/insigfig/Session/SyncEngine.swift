@@ -8,6 +8,7 @@
 import Combine
 import CoreData
 import Foundation
+import Photos
 import SwiftUI
 
 class SyncEngineStatus: ObservableObject {
@@ -228,7 +229,7 @@ private extension SyncEngine {
         // Send to server if we need to
         guard codedDeviceState?.serverDeviceId == nil else { return true }
         self.logger.info("Registering device now")
-        let result: InSigResult<CR_DeviceSyncState> = await self.server.sendPostReq(.registerDevice, json: codedDeviceState)
+        let result: InSigResult<CR_DeviceSyncState> = await self.server.sendPostReq(.registerDevice, body: codedDeviceState)
 
         // Parse response
         if case .success(let syncResponse) = result {
@@ -278,11 +279,15 @@ private extension SyncEngine {
         guard let syncCache = uploadInfo.0 else { return nil }
         guard let codedRecord = uploadInfo.1 else { return nil }
         guard let cr_deviceState = uploadInfo.2 else { return nil }
-        guard let imageData = await PhotoUtils.loadImageData(codedAsset: codedRecord) else { return nil }
+//        guard let imageData = await PhotoUtils.loadImageData(codedAsset: codedRecord) else { return nil }
         let uploadRequest = SyncPackets.AssetUploadRequest(deviceSyncState: cr_deviceState, asset: codedRecord)
 
+        guard let asset = PHAsset.fetchAssets(withLocalIdentifiers: [codedRecord.originalIdentifier!], options: nil).firstObject else { return nil }
+        guard let assetUrl = await PhotoUtils.getImageURL(asset: asset) else { return nil }
+        debugPrint(assetUrl, asset)
+
         // Send to server
-        let result: InSigResult<SyncPackets.UploadResponse> = await self.server.sendAssetRecord(assetPacket: uploadRequest, data: imageData)
+        let result: InSigResult<SyncPackets.UploadResponse> = await self.server.sendAssetRecord(assetPacket: uploadRequest, dataFilePath: assetUrl)
 
         // Parse response
         if case .failure(let inSigError) = result {
@@ -303,9 +308,7 @@ private extension SyncEngine {
     private func sendSyncUploadRequest(req packet: SyncPackets.UploadRequest) async -> InSigResult<SyncPackets.UploadResponse>? {
         self.logger.debug("Sending other records to server")
         do {
-            let jsonEncoder = ServerConnection.createEncoder()
-            let jsonData = try jsonEncoder.encode(packet)
-            let result: InSigResult<SyncPackets.UploadResponse> = await server.sendPostReq(.sendSyncPacket, body: jsonData, isJsonData: true)
+            let result: InSigResult<SyncPackets.UploadResponse> = await server.sendPostReq(.sendSyncPacket, body: packet)
             return result
         } catch {
             _ = InSigError.create(
@@ -397,8 +400,7 @@ private extension SyncEngine {
 
     private func sendDownloadRequest(using request: SyncPackets.DownloadRequest) async -> InSigResult<SyncPackets.UploadRequest>? {
         do {
-            let jsonData = try ServerConnection.createEncoder().encode(request)
-            let result: InSigResult<SyncPackets.UploadRequest> = await server.sendPostReq(.getDeviceUpdates, body: jsonData, isJsonData: true)
+            let result: InSigResult<SyncPackets.UploadRequest> = await server.sendPostReq(.getDeviceUpdates, body: request)
             return result
         } catch {
             _ = InSigError.create(

@@ -9,6 +9,9 @@ import AVKit
 import SwiftUI
 
 struct TnyMemDetailedImageView: View {
+    @Environment(\.managedObjectContext) private var viewContext
+    @EnvironmentObject private var inSigSession: InSigSession
+
     public var viewData: TnyMemViewData
     public var imageIndex: Int
 
@@ -46,6 +49,15 @@ struct TnyMemDetailedImageView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Info") {
                     self.isCodableInfoShowing = true
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Resend") {
+                    self.assetRecord?.caption = "\(Int.random(in: 0 ... 12))"
+                    CoreDataUtils.safeSaveChanges(self.viewContext)
+                    Task {
+                        debugPrint(await self.inSigSession.syncEngine.quickSync(.photos))
+                    }
                 }
             }
         }
