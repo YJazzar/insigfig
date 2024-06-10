@@ -10,7 +10,7 @@ pub struct MoneyTransactionDelta {
     pub category_ref: SyncTokenRef,
     pub seller_ref: SyncTokenRef,
     pub date: DateTime<Utc>,
-     #[serde(with = "rust_decimal::serde::arbitrary_precision")]
+    #[serde(with = "rust_decimal::serde::arbitrary_precision")]
     pub amount_change: Decimal,
     pub notes: Option<String>,
     pub sync_token: ClientSyncToken,

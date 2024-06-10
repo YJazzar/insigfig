@@ -10,7 +10,7 @@ use crate::{
 use super::category_actions::convert_category_id_to_token_ref;
 use super::{
     asset_actions, category_actions,
-    client_types::{self, CategoryDelta, ClientSyncToken, RecipeDelta},
+    client_types::{self, ClientSyncToken, RecipeDelta},
     sync_token_actions,
     sync_types::{SyncRecordParams, UpdatedRecordRequestParams},
 };
@@ -24,7 +24,7 @@ pub async fn process_recipe_delta(
     let (is_new_recipe, sync_token) =
         sync_token_actions::get_or_update_server_sync_token(params, &recipe_delta.sync_token)
             .await?;
-
+    
     // If this is an update, and not a new recipe, delete the old recipe
     if !is_new_recipe {
         delete_old_recipe(params, &sync_token).await?;
@@ -51,7 +51,10 @@ async fn delete_old_recipe(
         SELECT insigfig.\"RecipeRecord\".id
         FROM insigfig.\"RecipeRecord\"
         INNER JOIN insigfig.\"SyncToken\" ON insigfig.\"RecipeRecord\".sync_token_id = insigfig.\"SyncToken\".id
-        WHERE insigfig.\"SyncToken\".token_id = $1 AND insigfig.\"SyncToken\".user_id = $2;",
+        WHERE 
+            insigfig.\"SyncToken\".token_id = $1 
+            AND insigfig.\"SyncToken\".user_id = $2;
+        ",
         sync_token.token_id,
         params.user_id
         )
@@ -285,6 +288,7 @@ pub async fn get_updated_recipes(
                 (insigfig.\"SyncToken\".synced_by_device_id <> $3 AND $4 = false)
                 OR ($4 = true)
             )
+        ORDER BY insigfig.\"SyncToken\".last_synced_at 
         ;",
         params.user_id,
         params.device_state.last_synced_at, // TODO: What if this is null?

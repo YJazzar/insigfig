@@ -377,6 +377,8 @@ private extension SyncEngine {
     }
 
     private func mergeNewDeltas(_ vc: NSManagedObjectContext, using response: SyncPackets.DownloadResponse) async {
+        await self.engineStatus.updatePendingRecordCount(completed: 0, total: response.totalRecordCount())
+
         await vc.perform {
             guard let deviceSyncState = response.deviceSyncState?.mergeToRecord(vc: vc, destRecordId: nil) else { return }
             deviceSyncState.fetchAllDataFromServer = false // Now that we finished downloading records, we won't need this flag
@@ -384,6 +386,9 @@ private extension SyncEngine {
             // Merge categories
             for categoryToSave in response.categoryDeltas {
                 _ = categoryToSave.mergeToRecord(vc: vc, destRecordId: nil)
+                Task {
+                    await self.engineStatus.onIncrementCompletedRecords()
+                }
             }
 
             // Merge assets
@@ -392,16 +397,25 @@ private extension SyncEngine {
                 if !assetRecord.assetDataAlreadyExistsOnDevice(deviceServerId: deviceSyncState.serverDeviceId) {
                     assetRecord.markAssetAsStale()
                 }
+                Task {
+                    await self.engineStatus.onIncrementCompletedRecords()
+                }
             }
 
             // Merge recipes
             for recipeToSave in response.recipeDeltas {
                 _ = recipeToSave.mergeToRecord(vc: vc, destRecordId: nil)
+                Task {
+                    await self.engineStatus.onIncrementCompletedRecords()
+                }
             }
 
             // merge money transactions
             for moneyTrxToSave in response.moneyTrxDeltas {
                 _ = moneyTrxToSave.mergeToRecord(vc: vc, destRecordId: nil)
+                Task {
+                    await self.engineStatus.onIncrementCompletedRecords()
+                }
             }
 
             CoreDataUtils.safeSaveChanges(vc)
@@ -412,7 +426,6 @@ private extension SyncEngine {
     /// - Parameter vc: managed object context for all core data stuff
     /// - Returns: The error if something bad happened. Returns `nil` if nothing went wrong
     private func downloadAssets(_ vc: NSManagedObjectContext) async -> InSigError? {
-//        try? await Task.sleep(nanoseconds: 1000)
         let downloadRequests = await vc.perform {
             let deviceState = DeviceSyncState.getOrCreateDeviceState(vc: vc)
             let cr_deviceState = CR_DeviceSyncState.toCodable(fromRecord: deviceState)

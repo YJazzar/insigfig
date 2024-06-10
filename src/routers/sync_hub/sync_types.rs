@@ -2,7 +2,7 @@ use sqlx::PgConnection;
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
-use crate::schema::device_sync_state::DeviceSyncState;
+use crate::{schema::device_sync_state::DeviceSyncState, utils::insigerror::InSigError};
 
 use super::client_types::{self};
 

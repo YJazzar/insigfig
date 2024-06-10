@@ -18,5 +18,5 @@ pub enum SyncDownloadRequestType {
     All,
     Recipe,
     Photos,
-    MoneyTransactions
+    MoneyTransactions,
 }

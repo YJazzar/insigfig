@@ -1,5 +1,5 @@
 use actix_web::{
-    get, post,
+    get,
     web::{self, Data},
     Error, HttpRequest, HttpResponse,
 };

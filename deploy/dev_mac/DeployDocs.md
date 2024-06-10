@@ -2,7 +2,7 @@
 
 ## Step 1: Run all docker containers: 
 Run the following to start all the containers
-`docker compose -f ./configs/docker_dev.yml up --build --force-recreate`
+`docker compose -f ./deploy/dev_mac/docker_dev.yml up --build --force-recreate`
 
 The containers used:
     - A postgres container (has it's data mapped outside of the container to persist)
