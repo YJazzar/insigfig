@@ -1,0 +1,19 @@
+{
+	"folders": [
+		{
+			"path": "./insigfig_ios"
+		},
+		{
+			"path": "./insigfig_server"
+		},
+		{
+			"path": "./insigfig_web"
+		},
+		{
+			"path": "./insigfig_docs"
+		}
+	],
+	"settings": {
+
+	}
+}
