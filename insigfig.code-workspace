@@ -11,6 +11,9 @@
 		},
 		{
 			"path": "./insigfig_docs"
+		}, 
+		{
+			"path": "./old_project"
 		}
 	],
 	"settings": {
