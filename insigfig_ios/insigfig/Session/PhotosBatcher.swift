@@ -5,6 +5,7 @@
 //  Created by Yousuf Jazzar on 3/29/24.
 //
 
+import BackgroundTasks
 import CoreData
 import Foundation
 import Photos
@@ -12,6 +13,7 @@ import Photos
 actor PhotosBatcher: ObservableObject {
     private let logger = LoggerFactory("PhotosBatcher")
     private static let MAX_UNSYNCED_ASSETS = 10
+    private static let BACKGROUND_TASK_ID = "com.tnymnt.insigfig.PhotosBatcher"
 
     private var task: Task<Void, Never>? = nil
     private let syncEngine: SyncEngine
@@ -22,12 +24,31 @@ actor PhotosBatcher: ObservableObject {
     init(syncEngine: SyncEngine) {
         self.syncEngine = syncEngine
         self.logger.trace("Creating a new instance of PhotosBatcher")
+
+        // e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.tnymnt.insigfig.PhotosBatcher"]
+        let registerStatus = BGTaskScheduler.shared.register(forTaskWithIdentifier: PhotosBatcher.BACKGROUND_TASK_ID, using: nil) { _ in
+            Task {
+                await self.onBackgroundTaskStarting()
+            }
+//            self.handleAppRefresh(task: task as! BGAppRefreshTask)
+        }
+        assert(registerStatus == true, "Did I get the task name wrong?")
     }
 
     public func startBatching() async {
         await self.reevaluateTaskStatus()
         guard await self.isTaskActive == false else { return }
 
+        let request = BGProcessingTaskRequest(identifier: PhotosBatcher.BACKGROUND_TASK_ID)
+        request.requiresNetworkConnectivity = true
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            print("Could not schedule app refresh: \(error)")
+        }
+    }
+
+    private func onBackgroundTaskStarting() {
         self.task = Task {
             self.logger.trace("Starting to batch create/sync new asset records")
 

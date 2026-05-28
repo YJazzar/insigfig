@@ -1161,7 +1161,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = insigfig/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = insigfig;
+				INFOPLIST_KEY_CFBundleDisplayName = insigfig_debug;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Takes photos";

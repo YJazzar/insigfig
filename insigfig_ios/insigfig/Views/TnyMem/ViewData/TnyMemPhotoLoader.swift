@@ -108,7 +108,7 @@ import UIKit
             return
         }
 
-        fatalError("What are we trying to load?? An asset is either cloned, or it's supposed to exist on the device")
+        //fatalError("What are we trying to load?? An asset is either cloned, or it's supposed to exist on the device")
     }
 
     public func loadHighestResImageData(at index: Int, with assetRecord: AssetRecord) async -> UIImage? {

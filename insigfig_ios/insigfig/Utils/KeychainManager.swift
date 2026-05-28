@@ -8,7 +8,7 @@
 import Foundation
 import LocalAuthentication // for Face ID
 
-struct KeychainManager {
+enum KeychainManager {
     /**
      * Gets the query data needed for any save/updates
      */
@@ -17,7 +17,8 @@ struct KeychainManager {
         let context = LAContext()
         context.touchIDAuthenticationAllowableReuseDuration = 5
         let access = SecAccessControlCreateWithFlags(nil, // Use the default allocator.
-                                                     kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
+                                                     kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+                                                     // kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
                                                      .userPresence,
                                                      nil) // Ignore any error.
 
