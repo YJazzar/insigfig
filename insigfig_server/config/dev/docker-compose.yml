@@ -31,9 +31,14 @@ services:
       KC_DB_URL_DATABASE: ${POSTGRES_DB}
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+
+      # to make the caddy set up work:
+      KC_HOSTNAME: https://dev-auth.tnysrv.com
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
     command: start-dev
     ports:
-      - "8080:8080"
+      - "6785:8080"
 
 volumes:
   postgres_data:
